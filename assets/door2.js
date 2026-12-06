@@ -41,7 +41,9 @@
         b_zip:'⤓ تنزيل المجلد (ZIP)', b_rebuild:'إعادة البناء', b_weak:n=>`صورة شخصية ضعيفة (من صورة الجواز الصغيرة): ${n}`, b_missing:n=>`بلا صورة: ${n}`,
         b_started:'بدأ بناء المجلد — الصور وملفات Word', b_fail:'تعذّر الاتصال بخدمة البناء',
         flag_ph:'يُكتب عند المراجعة', ph_add:'صورة شخصية', ph_tip:'أرفق صورة شخصية لهذا الموظف (تُستعمل بدل المقطوعة من الجواز)', ph_set:'أُرفقت الصورة — أعِد البناء لتدخل في المجلد', ph_has:'صورة مرفقة ✓',
-        v_contents:'المحتوى', v_edit:'تعديل', v_nopics:'بلا صور', v_dl:'تنزيل هذا الملف', v_building:'المجلد قيد البناء — حاول بعد قليل'},
+        v_contents:'المحتوى', v_edit:'تعديل', v_nopics:'بلا صور', v_dl:'تنزيل هذا الملف', v_building:'المجلد قيد البناء — حاول بعد قليل',
+        v_built:()=>'بُني', v_onedrive:'نُسخ إلى OneDrive', v_onedrive_no:'لم يُنسخ إلى OneDrive', v_open_od:'فتح في OneDrive',
+        v_exp:()=>'ينتهي', v_noport:'بلا صورة شخصية', v_nopass:'بلا صورة جواز', v_weakp:'صورة شخصية ضعيفة'},
     en:{door1:'Procedures', door1s:'Istimara · Taahud · Grant', door2:'Legal folders', door2s:'Visa-ready folders',
         q:'Search by folder name…', add:'＋ New folder', empty_h:'No folders yet',
         empty:'Each folder = Istimara + Taahud as Word, and a «Names» folder with the passport page and portrait of every employee.',
@@ -65,7 +67,9 @@
         b_zip:'⤓ Download folder (ZIP)', b_rebuild:'Rebuild', b_weak:n=>`Weak portrait (cut from the small passport photo): ${n}`, b_missing:n=>`No picture: ${n}`,
         b_started:'Building the folder — pictures and Word files', b_fail:'Could not reach the build service',
         flag_ph:'typed at review', ph_add:'Portrait', ph_tip:'Attach a portrait for this employee (used instead of the one cut from the passport)', ph_set:'Portrait attached — rebuild to put it in the folder', ph_has:'Portrait attached ✓',
-        v_contents:'Contents', v_edit:'Edit', v_nopics:'No pictures', v_dl:'Download this file', v_building:'The folder is still building — try again shortly'}
+        v_contents:'Contents', v_edit:'Edit', v_nopics:'No pictures', v_dl:'Download this file', v_building:'The folder is still building — try again shortly',
+        v_built:()=>'Built', v_onedrive:'Copied to OneDrive', v_onedrive_no:'Not copied to OneDrive', v_open_od:'Open in OneDrive',
+        v_exp:()=>'expires', v_noport:'No portrait', v_nopass:'No passport page', v_weakp:'Weak portrait'}
   };
   const $=s=>document.querySelector(s);
   const lang=()=>document.documentElement.lang==='en'?'en':'ar';
@@ -180,7 +184,7 @@
      members by serial, NN = position, label = name || passport_no || NN; a picture exists only if the
      build produced it). Reads the tables directly — never dossier_open — so LOOKING takes no edit lock.
      «تعديل» hands over to the wizard, which is untouched. */
-  let V=null;   // {id,name,files,build,members:[{i,name,passport_no,passport_jpg,portrait_jpg}],open:Set,namesOpen,urls}
+  let V=null;   // {id,name,files,build,members:[{i,name,passport_no,nationality,passport_expiry,passport_jpg,portrait_jpg}],urls,imgs}
   const ICON_DOC='<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h8l4 4V20a.5.5 0 0 1-.5.5h-11A.5.5 0 0 1 6 20z"/><path d="M14 3.5V8h4"/></svg>';
   const isReady=d=>!!(d&&d.files&&d.files.zip&&d.build&&d.build.state==='done');
   async function signMany(paths){
@@ -192,15 +196,16 @@
     try{ const {data,error}=await sb.storage.from('dossiers').createSignedUrl(key,120,{download:fname}); if(error||!data) throw error||new Error('sign');
       const a=document.createElement('a'); a.href=data.signedUrl; a.download=fname; document.body.appendChild(a); a.click(); a.remove(); }
     catch(e){ say((e&&e.message)||String(e)); } }
+  const fmtSize=n=>{ n=+n; if(!n) return ''; return n>=1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB'; };
   async function viewOpen(id){
     if(!has('sb')) return false;
     try{
       const [a,b]=await Promise.all([
         sb.from('legal_dossiers').select('dossier_id,name,status,files,build').eq('dossier_id',id).single(),
-        sb.from('legal_dossier_members').select('serial,name,passport_no,passport_jpg,portrait_jpg').eq('dossier_id',id).order('serial',{ascending:true})]);
+        sb.from('legal_dossier_members').select('serial,name,passport_no,nationality,passport_expiry,passport_jpg,portrait_jpg').eq('dossier_id',id).order('serial',{ascending:true})]);
       if(a.error) throw a.error; if(b.error) throw b.error;
       const d=a.data; if(!isReady(d)){ say(t2('v_building')); return false; }
-      V={id:d.dossier_id, name:d.name, files:d.files, build:d.build, members:(b.data||[]).map((m,k)=>({...m,i:k+1})), open:new Set(), namesOpen:true, urls:{}};
+      V={id:d.dossier_id, name:d.name, files:d.files, build:d.build, members:(b.data||[]).map((m,k)=>({...m,i:k+1})), urls:{}, imgs:[]};
       let ov=$('#d2-view'); if(!ov){ ov=document.createElement('div'); ov.id='d2-view'; document.body.appendChild(ov); }
       ov.classList.add('on'); document.body.style.overflow='hidden'; document.addEventListener('keydown',viewKey);
       viewPaint();
@@ -212,22 +217,44 @@
   function viewClose(){
     lbClose(); V=null; const ov=$('#d2-view'); if(ov){ ov.classList.remove('on'); ov.innerHTML=''; }
     if(!W) document.body.style.overflow=''; document.removeEventListener('keydown',viewKey); }
-  function viewKey(e){ if(e.key!=='Escape') return; e.stopPropagation(); if($('#d2-lb.on')) lbClose(); else viewClose(); }
-  function lbOpen(url,cap){ let lb=$('#d2-lb'); if(!lb){ lb=document.createElement('div'); lb.id='d2-lb'; document.body.appendChild(lb); }
-    lb.innerHTML=`<img src="${E(url)}" alt=""><span>${E(cap)}</span>`; lb.classList.add('on'); lb.onclick=lbClose; }
-  function lbClose(){ const lb=$('#d2-lb'); if(lb){ lb.classList.remove('on'); lb.innerHTML=''; } }
+  // the full-size viewer walks EVERY picture of the folder (passport then portrait, person by person): ‹ › or the arrow keys
+  let LB=null;
+  function viewKey(e){
+    if(e.key==='Escape'){ e.stopPropagation(); if(LB) lbClose(); else viewClose(); return; }
+    if(LB&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){ const rtl=document.documentElement.dir==='rtl'; lbStep((e.key==='ArrowRight')===rtl?-1:1); e.preventDefault(); } }
+  function lbOpen(k){ if(!V||!V.imgs[k]||!V.urls[V.imgs[k].path]) return; LB={k}; lbPaint(); }
+  function lbStep(d){ if(!LB||!V) return; const n=V.imgs.length; let k=LB.k+d; while(k>=0&&k<n&&!V.urls[V.imgs[k].path]) k+=d; if(k>=0&&k<n){ LB.k=k; lbPaint(); } }
+  function lbPaint(){
+    if(!LB||!V) return; let lb=$('#d2-lb'); if(!lb){ lb=document.createElement('div'); lb.id='d2-lb'; document.body.appendChild(lb); }
+    const it=V.imgs[LB.k], n=V.imgs.length, rtl=lang()==='ar';
+    lb.innerHTML=`<button class="d2-lbx" id="d2-lb-x" type="button" title="${E(t2('closed'))}">✕</button>
+      <button class="d2-lbn" id="d2-lb-prev" type="button" ${LB.k<=0?'disabled':''}>${rtl?'›':'‹'}</button>
+      <figure><img src="${E(V.urls[it.path])}" alt=""><figcaption><bdi dir="ltr">${E(it.cap)}</bdi> · <bdi dir="ltr">${LB.k+1} / ${n}</bdi></figcaption></figure>
+      <button class="d2-lbn" id="d2-lb-next" type="button" ${LB.k>=n-1?'disabled':''}>${rtl?'‹':'›'}</button>`;
+    lb.classList.add('on'); lb.onclick=e=>{ if(e.target===lb||e.target.tagName==='FIGURE') lbClose(); };
+    $('#d2-lb-x').onclick=lbClose; $('#d2-lb-prev').onclick=()=>lbStep(-1); $('#d2-lb-next').onclick=()=>lbStep(1);
+  }
+  function lbClose(){ LB=null; const lb=$('#d2-lb'); if(lb){ lb.classList.remove('on'); lb.innerHTML=''; } }
+  const busyBtn=(b,on,label)=>{ if(!b) return; b.disabled=!!on; b.classList.toggle('busy',!!on); b.innerHTML=on?'<span class="ist-spin d2-spin"></span>':label; };
   function viewPaint(){
     const ov=$('#d2-view'); if(!ov||!V) return;
-    const b=V.build||{}, weak=new Set(b.weak||[]), miss=new Set(b.missing||[]);
-    const doc=(key,fname)=>V.files[key]?`<div class="d2-vrow"><span class="d2-vic">${ICON_DOC}</span><span class="d2-vnm"><bdi dir="ltr">${E(fname)}</bdi></span><button class="d2-vdl" data-dl="${key}" data-fn="${E(fname)}" type="button" title="${E(t2('v_dl'))}">⤓</button></div>`:'';
-    const people=V.members.map(m=>{
+    const bd=V.build||{}, weak=new Set(bd.weak||[]);
+    const od=V.files.onedrive||null, when=V.files.built_at||bd.at;
+    const L2=x=>`<bdi dir="ltr">${E(String(x).replace(/[‎‏؜]/g,''))}</bdi>`;                     // dates / sizes keep their own left-to-right order inside an Arabic line
+    const sum=[E(t2('members',V.members.length)), when?`${E(t2('v_built',''))} ${L2(fmtDay(when))}`:'', od&&od.size?L2(fmtSize(od.size)):''].filter(Boolean).join(' · ');
+    const odMark=bd.mirror==='done'?`<span class="d2-vok">✓ ${t2('v_onedrive')}</span>`:(bd.mirror?`<span class="d2-vwarn">⚠ ${t2('v_onedrive_no')}</span>`:'');
+    const odLink=(od&&od.webUrl&&/^https:\/\//.test(od.webUrl))?`<a class="d2-vlink" href="${E(od.webUrl)}" target="_blank" rel="noopener">${t2('v_open_od')}</a>`:'';
+    const doc=(key,fname)=>V.files[key]?`<div class="d2-vfile"><span class="d2-vic">${ICON_DOC}</span><bdi dir="ltr">${E(fname)}</bdi><button class="d2-vdl" data-dl="${key}" data-fn="${E(fname)}" type="button" title="${E(t2('v_dl'))}">⤓</button></div>`:'';
+    V.imgs=[];
+    const add=(p,cap)=>{ if(!p) return -1; V.imgs.push({path:p,cap}); return V.imgs.length-1; };
+    const cards=V.members.map(m=>{
       const nn=String(m.i).padStart(2,'0'), label=`${nn} – ${m.name||m.passport_no||nn}`;
-      const pp=m.passport_jpg, pt=m.portrait_jpg, pics=!!(pp||pt), isOpen=pics&&V.open.has(m.i);
-      const flag=(miss.has(m.i)||weak.has(m.i))?`<span class="d2-vflag" title="${E(miss.has(m.i)?t2('b_missing',nn):t2('b_weak',nn))}">⚑</span>`:'';
-      const th=pt&&V.urls[pt]?`<img class="d2-vth" src="${E(V.urls[pt])}" alt="" loading="lazy">`:`<span class="d2-vth ph"></span>`;
-      const kids=isOpen?`<div class="d2-vkids">${[['passport.jpg',pp],['portrait.jpg',pt]].filter(x=>x[1]).map(x=>
-        `<button class="d2-vimg" data-img="${E(x[1])}" data-cap="${E(label+' / '+x[0])}" type="button">${V.urls[x[1]]?`<img src="${E(V.urls[x[1]])}" alt="" loading="lazy">`:'<span class="ph"></span>'}<span>${x[0]}</span></button>`).join('')}</div>`:'';
-      return `<div class="d2-vp"><button class="d2-vrow d2-vperson" data-p="${m.i}" type="button" ${pics?'':'disabled'} aria-expanded="${isOpen}"><span class="d2-vchev${isOpen?' o':''}">${pics?'›':''}</span>${th}<span class="d2-vnm"><bdi>${E(label)}</bdi></span>${flag}${pics?'':`<span class="d2-muted">${t2('v_nopics')}</span>`}</button>${kids}</div>`;
+      const pp=m.passport_jpg, pt=m.portrait_jpg;
+      const ip=add(pp,label+' / passport.jpg'), ir=add(pt,label+' / portrait.jpg');
+      const sub=[m.passport_no?L2(m.passport_no):'', m.nationality?`<bdi>${E(TV(m.nationality))}</bdi>`:'', m.passport_expiry?`${E(t2('v_exp',''))} ${L2(fmtD(m.passport_expiry))}`:''].filter(Boolean).join(' · ');
+      const chip=!(pp||pt)?`<span class="d2-vchip bad">⚑ ${t2('v_nopics')}</span>`:!pt?`<span class="d2-vchip bad">⚑ ${t2('v_noport')}</span>`:!pp?`<span class="d2-vchip bad">⚑ ${t2('v_nopass')}</span>`:weak.has(m.i)?`<span class="d2-vchip">⚑ ${t2('v_weakp')}</span>`:'';
+      const thumb=(cls,i,p)=>(p&&V.urls[p])?`<button class="${cls}" data-img="${i}" type="button"><img src="${E(V.urls[p])}" alt="" loading="lazy" decoding="async"></button>`:`<span class="${cls} ph"></span>`;
+      return `<div class="d2-vcard">${thumb('d2-vph',ir,pt)}<div class="d2-vtx"><div class="d2-vname"><bdi>${E(label)}</bdi></div>${sub?`<div class="d2-vsub">${sub}</div>`:''}${chip}</div>${thumb('d2-vpp',ip,pp)}</div>`;
     }).join('');
     ov.innerHTML=`<div class="ist-wrap d2-wrap">
       <div class="ist-bar d2-bar">
@@ -238,19 +265,20 @@
         <button class="d2-nav primary" id="d2v-zip" type="button">${t2('b_zip')}</button>
       </div>
       <div class="d2-vbody"><div class="d2-tree">
-        <div class="d2-vmeta">${t2('members',V.members.length)}</div>
-        ${doc('istimara','استمارة.docx')}${doc('taahud','تعهد.docx')}
-        <button class="d2-vrow d2-vhead" id="d2v-names" type="button" aria-expanded="${V.namesOpen}"><span class="d2-vchev${V.namesOpen?' o':''}">›</span><span class="d2-vic">${ICON_FOLDER}</span><span class="d2-vnm">الأسماء</span><span class="d2-muted">${V.members.length}</span></button>
-        ${V.namesOpen?`<div class="d2-vlist">${people}</div>`:''}
+        <div class="d2-vsum"><span>${sum}</span>${odMark}${odLink}</div>
+        <div class="d2-vfiles">${doc('istimara','استمارة.docx')}${doc('taahud','تعهد.docx')}</div>
+        <div class="d2-vhd"><span class="d2-vic">${ICON_FOLDER}</span><span>الأسماء</span><span class="d2-muted">${V.members.length}</span></div>
+        <div class="d2-vlist">${cards}</div>
       </div></div></div>`;
     $('#d2v-close').onclick=viewClose;
     $('#d2v-zip').onclick=()=>downloadZip(V.id,V.files);
-    // «تعديل»: the wizard opens first (it may refuse — someone else holds the lock); only then does Contents step aside
-    $('#d2v-edit').onclick=async()=>{ const id=V.id; await wizOpen(id); if(W) viewClose(); };
-    $('#d2v-names').onclick=()=>{ V.namesOpen=!V.namesOpen; viewPaint(); };
+    // «تعديل»: the button shows it is working; the wizard opens first (it may refuse — someone else holds the lock) and only then does Contents step aside
+    const eb=$('#d2v-edit');
+    eb.onclick=async()=>{ if(eb.disabled||!V) return; busyBtn(eb,true); const id=V.id;
+      try{ await wizOpen(id); }catch(e){ console.warn('door2 edit',e); }
+      if(W) viewClose(); else busyBtn(eb,false,t2('v_edit')); };
     ov.querySelectorAll('[data-dl]').forEach(x=>x.onclick=()=>downloadFile(V.files[x.dataset.dl],x.dataset.fn));
-    ov.querySelectorAll('[data-p]').forEach(x=>x.onclick=()=>{ const i=+x.dataset.p; if(V.open.has(i)) V.open.delete(i); else V.open.add(i); const y=ov.scrollTop; viewPaint(); ov.scrollTop=y; });
-    ov.querySelectorAll('[data-img]').forEach(x=>x.onclick=()=>{ const u=V.urls[x.dataset.img]; if(u) lbOpen(u,x.dataset.cap); });
+    ov.querySelectorAll('[data-img]').forEach(x=>x.onclick=()=>lbOpen(+x.dataset.img));
   }
 
   /* ── the wizard: ① اسم المجلد → ② الموظفون → ③ الاستمارة → ④ التعهد → ⑤ حفظ ─────────── */
@@ -310,18 +338,20 @@
     const done=()=>dlg.remove();
     dlg.querySelector('[data-a="save"]').onclick=async()=>{ await wizSave(W.status==='saved'?'saved':'draft',true); if(W&&W.dirty) return; done(); say(T1('ist_saved')); wizCloseNow(); };
     dlg.querySelector('[data-a="discard"]').onclick=()=>{ done(); wizCloseNow(); };
-    dlg.querySelector('[data-a="cancel"]').onclick=()=>{ if(W) W._toView=false; done(); };       // stay in the wizard → the Contents hand-over is off
-    dlg.onclick=e=>{ if(e.target===dlg){ if(W) W._toView=false; done(); } };
+    const stay=()=>{ if(W) W._toView=false; busyBtn($('#d2-toview'),false,t2('v_contents')); done(); };   // stay in the wizard → the Contents hand-over is off
+    dlg.querySelector('[data-a="cancel"]').onclick=stay;
+    dlg.onclick=e=>{ if(e.target===dlg) stay(); };
   }
   async function wizCloseNow(){
     if(!W) return;
-    const toView=W._toView?W.id:null;       // the wizard's «المحتوى» switch: close (lock released) → Contents
+    const toView=W._toView?W.id:null;       // the wizard's «المحتوى» switch: Contents paints FIRST (it sits above the wizard), THEN the wizard closes and
+    if(toView) await viewOpen(toView);      // releases its lock behind it — the folder list never flashes between the two
+    if(!W) return;
     if(W.id){ try{ await sb.rpc('dossier_release',{p_id:W.id}); }catch(_){} }
     if(_watch){ clearInterval(_watch); _watch=null; }
-    W=null; const ov=$('#d2-wiz'); if(ov){ ov.classList.remove('on'); ov.innerHTML=''; } document.body.style.overflow='';
+    W=null; const ov=$('#d2-wiz'); if(ov){ ov.classList.remove('on'); ov.innerHTML=''; } document.body.style.overflow=V?'hidden':'';
     document.removeEventListener('keydown',wizKey);
     await loadList();
-    if(toView) viewOpen(toView);
   }
   const badRows=()=>W.rows.filter(r=>r.row_state==='review'||r.row_state==='refused');
   const readingRows=()=>W.rows.filter(r=>r.row_state==='reading');
@@ -357,7 +387,7 @@
       ${buildStrip()}
       <div class="d2-body">${body}</div></div>`;
     $('#d2-close').onclick=wizClose;
-    const tv=$('#d2-toview'); if(tv) tv.onclick=()=>{ W._toView=true; wizClose(); };
+    const tv=$('#d2-toview'); if(tv) tv.onclick=()=>{ if(tv.disabled) return; busyBtn(tv,true); W._toView=true; wizClose(); };
     const zb=$('#d2-zip'); if(zb) zb.onclick=()=>downloadZip(W.id,W.files);
     const rb=$('#d2-rebuild'); if(rb) rb.onclick=async()=>{ if(W.dirty) await wizSave(W.status==='saved'?'saved':'draft',true); if(W.id){ W.build={state:'queued'}; wizPaint(); startBuild(W.id); } };
     pollBuild();

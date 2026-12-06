@@ -127,38 +127,51 @@ tr.d2-review td{background:#fff8e6}
 .d2-zipbtn{background:transparent;border:1px solid var(--copper);color:var(--copper);border-radius:10px;min-height:40px;padding:0 12px;cursor:pointer;font:inherit;font-size:12.5px;font-weight:700;white-space:nowrap}
 .d2-zipbtn:hover{background:rgba(197,149,107,.14)}
 
-/* ── the folder's CONTENTS (read-only): the ZIP's tree, drawn in the app — one column, quiet ─────── */
-#d2-view{position:fixed;inset:0;display:none;z-index:70;background:#17150F;overflow:auto;-webkit-overflow-scrolling:touch}
+/* ── the folder's CONTENTS (read-only): the ZIP's tree, drawn in the app — one centred column, big faces ─── */
+#d2-view{position:fixed;inset:0;display:none;z-index:71;background:#17150F;overflow:auto;-webkit-overflow-scrolling:touch}   /* above the wizard: Contents opens OVER it, then the wizard closes behind */
 #d2-view.on{display:block}
 .d2-seg{display:inline-flex;padding:3px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
-.d2-seg button{min-height:34px;padding:0 14px;border:0;border-radius:9px;background:transparent;color:var(--ink2);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.d2-seg button{min-height:34px;min-width:64px;padding:0 14px;border:0;border-radius:9px;background:transparent;color:var(--ink2);font:inherit;font-size:13px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
 .d2-seg button.on{background:var(--copper);color:#160f08;cursor:default}
-.d2-vbody{padding:18px 18px 60px}
-.d2-tree{max-width:760px;margin:6px auto;display:flex;flex-direction:column;gap:2px}
-.d2-vmeta{color:var(--muted);font-size:12.5px;margin:0 8px 10px}
-.d2-vrow{display:flex;align-items:center;gap:10px;width:100%;min-height:46px;padding:0 10px;border:0;border-radius:11px;background:transparent;color:var(--ink);font:inherit;font-size:14px;text-align:start}
-button.d2-vrow{cursor:pointer}
-button.d2-vrow:hover{background:var(--panel)}
-button.d2-vrow[disabled]{cursor:default;opacity:.65}
-button.d2-vrow[disabled]:hover{background:transparent}
+.d2-seg button.busy,.d2-seg button[disabled]{cursor:progress;opacity:.85}
+.d2-vbody{padding:22px 18px 70px}
+.d2-tree{max-width:680px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+.d2-vsum{display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px;margin:0 4px;color:var(--muted);font-size:14px}
+.d2-vok{color:var(--st-ok);font-weight:700}
+.d2-vwarn{color:var(--st-soon);font-weight:700}
+.d2-vlink{color:var(--copper);font-weight:700;text-decoration:none}
+.d2-vlink:hover{text-decoration:underline}
+.d2-vfiles{display:flex;gap:10px;flex-wrap:wrap}
+.d2-vfile{display:inline-flex;align-items:center;gap:10px;min-height:54px;padding:0 8px 0 14px;border:1px solid var(--line);border-radius:14px;background:var(--panel);font-size:16px;font-weight:700;color:var(--ink)}
 .d2-vic{display:inline-grid;place-items:center;width:26px;color:var(--copper);flex:none}
-.d2-vic .ic{width:20px;height:20px;display:block}
-.d2-vnm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
-.d2-vchev{display:inline-block;width:14px;text-align:center;color:var(--muted);font-size:16px;line-height:1;flex:none;transition:transform .12s}
-:root[lang="ar"] .d2-vchev:not(.o){transform:scaleX(-1)}
-.d2-vchev.o{transform:rotate(90deg)}
-.d2-vdl{background:transparent;border:1px solid var(--line);color:var(--muted);border-radius:10px;width:40px;height:34px;cursor:pointer;font-size:15px;flex:none}
+.d2-vic .ic{width:22px;height:22px;display:block}
+.d2-vdl{background:transparent;border:1px solid var(--line);color:var(--muted);border-radius:10px;width:42px;height:40px;cursor:pointer;font-size:16px;flex:none}
 .d2-vdl:hover{color:var(--copper);border-color:var(--copper)}
-.d2-vlist{margin-inline-start:24px;padding-inline-start:6px;border-inline-start:1px solid var(--line);display:flex;flex-direction:column;gap:2px}
-.d2-vth{width:34px;height:34px;border-radius:8px;object-fit:cover;flex:none;background:var(--card);border:1px solid var(--line);display:block}
-.d2-vflag{color:var(--st-soon);font-size:13px;flex:none}
-.d2-vkids{display:flex;gap:12px;flex-wrap:wrap;padding:4px 10px 14px;margin-inline-start:34px}
-.d2-vimg{display:flex;flex-direction:column;gap:6px;align-items:center;padding:6px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--muted);font:inherit;font-size:11.5px;cursor:zoom-in}
-.d2-vimg img,.d2-vimg .ph{width:150px;height:150px;object-fit:contain;background:#fff;border-radius:8px;display:block}
-#d2-lb{position:fixed;inset:0;z-index:95;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:18px;background:rgba(0,0,0,.82);cursor:zoom-out}
+.d2-vhd{display:flex;align-items:center;gap:10px;margin:10px 4px 0;font-size:16px;font-weight:700;color:var(--ink2)}
+.d2-vlist{display:flex;flex-direction:column;gap:10px}
+.d2-vcard{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:14px;padding:10px 12px;border:1px solid var(--line);border-radius:16px;background:var(--panel)}
+.d2-vph,.d2-vpp{padding:0;border:1px solid var(--line);overflow:hidden;display:block;cursor:zoom-in}
+.d2-vph{width:76px;height:76px;border-radius:12px;background:var(--card)}
+.d2-vpp{width:108px;height:76px;border-radius:10px;background:#fff}
+.d2-vph img{width:100%;height:100%;object-fit:cover;display:block}
+.d2-vpp img{width:100%;height:100%;object-fit:contain;display:block}
+.d2-vph:hover,.d2-vpp:hover{border-color:var(--copper)}
+.d2-vph.ph,.d2-vpp.ph{cursor:default;opacity:.45;background:var(--card)}
+.d2-vtx{min-width:0}
+.d2-vname{font-size:17px;font-weight:700;color:var(--ink);line-height:1.35;overflow-wrap:anywhere}
+.d2-vsub{margin-top:3px;font-size:13.5px;color:var(--muted);line-height:1.55;overflow-wrap:anywhere}
+.d2-vchip{display:inline-block;margin-top:6px;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700;border:1px solid currentColor;color:var(--st-soon)}
+.d2-vchip.bad{color:var(--st-bad)}
+/* the full-size viewer: walks every picture of the folder */
+#d2-lb{position:fixed;inset:0;z-index:95;display:none;align-items:center;justify-content:center;gap:10px;padding:56px 10px 18px;background:rgba(8,7,4,.95)}
 #d2-lb.on{display:flex}
-#d2-lb img{max-width:100%;max-height:calc(100% - 40px);object-fit:contain;background:#fff;border-radius:10px}
-#d2-lb span{color:#e7e2d4;font-size:13px}
+#d2-lb figure{margin:0;flex:1;min-width:0;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;cursor:zoom-out}
+#d2-lb img{max-width:100%;max-height:calc(100% - 34px);object-fit:contain;background:#fff;border-radius:10px}
+#d2-lb figcaption{color:#e7e2d4;font-size:14px;text-align:center}
+.d2-lbn{flex:none;width:52px;height:52px;border-radius:50%;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.08);color:#fff;font-size:28px;line-height:1;cursor:pointer}
+.d2-lbn:hover{background:rgba(255,255,255,.18)}
+.d2-lbn[disabled]{opacity:.25;cursor:default}
+.d2-lbx{position:absolute;top:10px;inset-inline-end:12px;width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.08);color:#fff;font-size:16px;cursor:pointer}
 
 /* ── the review walk bar (Door 2's own ‹ › over the inbox's pane) ───────────────────────── */
 #d2-rvbar{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:90;display:none;align-items:center;gap:10px;padding:8px 10px;border-radius:14px;
@@ -179,10 +192,14 @@ button.d2-vrow[disabled]:hover{background:transparent}
   .d2-steps{max-width:100%;overflow-x:auto}
   .d2-step span{display:none}
   .d2-body{padding:12px 10px 60px}
-  .d2-vbody{padding:10px 8px 60px}
-  .d2-vkids{gap:8px;margin-inline-start:18px;padding-inline:4px}
-  .d2-vimg img,.d2-vimg .ph{width:116px;height:116px}
-  .d2-seg button{padding:0 10px}
+  .d2-vbody{padding:14px 10px 60px}
+  .d2-seg button{padding:0 10px;min-width:56px;min-height:40px}
+  .d2-vcard{grid-template-columns:auto 1fr;gap:10px 12px;padding:10px}
+  .d2-vph{width:68px;height:68px}
+  .d2-vpp{grid-column:1/-1;width:100%;height:150px}
+  .d2-vname{font-size:16px}
+  #d2-lb{padding:56px 6px 14px;gap:4px}
+  .d2-lbn{width:40px;height:40px;font-size:24px}
   #d2-wiz .ist-stage{justify-content:flex-start;padding:6px 6px 40px;overflow-x:auto;-webkit-overflow-scrolling:touch}
 }
 @media (max-width:1180px){ #d2-wiz .ist-stage{overflow-x:auto;justify-content:flex-start} }
