@@ -136,10 +136,20 @@
     if(b.state==='error') return `<span class="d2-chipst refused" title="${E(b.error||'')}">✕ ${t2('b_error')}</span>`;
     if(b.state==='done'&&id!=null&&L.justDone.has(id)) return `<span class="d2-chipst ok d2-fade">✓ ${t2('b_done')}</span>`;
     return ''; };
-  async function downloadZip(id, files){
+  // save a stored file under EXACTLY the name it has inside the ZIP: fetch the bytes -> same-origin blob -> a.download is honoured
+  // (a signed storage link is cross-origin, so the browser would otherwise name the file after the storage key: istimara.docx / folder.zip)
+  async function saveAs(key,fname){
+    const {data,error}=await sb.storage.from('dossiers').createSignedUrl(key,120); if(error||!data) throw error||new Error('sign');
+    let href=data.signedUrl, blobUrl=null;
+    try{ const r=await fetch(href); if(!r.ok) throw new Error('http '+r.status); blobUrl=URL.createObjectURL(await r.blob()); href=blobUrl; }
+    catch(e){ console.warn('door2 saveAs: fell back to the plain link',e); const r2=await sb.storage.from('dossiers').createSignedUrl(key,120,{download:fname}); if(r2.data) href=r2.data.signedUrl; }
+    const a=document.createElement('a'); a.href=href; a.download=fname; document.body.appendChild(a); a.click(); a.remove();
+    if(blobUrl) setTimeout(()=>URL.revokeObjectURL(blobUrl),4000);
+  }
+  const zipName=n=>(String(n||'').replace(/[\\/:*?"<>|\u0000-\u001f]/g,' ').replace(/\s+/g,' ').trim()||'folder')+'.zip';   // the OneDrive twin is named the same way
+  async function downloadZip(id, files, name){
     if(!files||!files.zip) return;
-    try{ const {data,error}=await sb.storage.from('dossiers').createSignedUrl(files.zip,120); if(error||!data) throw error||new Error('sign');
-      const a=document.createElement('a'); a.href=data.signedUrl; a.download='folder.zip'; document.body.appendChild(a); a.click(); a.remove(); }
+    try{ await saveAs(files.zip,zipName(name)); }
     catch(e){ say((e&&e.message)||String(e)); }
   }
   async function startBuild(id){
@@ -176,7 +186,7 @@
     // a BUILT folder opens on its CONTENTS (read-only, no edit lock); a draft / unbuilt one opens the wizard as before
     box.querySelectorAll('[data-open]').forEach(el=>el.onclick=e=>{ if(e.target.closest('[data-zip]')) return;
       const id=+el.dataset.open, d=L.rows.find(x=>x.dossier_id===id); if(isReady(d)) viewOpen(id); else wizOpen(id); });
-    box.querySelectorAll('[data-zip]').forEach(b=>b.onclick=()=>{ const d=L.rows.find(x=>x.dossier_id===+b.dataset.zip); if(d) downloadZip(d.dossier_id,d.files); });
+    box.querySelectorAll('[data-zip]').forEach(b=>b.onclick=()=>{ const d=L.rows.find(x=>x.dossier_id===+b.dataset.zip); if(d) downloadZip(d.dossier_id,d.files,d.name); });
   }
 
   /* ── the folder's CONTENTS — read-only: the ZIP's tree drawn inside the app ───────────────────────
@@ -193,8 +203,7 @@
       (data||[]).forEach(o=>{ if(o&&o.signedUrl&&o.path) out[o.path]=o.signedUrl; }); }catch(e){ console.warn('door2 sign',e); }
     return out; }
   async function downloadFile(key,fname){
-    try{ const {data,error}=await sb.storage.from('dossiers').createSignedUrl(key,120,{download:fname}); if(error||!data) throw error||new Error('sign');
-      const a=document.createElement('a'); a.href=data.signedUrl; a.download=fname; document.body.appendChild(a); a.click(); a.remove(); }
+    try{ await saveAs(key,fname); }
     catch(e){ say((e&&e.message)||String(e)); } }
   const fmtSize=n=>{ n=+n; if(!n) return ''; return n>=1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB'; };
   async function viewOpen(id){
@@ -280,7 +289,7 @@
       </div></div></div>`;
     const keep=fn=>()=>{ const y=ov.scrollTop; fn(); viewPaint(); ov.scrollTop=y; };
     $('#d2v-close').onclick=viewClose;
-    $('#d2v-zip').onclick=()=>downloadZip(V.id,V.files);
+    $('#d2v-zip').onclick=()=>downloadZip(V.id,V.files,V.name);
     // «تعديل»: the button shows it is working; the wizard opens first (it may refuse — someone else holds the lock) and only then does Contents step aside
     const eb=$('#d2v-edit');
     eb.onclick=async()=>{ if(eb.disabled||!V) return; busyBtn(eb,true); const id=V.id;
@@ -401,7 +410,7 @@
       <div class="d2-body">${body}</div></div>`;
     $('#d2-close').onclick=wizClose;
     const tv=$('#d2-toview'); if(tv) tv.onclick=()=>{ if(tv.disabled) return; busyBtn(tv,true); W._toView=true; wizClose(); };
-    const zb=$('#d2-zip'); if(zb) zb.onclick=()=>downloadZip(W.id,W.files);
+    const zb=$('#d2-zip'); if(zb) zb.onclick=()=>downloadZip(W.id,W.files,W.name);
     const rb=$('#d2-rebuild'); if(rb) rb.onclick=async()=>{ if(W.dirty) await wizSave(W.status==='saved'?'saved':'draft',true); if(W.id){ W.build={state:'queued'}; wizPaint(); startBuild(W.id); } };
     pollBuild();
     const nx=$('#d2-next'); if(nx) nx.onclick=()=>wizGo(W.step+1);
@@ -429,7 +438,7 @@
       try{ const {data}=await sb.from('legal_dossiers').select('build,files').eq('dossier_id',W.id).single();
         if(data&&W){ const was=JSON.stringify(W.build); W.build=data.build; W.files=data.files;
           if(JSON.stringify(W.build)!==was){ const s=$('#d2-wiz .d2-bstrip'); if(s) s.outerHTML=buildStrip(); else { const r=$('#d2-wiz .d2-stepsrow'); if(r) r.insertAdjacentHTML('afterend',buildStrip()); }
-            const zb=$('#d2-zip'); if(zb) zb.onclick=()=>downloadZip(W.id,W.files); const rb=$('#d2-rebuild'); if(rb) rb.onclick=()=>{ W.build={state:'queued'}; wizPaint(); startBuild(W.id); }; } }
+            const zb=$('#d2-zip'); if(zb) zb.onclick=()=>downloadZip(W.id,W.files,W.name); const rb=$('#d2-rebuild'); if(rb) rb.onclick=()=>{ W.build={state:'queued'}; wizPaint(); startBuild(W.id); }; } }
       }catch(_){}
       pollBuild(); },3000);
   }
