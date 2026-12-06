@@ -38,7 +38,7 @@
         pick_add:n=>`إضافة ${n} إلى المجلد`, rv_of:(k,n)=>`⚑ ${k} / ${n}`, rv_prev:'‹ السابق', rv_next:'التالي ›', rv_done:'اكتملت مراجعة المجلد ✓',
         none_ok:n=>`${n} ملفًا لا يصلح (صورة أو PDF فقط)`,
         b_building:(k,n)=>`يُبنى… ${k}/${n}`, b_papers:'تُكتب الأوراق…', b_done:'جاهز', b_error:'تعذّر البناء', b_queued:'في الطابور…',
-        b_zip:'⤓ تنزيل المجلد (ZIP)', b_rebuild:'إعادة البناء', b_weak:n=>`صورة شخصية ضعيفة (من صورة الجواز الصغيرة): ${n}`, b_missing:n=>`بلا صورة: ${n}`,
+        b_zip:'⤓ تنزيل المجلد (ZIP)', b_print:'طباعة', p_tip:'طباعة نسخ من الاستمارة والتعهد وجوازات الموظفين', p_ist:'استمارة', p_taa:'تعهد', p_pass:'الجوازات', p_go:'افتح نافذة الطباعة', p_miss:n=>`${n} بلا صورة جواز — لن تُطبع`, p_stale:'التعديلات غير المحفوظة لا تدخل في الطباعة — احفظ ثم اطبع', p_ready:n=>`جاهز للطباعة · ${n} صفحة`, p_reopen:'فتح الملف', p_manual:'لم تُفتح نافذة الطباعة تلقائيًا — اضغط «فتح الملف» ثم اطبع', p_fail:'تعذّر تجهيز الطباعة', p_signin:'سجّل الدخول من جديد', p_empty:'اختر ما تريد طباعته', b_rebuild:'إعادة البناء', b_weak:n=>`صورة شخصية ضعيفة (من صورة الجواز الصغيرة): ${n}`, b_missing:n=>`بلا صورة: ${n}`,
         b_started:'بدأ بناء المجلد — الصور وملفات Word', b_fail:'تعذّر الاتصال بخدمة البناء',
         flag_ph:'يُكتب عند المراجعة', ph_add:'صورة شخصية', ph_tip:'أرفق صورة شخصية لهذا الموظف (تُستعمل بدل المقطوعة من الجواز)', ph_set:'أُرفقت الصورة — أعِد البناء لتدخل في المجلد', ph_has:'صورة مرفقة ✓',
         v_contents:'المحتوى', v_edit:'تعديل', v_nopics:'بلا صور', v_dl:'تنزيل هذا الملف', v_building:'المجلد قيد البناء — حاول بعد قليل',
@@ -64,7 +64,7 @@
         pick_add:n=>`Add ${n} to the folder`, rv_of:(k,n)=>`⚑ ${k} / ${n}`, rv_prev:'‹ Previous', rv_next:'Next ›', rv_done:'Folder review complete ✓',
         none_ok:n=>`${n} file(s) not usable (image or PDF only)`,
         b_building:(k,n)=>`Building… ${k}/${n}`, b_papers:'Writing the papers…', b_done:'Ready', b_error:'Build failed', b_queued:'Queued…',
-        b_zip:'⤓ Download folder (ZIP)', b_rebuild:'Rebuild', b_weak:n=>`Weak portrait (cut from the small passport photo): ${n}`, b_missing:n=>`No picture: ${n}`,
+        b_zip:'⤓ Download folder (ZIP)', b_print:'Print', p_tip:"Print copies of the Istimara, the Taahud and the employees' passports", p_ist:'Istimara', p_taa:'Taahud', p_pass:'Passports', p_go:'Open print window', p_miss:n=>`${n} without a passport picture — will not print`, p_stale:'Unsaved edits are not in the print — save, then print', p_ready:n=>`Ready to print · ${n} pages`, p_reopen:'Open the file', p_manual:'The print window did not open by itself — press “Open the file”, then print', p_fail:'Could not prepare the print', p_signin:'Please sign in again', p_empty:'Choose what to print', b_rebuild:'Rebuild', b_weak:n=>`Weak portrait (cut from the small passport photo): ${n}`, b_missing:n=>`No picture: ${n}`,
         b_started:'Building the folder — pictures and Word files', b_fail:'Could not reach the build service',
         flag_ph:'typed at review', ph_add:'Portrait', ph_tip:'Attach a portrait for this employee (used instead of the one cut from the passport)', ph_set:'Portrait attached — rebuild to put it in the folder', ph_has:'Portrait attached ✓',
         v_contents:'Contents', v_edit:'Edit', v_nopics:'No pictures', v_dl:'Download this file', v_building:'The folder is still building — try again shortly',
@@ -136,6 +136,75 @@
     if(b.state==='error') return `<span class="d2-chipst refused" title="${E(b.error||'')}">✕ ${t2('b_error')}</span>`;
     if(b.state==='done'&&id!=null&&L.justDone.has(id)) return `<span class="d2-chipst ok d2-fade">✓ ${t2('b_done')}</span>`;
     return ''; };
+  /* ── PRINT (after Save): a Print button beside the ZIP; it slides open a one-row drawer — استمارة copies · تعهد copies · الجوازات (+ how many).
+     Door 2's print service (Cloud Run iccmc-dossier-print) puts them in ONE PDF in that order, so the browser's own dialog says Copies = 1 and only
+     needs Print. Copies/include are remembered per PC. The papers are the folder's own files (the ZIP's bytes), read fresh each time. ── */
+  const D2_PRINT='https://iccmc-dossier-print-597451901566.europe-west1.run.app';
+  const ICON_PRINT='<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9V3.5h10V9"/><rect x="4" y="9" width="16" height="8" rx="1.5"/><path d="M7 14h10v6.5H7z"/></svg>';
+  const P={open:false,busy:false,n:null,np:null,ist:5,taa:3,pass:true,ctx:null,url:null,pages:0};
+  try{ const sv=JSON.parse(localStorage.getItem('d2_print')||'null'); if(sv){ const c=v=>Number.isInteger(v)?Math.max(0,Math.min(50,v)):null;
+    if(c(sv.ist)!==null) P.ist=c(sv.ist); if(c(sv.taa)!==null) P.taa=c(sv.taa); if(typeof sv.pass==='boolean') P.pass=sv.pass; } }catch(_){}
+  const pSave=()=>{ try{ localStorage.setItem('d2_print',JSON.stringify({ist:P.ist,taa:P.taa,pass:P.pass})); }catch(_){} };
+  const pBtn=()=>'<button class="d2-nav d2-pbtn" id="d2-pbtn" type="button" aria-expanded="'+P.open+'" title="'+E(t2('p_tip'))+'">'+ICON_PRINT+'<span>'+t2('b_print')+'</span></button>';
+  const pDrawer=()=>'<div class="d2-pdr'+(P.open?' open':'')+'" id="d2-pdr"><div class="d2-pdin"><div class="d2-prow">'
+    +'<label class="d2-pf"><span>'+t2('p_ist')+'</span><input type="number" inputmode="numeric" min="0" max="50" id="d2p-ist" value="'+P.ist+'"></label>'
+    +'<label class="d2-pf"><span>'+t2('p_taa')+'</span><input type="number" inputmode="numeric" min="0" max="50" id="d2p-taa" value="'+P.taa+'"></label>'
+    +'<label class="d2-pf d2-pfp"><input type="checkbox" id="d2p-pass"'+(P.pass?' checked':'')+'><span>'+t2('p_pass')+'</span><b dir="ltr" id="d2p-n">· '+(P.n==null?'…':P.n)+'</b></label>'
+    +'<button class="d2-nav primary" id="d2p-go" type="button">'+t2('p_go')+'</button></div>'
+    +'<div class="d2-pnote" id="d2p-note"></div></div></div>';
+  function pSync(){                          // the go button + the quiet note, from the current numbers
+    const go=$('#d2p-go'); if(!go) return;
+    const any=P.ist>0||P.taa>0||(P.pass&&P.np!==0);
+    go.disabled=P.busy||!any; go.title=any?'':t2('p_empty');
+    const nn=$('#d2p-n'); if(nn){ nn.textContent='· '+(P.n==null?'…':P.n); nn.classList.toggle('off',!P.pass); }
+    const parts=[], c=P.ctx||{};
+    if(c.stale&&c.stale()) parts.push('<span class="d2-pwarn">'+E(t2('p_stale'))+'</span>');
+    if(P.pass&&P.n!=null&&P.np!=null&&P.n>P.np) parts.push('<span class="d2-pwarn">'+E(t2('p_miss',P.n-P.np))+'</span>');
+    if(P.pages&&P.url) parts.push('<span>'+E(t2('p_ready',P.pages))+'</span> <a href="'+E(P.url)+'" target="_blank" rel="noopener">'+E(t2('p_reopen'))+'</a>');
+    const nt=$('#d2p-note'); if(nt) nt.innerHTML=parts.join(' · ');
+  }
+  async function pCounts(){                  // how many employees + how many have a passport page, fresh from the folder
+    const c=P.ctx; if(!c||!c.id) return;
+    try{ const {data,error}=await sb.from('legal_dossier_members').select('passport_jpg').eq('dossier_id',c.id); if(error) throw error;
+      if(P.ctx!==c) return; P.n=(data||[]).length; P.np=(data||[]).filter(m=>m.passport_jpg).length; }catch(e){ console.warn('door2 print counts',e); }
+    pSync();
+  }
+  function wirePrint(ctx){
+    const b=$('#d2-pbtn'); if(!b) return;
+    if(!P.ctx||P.ctx.id!==ctx.id){ P.n=null; P.np=null; P.pages=0; } P.ctx=ctx;
+    b.onclick=()=>{ P.open=!P.open; b.setAttribute('aria-expanded',P.open); const d=$('#d2-pdr'); if(d) d.classList.toggle('open',P.open); if(P.open) pCounts(); };
+    const num=(sel,key)=>{ const el=$(sel); if(!el) return;
+      el.onfocus=()=>el.select();
+      el.oninput=()=>{ const v=parseInt(el.value,10); P[key]=isNaN(v)?0:Math.max(0,Math.min(50,v)); pSave(); pSync(); };
+      el.onblur=()=>{ el.value=P[key]; }; };
+    num('#d2p-ist','ist'); num('#d2p-taa','taa');
+    const pc=$('#d2p-pass'); if(pc) pc.onchange=()=>{ P.pass=pc.checked; pSave(); pSync(); };
+    const go=$('#d2p-go'); if(go) go.onclick=pRun;
+    pSync(); if(P.open) pCounts();
+  }
+  async function pRun(){
+    if(P.busy||!P.ctx) return; const id=P.ctx.id; P.busy=true; busyBtn($('#d2p-go'),true); pSync();
+    try{
+      const {data:{session}}=await sb.auth.getSession(); if(!session) throw new Error(t2('p_signin'));
+      const ac=new AbortController(), to=setTimeout(()=>ac.abort(),150000); let r;
+      try{ r=await fetch(D2_PRINT+'/print',{method:'POST',signal:ac.signal,headers:{'Authorization':'Bearer '+session.access_token,'Content-Type':'application/json'},
+        body:JSON.stringify({dossier_id:id,istimara:P.ist,taahud:P.taa,passports:P.pass})}); } finally{ clearTimeout(to); }
+      if(!r.ok){ let m=''; try{ m=(await r.json()).error||''; }catch(_){} throw new Error(m||('http '+r.status)); }
+      const pages=+r.headers.get('X-Print-Pages')||0, url=URL.createObjectURL(await r.blob());
+      if(P.url) URL.revokeObjectURL(P.url); P.url=url; P.pages=pages; pOpen(url);
+    }catch(e){ console.warn('door2 print',e); say(t2('p_fail')+((e&&e.message)?' — '+e.message:'')); }
+    finally{ P.busy=false; busyBtn($('#d2p-go'),false,t2('p_go')); pSync(); }
+  }
+  function pOpen(url){                       // the browser's own print window, with the job loaded: a hidden frame on the PDF, then print()
+    const old=document.getElementById('d2-pframe'); if(old) old.remove();
+    const f=document.createElement('iframe'); f.id='d2-pframe'; f.setAttribute('aria-hidden','true'); f.tabIndex=-1;
+    f.style.cssText='position:fixed;bottom:0;left:0;width:2px;height:2px;border:0;opacity:0;pointer-events:none';
+    let fired=false; const manual=()=>say(t2('p_manual'));
+    f.onload=()=>{ if(fired) return; fired=true; setTimeout(()=>{ try{ f.contentWindow.focus(); f.contentWindow.print(); }catch(e){ manual(); } },600); };
+    setTimeout(()=>{ if(!fired) manual(); },15000);
+    f.src=url; document.body.appendChild(f);
+  }
+
   // save a stored file under EXACTLY the name it has inside the ZIP: fetch the bytes -> same-origin blob -> a.download is honoured
   // (a signed storage link is cross-origin, so the browser would otherwise name the file after the storage key: istimara.docx / folder.zip)
   async function saveAs(key,fname){
@@ -274,8 +343,9 @@
         <div class="ist-t">${ICON_FOLDER}<span class="ist-tnm">${E(V.name||'')}</span></div>
         <span class="spacer"></span>
         <div class="d2-seg"><button class="on" type="button" aria-current="true">${t2('v_contents')}</button><button id="d2v-edit" type="button">${t2('v_edit')}</button></div>
-        <button class="d2-nav primary" id="d2v-zip" type="button">${t2('b_zip')}</button>
+        ${(V.files&&V.files.istimara&&V.files.taahud)?pBtn():''}<button class="d2-nav primary" id="d2v-zip" type="button">${t2('b_zip')}</button>
       </div>
+      ${(V.files&&V.files.istimara&&V.files.taahud)?pDrawer():''}
       <div class="d2-vbody"><div class="d2-tree">
         <div class="d2-vrow d2-vroot"><span class="d2-vic big">${ICON_FOLDER}</span><span class="d2-vtx"><span class="d2-vname big"><bdi>${E(V.name||'')}</bdi></span></span>${odWarn}</div>
         <div class="d2-tc">
@@ -290,6 +360,7 @@
     const keep=fn=>()=>{ const y=ov.scrollTop; fn(); viewPaint(); ov.scrollTop=y; };
     $('#d2v-close').onclick=viewClose;
     $('#d2v-zip').onclick=()=>downloadZip(V.id,V.files,V.name);
+    wirePrint({id:V.id,name:V.name});
     // «تعديل»: the button shows it is working; the wizard opens first (it may refuse — someone else holds the lock) and only then does Contents step aside
     const eb=$('#d2v-edit');
     eb.onclick=async()=>{ if(eb.disabled||!V) return; busyBtn(eb,true); const id=V.id;
@@ -411,6 +482,7 @@
     $('#d2-close').onclick=wizClose;
     const tv=$('#d2-toview'); if(tv) tv.onclick=()=>{ if(tv.disabled) return; busyBtn(tv,true); W._toView=true; wizClose(); };
     const zb=$('#d2-zip'); if(zb) zb.onclick=()=>downloadZip(W.id,W.files,W.name);
+    wirePrint({id:W.id,name:W.name,stale:()=>!!W.dirty});
     const rb=$('#d2-rebuild'); if(rb) rb.onclick=async()=>{ if(W.dirty) await wizSave(W.status==='saved'?'saved':'draft',true); if(W.id){ W.build={state:'queued'}; wizPaint(); startBuild(W.id); } };
     pollBuild();
     const nx=$('#d2-next'); if(nx) nx.onclick=()=>wizGo(W.step+1);
@@ -428,8 +500,8 @@
     if(done&&b.missing&&b.missing.length) flags.push(t2('b_missing',b.missing.map(n=>String(n).padStart(2,'0')).join('، ')));
     if(!done && b.state!=='error' && !flags.length) return `<div class="d2-bstrip"><span class="ist-spin d2-spin"></span><span class="d2-muted">${E(b.step==='papers'?t2('b_papers'):t2('b_building',b.done||0,b.n||0))}</span></div>`;
     return `<div class="d2-bstrip">${buildMark(b,null)}${flags.map(f=>`<span class="d2-bflag">⚑ ${E(f)}</span>`).join('')}<span class="spacer"></span>
-      ${done&&W.files&&W.files.zip?`<button class="d2-nav primary" id="d2-zip" type="button">${t2('b_zip')}</button>`:''}
-      ${(done||b.state==='error')?`<button class="d2-nav" id="d2-rebuild" type="button">${t2('b_rebuild')}</button>`:''}</div>`;
+      ${done&&W.files&&W.files.istimara&&W.files.taahud?pBtn():''}${done&&W.files&&W.files.zip?`<button class="d2-nav primary" id="d2-zip" type="button">${t2('b_zip')}</button>`:''}
+      ${(done||b.state==='error')?`<button class="d2-nav" id="d2-rebuild" type="button">${t2('b_rebuild')}</button>`:''}${done&&W.files&&W.files.istimara&&W.files.taahud?pDrawer():''}</div>`;
   }
   let _bpoll=null;
   function pollBuild(){                      // while the service builds, the strip follows the DB row
@@ -438,7 +510,7 @@
       try{ const {data}=await sb.from('legal_dossiers').select('build,files').eq('dossier_id',W.id).single();
         if(data&&W){ const was=JSON.stringify(W.build); W.build=data.build; W.files=data.files;
           if(JSON.stringify(W.build)!==was){ const s=$('#d2-wiz .d2-bstrip'); if(s) s.outerHTML=buildStrip(); else { const r=$('#d2-wiz .d2-stepsrow'); if(r) r.insertAdjacentHTML('afterend',buildStrip()); }
-            const zb=$('#d2-zip'); if(zb) zb.onclick=()=>downloadZip(W.id,W.files,W.name); const rb=$('#d2-rebuild'); if(rb) rb.onclick=()=>{ W.build={state:'queued'}; wizPaint(); startBuild(W.id); }; } }
+            const zb=$('#d2-zip'); if(zb) zb.onclick=()=>downloadZip(W.id,W.files,W.name); wirePrint({id:W.id,name:W.name,stale:()=>!!W.dirty}); const rb=$('#d2-rebuild'); if(rb) rb.onclick=()=>{ W.build={state:'queued'}; wizPaint(); startBuild(W.id); }; } }
       }catch(_){}
       pollBuild(); },3000);
   }

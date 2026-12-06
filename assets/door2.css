@@ -246,3 +246,29 @@ button.d2-vfl:hover{border-color:var(--copper)}
 @media (max-width:1180px){ #d2-wiz .ist-stage{overflow-x:auto;justify-content:flex-start} }
 
 .d2-vsub bdi[dir=ltr]{white-space:nowrap}
+
+/* PRINT — the Print button beside the ZIP + the one-row drawer that slides open under the bar */
+.d2-pbtn{display:inline-flex;align-items:center;gap:7px}
+.d2-pbtn .ic{width:18px;height:18px;display:block}
+.d2-pbtn[aria-expanded="true"]{border-color:var(--copper);color:var(--copper)}
+.d2-pdr{display:grid;grid-template-rows:0fr;transition:grid-template-rows .22s ease;flex-basis:100%;width:100%}
+.d2-pdr.open{grid-template-rows:1fr}
+.d2-pdin{overflow:hidden;min-height:0}
+.d2-prow{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:10px 18px}
+.d2-bstrip .d2-prow{padding:10px 0 0}
+.d2-pf{display:inline-flex;align-items:center;gap:8px;font-size:13.5px;font-weight:700;color:var(--ink)}
+.d2-pf input[type=number]{width:62px;min-height:40px;padding:0 8px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;font-size:15px;font-weight:700;text-align:center}
+.d2-pf input[type=number]:focus{outline:none;border-color:var(--copper)}
+.d2-pfp{cursor:pointer;min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.d2-pfp input{width:18px;height:18px;accent-color:var(--copper);margin:0}
+.d2-pfp b{font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
+.d2-pfp b.off{opacity:.4}
+.d2-prow .d2-nav.primary{margin-inline-start:4px}
+.d2-prow .d2-nav[disabled]{opacity:.55;cursor:default}
+.d2-pnote{padding:0 18px 10px;font-size:12.5px;color:var(--muted);min-height:0}
+.d2-pnote:empty{display:none}
+.d2-bstrip .d2-pnote{padding:6px 0 0}
+.d2-pwarn{color:var(--st-soon);font-weight:700}
+.d2-pnote a{color:var(--copper);font-weight:700;text-decoration:none}
+.d2-pnote a:hover{text-decoration:underline}
+@media (max-width:720px){ .d2-pf{gap:5px;font-size:13px} .d2-pf input[type=number]{width:50px} .d2-pfp{padding:0 8px} .d2-prow{gap:6px;padding:10px 8px} .d2-prow .d2-nav.primary{flex:1 0 100%;margin:0} .d2-pnote{padding:0 8px 10px} }
