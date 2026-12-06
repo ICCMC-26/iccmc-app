@@ -221,16 +221,17 @@
   let LB=null;
   function viewKey(e){
     if(e.key==='Escape'){ e.stopPropagation(); if(LB) lbClose(); else viewClose(); return; }
-    if(LB&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){ const rtl=document.documentElement.dir==='rtl'; lbStep((e.key==='ArrowRight')===rtl?-1:1); e.preventDefault(); } }
+    if(LB&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){ const rtl=lang()==='ar'; lbStep((e.key==='ArrowRight')===rtl?-1:1); e.preventDefault(); } }
   function lbOpen(k){ if(!V||!V.imgs[k]||!V.urls[V.imgs[k].path]) return; LB={k}; lbPaint(); }
   function lbStep(d){ if(!LB||!V) return; const n=V.imgs.length; let k=LB.k+d; while(k>=0&&k<n&&!V.urls[V.imgs[k].path]) k+=d; if(k>=0&&k<n){ LB.k=k; lbPaint(); } }
   function lbPaint(){
     if(!LB||!V) return; let lb=$('#d2-lb'); if(!lb){ lb=document.createElement('div'); lb.id='d2-lb'; document.body.appendChild(lb); }
     const it=V.imgs[LB.k], n=V.imgs.length, rtl=lang()==='ar';
     lb.innerHTML=`<button class="d2-lbx" id="d2-lb-x" type="button" title="${E(t2('closed'))}">✕</button>
-      <button class="d2-lbn" id="d2-lb-prev" type="button" ${LB.k<=0?'disabled':''}>${rtl?'›':'‹'}</button>
+      <button class="d2-lbn" id="d2-lb-prev" type="button" ${LB.k<=0?'disabled':''}>‹</button>
       <figure><img src="${E(V.urls[it.path])}" alt=""><figcaption><bdi dir="ltr">${E(it.cap)}</bdi> · <bdi dir="ltr">${LB.k+1} / ${n}</bdi></figcaption></figure>
-      <button class="d2-lbn" id="d2-lb-next" type="button" ${LB.k>=n-1?'disabled':''}>${rtl?'‹':'›'}</button>`;
+      <button class="d2-lbn" id="d2-lb-next" type="button" ${LB.k>=n-1?'disabled':''}>›</button>`;   // ‹ › are bidi-MIRRORED glyphs: inside dir=rtl they flip by themselves, so no manual swap
+    lb.dir=rtl?'rtl':'ltr';   // own direction from the app language (it lives on <body>, which may not be RTL): «next» always on the reading-forward side, arrow pointing that way
     lb.classList.add('on'); lb.onclick=e=>{ if(e.target===lb||e.target.tagName==='FIGURE') lbClose(); };
     $('#d2-lb-x').onclick=lbClose; $('#d2-lb-prev').onclick=()=>lbStep(-1); $('#d2-lb-next').onclick=()=>lbStep(1);
   }
