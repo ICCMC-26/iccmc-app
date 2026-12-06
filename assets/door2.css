@@ -155,7 +155,7 @@ button.d2-vrow[disabled]:hover{background:transparent}
 .d2-vwarn{color:var(--st-soon);font-weight:700}
 .d2-vlink{color:var(--copper);font-weight:700;text-decoration:none}
 .d2-vlink:hover{text-decoration:underline}
-.d2-vchev{display:inline-block;width:14px;text-align:center;color:var(--muted);font-size:18px;line-height:1;flex:none;transition:transform .12s}
+.d2-vchev{display:inline-block;width:14px;text-align:center;color:var(--ink2);font-size:18px;line-height:1;flex:none;transition:transform .12s}
 :root[lang="ar"] .d2-vchev:not(.o){transform:scaleX(-1)}
 .d2-vchev.o{transform:rotate(90deg)}
 .d2-vfn{flex:0 1 auto;font-size:16px;font-weight:700;overflow-wrap:anywhere}
@@ -175,9 +175,9 @@ button.d2-vrow[disabled]:hover{background:transparent}
 .d2-tree>.d2-tc{margin-inline-start:23px}
 .d2-ti>.d2-tc{margin-inline-start:47px}
 .d2-ti{position:relative;padding-inline-start:22px}
-.d2-ti::before{content:'';position:absolute;inset-inline-start:0;top:0;bottom:0;border-inline-start:1px solid var(--line)}
+.d2-ti::before{content:'';position:absolute;inset-inline-start:0;top:0;bottom:0;border-inline-start:1.5px solid var(--tl)}
 .d2-ti:last-child::before{bottom:auto;height:22px}
-.d2-ti::after{content:'';position:absolute;inset-inline-start:0;top:22px;width:16px;border-top:1px solid var(--line)}
+.d2-ti::after{content:'';position:absolute;inset-inline-start:0;top:22px;width:16px;border-top:1.5px solid var(--tl)}
 .d2-ti.d2-tiles{display:flex;flex-wrap:wrap;gap:12px;padding-block:6px 14px}
 .d2-ti.d2-tiles::after{top:50px}
 .d2-ti.d2-tiles:last-child::before{height:50px}
@@ -272,3 +272,7 @@ button.d2-vfl:hover{border-color:var(--copper)}
 .d2-pnote a{color:var(--copper);font-weight:700;text-decoration:none}
 .d2-pnote a:hover{text-decoration:underline}
 @media (max-width:720px){ .d2-pf{gap:5px;font-size:13px} .d2-pf input[type=number]{width:50px} .d2-pfp{padding:0 8px} .d2-prow{gap:6px;padding:10px 8px} .d2-prow .d2-nav.primary{flex:1 0 100%;margin:0} .d2-pnote{padding:0 8px 10px} }
+
+/* Contents tree: the guide lines must stand out from the backdrop — light strokes in dark, dark strokes in light */
+#d2-view{--tl:rgba(244,239,228,.55)}
+:root[data-theme="light"] #d2-view{--tl:rgba(23,21,15,.62)}
