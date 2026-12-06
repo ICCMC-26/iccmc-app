@@ -137,18 +137,18 @@ tr.d2-review td{background:#fff8e6}
 .d2-vbody{padding:22px 18px 70px}
 .d2-tree{max-width:700px;margin:0 auto}
 .d2-vhint{color:var(--muted);font-size:13px;margin:0 6px 14px}
-.d2-vrow{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:4px 10px;border:0;border-radius:12px;background:transparent;color:var(--ink);font:inherit;text-align:start}
+.d2-vrow{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:2px 10px;border:0;border-radius:12px;background:transparent;color:var(--ink);font:inherit;text-align:start}
 button.d2-vrow{cursor:pointer}
 button.d2-vrow:hover{background:var(--panel)}
 button.d2-vrow[disabled]{cursor:default;opacity:.75}
 button.d2-vrow[disabled]:hover{background:transparent}
-.d2-vroot{min-height:62px}
+.d2-vroot{min-height:48px}
 .d2-vic{display:inline-grid;place-items:center;width:26px;color:var(--copper);flex:none}
 .d2-vic .ic{width:22px;height:22px;display:block}
 .d2-vic.big .ic{width:28px;height:28px}
 .d2-vtx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 .d2-vname{font-size:16px;font-weight:700;line-height:1.35;overflow-wrap:anywhere}
-.d2-vname.big{font-size:19px;font-weight:800}
+.d2-vname.big{font-size:18px;font-weight:800}
 .d2-vsub{font-size:13px;color:var(--muted);line-height:1.55;overflow-wrap:anywhere}
 .d2-vsub.wrapx{display:flex;flex-wrap:wrap;align-items:center;gap:2px 12px}
 .d2-vok{color:var(--st-ok);font-weight:700}
@@ -160,7 +160,7 @@ button.d2-vrow[disabled]:hover{background:transparent}
 .d2-vchev.o{transform:rotate(90deg)}
 .d2-vfn{flex:0 1 auto;font-size:16px;font-weight:700;overflow-wrap:anywhere}
 .d2-vfile .d2-vdl{margin-inline-start:4px}
-.d2-vdl{background:transparent;border:1px solid var(--line);color:var(--muted);border-radius:10px;width:42px;height:40px;cursor:pointer;font-size:16px;flex:none}
+.d2-vdl{background:transparent;border:1px solid var(--line);color:var(--muted);border-radius:8px;width:32px;height:32px;cursor:pointer;font-size:14px;line-height:1;flex:none;padding:0}
 .d2-vdl:hover{color:var(--copper);border-color:var(--copper)}
 .d2-vfolder .d2-vchip{margin:0;flex:none}
 .d2-vchip{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700;border:1px solid currentColor;color:var(--st-soon);white-space:nowrap}
@@ -169,15 +169,15 @@ button.d2-vrow[disabled]:hover{background:transparent}
 .d2-vgrp>.d2-vrow{flex:0 1 auto;width:auto;min-width:0}
 #d2v-names .d2-vtx{flex:0 1 auto}
 #d2v-names .d2-muted{font-size:13px;color:var(--muted);margin-inline-start:2px}
-.d2-vmini{flex:none;background:transparent;border:1px solid var(--line);color:var(--muted);border-radius:10px;min-height:38px;padding:0 12px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
+.d2-vmini{flex:none;background:transparent;border:1px solid var(--line);color:var(--muted);border-radius:8px;min-height:30px;padding:0 10px;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
 .d2-vmini:hover{color:var(--copper);border-color:var(--copper)}
 /* the tree itself: indentation + guide lines (logical properties → the same tree in Arabic and English) */
 .d2-tree>.d2-tc{margin-inline-start:23px}
 .d2-ti>.d2-tc{margin-inline-start:47px}
 .d2-ti{position:relative;padding-inline-start:22px}
 .d2-ti::before{content:'';position:absolute;inset-inline-start:0;top:0;bottom:0;border-inline-start:1px solid var(--line)}
-.d2-ti:last-child::before{bottom:auto;height:30px}
-.d2-ti::after{content:'';position:absolute;inset-inline-start:0;top:30px;width:16px;border-top:1px solid var(--line)}
+.d2-ti:last-child::before{bottom:auto;height:22px}
+.d2-ti::after{content:'';position:absolute;inset-inline-start:0;top:22px;width:16px;border-top:1px solid var(--line)}
 .d2-ti.d2-tiles{display:flex;flex-wrap:wrap;gap:12px;padding-block:6px 14px}
 .d2-ti.d2-tiles::after{top:50px}
 .d2-ti.d2-tiles:last-child::before{height:50px}

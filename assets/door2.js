@@ -184,7 +184,7 @@
      members by serial, NN = position, label = name || passport_no || NN; a picture exists only if the
      build produced it). Reads the tables directly — never dossier_open — so LOOKING takes no edit lock.
      «تعديل» hands over to the wizard, which is untouched. */
-  let V=null;   // {id,name,files,build,members:[{i,name,passport_no,nationality,passport_expiry,passport_jpg,portrait_jpg}],urls,imgs,closedP,namesOpen}
+  let V=null;   // {id,name,files,build,members:[{i,name,passport_no,nationality,passport_expiry,passport_jpg,portrait_jpg}],urls,imgs,openP,namesOpen}
   const ICON_DOC='<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h8l4 4V20a.5.5 0 0 1-.5.5h-11A.5.5 0 0 1 6 20z"/><path d="M14 3.5V8h4"/></svg>';
   const isReady=d=>!!(d&&d.files&&d.files.zip&&d.build&&d.build.state==='done');
   async function signMany(paths){
@@ -205,7 +205,7 @@
         sb.from('legal_dossier_members').select('serial,name,passport_no,nationality,passport_expiry,passport_jpg,portrait_jpg').eq('dossier_id',id).order('serial',{ascending:true})]);
       if(a.error) throw a.error; if(b.error) throw b.error;
       const d=a.data; if(!isReady(d)){ say(t2('v_building')); return false; }
-      V={id:d.dossier_id, name:d.name, files:d.files, build:d.build, members:(b.data||[]).map((m,k)=>({...m,i:k+1})), urls:{}, imgs:[], closedP:new Set(), namesOpen:true};
+      V={id:d.dossier_id, name:d.name, files:d.files, build:d.build, members:(b.data||[]).map((m,k)=>({...m,i:k+1})), urls:{}, imgs:[], openP:new Set(), namesOpen:true};
       let ov=$('#d2-view'); if(!ov){ ov=document.createElement('div'); ov.id='d2-view'; document.body.appendChild(ov); }
       ov.classList.add('on'); document.body.style.overflow='hidden'; document.addEventListener('keydown',viewKey);
       viewPaint();
@@ -241,28 +241,23 @@
   function viewPaint(){
     const ov=$('#d2-view'); if(!ov||!V) return;
     const bd=V.build||{}, weak=new Set(bd.weak||[]);
-    const od=V.files.onedrive||null, when=V.files.built_at||bd.at;
-    const L2=x=>`<bdi dir="ltr">${E(String(x).replace(/[‎‏؜]/g,''))}</bdi>`;     // dates / sizes keep their own order inside an Arabic line
-    const sum=[E(t2('members',V.members.length)), when?`${E(t2('v_built',''))} ${L2(fmtDay(when))}`:'', od&&od.size?L2(fmtSize(od.size)):''].filter(Boolean).join(' · ');
-    const odMark=bd.mirror==='done'?`<span class="d2-vok">✓ ${t2('v_onedrive')}</span>`:(bd.mirror?`<span class="d2-vwarn">⚠ ${t2('v_onedrive_no')}</span>`:'');
-    const odLink=(od&&od.webUrl&&/^https:\/\//.test(od.webUrl))?`<a class="d2-vlink" href="${E(od.webUrl)}" target="_blank" rel="noopener">${t2('v_open_od')}</a>`:'';
+    const odWarn=(bd.mirror&&bd.mirror!=='done')?`<span class="d2-vchip">⚠ ${t2('v_onedrive_no')}</span>`:'';
     const chev=(show,o)=>`<span class="d2-vchev${o?' o':''}">${show?'›':''}</span>`;
     const fileRow=(key,fname)=>V.files[key]?`<div class="d2-ti"><div class="d2-vrow d2-vfile"><span class="d2-vic">${ICON_DOC}</span><bdi class="d2-vfn" dir="ltr">${E(fname)}</bdi><button class="d2-vdl" data-dl="${key}" data-fn="${E(fname)}" type="button" title="${E(t2('v_dl'))}">⤓</button></div></div>`:'';
     V.imgs=[];
     const add=(p,cap)=>{ if(!p) return -1; V.imgs.push({path:p,cap}); return V.imgs.length-1; };
     const people=V.members.map(m=>{
       const nn=String(m.i).padStart(2,'0'), label=`${nn} – ${m.name||m.passport_no||nn}`;
-      const pp=m.passport_jpg, pt=m.portrait_jpg, pics=!!(pp||pt), open=pics&&!V.closedP.has(m.i);
+      const pp=m.passport_jpg, pt=m.portrait_jpg, pics=!!(pp||pt), open=pics&&V.openP.has(m.i);
       const ip=add(pp,label+' / passport.jpg'), ir=add(pt,label+' / portrait.jpg');
-      const sub=[m.passport_no?L2(m.passport_no):'', m.nationality?`<bdi>${E(TV(m.nationality))}</bdi>`:'', m.passport_expiry?`${E(t2('v_exp',''))} ${L2(fmtD(m.passport_expiry))}`:''].filter(Boolean).join(' · ');
       const chip=!pics?`<span class="d2-vchip bad">⚑ ${t2('v_nopics')}</span>`:!pt?`<span class="d2-vchip bad">⚑ ${t2('v_noport')}</span>`:!pp?`<span class="d2-vchip bad">⚑ ${t2('v_nopass')}</span>`:weak.has(m.i)?`<span class="d2-vchip">⚑ ${t2('v_weakp')}</span>`:'';
       const tile=(i,p,fname,cls)=>!p?'':(V.urls[p]
         ?`<button class="d2-vfl ${cls}" data-img="${i}" type="button"><span class="d2-vthumb"><img src="${E(V.urls[p])}" alt="" loading="lazy" decoding="async"></span><bdi class="d2-vcap" dir="ltr">${fname}</bdi></button>`
         :`<span class="d2-vfl ${cls} empty"><span class="d2-vthumb"></span><bdi class="d2-vcap" dir="ltr">${fname}</bdi></span>`);
-      const head=`<button class="d2-vrow d2-vfolder" type="button" ${pics?`data-p="${m.i}" aria-expanded="${open}"`:'disabled'}>${chev(pics,open)}<span class="d2-vic">${ICON_FOLDER}</span><span class="d2-vtx"><span class="d2-vname"><bdi>${E(label)}</bdi></span>${sub?`<span class="d2-vsub">${sub}</span>`:''}</span>${chip}</button>`;
+      const head=`<button class="d2-vrow d2-vfolder" type="button" ${pics?`data-p="${m.i}" aria-expanded="${open}"`:'disabled'}>${chev(pics,open)}<span class="d2-vic">${ICON_FOLDER}</span><span class="d2-vtx"><span class="d2-vname"><bdi>${E(label)}</bdi></span></span>${chip}</button>`;
       return `<div class="d2-ti">${head}${open?`<div class="d2-tc"><div class="d2-ti d2-tiles">${tile(ip,pp,'passport.jpg','wide')}${tile(ir,pt,'portrait.jpg','sq')}</div></div>`:''}</div>`;
     }).join('');
-    const anyOpen=V.members.some(m=>(m.passport_jpg||m.portrait_jpg)&&!V.closedP.has(m.i));
+    const anyOpen=V.members.some(m=>(m.passport_jpg||m.portrait_jpg)&&V.openP.has(m.i));
     ov.innerHTML=`<div class="ist-wrap d2-wrap">
       <div class="ist-bar d2-bar">
         <button class="icon" id="d2v-close" title="${E(t2('closed'))}">✕</button>
@@ -272,8 +267,7 @@
         <button class="d2-nav primary" id="d2v-zip" type="button">${t2('b_zip')}</button>
       </div>
       <div class="d2-vbody"><div class="d2-tree">
-        <div class="d2-vhint">${t2('v_hint')}</div>
-        <div class="d2-vrow d2-vroot"><span class="d2-vic big">${ICON_FOLDER}</span><span class="d2-vtx"><span class="d2-vname big"><bdi>${E(V.name||'')}</bdi></span><span class="d2-vsub wrapx">${sum}${odMark}${odLink}</span></span></div>
+        <div class="d2-vrow d2-vroot"><span class="d2-vic big">${ICON_FOLDER}</span><span class="d2-vtx"><span class="d2-vname big"><bdi>${E(V.name||'')}</bdi></span></span>${odWarn}</div>
         <div class="d2-tc">
           ${fileRow('istimara','استمارة.docx')}${fileRow('taahud','تعهد.docx')}
           <div class="d2-ti">
@@ -293,8 +287,8 @@
       if(W) viewClose(); else busyBtn(eb,false,t2('v_edit')); };
     $('#d2v-names').onclick=keep(()=>{ V.namesOpen=!V.namesOpen; });
     const all=$('#d2v-all'); if(all) all.onclick=keep(()=>{ const ids=V.members.filter(m=>m.passport_jpg||m.portrait_jpg).map(m=>m.i);
-      if(anyOpen) ids.forEach(i=>V.closedP.add(i)); else V.closedP.clear(); });
-    ov.querySelectorAll('[data-p]').forEach(x=>x.onclick=keep(()=>{ const i=+x.dataset.p; if(V.closedP.has(i)) V.closedP.delete(i); else V.closedP.add(i); }));
+      if(anyOpen) V.openP.clear(); else ids.forEach(i=>V.openP.add(i)); });
+    ov.querySelectorAll('[data-p]').forEach(x=>x.onclick=keep(()=>{ const i=+x.dataset.p; if(V.openP.has(i)) V.openP.delete(i); else V.openP.add(i); }));
     ov.querySelectorAll('[data-dl]').forEach(x=>x.onclick=()=>downloadFile(V.files[x.dataset.dl],x.dataset.fn));
     ov.querySelectorAll('[data-img]').forEach(x=>x.onclick=()=>lbOpen(+x.dataset.img));
   }
