@@ -55,7 +55,7 @@ body.door2 #door2{display:block}
 .d2-rowbtn:hover{color:var(--copper);border-color:var(--copper)}
 
 /* ── the wizard overlay (same shell rule as the app's builder: fixed, opaque, scrollable) ─────── */
-#d2-wiz{position:fixed;inset:0;display:none;z-index:70;background:#17150F;overflow:auto;-webkit-overflow-scrolling:touch}
+#d2-wiz{position:fixed;inset:0;display:none;z-index:70;background:var(--ws,#17150F);overflow:auto;-webkit-overflow-scrolling:touch}
 #d2-wiz.on{display:block}
 .d2-bar{gap:10px;flex-wrap:wrap}
 .d2-steps{display:flex;gap:4px;align-items:center}
@@ -128,7 +128,7 @@ tr.d2-review td{background:#fff8e6}
 .d2-zipbtn:hover{background:rgba(197,149,107,.14)}
 
 /* ── the folder's CONTENTS (read-only): the ZIP's tree, drawn in the app — one centred column, big faces ─── */
-#d2-view{position:fixed;inset:0;display:none;z-index:71;background:#17150F;overflow:auto;-webkit-overflow-scrolling:touch}   /* above the wizard: Contents opens OVER it, then the wizard closes behind */
+#d2-view{position:fixed;inset:0;display:none;z-index:71;background:var(--bg,#17150F);overflow:auto;-webkit-overflow-scrolling:touch}   /* above the wizard: Contents opens OVER it, then the wizard closes behind */
 #d2-view.on{display:block}
 .d2-seg{display:inline-flex;padding:3px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
 .d2-seg button{min-height:34px;min-width:64px;padding:0 14px;border:0;border-radius:9px;background:transparent;color:var(--ink2);font:inherit;font-size:13px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}

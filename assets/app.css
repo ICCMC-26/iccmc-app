@@ -30,7 +30,9 @@
     /* the login's spirit, softened for a content surface (dark) — teal glow → indigo */
     --app-grad:#17150F;   /* plain face colour — «no tricks» on full-page panels (Ibrahim, 2026-10-01) */ --dia-opacity:.10;
   }
+  :root{--ws:#17150F}   /* the workspace behind a paper (استمارة/تعهد sheet, Door 2 wizard): the dark face in dark, a deeper sand in light so the WHITE paper still stands out */
   :root[data-theme="light"]{
+    --ws:#E4DBC7;
     --bg:#F4EFE4; --bg2:#EFE8D9; --panel:#FBF8F0; --panel2:#E9E1D1; --card:#FFFDF7;
     --ink:#17150F; --ink2:#3a362b; --muted:#6d6453; --faint:#98907d;
     --line:rgba(111,85,32,.32); --line2:rgba(23,21,15,.10); --grid:#d8cfbc;
@@ -986,7 +988,7 @@ html.cv-auto .row{content-visibility:auto;contain-intrinsic-size:auto 72px}
 /* ═══ استمارة BUILDER (v103+) — a WYSIWYG government-form workspace. The A4 page IS the editor:
    header fields are inline inputs that land on the page as you type; the table is fed by the OCR line.
    S1 = the mould · S2 = workspace (header fields + photo). S3 (OCR table) + S4 (export) follow. ═══ */
-#istimara{position:fixed;inset:0;display:none;z-index:70;background:#17150F;overflow:auto;-webkit-overflow-scrolling:touch}   /* v264: OPAQUE — the app header used to bleed through and collide with the sheet's toolbar */
+#istimara{position:fixed;inset:0;display:none;z-index:70;background:var(--ws,#17150F);overflow:auto;-webkit-overflow-scrolling:touch}   /* v264: OPAQUE — the app header used to bleed through and collide with the sheet's toolbar */
 #istimara.on{display:block}
 .ist-wrap{max-width:1180px;margin:0 auto;padding:14px 14px 60px}   /* fits the 297mm landscape sheet */
 .ist-bar .icon{background:#232017;color:#dcd5c4;border-color:rgba(217,182,92,.3)}
@@ -1664,3 +1666,11 @@ html.cv-auto .row{content-visibility:auto;contain-intrinsic-size:auto 72px}
 @media (max-width:520px){
   .pk-ft .pk-add{flex-basis:100%}
 }
+
+/* ── LIGHT THEME · the paper workspace (Door 1 manual استمارة/تعهد + Door 2 wizard + Contents): its toolbar was pinned to dark-only colours ── */
+:root[data-theme="light"] .ist-bar .icon{background:var(--panel);color:var(--ink2);border-color:var(--line)}
+:root[data-theme="light"] .ist-bar.stuck{background:rgba(228,219,199,.92);box-shadow:0 1px 0 rgba(90,75,40,.14)}
+:root[data-theme="light"] .ist-bar .ist-t,:root[data-theme="light"] .ist-t .ist-tnm{color:var(--ink)}
+:root[data-theme="light"] .ist-sec2{color:var(--ink);background:var(--panel);border-color:var(--line)}
+:root[data-theme="light"] .ist-sec2:hover{border-color:var(--copper);background:var(--card)}
+:root[data-theme="light"] .ist-fmenu{box-shadow:0 14px 34px rgba(90,75,40,.22)}
