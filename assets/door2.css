@@ -382,3 +382,9 @@ input.d2-pn::-webkit-outer-spin-button,input.d2-pn::-webkit-inner-spin-button{-w
 .d2-pdr-side .d2-prow,.d2-pdr-side .d2-pf,.d2-pdr-side .d2-pfp{user-select:none;-webkit-user-select:none}
 .d2-pdr-side .d2-pf input.d2-pn{user-select:text;-webkit-user-select:text}
 @media (prefers-reduced-motion:reduce){ .d2-pdr-side,.d2-pdr-drop,.d2-pch{transition:none} }
+
+/* PRINT v30 — the status note lives INSIDE the capsule, in the same row (it used to float below, outside the frame, clipped by the card) */
+.d2-pu-side .d2-pdr-side .d2-pdin{display:flex;flex-direction:row;align-items:center;gap:10px}
+.d2-pu-side .d2-pdr-side .d2-pnote{position:static;inset:auto;border:0;border-radius:0;background:none;box-shadow:none;padding:0;font-size:12px;line-height:1.25;white-space:nowrap;flex:none}
+.d2-pu-side .d2-pdr-side.open.has-note{max-width:520px}
+@media (max-width:720px){ .d2-row.d2-hasp .d2-pu-side .d2-pdr-side .d2-pdin{flex-direction:column;align-items:stretch;gap:0} .d2-row.d2-hasp .d2-pu-side .d2-pdr-side .d2-pnote{white-space:normal} }
