@@ -257,8 +257,8 @@ button.d2-vfl:hover{border-color:var(--copper)}
 .d2-prow{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:10px 18px}
 .d2-bstrip .d2-prow{padding:10px 0 0}
 .d2-pf{display:inline-flex;align-items:center;gap:8px;font-size:13.5px;font-weight:700;color:var(--ink)}
-.d2-pf input[type=number]{width:62px;min-height:40px;padding:0 8px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;font-size:15px;font-weight:700;text-align:center}
-.d2-pf input[type=number]:focus{outline:none;border-color:var(--copper)}
+.d2-pf input.d2-pn{width:62px;min-height:40px;padding:0 8px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;font-size:15px;font-weight:700;text-align:center}
+.d2-pf input.d2-pn:focus{outline:none;border-color:var(--copper)}
 .d2-pfp{cursor:pointer;min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
 .d2-pfp input{width:18px;height:18px;accent-color:var(--copper);margin:0}
 .d2-pfp b{font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
@@ -271,7 +271,7 @@ button.d2-vfl:hover{border-color:var(--copper)}
 .d2-pwarn{color:var(--st-soon);font-weight:700}
 .d2-pnote a{color:var(--copper);font-weight:700;text-decoration:none}
 .d2-pnote a:hover{text-decoration:underline}
-@media (max-width:720px){ .d2-pf{gap:5px;font-size:13px} .d2-pf input[type=number]{width:50px} .d2-pfp{padding:0 8px} .d2-prow{gap:6px;padding:10px 8px} .d2-prow .d2-nav.primary{flex:1 0 100%;margin:0} .d2-pnote{padding:0 8px 10px} }
+@media (max-width:720px){ .d2-pf{gap:5px;font-size:13px} .d2-pf input.d2-pn{width:50px} .d2-pfp{padding:0 8px} .d2-prow{gap:6px;padding:10px 8px} .d2-prow .d2-nav.primary{flex:1 0 100%;margin:0} .d2-pnote{padding:0 8px 10px} }
 
 /* Contents tree: the guide lines must stand out from the backdrop — light strokes in dark, dark strokes in light */
 #d2-view{--tl:rgba(244,239,228,.55)}
@@ -288,7 +288,7 @@ button.d2-vfl:hover{border-color:var(--copper)}
 .d2-pdr-side .d2-pdin{display:flex;flex-direction:column;gap:4px;overflow:hidden}
 .d2-pdr-side .d2-pnote{padding:0;white-space:normal;max-width:520px}
 .d2-pdr-side .d2-prow .d2-nav.primary{margin:0}
-.d2-pu-side .d2-pbtn,.d2-pu-side .d2-pf input[type=number]{min-height:40px}
+.d2-pu-side .d2-pbtn{min-height:40px}
 .d2-pu-drop{position:relative}
 .d2-pu-drop .d2-pbtn{min-width:160px;justify-content:center}
 .d2-pdr-drop{position:absolute;top:calc(100% + 8px);inset-inline-start:0;width:100%;z-index:40;display:grid;grid-template-rows:0fr;visibility:hidden;opacity:0;
@@ -314,7 +314,7 @@ button.d2-vfl:hover{border-color:var(--copper)}
 .d2-pch{width:16px;height:16px;flex:none;display:block;transition:transform .2s ease}
 /* shared compact fields */
 .d2-pf{gap:6px;font-size:13px;font-weight:700}
-.d2-pf input[type=number]{width:46px;min-height:30px;height:30px;padding:0 4px;border-radius:8px;font-size:14px}
+.d2-pf input.d2-pn{width:46px;min-height:30px;height:30px;padding:0 4px;border-radius:8px;font-size:14px}
 .d2-pfp{min-height:30px;padding:0 8px;gap:6px;border-radius:8px}
 .d2-pfp input{width:16px;height:16px}
 .d2-prow .d2-nav.primary{min-height:30px;height:30px;padding:0 14px;border-radius:8px;font-size:13px}
@@ -350,4 +350,20 @@ button.d2-vfl:hover{border-color:var(--copper)}
   .d2-row.d2-hasp .d2-pu-side .d2-pdr-side{display:none}
   .d2-row.d2-hasp .d2-pdr-side{order:9;flex:0 0 100%;max-width:0}
   .d2-row.d2-hasp .d2-pdr-side.open{display:flex}
+}
+
+/* typeable plain number fields — no spinner arrows */
+input.d2-pn{-moz-appearance:textfield;appearance:textfield}
+input.d2-pn::-webkit-outer-spin-button,input.d2-pn::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+
+/* PRINT v28 phone — the button is its own pill beside ZIP; the opened drawer is a full-width row UNDER the card header (never inside the pill, never clipped) */
+@media (max-width:720px){
+  .d2-row.d2-hasp .d2-pu-side{display:contents}
+  .d2-row.d2-hasp .d2-pu-side .d2-pbtn{border:1px solid var(--line);border-radius:11px;background:var(--panel);height:40px;min-height:40px;padding:0 12px}
+  .d2-row.d2-hasp .d2-pu-side.is-open .d2-pbtn{border-color:var(--copper)}
+  .d2-row.d2-hasp .d2-pu-side .d2-pdr-side{display:none}
+  .d2-row.d2-hasp .d2-pu-side .d2-pdr-side.open{display:flex;order:9;flex:0 0 100%;max-width:100%;height:auto;max-height:none;align-self:auto;opacity:1;overflow:visible;white-space:normal;border:1px solid var(--copper);border-radius:11px}
+  .d2-row.d2-hasp .d2-pdr-side .d2-pdin{padding:8px 10px;width:100%;box-sizing:border-box}
+  .d2-row.d2-hasp .d2-pdr-side .d2-prow{height:auto;flex-wrap:wrap;gap:8px}
+  .d2-row.d2-hasp .d2-pdr-side .d2-pnote{position:static;white-space:normal;max-width:none;border:0;box-shadow:none;background:none;padding:6px 0 0}
 }

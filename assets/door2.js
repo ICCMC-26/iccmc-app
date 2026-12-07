@@ -151,8 +151,8 @@
   const pChev='<svg class="d2-pch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>';
   const pBtn=(key,id,variant)=>'<button class="d2-nav d2-pbtn" type="button" data-pk="'+key+'" data-pid="'+id+'" aria-expanded="'+(P.open===key)+'" title="'+E(t2('p_tip'))+'">'+(variant==='side'?pChev:'')+ICON_PRINT+'<span>'+t2('b_print')+'</span>'+(variant==='drop'?pChev:'')+'</button>';
   const pDrawer=(key,id,variant)=>'<div class="d2-pdr d2-pdr-'+variant+(P.open===key?' open':'')+'" data-pk="'+key+'" data-pid="'+id+'"><div class="d2-pdin"><div class="d2-prow">'
-    +'<label class="d2-pf"><span>'+t2('p_ist')+'</span><input type="number" inputmode="numeric" min="0" max="50" data-f="ist" value="'+P.ist+'"></label>'
-    +'<label class="d2-pf"><span>'+t2('p_taa')+'</span><input type="number" inputmode="numeric" min="0" max="50" data-f="taa" value="'+P.taa+'"></label>'
+    +'<label class="d2-pf"><span>'+t2('p_ist')+'</span><input class="d2-pn" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" autocomplete="off" enterkeyhint="done" data-f="ist" value="'+P.ist+'"></label>'
+    +'<label class="d2-pf"><span>'+t2('p_taa')+'</span><input class="d2-pn" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" autocomplete="off" enterkeyhint="done" data-f="taa" value="'+P.taa+'"></label>'
     +'<label class="d2-pf d2-pfp"><input type="checkbox" data-f="pass"'+(P.pass?' checked':'')+'><span>'+t2('p_pass')+'</span><b dir="ltr" data-f="n">· …</b></label>'
     +'<button class="d2-nav primary" data-f="go" type="button" title="'+E(t2('p_gotip'))+'">'+t2('p_go')+'</button></div>'
     +'<div class="d2-pnote" data-f="note"></div></div></div>';
@@ -189,7 +189,8 @@
     const f=n=>r.querySelector('[data-f="'+n+'"]');
     const num=(n,k)=>{ const el=f(n);
       el.onfocus=()=>el.select();
-      el.oninput=()=>{ const v=parseInt(el.value,10); P[k]=isNaN(v)?0:Math.max(0,Math.min(50,v)); pSave(); pSyncAll(); };
+      el.oninput=()=>{ el.value=el.value.replace(/\D/g,'').slice(0,2); const v=parseInt(el.value,10); P[k]=isNaN(v)?0:Math.min(50,v); if(v>50) el.value='50'; pSave(); pSyncAll(); };
+      el.onkeydown=e=>{ if(e.key==='Enter'){ e.preventDefault(); el.blur(); } };
       el.onblur=()=>{ el.value=P[k]; }; };
     num('ist','ist'); num('taa','taa');
     f('pass').onchange=e=>{ P.pass=e.target.checked; pSave(); pSyncAll(); };
