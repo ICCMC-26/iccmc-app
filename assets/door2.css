@@ -367,3 +367,18 @@ input.d2-pn::-webkit-outer-spin-button,input.d2-pn::-webkit-inner-spin-button{-w
   .d2-row.d2-hasp .d2-pdr-side .d2-prow{height:auto;flex-wrap:wrap;gap:8px}
   .d2-row.d2-hasp .d2-pdr-side .d2-pnote{position:static;white-space:normal;max-width:none;border:0;box-shadow:none;background:none;padding:6px 0 0}
 }
+
+/* PRINT v29 — one clean frame (no browser focus ring), a gentle spinner on «اطبع», no lag on tap */
+.d2-pu .d2-pbtn,.d2-pu .d2-nav{outline:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.d2-pu-side{transition:border-color .2s ease}
+.d2-pu-side.is-open{border-color:var(--copper)}
+.d2-pu-side .d2-pbtn{border-radius:10px}
+.d2-pu .d2-pbtn:focus-visible{box-shadow:inset 0 0 0 2px var(--copper)}
+.d2-pu .d2-prow .d2-nav.primary:focus-visible{box-shadow:inset 0 0 0 2px color-mix(in srgb,currentColor 55%,transparent)}
+.d2-pu-drop.is-open .d2-pbtn:focus-visible{box-shadow:inset 0 0 0 2px var(--copper)}
+.d2-prow .d2-nav.primary{min-width:64px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.d2-prow .d2-nav.primary.busy{opacity:1;cursor:progress}
+.d2-prow .d2-nav.primary .ist-spin{width:16px;height:16px;border-width:2px;margin:0;border-color:color-mix(in srgb,currentColor 24%,transparent);border-top-color:currentColor;animation-duration:.9s}
+.d2-pdr-side .d2-prow,.d2-pdr-side .d2-pf,.d2-pdr-side .d2-pfp{user-select:none;-webkit-user-select:none}
+.d2-pdr-side .d2-pf input.d2-pn{user-select:text;-webkit-user-select:text}
+@media (prefers-reduced-motion:reduce){ .d2-pdr-side,.d2-pdr-drop,.d2-pch{transition:none} }
