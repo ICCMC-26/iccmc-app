@@ -38,7 +38,7 @@
         pick_add:n=>`إضافة ${n} إلى المجلد`, rv_of:(k,n)=>`⚑ ${k} / ${n}`, rv_prev:'‹ السابق', rv_next:'التالي ›', rv_done:'اكتملت مراجعة المجلد ✓',
         none_ok:n=>`${n} ملفًا لا يصلح (صورة أو PDF فقط)`,
         b_building:(k,n)=>`يُبنى… ${k}/${n}`, b_papers:'تُكتب الأوراق…', b_done:'جاهز', b_error:'تعذّر البناء', b_queued:'في الطابور…',
-        b_zip:'⤓ تنزيل المجلد (ZIP)', b_print:'طباعة', p_tip:'طباعة نسخ من الاستمارة والتعهد وجوازات الموظفين', p_ist:'استمارة', p_taa:'تعهد', p_pass:'الجوازات', p_go:'اطبع', p_gotip:'جهّز الملف وافتح نافذة الطباعة', p_miss:n=>`⚠ ${n} بلا جواز`, p_stale:'التعديلات غير المحفوظة لا تدخل في الطباعة — احفظ ثم اطبع', p_ready:n=>`${n} صفحة`, p_reopen:'فتح', p_manual:'لم تُفتح نافذة الطباعة تلقائيًا — اضغط «فتح الملف» ثم اطبع', p_fail:'تعذّر تجهيز الطباعة', p_signin:'سجّل الدخول من جديد', p_empty:'اختر ما تريد طباعته', b_rebuild:'إعادة البناء', b_weak:n=>`صورة شخصية ضعيفة (من صورة الجواز الصغيرة): ${n}`, b_missing:n=>`بلا صورة: ${n}`,
+        b_zip:'⤓ تنزيل المجلد (ZIP)', b_print:'طباعة', p_tip:'طباعة نسخ من الاستمارة والتعهد وجوازات الموظفين', p_ist:'استمارة', p_taa:'تعهد', p_pass:'الجوازات', p_go:'اطبع', p_gotip:'جهّز الملف وافتح نافذة الطباعة', p_miss:n=>`⚠ ${n} بلا جواز`, p_stale:'التعديلات غير المحفوظة لا تدخل في الطباعة — احفظ ثم اطبع', p_ready:n=>`${n} صفحة`, p_reopen:'فتح', p_manual:'لم تُفتح نافذة الطباعة تلقائيًا — اضغط «فتح الملف» ثم اطبع', p_wait:'جارٍ تجهيز الملف…', p_tapopen:'الملف جاهز — اضغط «فتح» ثم اطبع من قائمة الهاتف', p_fail:'تعذّر تجهيز الطباعة', p_signin:'سجّل الدخول من جديد', p_empty:'اختر ما تريد طباعته', b_rebuild:'إعادة البناء', b_weak:n=>`صورة شخصية ضعيفة (من صورة الجواز الصغيرة): ${n}`, b_missing:n=>`بلا صورة: ${n}`,
         b_started:'بدأ بناء المجلد — الصور وملفات Word', b_fail:'تعذّر الاتصال بخدمة البناء',
         flag_ph:'يُكتب عند المراجعة', ph_add:'صورة شخصية', ph_tip:'أرفق صورة شخصية لهذا الموظف (تُستعمل بدل المقطوعة من الجواز)', ph_set:'أُرفقت الصورة — أعِد البناء لتدخل في المجلد', ph_has:'صورة مرفقة ✓',
         v_contents:'المحتوى', v_edit:'تعديل', v_nopics:'بلا صور', v_dl:'تنزيل هذا الملف', v_building:'المجلد قيد البناء — حاول بعد قليل',
@@ -64,7 +64,7 @@
         pick_add:n=>`Add ${n} to the folder`, rv_of:(k,n)=>`⚑ ${k} / ${n}`, rv_prev:'‹ Previous', rv_next:'Next ›', rv_done:'Folder review complete ✓',
         none_ok:n=>`${n} file(s) not usable (image or PDF only)`,
         b_building:(k,n)=>`Building… ${k}/${n}`, b_papers:'Writing the papers…', b_done:'Ready', b_error:'Build failed', b_queued:'Queued…',
-        b_zip:'⤓ Download folder (ZIP)', b_print:'Print', p_tip:"Print copies of the Istimara, the Taahud and the employees' passports", p_ist:'Istimara', p_taa:'Taahud', p_pass:'Passports', p_go:'Print', p_gotip:'Prepare the file and open the print window', p_miss:n=>`⚠ ${n} no passport`, p_stale:'Unsaved edits are not in the print — save, then print', p_ready:n=>`${n} pages`, p_reopen:'Open', p_manual:'The print window did not open by itself — press “Open the file”, then print', p_fail:'Could not prepare the print', p_signin:'Please sign in again', p_empty:'Choose what to print', b_rebuild:'Rebuild', b_weak:n=>`Weak portrait (cut from the small passport photo): ${n}`, b_missing:n=>`No picture: ${n}`,
+        b_zip:'⤓ Download folder (ZIP)', b_print:'Print', p_tip:"Print copies of the Istimara, the Taahud and the employees' passports", p_ist:'Istimara', p_taa:'Taahud', p_pass:'Passports', p_go:'Print', p_gotip:'Prepare the file and open the print window', p_miss:n=>`⚠ ${n} no passport`, p_stale:'Unsaved edits are not in the print — save, then print', p_ready:n=>`${n} pages`, p_reopen:'Open', p_manual:'The print window did not open by itself — press “Open the file”, then print', p_wait:'Preparing the file…', p_tapopen:'File ready — tap “Open”, then print from the phone menu', p_fail:'Could not prepare the print', p_signin:'Please sign in again', p_empty:'Choose what to print', b_rebuild:'Rebuild', b_weak:n=>`Weak portrait (cut from the small passport photo): ${n}`, b_missing:n=>`No picture: ${n}`,
         b_started:'Building the folder — pictures and Word files', b_fail:'Could not reach the build service',
         flag_ph:'typed at review', ph_add:'Portrait', ph_tip:'Attach a portrait for this employee (used instead of the one cut from the passport)', ph_set:'Portrait attached — rebuild to put it in the folder', ph_has:'Portrait attached ✓',
         v_contents:'Contents', v_edit:'Edit', v_nopics:'No pictures', v_dl:'Download this file', v_building:'The folder is still building — try again shortly',
@@ -203,9 +203,12 @@
     pSync(key); if(P.open===key) pCounts(key);
   }
   const wirePrintAll=()=>document.querySelectorAll('.d2-pbtn[data-pk]').forEach(b=>wirePrint(b.dataset.pk));
+  // phones: the hidden-frame print() cannot see a PDF there (no viewer plugin in a frame -> one page or none), so the file opens in its own tab and the phone's own PDF viewer prints it
+  const isPhone=()=>/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Mac/i.test(navigator.platform));
   async function pRun(key){
     const r=pRoot(key); if(P.busy||!r) return; const id=+r.dataset.pid, go=()=>{ const x=pRoot(key); return x&&x.querySelector('[data-f="go"]'); };
     P.busy=true; busyBtn(go(),true); pSyncAll();
+    let tab=null; if(isPhone()){ try{ tab=window.open('','_blank'); if(tab) tab.document.write('<meta name=viewport content="width=device-width"><body style="font:18px system-ui;text-align:center;padding:48px 16px;color:#444">'+E(t2('p_wait'))); }catch(_){ tab=null; } }
     try{
       const {data:{session}}=await sb.auth.getSession(); if(!session) throw new Error(t2('p_signin'));
       const ac=new AbortController(), to=setTimeout(()=>ac.abort(),150000); let res;
@@ -213,8 +216,8 @@
         body:JSON.stringify({dossier_id:id,istimara:P.ist,taahud:P.taa,passports:P.pass})}); } finally{ clearTimeout(to); }
       if(!res.ok){ let m=''; try{ m=(await res.json()).error||''; }catch(_){} throw new Error(m||('http '+res.status)); }
       const pages=+res.headers.get('X-Print-Pages')||0, url=URL.createObjectURL(await res.blob());
-      if(P.url) URL.revokeObjectURL(P.url); P.url=url; P.pages=pages; P.last=key; pOpen(url);
-    }catch(e){ console.warn('door2 print',e); say(t2('p_fail')+((e&&e.message)?' — '+e.message:'')); }
+      if(P.url) URL.revokeObjectURL(P.url); P.url=url; P.pages=pages; P.last=key; if(tab&&!tab.closed){ tab.location.href=url; } else if(isPhone()){ say(t2('p_tapopen')); } else pOpen(url);
+    }catch(e){ console.warn('door2 print',e); try{ if(tab&&!tab.closed) tab.close(); }catch(_){} say(t2('p_fail')+((e&&e.message)?' — '+e.message:'')); }
     finally{ P.busy=false; busyBtn(go(),false,t2('p_go')); pSyncAll(); }
   }
   function pOpen(url){                       // the browser's own print window, with the job loaded: a hidden frame on the PDF, then print()
