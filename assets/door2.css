@@ -308,3 +308,46 @@ button.d2-vfl:hover{border-color:var(--copper)}
   .d2-pu-side .d2-pbtn span{display:none}
   .d2-pu-side .d2-pbtn{padding:0 12px}
 }
+
+/* PRINT v27 — ONE connected shape: the button itself grows into the drawer (no pop-up rectangle). Compact: three words, three numbers, one short action.
+   The arrow sits on the side the drawer opens and turns back when it is open. (Card: sideways · Folder: down.) */
+.d2-pch{width:16px;height:16px;flex:none;display:block;transition:transform .2s ease}
+/* shared compact fields */
+.d2-pf{gap:6px;font-size:13px;font-weight:700}
+.d2-pf input[type=number]{width:46px;min-height:30px;height:30px;padding:0 4px;border-radius:8px;font-size:14px}
+.d2-pfp{min-height:30px;padding:0 8px;gap:6px;border-radius:8px}
+.d2-pfp input{width:16px;height:16px}
+.d2-prow .d2-nav.primary{min-height:30px;height:30px;padding:0 14px;border-radius:8px;font-size:13px}
+/* CARD — a single bordered capsule; the drawer part slides out of the button */
+.d2-pu-side{gap:0;border:1px solid var(--line);border-radius:11px;background:var(--panel);overflow:hidden;height:40px;align-items:stretch}
+.d2-pu-side .d2-pbtn{border:0;border-radius:0;background:transparent;min-height:0;height:38px;padding:0 12px;gap:7px}
+.d2-pu-side .d2-pbtn:hover{color:var(--copper)}
+.d2-pu-side.is-open .d2-pbtn{color:var(--copper)}
+.d2-pdr-side{align-self:stretch;display:flex;align-items:center;border-inline-end:0 solid var(--line);transition:max-width .26s ease,opacity .2s ease,border-width 0s linear .26s}
+.d2-pdr-side.open{max-width:430px;border-inline-end-width:1px;transition:max-width .26s ease,opacity .2s ease,border-width 0s}
+.d2-pdr-side .d2-pdin{padding:0 10px;display:block}
+.d2-pdr-side .d2-prow{gap:8px;align-items:center;height:38px}
+.d2-pdr-side .d2-pnote{position:absolute;top:calc(100% + 6px);inset-inline-start:0;white-space:nowrap;z-index:5;padding:5px 10px;border:1px solid var(--line);border-radius:9px;background:var(--panel);box-shadow:var(--shadow)}
+.d2-pu-side{position:relative;overflow:visible}
+.d2-pu-side .d2-pdr-side{overflow:hidden}
+.d2-pu-side .d2-pdr-side .d2-pdin{overflow:visible}
+.d2-pdr-side:not(.open) .d2-pnote{display:none}
+.d2-pu-side .d2-pch{transform:scaleX(1)}
+:root[lang="ar"] .d2-pu-side .d2-pch{transform:scaleX(-1)}
+.d2-pu-side.is-open .d2-pch{transform:scaleX(-1)}
+:root[lang="ar"] .d2-pu-side.is-open .d2-pch{transform:scaleX(1)}
+/* FOLDER — the button's own width; the panel hangs from it, joined (no gap, shared border) */
+.d2-pu-drop .d2-pbtn{min-width:150px;gap:7px;transition:border-radius .2s ease,border-color .2s ease}
+.d2-pu-drop .d2-pch{transform:rotate(-90deg)}
+.d2-pu-drop.is-open .d2-pch{transform:rotate(90deg)}
+.d2-pu-drop.is-open .d2-pbtn{border-color:var(--copper);color:var(--copper);border-bottom-left-radius:0;border-bottom-right-radius:0;border-bottom-color:transparent}
+.d2-pdr-drop{top:100%;margin-top:-1px;border-color:var(--copper);border-top:0;border-radius:0 0 12px 12px}
+.d2-pdr-drop .d2-prow{gap:7px;padding:8px 10px 10px}
+.d2-pdr-drop .d2-pnote{padding:0 10px 10px;font-size:12px}
+.d2-pdr-drop .d2-prow .d2-nav.primary{width:100%}
+@media (max-width:720px){
+  .d2-row.d2-hasp .d2-pu-side{display:inline-flex;overflow:visible;position:static;border:1px solid var(--line)}
+  .d2-row.d2-hasp .d2-pu-side .d2-pdr-side{display:none}
+  .d2-row.d2-hasp .d2-pdr-side{order:9;flex:0 0 100%;max-width:0}
+  .d2-row.d2-hasp .d2-pdr-side.open{display:flex}
+}
