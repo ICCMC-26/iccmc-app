@@ -251,8 +251,8 @@ button.d2-vfl:hover{border-color:var(--copper)}
 .d2-pbtn{display:inline-flex;align-items:center;gap:7px}
 .d2-pbtn .ic{width:18px;height:18px;display:block}
 .d2-pbtn[aria-expanded="true"]{border-color:var(--copper);color:var(--copper)}
-.d2-pdr{display:grid;grid-template-rows:0fr;transition:grid-template-rows .22s ease;flex-basis:100%;width:100%}
-.d2-pdr.open{grid-template-rows:1fr}
+.d2-pdr-row{display:grid;grid-template-rows:0fr;transition:grid-template-rows .22s ease;flex-basis:100%;width:100%}
+.d2-pdr-row.open{grid-template-rows:1fr}
 .d2-pdin{overflow:hidden;min-height:0}
 .d2-prow{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:10px 18px}
 .d2-bstrip .d2-prow{padding:10px 0 0}
@@ -276,3 +276,35 @@ button.d2-vfl:hover{border-color:var(--copper)}
 /* Contents tree: the guide lines must stand out from the backdrop — light strokes in dark, dark strokes in light */
 #d2-view{--tl:rgba(244,239,228,.55)}
 :root[data-theme="light"] #d2-view{--tl:rgba(23,21,15,.62)}
+
+/* PRINT — placement per home. CARD: the drawer slides sideways out of the button (into the card's free space). FOLDER: it drops down under the button, exactly its width. */
+.d2-pu{display:inline-flex;align-items:center}
+.d2-pu-side{gap:8px}
+.d2-pdr-side{max-width:0;opacity:0;overflow:hidden;white-space:nowrap;transition:max-width .26s ease,opacity .2s ease}
+.d2-pdr-side.open{max-width:640px;opacity:1}
+.d2-pdr-side:not(.open) .d2-pnote{display:none}
+.d2-pdr-side:not(.open){max-height:44px}
+.d2-pdr-side .d2-prow{padding:0;flex-wrap:nowrap;gap:10px}
+.d2-pdr-side .d2-pdin{display:flex;flex-direction:column;gap:4px;overflow:hidden}
+.d2-pdr-side .d2-pnote{padding:0;white-space:normal;max-width:520px}
+.d2-pdr-side .d2-prow .d2-nav.primary{margin:0}
+.d2-pu-side .d2-pbtn,.d2-pu-side .d2-pf input[type=number]{min-height:40px}
+.d2-pu-drop{position:relative}
+.d2-pu-drop .d2-pbtn{min-width:160px;justify-content:center}
+.d2-pdr-drop{position:absolute;top:calc(100% + 8px);inset-inline-start:0;width:100%;z-index:40;display:grid;grid-template-rows:0fr;visibility:hidden;opacity:0;
+  background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);transition:grid-template-rows .22s ease,opacity .18s ease,visibility 0s linear .22s}
+.d2-pdr-drop.open{grid-template-rows:1fr;visibility:visible;opacity:1;transition:grid-template-rows .22s ease,opacity .18s ease,visibility 0s}
+.d2-pdr-drop .d2-prow{flex-direction:column;align-items:stretch;gap:10px;padding:12px}
+.d2-pdr-drop .d2-pf{justify-content:space-between}
+.d2-pdr-drop .d2-pfp{justify-content:flex-start}
+.d2-pdr-drop .d2-prow .d2-nav.primary{margin:0;width:100%;padding:0 8px}
+.d2-pdr-drop .d2-pnote{padding:0 12px 12px}
+@media (max-width:720px){
+  .d2-row.d2-hasp{flex-wrap:wrap}
+  .d2-row.d2-hasp .d2-slot,.d2-row.d2-hasp .d2-pu-side{display:contents}
+  .d2-row.d2-hasp .d2-pdr-side{order:9;flex:0 0 100%;max-width:0;white-space:normal}
+  .d2-row.d2-hasp .d2-pdr-side.open{max-width:100%}
+  .d2-row.d2-hasp .d2-pdr-side .d2-prow{flex-wrap:wrap}
+  .d2-pu-side .d2-pbtn span{display:none}
+  .d2-pu-side .d2-pbtn{padding:0 12px}
+}

@@ -136,64 +136,78 @@
     if(b.state==='error') return `<span class="d2-chipst refused" title="${E(b.error||'')}">✕ ${t2('b_error')}</span>`;
     if(b.state==='done'&&id!=null&&L.justDone.has(id)) return `<span class="d2-chipst ok d2-fade">✓ ${t2('b_done')}</span>`;
     return ''; };
-  /* ── PRINT (after Save): a Print button beside the ZIP; it slides open a one-row drawer — استمارة copies · تعهد copies · الجوازات (+ how many).
+  /* ── PRINT (after Save): a Print button beside the ZIP + a drawer — استمارة copies · تعهد copies · الجوازات (+ how many).
+     THREE homes, one engine:  card (the folder list)  → the drawer slides SIDEWAYS out of the button, into the card's free space
+                               folder (Contents)       → the drawer DROPS DOWN under the button, the button's own width, clear of the edit switch
+                               wizard strip (editing)  → the drawer is one row under the strip
      Door 2's print service (Cloud Run iccmc-dossier-print) puts them in ONE PDF in that order, so the browser's own dialog says Copies = 1 and only
      needs Print. Copies/include are remembered per PC. The papers are the folder's own files (the ZIP's bytes), read fresh each time. ── */
   const D2_PRINT='https://iccmc-dossier-print-597451901566.europe-west1.run.app';
   const ICON_PRINT='<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9V3.5h10V9"/><rect x="4" y="9" width="16" height="8" rx="1.5"/><path d="M7 14h10v6.5H7z"/></svg>';
-  const P={open:false,busy:false,n:null,np:null,ist:5,taa:3,pass:true,ctx:null,url:null,pages:0};
+  const P={open:null,busy:false,ist:5,taa:3,pass:true,url:null,pages:0,last:null,cnt:{}};   // open = the ONE unit that is open ('c<id>' card · 'v' folder · 'w' wizard)
   try{ const sv=JSON.parse(localStorage.getItem('d2_print')||'null'); if(sv){ const c=v=>Number.isInteger(v)?Math.max(0,Math.min(50,v)):null;
     if(c(sv.ist)!==null) P.ist=c(sv.ist); if(c(sv.taa)!==null) P.taa=c(sv.taa); if(typeof sv.pass==='boolean') P.pass=sv.pass; } }catch(_){}
   const pSave=()=>{ try{ localStorage.setItem('d2_print',JSON.stringify({ist:P.ist,taa:P.taa,pass:P.pass})); }catch(_){} };
-  const pBtn=()=>'<button class="d2-nav d2-pbtn" id="d2-pbtn" type="button" aria-expanded="'+P.open+'" title="'+E(t2('p_tip'))+'">'+ICON_PRINT+'<span>'+t2('b_print')+'</span></button>';
-  const pDrawer=()=>'<div class="d2-pdr'+(P.open?' open':'')+'" id="d2-pdr"><div class="d2-pdin"><div class="d2-prow">'
-    +'<label class="d2-pf"><span>'+t2('p_ist')+'</span><input type="number" inputmode="numeric" min="0" max="50" id="d2p-ist" value="'+P.ist+'"></label>'
-    +'<label class="d2-pf"><span>'+t2('p_taa')+'</span><input type="number" inputmode="numeric" min="0" max="50" id="d2p-taa" value="'+P.taa+'"></label>'
-    +'<label class="d2-pf d2-pfp"><input type="checkbox" id="d2p-pass"'+(P.pass?' checked':'')+'><span>'+t2('p_pass')+'</span><b dir="ltr" id="d2p-n">· '+(P.n==null?'…':P.n)+'</b></label>'
-    +'<button class="d2-nav primary" id="d2p-go" type="button">'+t2('p_go')+'</button></div>'
-    +'<div class="d2-pnote" id="d2p-note"></div></div></div>';
-  function pSync(){                          // the go button + the quiet note, from the current numbers
-    const go=$('#d2p-go'); if(!go) return;
-    const any=P.ist>0||P.taa>0||(P.pass&&P.np!==0);
+  const pBtn=(key,id)=>'<button class="d2-nav d2-pbtn" type="button" data-pk="'+key+'" data-pid="'+id+'" aria-expanded="'+(P.open===key)+'" title="'+E(t2('p_tip'))+'">'+ICON_PRINT+'<span>'+t2('b_print')+'</span></button>';
+  const pDrawer=(key,id,variant)=>'<div class="d2-pdr d2-pdr-'+variant+(P.open===key?' open':'')+'" data-pk="'+key+'" data-pid="'+id+'"><div class="d2-pdin"><div class="d2-prow">'
+    +'<label class="d2-pf"><span>'+t2('p_ist')+'</span><input type="number" inputmode="numeric" min="0" max="50" data-f="ist" value="'+P.ist+'"></label>'
+    +'<label class="d2-pf"><span>'+t2('p_taa')+'</span><input type="number" inputmode="numeric" min="0" max="50" data-f="taa" value="'+P.taa+'"></label>'
+    +'<label class="d2-pf d2-pfp"><input type="checkbox" data-f="pass"'+(P.pass?' checked':'')+'><span>'+t2('p_pass')+'</span><b dir="ltr" data-f="n">· …</b></label>'
+    +'<button class="d2-nav primary" data-f="go" type="button">'+t2('p_go')+'</button></div>'
+    +'<div class="d2-pnote" data-f="note"></div></div></div>';
+  // card + folder: the button and its drawer travel as one unit (the drawer is placed by CSS per variant)
+  const pUnit=(variant,id)=>{ const key=variant==='side'?'c'+id:'v';
+    return '<span class="d2-pu d2-pu-'+variant+'">'+(variant==='side'?pDrawer(key,id,'side')+pBtn(key,id):pBtn(key,id)+pDrawer(key,id,'drop'))+'</span>'; };
+  const pRoot=key=>document.querySelector('.d2-pdr[data-pk="'+key+'"]');
+  function pSync(key){                       // go button + the quiet note, from the current numbers
+    const r=pRoot(key); if(!r) return;
+    const id=+r.dataset.pid, c=P.cnt[id]||{n:null,np:null}, f=n=>r.querySelector('[data-f="'+n+'"]');
+    const any=P.ist>0||P.taa>0||(P.pass&&c.np!==0), go=f('go');
     go.disabled=P.busy||!any; go.title=any?'':t2('p_empty');
-    const nn=$('#d2p-n'); if(nn){ nn.textContent='· '+(P.n==null?'…':P.n); nn.classList.toggle('off',!P.pass); }
-    const parts=[], c=P.ctx||{};
-    if(c.stale&&c.stale()) parts.push('<span class="d2-pwarn">'+E(t2('p_stale'))+'</span>');
-    if(P.pass&&P.n!=null&&P.np!=null&&P.n>P.np) parts.push('<span class="d2-pwarn">'+E(t2('p_miss',P.n-P.np))+'</span>');
-    if(P.pages&&P.url) parts.push('<span>'+E(t2('p_ready',P.pages))+'</span> <a href="'+E(P.url)+'" target="_blank" rel="noopener">'+E(t2('p_reopen'))+'</a>');
-    const nt=$('#d2p-note'); if(nt) nt.innerHTML=parts.join(' · ');
+    const nn=f('n'); nn.textContent='· '+(c.n==null?'…':c.n); nn.classList.toggle('off',!P.pass);
+    [['ist',P.ist],['taa',P.taa]].forEach(([n,v])=>{ const el=f(n); if(document.activeElement!==el) el.value=v; }); f('pass').checked=P.pass;
+    const parts=[];
+    if(key==='w'&&W&&W.dirty) parts.push('<span class="d2-pwarn">'+E(t2('p_stale'))+'</span>');
+    if(P.pass&&c.n!=null&&c.np!=null&&c.n>c.np) parts.push('<span class="d2-pwarn">'+E(t2('p_miss',c.n-c.np))+'</span>');
+    if(P.last===key&&P.pages&&P.url) parts.push('<span>'+E(t2('p_ready',P.pages))+'</span> <a href="'+E(P.url)+'" target="_blank" rel="noopener">'+E(t2('p_reopen'))+'</a>');
+    f('note').innerHTML=parts.join(' · ');
   }
-  async function pCounts(){                  // how many employees + how many have a passport page, fresh from the folder
-    const c=P.ctx; if(!c||!c.id) return;
-    try{ const {data,error}=await sb.from('legal_dossier_members').select('passport_jpg').eq('dossier_id',c.id); if(error) throw error;
-      if(P.ctx!==c) return; P.n=(data||[]).length; P.np=(data||[]).filter(m=>m.passport_jpg).length; }catch(e){ console.warn('door2 print counts',e); }
-    pSync();
+  const pSyncAll=()=>document.querySelectorAll('.d2-pdr[data-pk]').forEach(r=>pSync(r.dataset.pk));
+  async function pCounts(key){               // how many employees + how many have a passport page, fresh from the folder
+    const r=pRoot(key); if(!r) return; const id=+r.dataset.pid;
+    try{ const {data,error}=await sb.from('legal_dossier_members').select('passport_jpg').eq('dossier_id',id); if(error) throw error;
+      P.cnt[id]={n:(data||[]).length,np:(data||[]).filter(m=>m.passport_jpg).length}; }catch(e){ console.warn('door2 print counts',e); }
+    pSync(key);
   }
-  function wirePrint(ctx){
-    const b=$('#d2-pbtn'); if(!b) return;
-    if(!P.ctx||P.ctx.id!==ctx.id){ P.n=null; P.np=null; P.pages=0; } P.ctx=ctx;
-    b.onclick=()=>{ P.open=!P.open; b.setAttribute('aria-expanded',P.open); const d=$('#d2-pdr'); if(d) d.classList.toggle('open',P.open); if(P.open) pCounts(); };
-    const num=(sel,key)=>{ const el=$(sel); if(!el) return;
+  function wirePrint(key){
+    const b=document.querySelector('.d2-pbtn[data-pk="'+key+'"]'), r=pRoot(key); if(!b||!r) return;
+    b.onclick=e=>{ e.stopPropagation(); P.open=(P.open===key?null:key);
+      document.querySelectorAll('.d2-pdr[data-pk]').forEach(x=>x.classList.toggle('open',x.dataset.pk===P.open));
+      document.querySelectorAll('.d2-pbtn[data-pk]').forEach(x=>x.setAttribute('aria-expanded',x.dataset.pk===P.open)); if(P.open===key) pCounts(key); };
+    const f=n=>r.querySelector('[data-f="'+n+'"]');
+    const num=(n,k)=>{ const el=f(n);
       el.onfocus=()=>el.select();
-      el.oninput=()=>{ const v=parseInt(el.value,10); P[key]=isNaN(v)?0:Math.max(0,Math.min(50,v)); pSave(); pSync(); };
-      el.onblur=()=>{ el.value=P[key]; }; };
-    num('#d2p-ist','ist'); num('#d2p-taa','taa');
-    const pc=$('#d2p-pass'); if(pc) pc.onchange=()=>{ P.pass=pc.checked; pSave(); pSync(); };
-    const go=$('#d2p-go'); if(go) go.onclick=pRun;
-    pSync(); if(P.open) pCounts();
+      el.oninput=()=>{ const v=parseInt(el.value,10); P[k]=isNaN(v)?0:Math.max(0,Math.min(50,v)); pSave(); pSyncAll(); };
+      el.onblur=()=>{ el.value=P[k]; }; };
+    num('ist','ist'); num('taa','taa');
+    f('pass').onchange=e=>{ P.pass=e.target.checked; pSave(); pSyncAll(); };
+    f('go').onclick=()=>pRun(key);
+    pSync(key); if(P.open===key) pCounts(key);
   }
-  async function pRun(){
-    if(P.busy||!P.ctx) return; const id=P.ctx.id; P.busy=true; busyBtn($('#d2p-go'),true); pSync();
+  const wirePrintAll=()=>document.querySelectorAll('.d2-pbtn[data-pk]').forEach(b=>wirePrint(b.dataset.pk));
+  async function pRun(key){
+    const r=pRoot(key); if(P.busy||!r) return; const id=+r.dataset.pid, go=()=>{ const x=pRoot(key); return x&&x.querySelector('[data-f="go"]'); };
+    P.busy=true; busyBtn(go(),true); pSyncAll();
     try{
       const {data:{session}}=await sb.auth.getSession(); if(!session) throw new Error(t2('p_signin'));
-      const ac=new AbortController(), to=setTimeout(()=>ac.abort(),150000); let r;
-      try{ r=await fetch(D2_PRINT+'/print',{method:'POST',signal:ac.signal,headers:{'Authorization':'Bearer '+session.access_token,'Content-Type':'application/json'},
+      const ac=new AbortController(), to=setTimeout(()=>ac.abort(),150000); let res;
+      try{ res=await fetch(D2_PRINT+'/print',{method:'POST',signal:ac.signal,headers:{'Authorization':'Bearer '+session.access_token,'Content-Type':'application/json'},
         body:JSON.stringify({dossier_id:id,istimara:P.ist,taahud:P.taa,passports:P.pass})}); } finally{ clearTimeout(to); }
-      if(!r.ok){ let m=''; try{ m=(await r.json()).error||''; }catch(_){} throw new Error(m||('http '+r.status)); }
-      const pages=+r.headers.get('X-Print-Pages')||0, url=URL.createObjectURL(await r.blob());
-      if(P.url) URL.revokeObjectURL(P.url); P.url=url; P.pages=pages; pOpen(url);
+      if(!res.ok){ let m=''; try{ m=(await res.json()).error||''; }catch(_){} throw new Error(m||('http '+res.status)); }
+      const pages=+res.headers.get('X-Print-Pages')||0, url=URL.createObjectURL(await res.blob());
+      if(P.url) URL.revokeObjectURL(P.url); P.url=url; P.pages=pages; P.last=key; pOpen(url);
     }catch(e){ console.warn('door2 print',e); say(t2('p_fail')+((e&&e.message)?' — '+e.message:'')); }
-    finally{ P.busy=false; busyBtn($('#d2p-go'),false,t2('p_go')); pSync(); }
+    finally{ P.busy=false; busyBtn(go(),false,t2('p_go')); pSyncAll(); }
   }
   function pOpen(url){                       // the browser's own print window, with the job loaded: a hidden frame on the PDF, then print()
     const old=document.getElementById('d2-pframe'); if(old) old.remove();
@@ -244,18 +258,20 @@
       const st=d.status==='saved'?'saved':d.status==='archived'?'arch':'draft';
       const lock=d.editing_by && d.editing_at && (Date.now()-new Date(d.editing_at).getTime()<15*60e3);
       const busy=!!(d.build&&(d.build.state==='building'||d.build.state==='queued'));   // spinning → not clickable
-      return `<div class="row d2-row${busy?' busy':''}" ${busy?'':`data-open="${d.dossier_id}"`}>
+      const canP=!busy&&d.status==='saved'&&d.files&&d.files.istimara&&d.files.taahud&&d.build&&d.build.state==='done';
+      return `<div class="row d2-row${busy?' busy':''}${canP?' d2-hasp':''}" ${busy?'':`data-open="${d.dossier_id}"`}>
         <div class="ava d2-ava">${ICON_FOLDER}</div>
         <div class="who"><div class="nm">${E(d.name)} ${st==='draft'?`<span class="d2-st draft">${t2('st_draft')}</span>`:''}${lock?` <span class="d2-lock" title="${E(t2('locked',d.editing_by))}">✎ ${E(d.editing_by||'')}</span>`:''}</div>
           <div class="sub">${fmtDay(d.created_at)} · ${t2('members',d.n)}</div></div>
-        <div class="d2-slot">${buildMark(d.build,d.dossier_id)}${(d.files&&d.files.zip&&d.build&&d.build.state==='done')?`<button class="d2-zipbtn" data-zip="${d.dossier_id}" title="${E(t2('b_zip'))}">⤓ ZIP</button>`:''}</div>
+        <div class="d2-slot">${buildMark(d.build,d.dossier_id)}${canP?pUnit('side',d.dossier_id):''}${(d.files&&d.files.zip&&d.build&&d.build.state==='done')?`<button class="d2-zipbtn" data-zip="${d.dossier_id}" title="${E(t2('b_zip'))}">⤓ ZIP</button>`:''}</div>
       </div>`; }).join('');
     // no archive / remove control here on purpose: the app's UI never deletes or hides a record — a folder
     // leaves the list only by an admin at the database (dossier_archive stays an admin-side RPC)
     // a BUILT folder opens on its CONTENTS (read-only, no edit lock); a draft / unbuilt one opens the wizard as before
-    box.querySelectorAll('[data-open]').forEach(el=>el.onclick=e=>{ if(e.target.closest('[data-zip]')) return;
+    box.querySelectorAll('[data-open]').forEach(el=>el.onclick=e=>{ if(e.target.closest('[data-zip],.d2-pu')) return;
       const id=+el.dataset.open, d=L.rows.find(x=>x.dossier_id===id); if(isReady(d)) viewOpen(id); else wizOpen(id); });
     box.querySelectorAll('[data-zip]').forEach(b=>b.onclick=()=>{ const d=L.rows.find(x=>x.dossier_id===+b.dataset.zip); if(d) downloadZip(d.dossier_id,d.files,d.name); });
+    wirePrintAll();
   }
 
   /* ── the folder's CONTENTS — read-only: the ZIP's tree drawn inside the app ───────────────────────
@@ -343,9 +359,8 @@
         <div class="ist-t">${ICON_FOLDER}<span class="ist-tnm">${E(V.name||'')}</span></div>
         <span class="spacer"></span>
         <div class="d2-seg"><button class="on" type="button" aria-current="true">${t2('v_contents')}</button><button id="d2v-edit" type="button">${t2('v_edit')}</button></div>
-        ${(V.files&&V.files.istimara&&V.files.taahud)?pBtn():''}<button class="d2-nav primary" id="d2v-zip" type="button">${t2('b_zip')}</button>
+        ${(V.files&&V.files.istimara&&V.files.taahud)?pUnit('drop',V.id):''}<button class="d2-nav primary" id="d2v-zip" type="button">${t2('b_zip')}</button>
       </div>
-      ${(V.files&&V.files.istimara&&V.files.taahud)?pDrawer():''}
       <div class="d2-vbody"><div class="d2-tree">
         <div class="d2-vrow d2-vroot"><span class="d2-vic big">${ICON_FOLDER}</span><span class="d2-vtx"><span class="d2-vname big"><bdi>${E(V.name||'')}</bdi></span></span>${odWarn}</div>
         <div class="d2-tc">
@@ -360,7 +375,7 @@
     const keep=fn=>()=>{ const y=ov.scrollTop; fn(); viewPaint(); ov.scrollTop=y; };
     $('#d2v-close').onclick=viewClose;
     $('#d2v-zip').onclick=()=>downloadZip(V.id,V.files,V.name);
-    wirePrint({id:V.id,name:V.name});
+    wirePrintAll();
     // «تعديل»: the button shows it is working; the wizard opens first (it may refuse — someone else holds the lock) and only then does Contents step aside
     const eb=$('#d2v-edit');
     eb.onclick=async()=>{ if(eb.disabled||!V) return; busyBtn(eb,true); const id=V.id;
@@ -482,7 +497,7 @@
     $('#d2-close').onclick=wizClose;
     const tv=$('#d2-toview'); if(tv) tv.onclick=()=>{ if(tv.disabled) return; busyBtn(tv,true); W._toView=true; wizClose(); };
     const zb=$('#d2-zip'); if(zb) zb.onclick=()=>downloadZip(W.id,W.files,W.name);
-    wirePrint({id:W.id,name:W.name,stale:()=>!!W.dirty});
+    wirePrintAll();
     const rb=$('#d2-rebuild'); if(rb) rb.onclick=async()=>{ if(W.dirty) await wizSave(W.status==='saved'?'saved':'draft',true); if(W.id){ W.build={state:'queued'}; wizPaint(); startBuild(W.id); } };
     pollBuild();
     const nx=$('#d2-next'); if(nx) nx.onclick=()=>wizGo(W.step+1);
@@ -500,8 +515,8 @@
     if(done&&b.missing&&b.missing.length) flags.push(t2('b_missing',b.missing.map(n=>String(n).padStart(2,'0')).join('، ')));
     if(!done && b.state!=='error' && !flags.length) return `<div class="d2-bstrip"><span class="ist-spin d2-spin"></span><span class="d2-muted">${E(b.step==='papers'?t2('b_papers'):t2('b_building',b.done||0,b.n||0))}</span></div>`;
     return `<div class="d2-bstrip">${buildMark(b,null)}${flags.map(f=>`<span class="d2-bflag">⚑ ${E(f)}</span>`).join('')}<span class="spacer"></span>
-      ${done&&W.files&&W.files.istimara&&W.files.taahud?pBtn():''}${done&&W.files&&W.files.zip?`<button class="d2-nav primary" id="d2-zip" type="button">${t2('b_zip')}</button>`:''}
-      ${(done||b.state==='error')?`<button class="d2-nav" id="d2-rebuild" type="button">${t2('b_rebuild')}</button>`:''}${done&&W.files&&W.files.istimara&&W.files.taahud?pDrawer():''}</div>`;
+      ${done&&W.files&&W.files.istimara&&W.files.taahud?pBtn('w',W.id):''}${done&&W.files&&W.files.zip?`<button class="d2-nav primary" id="d2-zip" type="button">${t2('b_zip')}</button>`:''}
+      ${(done||b.state==='error')?`<button class="d2-nav" id="d2-rebuild" type="button">${t2('b_rebuild')}</button>`:''}${done&&W.files&&W.files.istimara&&W.files.taahud?pDrawer('w',W.id,'row'):''}</div>`;
   }
   let _bpoll=null;
   function pollBuild(){                      // while the service builds, the strip follows the DB row
@@ -510,7 +525,7 @@
       try{ const {data}=await sb.from('legal_dossiers').select('build,files').eq('dossier_id',W.id).single();
         if(data&&W){ const was=JSON.stringify(W.build); W.build=data.build; W.files=data.files;
           if(JSON.stringify(W.build)!==was){ const s=$('#d2-wiz .d2-bstrip'); if(s) s.outerHTML=buildStrip(); else { const r=$('#d2-wiz .d2-stepsrow'); if(r) r.insertAdjacentHTML('afterend',buildStrip()); }
-            const zb=$('#d2-zip'); if(zb) zb.onclick=()=>downloadZip(W.id,W.files,W.name); wirePrint({id:W.id,name:W.name,stale:()=>!!W.dirty}); const rb=$('#d2-rebuild'); if(rb) rb.onclick=()=>{ W.build={state:'queued'}; wizPaint(); startBuild(W.id); }; } }
+            const zb=$('#d2-zip'); if(zb) zb.onclick=()=>downloadZip(W.id,W.files,W.name); wirePrintAll(); const rb=$('#d2-rebuild'); if(rb) rb.onclick=()=>{ W.build={state:'queued'}; wizPaint(); startBuild(W.id); }; } }
       }catch(_){}
       pollBuild(); },3000);
   }
