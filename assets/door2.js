@@ -27,7 +27,7 @@
         s1:'اسم المجلد', s2:'الموظفون', s3:'الاستمارة', s4:'التعهد', s5:'تأييد المحطة', s6:'العلاقات العامة', s7:'حفظ', pr_word_fn:'كتاب العلاقات العامة', pr_auto_no:'يُولَّد تلقائيًا = رقم تأييد المحطة + 1 — لا يُعدَّل', pr_date_tip:'تاريخ مشترك مع كتاب تأييد المحطة — تعديله هنا يغيّره في الكتابين', p_pr:'علاقات', p_pr_tip:'كتاب العلاقات العامة — صفر = لا يدخل في الطباعة', st_no_need:'اكتب «العدد» في كتاب تأييد المحطة أولًا', st_need_ph:'مطلوب', st_auto:'يُملأ تلقائيًا من قائمة الموظفين — لا يُعدَّل', st_date_tip:'تاريخ اليوم — تعديله هنا يغيّره في كتاب العلاقات العامة أيضاً',date_fmt:'اكتب التاريخ هكذا: يوم/شهر/سنة — مثال 8/12/2026',date_fmt_ph:'يوم/شهر/سنة', st_locked:'ثابت — لا يُعدَّل', st_word_fn:'كتاب تأييد المحطة', st_edit:'نص افتراضي — يمكنك تعديله',st_hint:'انقر على أي نص في الكتاب لتعديله — الشعار والمربعات الخضراء وتوقيع المدير ثابتة', p_sta:'تأييد', p_sta_tip:'كتاب تأييد المحطة — صفر = لا يدخل في الطباعة',
         name_ph:'مثال: دفعة شنغهاي — تشرين الثاني', name_need:'اكتب اسم المجلد أولًا',
         src_q:'من أين نضيف الموظفين؟', src_reg:'من السجل', src_reg_s:'ابحث واختر موظفين مسجّلين', src_pc:'من الجهاز',
-        src_pc_s:'ملفات جوازات PDF أو صور — أو مجلد كامل — أو ملف مضغوط (ZIP · RAR · 7Z …)', pc_folder:'اختر مجلدًا كاملًا', pc_drop:'أو اسحب الملفات أو المجلدات أو الملفات المضغوطة إلى هنا',
+        src_pc_s:'ملفات جوازات PDF أو صور — أو مجلد كامل', pc_folder:'اختر مجلدًا كاملًا', pc_drop:'أو اسحب الملفات أو المجلدات إلى هنا',
         roster_h:n=>`القائمة — ${n} موظف`, roster_empty:'لم يُضَف أحد بعد', need_rows:'أضِف موظفًا واحدًا على الأقل',
         rm:'إزالة', back:'‹ السابق', next:'التالي ›', save:'حفظ المجلد', saved:'حُفظ المجلد ✓', draft_saved:'حُفظت المسودة',
         word:'تصدير Word', word_wait:'يُجهَّز ملف Word…', word_fail:'تعذّر التصدير — حاول مجددًا', word_done:'نُزِّل الملف ✓',
@@ -36,8 +36,8 @@
         fill_down:'نسخ إلى الصفوف تحتها', close_q:'تغييرات غير محفوظة — حفظ كمسودة؟',
         closed:'إغلاق', p_ist:'الاستمارة', p_taa:'التعهد',
         pick_add:n=>`إضافة ${n} إلى المجلد`, rv_of:(k,n)=>`⚑ ${k} / ${n}`, rv_prev:'‹ السابق', rv_next:'التالي ›', rv_done:'اكتملت مراجعة المجلد ✓',
-        none_ok:n=>`${n} ملفًا لا يصلح (صورة أو PDF أو أرشيف مضغوط فقط)`,
-        unpacking:'يُفكّ الأرشيف…', arc_type:'نوع غير مدعوم داخل الأرشيف', arc_big:'الملف أكبر من 20 ميغابايت', arc_nested:'أرشيف داخل أرشيف — فُكّه أولًا', arc_many:'الأرشيف يحوي أكثر من 150 ملفًا', arc_huge:'حجم الأرشيف بعد الفك كبير جدًا', arc_locked:'تعذّر فتح الأرشيف — محمي بكلمة مرور أو تالف', arc_fail:'تعذّر فكّ الأرشيف', arc_srv_big:'الأرشيف أكبر من 50 ميغابايت', arc_sum:(a,r)=>`من الأرشيف: أُضيف ${a} · رُفض ${r} (الرفض مذكور بالسبب في القائمة)`,
+        none_ok:n=>`${n} ملفًا لا يصلح (صورة أو PDF فقط)`,
+        arc_type:'نوع غير مدعوم داخل الأرشيف', arc_big:'الملف أكبر من 20 ميغابايت', arc_nested:'أرشيف داخل أرشيف — فُكّه أولًا', arc_many:'الأرشيف يحوي أكثر من 150 ملفًا', arc_huge:'حجم الأرشيف بعد الفك كبير جدًا', arc_locked:'تعذّر فتح الأرشيف — محمي بكلمة مرور أو تالف', arc_fail:'تعذّر فكّ الأرشيف', arc_srv_big:'الأرشيف أكبر من 50 ميغابايت',
         b_building:(k,n)=>`يُبنى… ${k}/${n}`, b_papers:'تُكتب الأوراق…', b_done:'جاهز', b_error:'تعذّر البناء', b_queued:'في الطابور…',
         b_zip:'⤓ تنزيل المجلد (ZIP)', b_print:'طباعة', p_tip:'طباعة نسخ من الاستمارة والتعهد وجوازات الموظفين', p_ist:'استمارة', p_taa:'تعهد', p_pass:'الجوازات', p_go:'اطبع', p_gotip:'جهّز الملف وافتح نافذة الطباعة', p_miss:n=>`⚠ ${n} بلا جواز`, p_stale:'التعديلات غير المحفوظة لا تدخل في الطباعة — احفظ ثم اطبع', p_ready:n=>`${n} صفحة`, p_reopen:'فتح', p_manual:'لم تُفتح نافذة الطباعة تلقائيًا — اضغط «فتح الملف» ثم اطبع', p_wait:'جارٍ تجهيز الملف…', p_tapopen:'الملف جاهز — اضغط «فتح» ثم اطبع من قائمة الهاتف', p_fail:'تعذّر تجهيز الطباعة', p_signin:'سجّل الدخول من جديد', p_empty:'اختر ما تريد طباعته', b_rebuild:'إعادة البناء', b_weak:n=>`صورة شخصية ضعيفة (من صورة الجواز الصغيرة): ${n}`, b_missing:n=>`بلا صورة: ${n}`,
         b_started:'بدأ بناء المجلد — الصور وملفات Word', b_fail:'تعذّر الاتصال بخدمة البناء',
@@ -54,7 +54,7 @@
         s1:'Folder name', s2:'Employees', s3:'Istimara', s4:'Taahud', s5:'Station letter', s6:'Relations letter', s7:'Save', pr_word_fn:'كتاب العلاقات العامة', pr_auto_no:'Generated automatically = the station letter’s number + 1 — not editable', pr_date_tip:'Shared with the station letter — changing it here changes both letters', p_pr:'Relations', p_pr_tip:'Public-relations letter — zero = not in the print', st_no_need:'Type the letter number (العدد) in the station letter first', st_need_ph:'required', st_auto:'Filled automatically from the employees list — not editable', st_date_tip:'Today’s date — changing it here changes the relations letter too',date_fmt:'Type the date as day/month/year — e.g. 8/12/2026',date_fmt_ph:'day/month/year', st_locked:'Fixed — not editable', st_word_fn:'كتاب تأييد المحطة', st_edit:'Default text — you can edit it',st_hint:'Click any text in the letter to edit it — the logo, the green chips and the manager block are fixed', p_sta:'Letter', p_sta_tip:'Station letter — zero = not in the print',
         name_ph:'e.g. Shanghai batch — November', name_need:'Type the folder name first',
         src_q:'Where do the employees come from?', src_reg:'From the registry', src_reg_s:'Search and pick registered employees', src_pc:'From this device',
-        src_pc_s:'Passport PDFs or images — a whole folder — or a compressed file (ZIP · RAR · 7Z …)', pc_folder:'Pick a whole folder', pc_drop:'or drop files, folders or compressed files here',
+        src_pc_s:'Passport PDFs or images — or a whole folder', pc_folder:'Pick a whole folder', pc_drop:'or drop files or folders here',
         roster_h:n=>`Roster — ${n} employees`, roster_empty:'Nobody added yet', need_rows:'Add at least one employee',
         rm:'Remove', back:'‹ Back', next:'Next ›', save:'Save folder', saved:'Folder saved ✓', draft_saved:'Draft saved',
         word:'Export Word', word_wait:'Preparing the Word file…', word_fail:'Export failed — try again', word_done:'Downloaded ✓',
@@ -63,8 +63,8 @@
         fill_down:'Copy to the rows below', close_q:'Unsaved changes — save as draft?',
         closed:'Close', p_ist:'Istimara', p_taa:'Taahud',
         pick_add:n=>`Add ${n} to the folder`, rv_of:(k,n)=>`⚑ ${k} / ${n}`, rv_prev:'‹ Previous', rv_next:'Next ›', rv_done:'Folder review complete ✓',
-        none_ok:n=>`${n} file(s) not usable (image, PDF or compressed archive only)`,
-        unpacking:'Unpacking the archive…', arc_type:'Unsupported type inside the archive', arc_big:'File is larger than 20 MB', arc_nested:'An archive inside an archive — unpack it first', arc_many:'The archive holds more than 150 files', arc_huge:'The archive is too large once unpacked', arc_locked:'Could not open the archive — password-protected or damaged', arc_fail:'Could not unpack the archive', arc_srv_big:'The archive is larger than 50 MB', arc_sum:(a,r)=>`From the archive: ${a} added · ${r} refused (each refusal is listed with its reason)`,
+        none_ok:n=>`${n} file(s) not usable (image or PDF only)`,
+        arc_type:'Unsupported type inside the archive', arc_big:'File is larger than 20 MB', arc_nested:'An archive inside an archive — unpack it first', arc_many:'The archive holds more than 150 files', arc_huge:'The archive is too large once unpacked', arc_locked:'Could not open the archive — password-protected or damaged', arc_fail:'Could not unpack the archive', arc_srv_big:'The archive is larger than 50 MB',
         b_building:(k,n)=>`Building… ${k}/${n}`, b_papers:'Writing the papers…', b_done:'Ready', b_error:'Build failed', b_queued:'Queued…',
         b_zip:'⤓ Download folder (ZIP)', b_print:'Print', p_tip:"Print copies of the Istimara, the Taahud and the employees' passports", p_ist:'Istimara', p_taa:'Taahud', p_pass:'Passports', p_go:'Print', p_gotip:'Prepare the file and open the print window', p_miss:n=>`⚠ ${n} no passport`, p_stale:'Unsaved edits are not in the print — save, then print', p_ready:n=>`${n} pages`, p_reopen:'Open', p_manual:'The print window did not open by itself — press “Open the file”, then print', p_wait:'Preparing the file…', p_tapopen:'File ready — tap “Open”, then print from the phone menu', p_fail:'Could not prepare the print', p_signin:'Please sign in again', p_empty:'Choose what to print', b_rebuild:'Rebuild', b_weak:n=>`Weak portrait (cut from the small passport photo): ${n}`, b_missing:n=>`No picture: ${n}`,
         b_started:'Building the folder — pictures and Word files', b_fail:'Could not reach the build service',
@@ -641,7 +641,7 @@
   const ARC_MIME={pdf:'application/pdf',jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',webp:'image/webp',gif:'image/gif',bmp:'image/bmp',tif:'image/tiff',tiff:'image/tiff'};
   const arcJunk=n=>/(^|\/)(\.[^\/]*|__MACOSX|thumbs\.db|desktop\.ini)(\/|$)/i.test(n);
   const arcErr=m=>{ const e=new Error(m); e.arc=true; return e; };
-  const arcDisp=p=>String(p).split('/').filter(Boolean).join(' › ').slice(0,140);
+  const arcBase=p=>String(p).split('/').filter(Boolean).pop()||String(p);
   async function unzipLocal(a){
     if(!has('ensureLib')) throw new Error('nolib');
     await ensureLib('jszip'); const z=await JSZip.loadAsync(a);                      // throws on encrypted / corrupt → the server tries next
@@ -650,7 +650,7 @@
     let tot=0; ents.forEach(e=>{ tot+=(e._data&&e._data.uncompressedSize)||0; }); if(tot>ARC_MAX_UNC) throw arcErr(t2('arc_huge'));
     const out={files:[],refused:[]};
     for(const e of ents){
-      const nm=arcDisp(e.name), ext=(e.name.match(/\.([A-Za-z0-9]+)$/)||[,''])[1].toLowerCase();
+      const nm=arcBase(e.name), ext=(e.name.match(/\.([A-Za-z0-9]+)$/)||[,''])[1].toLowerCase();
       if(ARC_RE.test(e.name)){ out.refused.push({name:nm,err:t2('arc_nested')}); continue; }
       if(!ARC_MIME[ext]){ out.refused.push({name:nm,err:t2('arc_type')}); continue; }
       if(e._data&&e._data.uncompressedSize>ARC_MEMBER_MAX){ out.refused.push({name:nm,err:t2('arc_big')}); continue; }
@@ -669,11 +669,11 @@
       const r=await fetch(D2_SVC+'/unpack',{method:'POST',headers:{Authorization:'Bearer '+session.access_token,'Content-Type':'application/json'},body:JSON.stringify({dossier_id:W.id,key})});
       const j=await r.json().catch(()=>({}));
       if(!r.ok||!j.ok) throw arcErr(t2('arc_'+(j.reason||'fail'))||t2('arc_fail'));
-      const out={files:[],refused:(j.refused||[]).map(x=>({name:x.name,err:t2('arc_'+x.reason)||t2('arc_type')}))};
+      const out={files:[],refused:(j.refused||[]).map(x=>({name:arcBase(String(x.name).split(' › ').join('/')),err:t2('arc_'+x.reason)||t2('arc_type')}))};
       for(const m of (j.members||[])){ staged.push(m.path);
         const {data,error}=await sb.storage.from('dossiers').download(m.path);
         if(error||!data){ out.refused.push({name:m.name,err:t2('arc_fail')}); continue; }
-        out.files.push(new File([data],m.name,{type:m.type||ARC_MIME[(m.path.match(/\.(\w+)$/)||[,''])[1]]||''})); }
+        out.files.push(new File([data],arcBase(String(m.name).split(' › ').join('/')),{type:m.type||ARC_MIME[(m.path.match(/\.(\w+)$/)||[,''])[1]]||''})); }
       return out;
     } finally { sb.storage.from('dossiers').remove(staged).catch(()=>{}); }          // best effort: the staging copies never linger
   }
@@ -684,13 +684,13 @@
   async function expandArchives(arcs){
     const out={files:[],refused:[]};
     for(const a of arcs){
-      const ph={person_id:null,name:'',nationality:'',passport_no:'',passport_expiry:'',hand:{},row_state:'reading',_status:'uploading',_pct:0,_stage:'',_err:'',_file:a,_pre:{},_unpack:true};
+      const ph={person_id:null,name:'',nationality:'',passport_no:'',passport_expiry:'',hand:{},row_state:'reading',_status:'processing',_pct:0,_stage:'',_err:'',_file:a,_pre:{}};
       W.rows.push(ph); repaintRow();
       let res; try{ res=await unpackOne(a); }catch(e){ res={err:(e&&e.arc&&e.message)||t2('arc_fail')}; console.warn('door2 archive',a.name,e); }
       const at=W.rows.indexOf(ph); if(at>=0) W.rows.splice(at,1);
       if(!W) return out;
       if(res.err){ out.refused.push({name:a.name,err:res.err}); continue; }
-      out.files.push(...res.files); res.refused.forEach(x=>out.refused.push({name:`${a.name} › ${x.name}`,err:x.err}));
+      out.files.push(...res.files); res.refused.forEach(x=>out.refused.push({name:x.name,err:x.err}));
     }
     return out;
   }
@@ -704,7 +704,7 @@
       const ex=await expandArchives(files.filter(isArc)); if(!W) return;
       files=files.filter(f=>!isArc(f)).concat(ex.files); arcRefused=ex.refused; arcAdded=ex.files.length;
       for(const x of arcRefused) W.rows.push({person_id:null,name:'',nationality:'',passport_no:'',passport_expiry:'',hand:{},row_state:'refused',_status:'refused',_err:x.err,_file:{name:x.name},_pre:{}});
-      say(t2('arc_sum',arcAdded,arcRefused.length)); W.dirty=true;
+      W.dirty=true;
       if(!files.length){ if(W.step>=3) renderRows(); else wizPaint(); return; }
     }
     const usable=files.filter(f=>isDoc(f)&&f.size<=maxB());
@@ -1027,7 +1027,6 @@
     tb.innerHTML=W.rows.map((r,i)=>{
       const x=`<button class="d2-x" data-rm="${i}" type="button" title="${E(t2('rm'))}">✕</button>`;
       // a row still travelling the line: the same stage text the drop box shows
-      if(r._unpack) return `<tr class="ist-row-busy d2-bad"><td class="d2-ser"><span>${i+1}</span></td><td colspan="${N-1}"><span class="ist-spin d2-spin"></span> ${E(t2('unpacking'))} <small class="d2-fn">${E((r._file&&r._file.name)||'')}</small></td></tr>`;
       if(r._status==='uploading'||r._status==='processing'||r._status==='committing')
         return `<tr class="ist-row-busy d2-bad"><td class="d2-ser"><span>${i+1}</span>${x}</td><td colspan="${N-1}">${E(has('istRowStatusTxt')?istRowStatusTxt(r):'…')} <small class="d2-fn">${E((r._file&&r._file.name)||'')}</small></td></tr>`;
       if(r.row_state==='refused')
