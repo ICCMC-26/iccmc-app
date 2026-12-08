@@ -24,7 +24,7 @@
         none:'لا مجلد بهذا الاسم', hall:'أبواب القسم القانوني', arch:'أرشفة', arch_q:n=>`أرشفة المجلد «${n}»؟ يختفي من القائمة ولا يُحذف.`,
         show_arch:'المؤرشفة', st_draft:'مسودة', st_saved:'محفوظ', st_arch:'مؤرشف', members:n=>`${n} موظف`, open:'فتح',
         locked:(by)=>`قيد التحرير بواسطة ${by||'مستخدم آخر'}`,
-        s1:'اسم المجلد', s2:'الموظفون', s3:'الاستمارة', s4:'التعهد', s5:'تأييد المحطة', s6:'حفظ', st_no_need:'اكتب «العدد» في كتاب تأييد المحطة أولًا', st_need_ph:'مطلوب', st_auto:'يُملأ تلقائيًا من قائمة الموظفين — لا يُعدَّل', st_date_tip:'تاريخ اليوم — يمكنك تعديله', st_locked:'ثابت — لا يُعدَّل', st_word_fn:'كتاب تأييد المحطة', st_edit:'نص افتراضي — يمكنك تعديله', p_sta:'تأييد', p_sta_tip:'كتاب تأييد المحطة — صفر = لا يدخل في الطباعة',
+        s1:'اسم المجلد', s2:'الموظفون', s3:'الاستمارة', s4:'التعهد', s5:'تأييد المحطة', s6:'العلاقات العامة', s7:'حفظ', pr_word_fn:'كتاب العلاقات العامة', pr_auto_no:'يُولَّد تلقائيًا = رقم تأييد المحطة + 1 — لا يُعدَّل', pr_date_tip:'تاريخ كتاب تأييد المحطة — يمكنك تعديله', p_pr:'علاقات', p_pr_tip:'كتاب العلاقات العامة — صفر = لا يدخل في الطباعة', st_no_need:'اكتب «العدد» في كتاب تأييد المحطة أولًا', st_need_ph:'مطلوب', st_auto:'يُملأ تلقائيًا من قائمة الموظفين — لا يُعدَّل', st_date_tip:'تاريخ اليوم — يمكنك تعديله', st_locked:'ثابت — لا يُعدَّل', st_word_fn:'كتاب تأييد المحطة', st_edit:'نص افتراضي — يمكنك تعديله', p_sta:'تأييد', p_sta_tip:'كتاب تأييد المحطة — صفر = لا يدخل في الطباعة',
         name_ph:'مثال: دفعة شنغهاي — تشرين الثاني', name_need:'اكتب اسم المجلد أولًا',
         src_q:'من أين نضيف الموظفين؟', src_reg:'من السجل', src_reg_s:'ابحث واختر موظفين مسجّلين', src_pc:'من الجهاز',
         src_pc_s:'ملفات جوازات PDF أو صور — أو مجلد كامل', pc_folder:'اختر مجلدًا كاملًا', pc_drop:'أو اسحب الملفات أو المجلدات إلى هنا',
@@ -50,7 +50,7 @@
         none:'No folder by that name', hall:'Legal section doors', arch:'Archive', arch_q:n=>`Archive folder “${n}”? It leaves the list; nothing is deleted.`,
         show_arch:'Archived', st_draft:'Draft', st_saved:'Saved', st_arch:'Archived', members:n=>`${n} employees`, open:'Open',
         locked:(by)=>`Being edited by ${by||'another user'}`,
-        s1:'Folder name', s2:'Employees', s3:'Istimara', s4:'Taahud', s5:'Station letter', s6:'Save', st_no_need:'Type the letter number (العدد) in the station letter first', st_need_ph:'required', st_auto:'Filled automatically from the employees list — not editable', st_date_tip:'Today’s date — you can edit it', st_locked:'Fixed — not editable', st_word_fn:'كتاب تأييد المحطة', st_edit:'Default text — you can edit it', p_sta:'Letter', p_sta_tip:'Station letter — zero = not in the print',
+        s1:'Folder name', s2:'Employees', s3:'Istimara', s4:'Taahud', s5:'Station letter', s6:'Relations letter', s7:'Save', pr_word_fn:'كتاب العلاقات العامة', pr_auto_no:'Generated automatically = the station letter’s number + 1 — not editable', pr_date_tip:'The station letter’s date — you can edit it', p_pr:'Relations', p_pr_tip:'Public-relations letter — zero = not in the print', st_no_need:'Type the letter number (العدد) in the station letter first', st_need_ph:'required', st_auto:'Filled automatically from the employees list — not editable', st_date_tip:'Today’s date — you can edit it', st_locked:'Fixed — not editable', st_word_fn:'كتاب تأييد المحطة', st_edit:'Default text — you can edit it', p_sta:'Letter', p_sta_tip:'Station letter — zero = not in the print',
         name_ph:'e.g. Shanghai batch — November', name_need:'Type the folder name first',
         src_q:'Where do the employees come from?', src_reg:'From the registry', src_reg_s:'Search and pick registered employees', src_pc:'From this device',
         src_pc_s:'Passport PDFs or images — or a whole folder', pc_folder:'Pick a whole folder', pc_drop:'or drop files or folders here',
@@ -144,16 +144,17 @@
      needs Print. Copies/include are remembered per PC. The papers are the folder's own files (the ZIP's bytes), read fresh each time. ── */
   const D2_PRINT='https://iccmc-dossier-print-597451901566.europe-west1.run.app';
   const ICON_PRINT='<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9V3.5h10V9"/><rect x="4" y="9" width="16" height="8" rx="1.5"/><path d="M7 14h10v6.5H7z"/></svg>';
-  const P={open:null,busy:false,ist:5,taa:3,sta:0,pass:true,url:null,pages:0,last:null,cnt:{}};   // open = the ONE unit that is open ('c<id>' card · 'v' folder · 'w' wizard)
+  const P={open:null,busy:false,ist:5,taa:3,sta:0,pr:0,pass:true,url:null,pages:0,last:null,cnt:{}};   // open = the ONE unit that is open ('c<id>' card · 'v' folder · 'w' wizard)
   try{ const sv=JSON.parse(localStorage.getItem('d2_print')||'null'); if(sv){ const c=v=>Number.isInteger(v)?Math.max(0,Math.min(50,v)):null;
-    if(c(sv.ist)!==null) P.ist=c(sv.ist); if(c(sv.taa)!==null) P.taa=c(sv.taa); if(c(sv.sta)!==null) P.sta=c(sv.sta); if(typeof sv.pass==='boolean') P.pass=sv.pass; } }catch(_){}
-  const pSave=()=>{ try{ localStorage.setItem('d2_print',JSON.stringify({ist:P.ist,taa:P.taa,sta:P.sta,pass:P.pass})); }catch(_){} };
+    if(c(sv.ist)!==null) P.ist=c(sv.ist); if(c(sv.taa)!==null) P.taa=c(sv.taa); if(c(sv.sta)!==null) P.sta=c(sv.sta); if(c(sv.pr)!==null) P.pr=c(sv.pr); if(typeof sv.pass==='boolean') P.pass=sv.pass; } }catch(_){}
+  const pSave=()=>{ try{ localStorage.setItem('d2_print',JSON.stringify({ist:P.ist,taa:P.taa,sta:P.sta,pr:P.pr,pass:P.pass})); }catch(_){} };
   const pChev='<svg class="d2-pch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>';
   const pBtn=(key,id,variant)=>'<button class="d2-nav d2-pbtn" type="button" data-pk="'+key+'" data-pid="'+id+'" aria-expanded="'+(P.open===key)+'" title="'+E(t2('p_tip'))+'">'+(variant==='side'?pChev:'')+ICON_PRINT+'<span>'+t2('b_print')+'</span>'+(variant==='drop'?pChev:'')+'</button>';
   const pDrawer=(key,id,variant)=>'<div class="d2-pdr d2-pdr-'+variant+(P.open===key?' open':'')+'" data-pk="'+key+'" data-pid="'+id+'"><div class="d2-pdin"><div class="d2-prow">'
     +'<label class="d2-pf"><span>'+t2('p_ist')+'</span><input class="d2-pn" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" autocomplete="off" enterkeyhint="done" data-f="ist" value="'+P.ist+'"></label>'
     +'<label class="d2-pf"><span>'+t2('p_taa')+'</span><input class="d2-pn" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" autocomplete="off" enterkeyhint="done" data-f="taa" value="'+P.taa+'"></label>'
     +'<label class="d2-pf" title="'+E(t2('p_sta_tip'))+'"><span>'+t2('p_sta')+'</span><input class="d2-pn" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" autocomplete="off" enterkeyhint="done" data-f="sta" value="'+P.sta+'"></label>'
+    +'<label class="d2-pf" title="'+E(t2('p_pr_tip'))+'"><span>'+t2('p_pr')+'</span><input class="d2-pn" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" autocomplete="off" enterkeyhint="done" data-f="pr" value="'+P.pr+'"></label>'
     +'<label class="d2-pf d2-pfp"><input type="checkbox" data-f="pass"'+(P.pass?' checked':'')+'><span>'+t2('p_pass')+'</span><b dir="ltr" data-f="n">· …</b></label>'
     +'<button class="d2-nav primary" data-f="go" type="button" title="'+E(t2('p_gotip'))+'">'+t2('p_go')+'</button></div>'
     +'<div class="d2-pnote" data-f="note"></div></div></div>';
@@ -164,10 +165,10 @@
   function pSync(key){                       // go button + the quiet note, from the current numbers
     const r=pRoot(key); if(!r) return;
     const id=+r.dataset.pid, c=P.cnt[id]||{n:null,np:null}, f=n=>r.querySelector('[data-f="'+n+'"]');
-    const any=P.ist>0||P.taa>0||P.sta>0||(P.pass&&c.np!==0), go=f('go');
+    const any=P.ist>0||P.taa>0||P.sta>0||P.pr>0||(P.pass&&c.np!==0), go=f('go');
     go.disabled=P.busy||!any; go.title=any?t2('p_gotip'):t2('p_empty');
     const nn=f('n'); nn.textContent='· '+(c.n==null?'…':c.n); nn.classList.toggle('off',!P.pass);
-    [['ist',P.ist],['taa',P.taa],['sta',P.sta]].forEach(([n,v])=>{ const el=f(n); if(document.activeElement!==el) el.value=v; }); f('pass').checked=P.pass;
+    [['ist',P.ist],['taa',P.taa],['sta',P.sta],['pr',P.pr]].forEach(([n,v])=>{ const el=f(n); if(document.activeElement!==el) el.value=v; }); f('pass').checked=P.pass;
     const parts=[];
     if(key==='w'&&W&&W.dirty) parts.push('<span class="d2-pwarn">'+E(t2('p_stale'))+'</span>');
     if(P.pass&&c.n!=null&&c.np!=null&&c.n>c.np) parts.push('<span class="d2-pwarn">'+E(t2('p_miss',c.n-c.np))+'</span>');
@@ -198,7 +199,7 @@
       el.oninput=()=>{ el.value=el.value.replace(/\D/g,'').slice(0,2); const v=parseInt(el.value,10); P[k]=isNaN(v)?0:Math.min(50,v); if(v>50) el.value='50'; pSave(); pSyncAll(); };
       el.onkeydown=e=>{ if(e.key==='Enter'){ e.preventDefault(); el.blur(); } };
       el.onblur=()=>{ el.value=P[k]; }; };
-    num('ist','ist'); num('taa','taa'); num('sta','sta');
+    num('ist','ist'); num('taa','taa'); num('sta','sta'); num('pr','pr');
     f('pass').onchange=e=>{ P.pass=e.target.checked; pSave(); pSyncAll(); };
     f('go').onclick=()=>pRun(key);
     pSync(key); if(P.open===key) pCounts(key);
@@ -214,7 +215,7 @@
       const {data:{session}}=await sb.auth.getSession(); if(!session) throw new Error(t2('p_signin'));
       const ac=new AbortController(), to=setTimeout(()=>ac.abort(),150000); let res;
       try{ res=await fetch(D2_PRINT+'/print',{method:'POST',signal:ac.signal,headers:{'Authorization':'Bearer '+session.access_token,'Content-Type':'application/json'},
-        body:JSON.stringify({dossier_id:id,istimara:P.ist,taahud:P.taa,station:P.sta,passports:P.pass})}); } finally{ clearTimeout(to); }
+        body:JSON.stringify({dossier_id:id,istimara:P.ist,taahud:P.taa,station:P.sta,pr:P.pr,passports:P.pass})}); } finally{ clearTimeout(to); }
       if(!res.ok){ let m=''; try{ m=(await res.json()).error||''; }catch(_){} throw new Error(m||('http '+res.status)); }
       const pages=+res.headers.get('X-Print-Pages')||0, url=URL.createObjectURL(await res.blob());
       if(P.url) URL.revokeObjectURL(P.url); P.url=url; P.pages=pages; P.last=key; if(tab&&!tab.closed){ tab.location.href=url; } else if(isPhone()){ say(t2('p_tapopen')); } else pOpen(url);
@@ -376,7 +377,7 @@
       <div class="d2-vbody"><div class="d2-tree">
         <div class="d2-vrow d2-vroot"><span class="d2-vic big">${ICON_FOLDER}</span><span class="d2-vtx"><span class="d2-vname big"><bdi>${E(V.name||'')}</bdi></span></span>${odWarn}</div>
         <div class="d2-tc">
-          ${fileRow('istimara','استمارة.docx')}${fileRow('taahud','تعهد.docx')}${fileRow('station','كتاب تأييد المحطة.docx')}
+          ${fileRow('istimara','استمارة.docx')}${fileRow('taahud','تعهد.docx')}${fileRow('station','كتاب تأييد المحطة.docx')}${fileRow('pr','كتاب العلاقات العامة.docx')}
           <div class="d2-ti">
             <div class="d2-vgrp"><button class="d2-vrow d2-vfolder" id="d2v-names" type="button" aria-expanded="${V.namesOpen}">${chev(true,V.namesOpen)}<span class="d2-vic">${ICON_FOLDER}</span><span class="d2-vtx"><span class="d2-vname">الأسماء</span></span><span class="d2-muted">${V.members.length}</span></button>
               ${V.namesOpen&&V.members.length>1?`<button class="d2-vmini" id="d2v-all" type="button">${t2(anyOpen?'v_fold':'v_unfold')}</button>`:''}</div>
@@ -479,22 +480,22 @@
     if(!W) return;
     if(step>1 && !W.name.trim()){ say(t2('name_need')); W.step=1; wizPaint(); return; }
     if(step>2 && !W.rows.length){ say(t2('need_rows')); W.step=2; wizPaint(); return; }
-    if(step>=6){
+    if(step>=7){
       const nr=readingRows().length; if(nr){ say(t2('gate_reading',nr)); return; }
       const n=badRows().length; if(n){ say(t2('gate',n)); W.step=W.paper==='taahud'?4:3; wizPaint(); wizScrollBad(); return; }
       if(!String(W.header.st_no||'').trim()){ say(t2('st_no_need')); W.paper='station'; W.step=5; wizPaint(); const f=$('#d2-st-no'); if(f) f.focus(); return; }   // the letter's number is mandatory: no save without it
       wizSave('saved'); return; }
-    if(step===3) W.paper='istimara'; if(step===4) W.paper='taahud'; if(step===5) W.paper='station';
-    W.step=Math.max(1,Math.min(5,step)); wizPaint();
+    if(step===3) W.paper='istimara'; if(step===4) W.paper='taahud'; if(step===5) W.paper='station'; if(step===6) W.paper='pr';
+    W.step=Math.max(1,Math.min(6,step)); wizPaint();
   }
   function wizScrollBad(){ const el=document.querySelector('#d2-wiz tr.d2-bad'); if(el) el.scrollIntoView({block:'center'}); }
   function wizPaint(){
     const ov=$('#d2-wiz'); if(!ov||!W) return;
     if(has('istPkClose') && ov.querySelector('#istpick')) istPkClose();   // never wipe an open picker without its close
-    const steps=[1,2,3,4,5,6].map(i=>`<button class="d2-step${W.step===i?' on':''}${i<W.step?' done':''}" data-step="${i}" type="button"><i>${i}</i><span>${t2('s'+i)}</span></button>`).join('');
-    const body = W.step===1 ? wizStep1() : W.step===2 ? wizStep2() : W.step===5 ? wizStation() : wizSheet();
+    const steps=[1,2,3,4,5,6,7].map(i=>`<button class="d2-step${W.step===i?' on':''}${i<W.step?' done':''}" data-step="${i}" type="button"><i>${i}</i><span>${t2('s'+i)}</span></button>`).join('');
+    const body = W.step===1 ? wizStep1() : W.step===2 ? wizStep2() : (W.step===5||W.step===6) ? wizLetter(W.step===6?'pr':'st') : wizSheet();
     const prev = W.step>1 ? `<button class="d2-nav" id="d2-prev" type="button">${t2('back')}</button>` : '';
-    const next = W.step<5 ? `<button class="d2-nav primary" id="d2-next" type="button">${t2('next')}</button>`
+    const next = W.step<6 ? `<button class="d2-nav primary" id="d2-next" type="button">${t2('next')}</button>`
                           : `<button class="d2-nav primary" id="d2-next" type="button">✓ ${t2('save')}</button>`;
     ov.innerHTML=`<div class="ist-wrap d2-wrap">
       <div class="ist-bar d2-bar">
@@ -519,7 +520,7 @@
     if(W.step===1){ const inp=$('#d2-name'); inp.oninput=()=>{ W.name=inp.value; W.dirty=true; }; inp.onkeydown=e=>{ if(e.key==='Enter') wizGo(2); }; inp.focus(); }
     if(W.step===2) wireStep2();
     if(W.step>=3&&W.step<5) wireSheet();
-    if(W.step===5) wireStation();
+    if(W.step===5||W.step===6) wireLetter();
   }
   // the build strip: what the service made of this folder (ZIP · rebuild · which portraits are weak/missing)
   function buildStrip(){
@@ -839,7 +840,16 @@
     st_body2:'علمآ ان نفاذية عقد مشروع المنصورية /الدورة المركبة تبدأ في 24/9/2025 تاريخ استلام موقع العمل مع إضافة مدة العقد البالغة (840)يوم مع إضافة فترة الضمان والاشراف والتشغيل والصيانة فان العقد يبقى فعالآ لغاية  12/1/2030 استنادآ الى كتاب وزارة الكهرباء المرقم 61062 بتاريخ 30/8/2026 المرفق نسخة منه طيآ .',
     st_close:'مع التقدير ..', st_att_hdr:'المرفقات /',
     st_att1:'استمارة معلومات تبدأ بالتسلسل 1 ({first}) وتنتهي بالتسلسل رقم {last_no} ({last})',
-    st_att2:'نسخة من كتاب الشركة العامة لانتاج الطاقة الكهربائية -المنطقة الوسطى -مشاريع الانتاج' };
+    st_att2:'نسخة من كتاب الشركة العامة لانتاج الطاقة الكهربائية -المنطقة الوسطى -مشاريع الانتاج',
+    /* the fourth paper «كتاب العلاقات العامة» (same strings as lib/pr_letter.py DEFAULTS) */
+    pr_to1:'الى / وزارة الكهرباء', pr_to2:'قسم العلاقات العامة', pr_greet:'تهديكم شركتنا اطيب التحيات', pr_subject:'م/ سمات دخول',
+    pr_body1:'يرجى التفضل بالموافقة على منح سمة دخول ( متعددة لمدة سنة واحدة ) للسادة من منتسبي مجموعة شانغهاي الصينية للكهرباء الى العراق عن طريق سفارتينا في ( عمان - بكين ) المتعاقدة مع وزارتكم والمدرجة تفاصيلهم في الاستمارة المرفقة لغرض التنفيذ والاشراف والمتابعة لتنفيذ مشاريع الدورات المركبة ( المنصورية ) ونخول السيد ( منتظر ليث خليل ) ممثل الشركة بالمتابعة ,علما أن نفاذية العقد تبدأ من تاريخ24/9/2025 تاريخ استلام موقع العمل مع إضافة فترة الضمان والاشراف والتشغيل والصيانة فان العقد يبقى فعالآ لغاية 12/1/2030 استنادآ الى كتاب وزارة الكهرباء المرقم 61062 بتاريخ 30/8/2026 المرفق نسخة منه طيآ .',
+    pr_body2:'تتعهد الشركة بتحمل تكاليف السفر للمومأ اليهم وعدم تسرب العمالة خارج نطاق العمل وبمراجعة وزارة العمل والشؤون الاجتماعية وحجرهم في أماكن مخصصة لمدة 14 يوم.',
+    pr_close:'مع التقدير ...', pr_att_hdr:'المرفقات /',
+    pr_att1:'استمارة معلومات تبدأ بالتسلسل 1 ({first}) وتنتهي بالتسلسل رقم {last_no} ({last})',
+    pr_att2:'تعهد الإقامة', pr_att3:'نسخة الجوازات عدد {count}', pr_att4:'مستمسكات المخول', pr_att5:'تاييد مدير الموقع', pr_att6:'نسخة من كتاب الوزارة /نفاذية عقد' };
+  /* the relations letter's number = the station letter's + 1, automatic (same rule as lib/pr_letter.py pr_number) */
+  const prNo=v=>{ const x=String(v||'').trim(), m=/\d+/.exec(x); return m? x.slice(0,m.index)+String(parseInt(m[0],10)+1)+x.slice(m.index+m[0].length) : ''; };
   const ST_TOK=/\{(count|first|last_no|last)\}/g;
   const stToday=()=>{ const d=new Date(Date.now()+3*3600e3); return d.getUTCDate()+'/'+(d.getUTCMonth()+1)+'/'+d.getUTCFullYear(); };   // Baghdad, d/m/yyyy
   function stFacts(){ const rs=(W?W.rows:[]).filter(r=>r.row_state==='ok'||r.row_state==='review'), nm=r=>String((r&&r.name)||'').trim();
@@ -853,59 +863,74 @@
       if(c.nodeType===3) o+=c.nodeValue; else if(c.nodeType===1){ if(c.dataset&&c.dataset.tok) o+='{'+c.dataset.tok+'}'; else if(c.tagName==='BR') o+=' '; else walk(c); } }); };
     walk(el); return o.replace(/\u00a0/g,' ').replace(/\s*\n\s*/g,' '); }
   function stChips(){ const f=stFacts(); document.querySelectorAll('#d2-wiz .st-chip[data-tok]').forEach(c=>{ const b=c.querySelector('bdi'); if(b) b.textContent=String(f[c.dataset.tok]); }); }
-  function wizStation(){
-    const H=W.header; if(!String(H.st_date||'').trim()) H.st_date=stToday();           // «today», filled once; the user may change it
+  function wizLetter(kind){
+    const H=W.header, pr=kind==='pr';
+    if(!String(H.st_date||'').trim()) H.st_date=stToday();           // «today», filled once; the user may change it
     const tx=(k,cls,chips)=>`<div class="ist-tx st-tx${cls?' '+cls:''}" contenteditable="${chips?'true':'plaintext-only'}" spellcheck="false" data-st="${k}" title="${E(t2('st_edit'))}">${chips?stHtml(k):E(stVal(k))}</div>`;
     const need=!String(H.st_no||'').trim();
-    return `<div class="d2-papers"><span class="spacer"></span>
-      <button class="ist-btn2 ist-exp2 d2-word" id="d2-word" type="button"><svg viewBox="0 0 24 24" class="ist-bic"><path d="M12 3v12m0 0l-4-4m4 4l4-4M5 21h14"/></svg><span>${t2('word')}</span></button></div>
-      <div class="ist-stage"><div class="ist-page portrait st-page" id="d2-page"><div class="ist-body">
-        <img class="ist-logo" src="assets/taahud-logo.jpg" alt="" title="${E(t2('st_locked'))}">
-        <div class="st-meta">
-          <label class="st-m"><span>العدد</span><input class="ist-in st-in${need?' st-need':''}" id="d2-st-no" data-sth="st_no" value="${E(H.st_no||'')}" placeholder="${E(t2('st_need_ph'))}" autocomplete="off" inputmode="text" maxlength="40"></label>
-          <label class="st-m"><span>التاريخ</span><input class="ist-in st-in" id="d2-st-date" data-sth="st_date" value="${E(H.st_date||'')}" title="${E(t2('st_date_tip'))}" autocomplete="off" maxlength="30"></label>
-        </div>
-        ${tx('st_to1','to')}${tx('st_to2','to')}${tx('st_to3','to')}${tx('st_to4','to')}
+    const meta = pr
+      ? `<label class="st-m"><span>العدد</span><input class="ist-in st-in st-auto" id="d2-pr-no" value="${E(prNo(H.st_no))}" readonly tabindex="-1" title="${E(t2('pr_auto_no'))}"></label>
+          <label class="st-m"><span>التاريخ</span><input class="ist-in st-in" id="d2-pr-date" data-sth="pr_date" value="${E(H.pr_date||H.st_date||'')}" title="${E(t2('pr_date_tip'))}" autocomplete="off" maxlength="30"></label>`
+      : `<label class="st-m"><span>العدد</span><input class="ist-in st-in${need?' st-need':''}" id="d2-st-no" data-sth="st_no" value="${E(H.st_no||'')}" placeholder="${E(t2('st_need_ph'))}" autocomplete="off" inputmode="text" maxlength="40"></label>
+          <label class="st-m"><span>التاريخ</span><input class="ist-in st-in" id="d2-st-date" data-sth="st_date" value="${E(H.st_date||'')}" title="${E(t2('st_date_tip'))}" autocomplete="off" maxlength="30"></label>`;
+    const lines = pr
+      ? `${tx('pr_to1','to')}${tx('pr_to2','to')}${tx('pr_greet','to')}
+        ${tx('pr_subject','mid')}
+        ${tx('pr_body1','body')}${tx('pr_body2','body')}
+        ${tx('pr_close','mid')}
+        ${tx('pr_att_hdr','att-h')}
+        <div class="st-att">${tx('pr_att1','att',1)}</div>
+        <div class="st-att">${tx('pr_att2','att')}</div><div class="st-att">${tx('pr_att3','att',1)}</div>
+        <div class="st-att">${tx('pr_att4','att')}</div><div class="st-att">${tx('pr_att5','att')}</div><div class="st-att">${tx('pr_att6','att')}</div>`
+      : `${tx('st_to1','to')}${tx('st_to2','to')}${tx('st_to3','to')}${tx('st_to4','to')}
         ${tx('st_subject','mid')}${tx('st_greet','')}
         ${tx('st_body1','body',1)}${tx('st_body2','body',1)}
         ${tx('st_close','mid')}
         ${tx('st_att_hdr','att-h')}
         <div class="st-att"><span class="st-dash">-</span>${tx('st_att1','att',1)}</div>
-        <div class="st-att"><span class="st-dash">-</span>${tx('st_att2','att small')}</div></div>
+        <div class="st-att"><span class="st-dash">-</span>${tx('st_att2','att small')}</div>`;
+    return `<div class="d2-papers"><span class="spacer"></span>
+      <button class="ist-btn2 ist-exp2 d2-word" id="d2-word" data-kind="${kind}" type="button"><svg viewBox="0 0 24 24" class="ist-bic"><path d="M12 3v12m0 0l-4-4m4 4l4-4M5 21h14"/></svg><span>${t2('word')}</span></button></div>
+      <div class="ist-stage"><div class="ist-page portrait st-page${pr?' pr-page':''}" id="d2-page"><div class="ist-body">
+        <img class="ist-logo" src="assets/taahud-logo.jpg" alt="" title="${E(t2('st_locked'))}">
+        <div class="st-meta">${meta}</div>
+        ${lines}</div>
         <div class="ist-foot st-foot"><div class="ist-sig" title="${E(t2('st_locked'))}"><div class="ist-sig-sub">${T1('ist_sig_mgr_title')}</div><div class="ist-sig-sub ist-sig-name-static">${T1('ist_mgr_name')}</div><div class="ist-sig-sub">${T1('ist_mgr_role')}</div></div></div>
       </div></div>`;
   }
-  function wireStation(){
+  function wireLetter(){
     const ov=$('#d2-wiz');
-    ov.querySelectorAll('[data-sth]').forEach(inp=>inp.addEventListener('input',()=>{ W.header[inp.dataset.sth]=inp.value; W.dirty=true; if(inp.id==='d2-st-no') inp.classList.toggle('st-need',!inp.value.trim()); }));
+    ov.querySelectorAll('[data-sth]').forEach(inp=>inp.addEventListener('input',()=>{ const k=inp.dataset.sth;
+      if(k==='pr_date'&&!inp.value.trim()) delete W.header.pr_date; else W.header[k]=inp.value;       // emptied → follows the station letter's date again
+      W.dirty=true; if(inp.id==='d2-st-no') inp.classList.toggle('st-need',!inp.value.trim()); }));
     ov.querySelectorAll('.st-tx[data-st]').forEach(el=>{
       el.addEventListener('input',()=>{ W.header[el.dataset.st]=stSer(el); W.dirty=true; });
       el.addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); el.blur(); } });                 // one paragraph per line: Enter never splits it
       el.addEventListener('paste',e=>{ e.preventDefault(); const t=((e.clipboardData||window.clipboardData).getData('text')||'').replace(/\s*[\r\n]+\s*/g,' '); document.execCommand('insertText',false,t); });
       el.addEventListener('blur',()=>{ if(!stSer(el).trim()){ delete W.header[el.dataset.st]; el.innerHTML=stHtml(el.dataset.st); } });   // emptied → the original wording returns
     });
-    const wd=$('#d2-word'); if(wd) wd.onclick=exportStation;
+    const wd=$('#d2-word'); if(wd) wd.onclick=()=>exportLetter(wd.dataset.kind);
     ov.scrollTop=0;
   }
-  async function exportStation(){
+  async function exportLetter(kind){
     if(!W||!W.rows.length){ say(t2('need_rows')); return; }
     const ov=$('#d2-wiz'), wait=document.createElement('div'); wait.className='ist-wait';
     wait.innerHTML=`<div class="ist-wait-box"><div class="ist-spin"></div><div class="ist-wait-t">${E(t2('word_wait'))}</div></div>`; ov.appendChild(wait);
     try{
       const {data:{session}}=await sb.auth.getSession(); if(!session) throw new Error(T1('ik_auth'));
-      const hd={}; Object.keys(W.header).forEach(k=>{ if(k.indexOf('st_')===0) hd[k]=W.header[k]; });
+      const hd={}; Object.keys(W.header).forEach(k=>{ if(k.indexOf('st_')===0||k.indexOf('pr_')===0) hd[k]=W.header[k]; });   // the relations letter reads the station letter's number/date too
       const names=W.rows.filter(r=>r.row_state==='ok'||r.row_state==='review').map(r=>r.name||'');
-      const res=await fetch(D2_SVC+'/letter',{method:'POST',headers:{'Authorization':'Bearer '+session.access_token,'Content-Type':'application/json'},body:JSON.stringify({header:hd,names})});
+      const res=await fetch(D2_SVC+'/letter',{method:'POST',headers:{'Authorization':'Bearer '+session.access_token,'Content-Type':'application/json'},body:JSON.stringify({header:hd,names,kind:kind==='pr'?'pr':'st'})});
       if(!res.ok) throw new Error('http '+res.status);
       const blob=await res.blob(), url=URL.createObjectURL(blob), a=document.createElement('a');
-      a.href=url; a.download=`${W.name||'folder'} — ${t2('st_word_fn')}.docx`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),4000);
+      a.href=url; a.download=`${W.name||'folder'} — ${t2(kind==='pr'?'pr_word_fn':'st_word_fn')}.docx`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),4000);
       say(t2('word_done'));
-    }catch(e){ console.warn('door2 station word',e); say(t2('word_fail')); }
+    }catch(e){ console.warn('door2 letter word',e); say(t2('word_fail')); }
     finally{ wait.remove(); }
   }
   const handVal=(r,k)=>(r.hand&&r.hand[k])||W.hand[k]||'';      // row override → folder value → empty
   function renderRows(){
-    if(!W) return; const tb=$('#d2-tbody'); if(!tb){ if(W.step===5) stChips(); return; }
+    if(!W) return; const tb=$('#d2-tbody'); if(!tb){ if(W.step===5||W.step===6) stChips(); return; }
     const P=PAPERS()[W.paper], COLS=P.cols, N=COLS.length;
     tb.innerHTML=W.rows.map((r,i)=>{
       const x=`<button class="d2-x" data-rm="${i}" type="button" title="${E(t2('rm'))}">✕</button>`;

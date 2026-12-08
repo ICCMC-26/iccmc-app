@@ -424,6 +424,16 @@ input.d2-pn::-webkit-outer-spin-button,input.d2-pn::-webkit-inner-spin-button{-w
   .ist-stage:has(.st-page){justify-content:stretch;overflow-x:visible}
 }
 
+/* ── RELATIONS v1 — «كتاب العلاقات العامة»: the 6th step, same sheet as the station letter; plain (non-italic) 12pt body, 10pt bold attachments
+   the number is generated (station's + 1) → a locked teal field, not an input look ── */
+.ist-page.portrait.st-page.pr-page .ist-tx.body{font-style:normal;font-size:12pt;margin:12px 0}
+.ist-page.portrait.st-page.pr-page .ist-tx.to:first-of-type{font-size:12pt}
+.ist-page.portrait.st-page.pr-page .ist-tx.mid{margin:16px 0 10px}
+.ist-page.portrait.st-page.pr-page .ist-tx.att-h{margin:18px 0 2px}
+.ist-page.portrait.st-page.pr-page .st-att .ist-tx{font-size:10pt;margin:3px 0}
+.st-in.st-auto{color:#0b4f4a;font-weight:700;background:rgba(20,150,140,.12);border:1px solid rgba(20,150,140,.35);border-radius:6px;cursor:default;padding:2px 8px}
+@media (max-width:820px){ .ist-page.portrait.st-page.pr-page .st-att .ist-tx{font-size:9.5pt} .ist-page.portrait.st-page.pr-page .ist-tx.body{font-size:11pt} }
+
 /* ── STATION v1 · print drawer: a third number («تأييد», default 0) → the card's sideways drawer gets room for it ── */
-.d2-pdr-side.open{max-width:510px}
-.d2-pu-side .d2-pdr-side.open.has-note{max-width:660px}
+.d2-pdr-side.open{max-width:595px}
+.d2-pu-side .d2-pdr-side.open.has-note{max-width:745px}
