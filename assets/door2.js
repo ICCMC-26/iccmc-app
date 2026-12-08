@@ -532,11 +532,30 @@
      open, and a pinch that ends near «whole page», «whole width» or «true size» settles exactly on it. Touch only: a mouse never
      reaches this code, so the desktop is unchanged. */
   const PZ_MAX=3;
+  let _pzRelock=null;                                 // one resize listener for whatever paper is open now
+  window.addEventListener('resize',()=>{ clearTimeout(window.__pzT); window.__pzT=setTimeout(()=>{ if(_pzRelock) _pzRelock(); },150); });
   function pzWire(){
     const ov=$('#d2-wiz'), st=ov&&ov.querySelector('.ist-stage'), pg=st&&st.querySelector('#d2-page'); if(!pg||!W) return;
     W._pz=W._pz||{}; const key=W.paper;
-    const cur=()=>parseFloat(pg.style.zoom)||1;
-    const set=z=>{ pg.style.zoom=Math.abs(z-1)<.001?'':z.toFixed(4); };
+    /* two ways to scale, one feel. استمارة/تعهد: CSS zoom (approved as is). The LETTERS: a CSS zoom re-lays their text out at every
+       size (their tight justified paragraphs gained/lost lines while pinching), so a zoomed letter is scaled as a PICTURE instead —
+       laid out once at its normal size, then transform:scale inside a box sized to the scaled page (scroll area stays exact).
+       At 100 % the letter is unwrapped and untouched: exactly today's page. */
+    const letter=pg.classList.contains('st-page');
+    let zc=letter?1:(parseFloat(pg.style.zoom)||1), box=null, ro=null;
+    const cur=()=>zc;
+    const fitBox=()=>{ if(box){ box.style.width=(pg.offsetWidth*zc)+'px'; box.style.height=(pg.offsetHeight*zc)+'px'; } };
+    const unwrap=()=>{ if(!box) return; if(ro){ ro.disconnect(); ro=null; } box.replaceWith(pg); box=null;
+      ['position','top','left','width','minWidth','margin','transform','transformOrigin'].forEach(k=>pg.style[k]=''); };
+    const wrap=()=>{ const w=pg.getBoundingClientRect().width;                // its normal width, measured at 100 %
+      box=document.createElement('div'); box.className='pz-box'; pg.replaceWith(box); box.appendChild(pg);
+      Object.assign(pg.style,{position:'absolute',top:'0',left:'0',width:w+'px',minWidth:w+'px',margin:'0',transformOrigin:'0 0'});
+      ro=new ResizeObserver(fitBox); ro.observe(pg); };                       // typing a longer line grows the box with it
+    const set=z=>{ const one=Math.abs(z-1)<.001; zc=one?1:z; st.classList.toggle('pz-on',!one);
+      if(!letter){ pg.style.zoom=one?'':z.toFixed(4); return; }
+      if(one){ unwrap(); return; }
+      if(!box) wrap(); pg.style.transform=`scale(${z.toFixed(4)})`; fitBox(); };
+    _pzRelock=()=>{ if(letter&&box&&st.isConnected){ const z=zc; set(1); set(z); } };   // a turned phone: re-measure the normal width
     set(W._pz[key]||1);
     const fits=()=>{                                  // the page's natural size → «whole width» and «whole page» factors
       const r=pg.getBoundingClientRect(), z=cur(), w=r.width/z, h=r.height/z, cs=getComputedStyle(st), bar=ov.querySelector('.ist-bar');

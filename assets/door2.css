@@ -460,6 +460,8 @@ input.d2-pn::-webkit-outer-spin-button,input.d2-pn::-webkit-inner-spin-button{-w
 /* ── PAPER ZOOM (phone · tablet): the paper takes the two-finger pinch itself (door2.js pzWire) — one finger still pans; a paper smaller
    than the screen sits centred. The letters keep their phone layout (owner's choice). ── */
 #d2-wiz .ist-stage{touch-action:pan-x pan-y}
+#d2-wiz .ist-stage.pz-on{overflow-x:auto}   /* a zoomed-in letter pans inside its own stage, like the other papers */
+#d2-wiz .ist-stage>.pz-box{position:relative;flex:none;margin-inline:auto}   /* a zoomed letter's frame: the page scales inside it as a picture */
 @media (max-width:1180px){ #d2-wiz .ist-stage>.ist-page{margin-inline:auto} }
 
 /* the wizard's top bar (✕ · السابق · التالي / حفظ المجلد) stays at the TOP of the wizard and scrolls away with it — never pinned, any device
