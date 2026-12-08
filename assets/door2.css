@@ -388,3 +388,42 @@ input.d2-pn::-webkit-outer-spin-button,input.d2-pn::-webkit-inner-spin-button{-w
 .d2-pu-side .d2-pdr-side .d2-pnote{position:static;inset:auto;border:0;border-radius:0;background:none;box-shadow:none;padding:0;font-size:12px;line-height:1.25;white-space:nowrap;flex:none}
 .d2-pu-side .d2-pdr-side.open.has-note{max-width:520px}
 @media (max-width:720px){ .d2-row.d2-hasp .d2-pu-side .d2-pdr-side .d2-pdin{flex-direction:column;align-items:stretch;gap:0} .d2-row.d2-hasp .d2-pu-side .d2-pdr-side .d2-pnote{white-space:normal} }
+
+/* ── STATION v1 — «كتاب تأييد المحطة»: the 5th step, a LETTER on the same paper sheet as تعهد (A4, the owner's own look) ─────────
+   copper underline = editable (the app's standing affordance) · teal chip = a roster fact, locked · red = the mandatory number */
+.ist-page.portrait.st-page{width:210mm;min-height:297mm;padding:20mm 27mm 14mm;font-weight:400;font-size:14pt}
+.st-page .ist-logo{float:left;height:13mm;margin:0 0 4mm}
+.st-meta{clear:both;display:flex;justify-content:space-between;align-items:baseline;gap:18px;margin:0 0 14px}
+.st-m{display:inline-flex;align-items:baseline;gap:8px;font-size:11pt;font-weight:400;color:#000}
+.st-in{flex:none;width:150px;font-size:11pt;font-weight:400;color:#000;text-align:start;padding:2px 4px}
+.st-in.st-need{border-bottom-color:#e40014;border-bottom-width:2.2px;background:rgba(228,0,20,.06)}
+.st-in.st-need::placeholder{color:#e40014;opacity:.75}
+.ist-page.portrait.st-page .ist-tx{font-size:14pt;line-height:1.5;font-weight:400;text-align:start;margin:2px 0}
+.ist-page.portrait.st-page .ist-tx.to{display:block;min-width:0;margin:2px 0}
+.ist-page.portrait.st-page .ist-tx.to:last-of-type{margin-bottom:0}
+.ist-page.portrait.st-page .ist-tx.mid{text-align:center;margin:20px 0 14px}
+.ist-page.portrait.st-page .ist-tx.body{text-align:justify;font-style:italic;margin:16px 0;line-height:1.55}
+.ist-page.portrait.st-page .ist-tx.att-h{font-size:11pt;margin:22px 0 4px}
+.st-att{display:flex;align-items:baseline;gap:4px}
+.st-att .st-dash{font-weight:700;font-size:12pt;color:#000}
+.ist-page.portrait.st-page .st-att .ist-tx{flex:1;font-size:12pt;font-weight:700;margin:5px 0}
+.ist-page.portrait.st-page .st-att .ist-tx.small{font-size:9pt}
+.st-chip{display:inline-block;padding:0 7px;margin:0 1px;border-radius:6px;font-style:normal;font-weight:700;color:#0b4f4a;background:rgba(20,150,140,.16);border:1px solid rgba(20,150,140,.35);cursor:default;user-select:none;-webkit-user-select:none}
+.st-chip.lat bdi{direction:ltr;unicode-bidi:isolate}
+.st-page .st-foot{margin-top:26mm;justify-content:center}
+.st-page .st-foot .ist-sig{align-items:center;text-align:center}
+.st-page .st-foot .ist-sig-sub{font-size:14pt;font-weight:700;line-height:1.6}
+@media (max-width:820px){
+  .ist-page.portrait.st-page{width:100%;min-width:0;min-height:0;padding:14px 12px 22px;font-size:12pt}
+  .ist-page.portrait.st-page .ist-tx{font-size:12pt}
+  .ist-page.portrait.st-page .ist-tx.att-h{font-size:10pt}
+  .ist-page.portrait.st-page .st-att .ist-tx{font-size:11pt}
+  .ist-page.portrait.st-page .st-att .ist-tx.small{font-size:8.5pt}
+  .st-page .st-foot{margin-top:18px}
+  .st-meta{flex-wrap:wrap;gap:8px 14px} .st-in{width:130px}
+  .ist-stage:has(.st-page){justify-content:stretch;overflow-x:visible}
+}
+
+/* ── STATION v1 · print drawer: a third number («تأييد», default 0) → the card's sideways drawer gets room for it ── */
+.d2-pdr-side.open{max-width:510px}
+.d2-pu-side .d2-pdr-side.open.has-note{max-width:660px}
