@@ -69,6 +69,7 @@ const I18N={
     ik_queued:'بالانتظار', ik_done:'رُفع', ik_failed:'فشل', ik_retry:'إعادة',
     ik_nojob:'لم يصل الخادم — أعد الإسقاط',
     ik_bad:'نوع غير مدعوم — صورة أو PDF أو Excel أو Word فقط', ik_quota:n=>`بلغت حدّ اليوم (${n} ملفًا) — يُعاد فتح الخط غدًا`, ik_quota_left:(k,n)=>`المتبقي لك اليوم ${k} من ${n} — أُخذت الملفات الأولى فقط`, ik_big:'أكبر من 200MB', ik_auth:'يلزم تسجيل الدخول',
+    arc_type:'نوع غير مدعوم داخل الأرشيف', arc_big:'الملف أكبر من 20 ميغابايت', arc_nested:'أرشيف داخل أرشيف — فُكّه أولًا', arc_many:'الأرشيف يحوي أكثر من 150 ملفًا', arc_huge:'حجم الأرشيف بعد الفك كبير جدًا', arc_locked:'تعذّر فتح الأرشيف — محمي بكلمة مرور أو تالف', arc_fail:'تعذّر فكّ الأرشيف', arc_srv_big:'الأرشيف أكبر من 50 ميغابايت',
     ik_up:'رُفع', ik_busy:'قيد الرفع', ik_fail:'فشل',
     ik_next:'الملفات في طابور المسح — تظهر فور اعتمادها.',
     ik_processing:'قيد المعالجة…', ik_landed:'أودعت', ik_pre:'موجودة مسبقًا', ik_sent:'قيد المعالجة', ik_committed:'أودعت', ik_refused:'مرفوض', ik_split:n=>'قُسِّمت إلى '+n, ik_pk_skip:n=>n+' مُتجاهَل', ik_rm_fail:'تعذّر الحذف من الخادم — أُعيدت البطاقة، جرّب مجددًا', ik_v_compact:'مُوجز', ik_v_detailed:'تفصيلي', ik_tidy:'مسح القائمة', ik_tidy_tip:'يُخفي البطاقات المنتهية لترتيب المكان — لا يحذف أي موظف', ik_allclear:'أودِع الكل ✓', ik_lg_rev:'مراجعة',
@@ -233,6 +234,7 @@ const I18N={
     ik_queued:'Queued', ik_done:'Uploaded', ik_failed:'Failed', ik_retry:'Retry',
     ik_nojob:'never reached the server — drop it again',
     ik_bad:'Unsupported — image, PDF, Excel, or Word only', ik_quota:n=>`Daily limit reached (${n} files) — the line reopens tomorrow`, ik_quota_left:(k,n)=>`${k} of ${n} left for today — only the first files were taken`, ik_big:'Larger than 200MB', ik_auth:'Sign-in required',
+    arc_type:'Unsupported type inside the archive', arc_big:'File is larger than 20 MB', arc_nested:'An archive inside an archive — unpack it first', arc_many:'The archive holds more than 150 files', arc_huge:'The archive is too large once unpacked', arc_locked:'Could not open the archive — password-protected or damaged', arc_fail:'Could not unpack the archive', arc_srv_big:'The archive is larger than 50 MB',
     ik_up:'uploaded', ik_busy:'in progress', ik_fail:'failed',
     ik_next:'Files are queued for scanning — they appear once committed.',
     ik_processing:'Processing…', ik_landed:'Committed', ik_pre:'already in the system', ik_sent:'processing', ik_committed:'committed', ik_refused:'Refused', ik_split:n=>'Split into '+n, ik_pk_skip:n=>n+' skipped', ik_rm_fail:'Could not remove on the server — card restored, try again', ik_v_compact:'Compact', ik_v_detailed:'Detailed', ik_tidy:'Clear list', ik_tidy_tip:'Hides the finished cards to tidy up — no employee is deleted', ik_allclear:'All committed ✓', ik_lg_rev:'review',
@@ -1523,6 +1525,71 @@ function ensureLib(kind){
     _libP[kind]=_loadScript(S).catch(e=>{ _libP[kind]=null; throw e; }); }
   return _libP[kind];
 }
+/* ── COMPRESSED FILES for every browser drop box (main box · Door 1) — the same rules and limits as Door 2 and the WhatsApp
+   bot. ZIP opens in the browser; every other kind (7z · rar · tar · gz · bz2 · xz …) is staged under dossiers/_in/arc/ and
+   opened by the dossier service (bsdtar). Members come out as plain files and take the door's normal path; anything that
+   cannot be used comes back as {name, err} so the door shows it in its own refused style. No new wording on screen. */
+const IKA_SVC='https://iccmc-dossier-597451901566.europe-west1.run.app';
+const IKA_RE=/\.(zip|rar|7z|tar|tgz|gz|bz2|xz|tbz2|txz)$/i, ikIsArc=f=>!!f&&IKA_RE.test(f.name||'');
+const IKA_MAX_ENT=150, IKA_MAX_UNC=250*1024*1024, IKA_SRV_MAX=50*1024*1024, IKA_MEMBER_MAX=20*1024*1024;
+const IKA_MIME={pdf:'application/pdf',jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',webp:'image/webp',gif:'image/gif',bmp:'image/bmp',tif:'image/tiff',tiff:'image/tiff'};
+const IKA_WHY=['type','big','nested','many','huge','locked','fail','srv_big'];
+const ikaWhy=r=>t('arc_'+(IKA_WHY.includes(r)?r:'fail'));
+const ikaJunk=n=>/(^|\/)(\.[^\/]*|__MACOSX|thumbs\.db|desktop\.ini)(\/|$)/i.test(n);
+const ikaBase=p=>String(p).split(/ › |\//).filter(Boolean).pop()||String(p);
+const ikaErr=m=>{ const e=new Error(m); e.arc=true; return e; };
+async function ikaZip(a){
+  await ensureLib('jszip'); const z=await JSZip.loadAsync(a);                       // throws on encrypted / odd → the server tries next
+  const ents=Object.values(z.files).filter(e=>!e.dir&&!ikaJunk(e.name));
+  if(ents.length>IKA_MAX_ENT) throw ikaErr(ikaWhy('many'));
+  let tot=0; ents.forEach(e=>{ tot+=(e._data&&e._data.uncompressedSize)||0; }); if(tot>IKA_MAX_UNC) throw ikaErr(ikaWhy('huge'));
+  const out={files:[],refused:[]};
+  for(const e of ents){
+    const nm=ikaBase(e.name), ext=(e.name.match(/\.([A-Za-z0-9]+)$/)||[,''])[1].toLowerCase();
+    if(IKA_RE.test(e.name)){ out.refused.push({name:nm,err:ikaWhy('nested')}); continue; }
+    if(!IKA_MIME[ext]){ out.refused.push({name:nm,err:ikaWhy('type')}); continue; }
+    if(e._data&&e._data.uncompressedSize>IKA_MEMBER_MAX){ out.refused.push({name:nm,err:ikaWhy('big')}); continue; }
+    out.files.push(new File([await e.async('blob')],nm,{type:IKA_MIME[ext]}));
+  }
+  return out;
+}
+async function ikaServer(a){
+  if(a.size>IKA_SRV_MAX) throw ikaErr(ikaWhy('srv_big'));
+  const {data:{session}}=await sb.auth.getSession(); if(!session) throw ikaErr(t('ik_auth'));
+  const key=`_in/arc/${Date.now().toString(36)}-${Math.random().toString(36).slice(2,6)}-${a.name.replace(/[^\w.\-]+/g,'_')}`;
+  const up=await sb.storage.from('dossiers').upload(key,a,{upsert:true,contentType:'application/octet-stream'});
+  if(up.error) throw ikaErr(ikaWhy('fail'));
+  const staged=[key];
+  try{
+    const r=await fetch(IKA_SVC+'/unpack',{method:'POST',headers:{Authorization:'Bearer '+session.access_token,'Content-Type':'application/json'},body:JSON.stringify({key})});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok||!j.ok) throw ikaErr(ikaWhy(j.reason));
+    const out={files:[],refused:(j.refused||[]).map(x=>({name:ikaBase(x.name),err:ikaWhy(x.reason)}))};
+    for(const m of (j.members||[])){ staged.push(m.path);
+      const {data,error}=await sb.storage.from('dossiers').download(m.path);
+      if(error||!data){ out.refused.push({name:ikaBase(m.name),err:ikaWhy('fail')}); continue; }
+      out.files.push(new File([data],ikaBase(m.name),{type:m.type||IKA_MIME[(m.path.match(/\.(\w+)$/)||[,''])[1]]||''})); }
+    return out;
+  } finally { sb.storage.from('dossiers').remove(staged).catch(()=>{}); }           // the staging copies never linger
+}
+async function ikUnpack(a){
+  if(/\.zip$/i.test(a.name)){ try{ return await ikaZip(a); }catch(e){ if(e&&e.arc) throw e; } }
+  return await ikaServer(a);
+}
+/* list → {files: plain files + archive members, refused: [{name, err}]}. hold(a) shows the door's own «working» row
+   while an archive opens and returns it; drop(row) takes it away again. */
+async function ikExpand(list, hold, drop){
+  const out={files:list.filter(f=>!ikIsArc(f)),refused:[]};
+  for(const a of list.filter(ikIsArc)){
+    const ph=hold?hold(a):null;
+    let res; try{ res=await ikUnpack(a); }catch(e){ res={err:(e&&e.arc&&e.message)||ikaWhy('fail')}; console.warn('archive',a.name,e); }
+    if(drop) drop(ph);
+    if(res.err){ out.refused.push({name:a.name,err:res.err}); continue; }
+    out.files.push(...res.files); out.refused.push(...res.refused);
+  }
+  return out;
+}
+const IKA_ACCEPT=',.zip,.rar,.7z,.tar,.tgz,.gz,.bz2,.xz,.tbz2,.txz,application/zip,application/x-zip-compressed,application/x-rar-compressed,application/vnd.rar,application/x-7z-compressed,application/x-tar,application/gzip,application/x-gzip,application/x-bzip2,application/x-xz';
 // render the .docx/.xlsx at `path` into `el`. true = rendered; false = caller shows a download fallback.
 // Logs the REAL reason on failure (console) so a prod-only issue is diagnosable, not silent.
 async function renderOfficeDoc(path, el){
@@ -2165,6 +2232,7 @@ const IK_STAGE_L={'captured':['التُقط','captured'],'raw-uploaded':['حُف
 function ikStageTxt(s){ const m=IK_STAGE_L[s]; return m?(LANG==='ar'?m[0]:m[1]):t('ik_processing'); }
 function ikStateTxt(j){
   if(j.state==='queued')return t('ik_queued');
+  if(j.state==='unpacking')return t('ik_processing');
   if(j.state==='uploading')return j.pct+'%';
   if(j.state==='processing')return j.stage?ikStageTxt(j.stage):t('ik_processing');
   if(j.state==='landed')return '✓ '+t(j.preexisting?'ik_pre':'ik_landed');
@@ -2652,7 +2720,7 @@ const AGENT_VER_KEY='iccmc_agent_version';
 /* The version of the uploader this site ships. Keep it equal to TOOL_VERSION in pump.py.
    Storing which version was taken turns one hopeful guess ("they probably have it") into three
    honest states: they have nothing, they have an OLD one, or they have this one. */
-const TOOL_V='2.9';
+const TOOL_V='3.0';
 
 function agentHave(){ try{ return localStorage.getItem(AGENT_KEY)==='1'; }catch(_){ return false; } }
 function agentVer(){ try{ return localStorage.getItem(AGENT_VER_KEY)||''; }catch(_){ return ''; } }
@@ -2824,7 +2892,13 @@ function ikBigDropAsk(n){
   });
 }
 async function ikAdd(files){
-  const list=Array.from(files);
+  let list=Array.from(files), arcOut=[];
+  if(list.some(ikIsArc)){                            // compressed files open first; their members join the list like any picked file
+    const x=await ikExpand(list,
+      a=>{ const ph={id:++_ikSeq,file:a,state:'unpacking',pct:0,err:''}; IK.push(ph); ikRender(); return ph; },
+      ph=>{ IK=IK.filter(j=>j!==ph); ikRender(); });
+    list=x.files; arcOut=x.refused;
+  }
   /* v270: a big drop is no longer a GATE. The page takes any count and pumps it itself (IK_PIPELINE
      in flight, the rest queued in this window — a refresh drops the tail, hence the honest toast),
      and the uploader stays an OFFER on the line under the box, never a wall. Same rule as the
@@ -2851,6 +2925,7 @@ async function ikAdd(files){
     else if(blocked.has(f)){ job.state='failed'; job.err=t('ik_quota', q.limit); }   // over today's quota
     IK.push(job);
   }
+  for(const r of arcOut) IK.push({id:++_ikSeq, file:new File([],r.name), state:'failed', pct:0, err:r.err, arc:true});   // left out of an archive → a card that says why
   ikRender(); ikPump();                              // queue drains IK_CONC at a time
 }
 async function ikRemove(id){
@@ -2957,7 +3032,7 @@ function ikRowHtml(j){ return `<div class="ik-row ${j.state}" data-id="${j.id}">
     ${j.state==='split'?`<button class="ik-pk-toggle" data-pktoggle="${j.id}">${j.pkOpen===false?'▸':'▾'}</button>`:''}
     ${j.state==='review'?`<button class="ik-review-btn" data-review="${j.id}">${t('ik_review')}</button>`:''}
     ${j.state==='legal'?`<button class="ik-review-btn lglaw" data-legalreview="${esc(j.hash||'')}"><span class="lgmark">⚖</span> ${t('ik_legal')} ›</button>`:''}
-    ${j.state==='failed'?`<button class="ik-retry" data-retry="${j.id}">${t('ik_retry')}</button>`:''}
+    ${j.state==='failed'&&!j.arc?`<button class="ik-retry" data-retry="${j.id}">${t('ik_retry')}</button>`:''}
     <button class="ik-x" data-rm="${j.id}" title="${t('t_close')}">✕</button>
   </div>${ikKidsHtml(j)}`; }
 const ikIsSettled=j=>j.state==='landed'||j.state==='split'||j.state==='refused'||j.state==='failed';
@@ -2974,7 +3049,7 @@ function ikRender(){
   const landed=IK.filter(j=>j.state==='landed').length, split=IK.filter(j=>j.state==='split').length;
   const review=IK.filter(j=>j.state==='review'||j.state==='legal').length;
   const fail=IK.filter(j=>j.state==='failed'||j.state==='refused').length;
-  const busy=IK.filter(j=>j.state==='uploading'||j.state==='queued').length;
+  const busy=IK.filter(j=>j.state==='uploading'||j.state==='queued'||j.state==='unpacking').length;
   const proc=IK.filter(j=>j.state==='processing').length;
   const total=IK.length, committed=landed+split, working=busy+proc;
   const toggle=total?`<button class="ik-viewtoggle" data-ikview="${compact?'detailed':'compact'}">${t(compact?'ik_v_detailed':'ik_v_compact')} ›</button>`:'';
@@ -4005,7 +4080,7 @@ function istRenderRows(){
     const al=$('#ist-agent-link'); if(al) al.onclick=e=>{ e.stopPropagation(); istOpenAgent(); };
   }
 }
-function istPickFiles(){ const inp=document.createElement('input'); inp.type='file'; inp.multiple=true; inp.accept='image/*,application/pdf';
+function istPickFiles(){ const inp=document.createElement('input'); inp.type='file'; inp.multiple=true; inp.accept='image/*,application/pdf'+IKA_ACCEPT;
   inp.onchange=()=>{ if(inp.files&&inp.files.length) istIntake(inp.files); }; inp.click(); }
 /* ═══ SELECT ON THE MAIN PAGE (v288) ═════════════════════════════════════════════════════════
    «تحديد» opens the SAME picker as the form builder. «متابعة n» swaps the dialog's body for one
@@ -4385,7 +4460,14 @@ async function istAgentPoll(){
 }
 
 async function istAddFromPC(files){
-  const all=Array.from(files), queue=[]; if(all.length) _IST._dirty=true;
+  let all=Array.from(files), arcOut=[]; const queue=[]; if(all.length) _IST._dirty=true;
+  if(all.some(ikIsArc)){                             // compressed files open first; their members become rows like any picked file
+    const x=await ikExpand(all,
+      a=>{ const r={name:'',nationality:'',passport_no:'',passport_expiry:'',_status:'processing',_pct:0,_stage:'',_err:''}; _IST.rows.push(r); istRenderRows(); return r; },
+      r=>{ if(!_IST) return; const i=_IST.rows.indexOf(r); if(i>=0) _IST.rows.splice(i,1); istRenderRows(); });
+    if(!_IST) return;
+    all=x.files; arcOut=x.refused;
+  }
   const okOf=file=>(IK_OK.test(file.type)||/\.pdf$/i.test(file.name)) && file.size<=IK_MAX;
   const {take,block,q}=await ikQuotaSplit(all.filter(okOf));
   const blocked=new Set(block);
@@ -4398,6 +4480,7 @@ async function istAddFromPC(files){
     if(blocked.has(file)){ row._status='refused'; row._err=t('ik_quota',q.limit); istRenderRows(); continue; }
     queue.push([file,row]);
   }
+  for(const r of arcOut) _IST.rows.push({name:'',nationality:'',passport_no:'',passport_expiry:'',_status:'refused',_pct:0,_stage:'',_err:`${r.name} — ${r.err}`});
   istRenderRows();
   istDrainUploads(queue);
 }
