@@ -395,6 +395,13 @@ input.d2-pn::-webkit-outer-spin-button,input.d2-pn::-webkit-inner-spin-button{-w
 .st-page .ist-logo{float:left;height:13mm;margin:0 0 4mm}
 .st-meta{clear:both;display:flex;justify-content:space-between;align-items:baseline;gap:18px;margin:0 0 14px}
 .st-m{display:inline-flex;align-items:baseline;gap:8px;font-size:11pt;font-weight:400;color:#000}
+/* CALM EDITING (v2): at rest the letter reads as clean paper — no tint, no underline on the text blocks.
+   The copper affordance appears only where the pointer is / where the cursor is; ONE hint line above the sheet says «click to edit». */
+.st-hint{max-width:210mm;margin:0 auto 8px;text-align:center;font-size:12.5px;color:var(--muted,#9aa3a0);letter-spacing:.1px}
+.st-page .ist-tx.st-tx{background:transparent;border-bottom-color:transparent;border-radius:4px}
+.st-page .ist-tx.st-tx:hover{background:rgba(197,149,107,.09)}
+.st-page .ist-tx.st-tx:focus{background:rgba(197,149,107,.13);border-bottom-color:rgba(197,149,107,.9)}
+.st-page .st-in:not(.st-need):not(.st-auto){border-bottom-color:rgba(197,149,107,.55);border-bottom-width:1.2px}
 .st-in{flex:none;width:150px;font-size:11pt;font-weight:400;color:#000;text-align:start;padding:2px 4px}
 .st-in.st-need{border-bottom-color:#e40014;border-bottom-width:2.2px;background:rgba(228,0,20,.06)}
 .st-in.st-need::placeholder{color:#e40014;opacity:.75}
