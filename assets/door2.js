@@ -558,10 +558,10 @@
       : `<div class="d2-empty slim">${t2('roster_empty')}</div>`;
     return `<div class="d2-q" id="d2-step2"><div class="d2-lbl">${t2('src_q')}</div>
       <div class="ist-src-opts d2-src">
-        <button class="ist-src-opt" id="d2-src-pc" type="button"><span class="ist-src-ic">⬆</span><b>${t2('src_pc')}</b><small>${t2('src_pc_s')}</small></button>
-        <button class="ist-src-opt" id="d2-src-reg" type="button"><span class="ist-src-ic">⌕</span><b>${t2('src_reg')}</b><small>${t2('src_reg_s')}</small></button>
+        <button class="ist-src-opt" id="d2-src-pc" type="button"><span class="ist-src-ic">⬆</span><b>${t2('src_pc')}</b></button>
+        <button class="ist-src-opt" id="d2-src-reg" type="button"><span class="ist-src-ic">⌕</span><b>${t2('src_reg')}</b></button>
       </div>
-      <div class="d2-pcline"><button class="d2-link" id="d2-src-folder" type="button">📁 ${t2('pc_folder')}</button><span class="d2-muted">· ${t2('pc_drop')}</span></div>
+      <div class="d2-pcline"><button class="d2-link" id="d2-src-folder" type="button">📁 ${t2('pc_folder')}</button></div>
       <div class="d2-lbl">${t2('roster_h',W.rows.length)}</div>${roster}</div>`;
   }
   function wireStep2(){
@@ -1070,8 +1070,8 @@
     o.innerHTML=`<div class="ist-src-box" role="dialog" aria-label="${E(t2('src_q'))}">
       <div class="ist-src-q">${E(t2('src_q'))}</div>
       <div class="ist-src-opts">
-        <button class="ist-src-opt" data-src="pc" type="button"><span class="ist-src-ic">⬆</span><b>${E(t2('src_pc'))}</b><small>${E(t2('src_pc_s'))}</small></button>
-        <button class="ist-src-opt" data-src="reg" type="button"><span class="ist-src-ic">⌕</span><b>${E(t2('src_reg'))}</b><small>${E(t2('src_reg_s'))}</small></button>
+        <button class="ist-src-opt" data-src="pc" type="button"><span class="ist-src-ic">⬆</span><b>${E(t2('src_pc'))}</b></button>
+        <button class="ist-src-opt" data-src="reg" type="button"><span class="ist-src-ic">⌕</span><b>${E(t2('src_reg'))}</b></button>
       </div></div>`;
     const close=()=>{ o.classList.remove('on'); document.removeEventListener('keydown',onKey); };
     const onKey=e=>{ if(e.key==='Escape'){ e.stopPropagation(); close(); } };
