@@ -886,9 +886,9 @@
     const need=!String(H.st_no||'').trim();
     const meta = pr
       ? `<label class="st-m"><span>العدد</span><input class="ist-in st-in st-auto" id="d2-pr-no" value="${E(prNo(H.st_no))}" readonly tabindex="-1" title="${E(t2('pr_auto_no'))}"></label>
-          <label class="st-m st-dm"><span>التاريخ</span><input class="ist-in st-in st-date" id="d2-pr-date" data-sth="st_date" value="${E(H.st_date||'')}" title="${E(t2('pr_date_tip'))}" placeholder="${E(t2('date_fmt_ph'))}" autocomplete="off" inputmode="text" dir="ltr" maxlength="30"><span class="st-dtip">${t2('date_fmt')}</span></label>`
+          <label class="st-m st-dm"><span>التاريخ</span><input class="ist-in st-in st-date" id="d2-pr-date" data-sth="st_date" value="${E(H.st_date||'')}" placeholder="${E(t2('date_fmt_ph'))}" autocomplete="off" inputmode="text" dir="ltr" maxlength="30"><span class="st-dtip">${t2('date_fmt')}</span></label>`
       : `<label class="st-m"><span>العدد</span><input class="ist-in st-in${need?' st-need':''}" id="d2-st-no" data-sth="st_no" value="${E(H.st_no||'')}" placeholder="${E(t2('st_need_ph'))}" autocomplete="off" inputmode="text" maxlength="40"></label>
-          <label class="st-m st-dm"><span>التاريخ</span><input class="ist-in st-in st-date" id="d2-st-date" data-sth="st_date" value="${E(H.st_date||'')}" title="${E(t2('st_date_tip'))}" placeholder="${E(t2('date_fmt_ph'))}" autocomplete="off" inputmode="text" dir="ltr" maxlength="30"><span class="st-dtip">${t2('date_fmt')}</span></label>`;
+          <label class="st-m st-dm"><span>التاريخ</span><input class="ist-in st-in st-date" id="d2-st-date" data-sth="st_date" value="${E(H.st_date||'')}" placeholder="${E(t2('date_fmt_ph'))}" autocomplete="off" inputmode="text" dir="ltr" maxlength="30"><span class="st-dtip">${t2('date_fmt')}</span></label>`;
     const lines = pr
       ? `${tx('pr_to1','to')}${tx('pr_to2','to')}${tx('pr_greet','to')}
         ${tx('pr_subject','mid')}
