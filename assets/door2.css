@@ -455,3 +455,5 @@ input.d2-pn::-webkit-outer-spin-button,input.d2-pn::-webkit-inner-spin-button{-w
 .d2-pu-side .d2-pdr-side.open.has-note{max-width:745px}
 /* the locked tail of the serial line (from «بالتسلسل» to the end): plain, not selectable, no caret */
 .st-lock{cursor:default;user-select:none;-webkit-user-select:none}
+/* a fully fixed line (passports count): reads as plain paper, no hover/focus wash, no text cursor */
+.st-page .ist-tx.st-tx.st-fixed,.st-page .ist-tx.st-tx.st-fixed:hover{background:transparent;cursor:default}

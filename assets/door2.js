@@ -879,8 +879,10 @@
     const H=W.header, pr=kind==='pr';
     if(!String(H.st_date||'').trim()) H.st_date=stToday();           // «today», filled once; the user may change it
     Object.keys(LOCK_KEYS).forEach(k=>{ if(H[k]!=null&&String(H[k]).trim()!==''&&String(H[k]).indexOf(LOCK_AT)>=0){ const v=String(H[k]), i=v.indexOf(LOCK_AT); H[k]=v.slice(0,i).replace(/\s+$/,'')+' '+lockSuffix(k); } });   // the locked part always = the original wording
+    delete H.pr_att3;                                                  // fixed line: always the original wording
     if('pr_date' in H) delete H.pr_date;                               // ONE date for both letters (old folders' separate relations date is dropped)
-    const tx=(k,cls,chips)=>`<div class="ist-tx st-tx${cls?' '+cls:''}" contenteditable="${chips?'true':'plaintext-only'}" spellcheck="false" data-st="${k}" title="${E(t2('st_edit'))}">${chips?stHtml(k):E(stVal(k))}</div>`;
+    const FIXED={pr_att3:1};                                         // whole line locked (the passports count)
+    const tx=(k,cls,chips)=>`<div class="ist-tx st-tx${FIXED[k]?' st-fixed':''}${cls?' '+cls:''}" contenteditable="${FIXED[k]?'false':chips?'true':'plaintext-only'}" spellcheck="false" data-st="${k}" title="${E(t2(FIXED[k]?'st_locked':'st_edit'))}">${chips?stHtml(k):E(stVal(k))}</div>`;
     const need=!String(H.st_no||'').trim();
     const meta = pr
       ? `<label class="st-m"><span>العدد</span><input class="ist-in st-in st-auto" id="d2-pr-no" value="${E(prNo(H.st_no))}" readonly tabindex="-1" title="${E(t2('pr_auto_no'))}"></label>
