@@ -1107,7 +1107,16 @@
     $('#d2-q').oninput=e=>{ L.q=e.target.value; paintList(); };
     return true;
   }
+  /* SEAMLESS SPINNERS — while a folder builds, the list / wizard strip / print button repaint every few seconds and every repaint
+     creates a NEW spinner element, which restarts its turn at 0° (a visible hitch). Every spinner is therefore given the phase of
+     the shared clock the moment it appears, so a re-created one carries on from exactly where the old one was. */
+  function spinPhase(el){ const T=(parseFloat(getComputedStyle(el).animationDuration)||.8)*1000; el.style.animationDelay=(-(performance.now()%T))+'ms'; }
+  function watchSpinners(){
+    new MutationObserver(ms=>{ for(const m of ms) for(const n of m.addedNodes){ if(n.nodeType!==1) continue;
+      if(n.classList&&n.classList.contains('ist-spin')) spinPhase(n); if(n.querySelectorAll) n.querySelectorAll('.ist-spin').forEach(spinPhase); } })
+      .observe(document.body,{childList:true,subtree:true}); }
   function init(){
+    watchSpinners();
     const blaw=$('#blaw'); if(!blaw||!build()) return;
     let was=blaw.classList.contains('on');   // EDGE-triggered: the app re-sets this class on repaints without changing it
     new MutationObserver(()=>{ const now=blaw.classList.contains('on'); if(now!==was){ was=now; onLaw(now); } }).observe(blaw,{attributes:true,attributeFilter:['class']});
