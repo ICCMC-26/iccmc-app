@@ -24,7 +24,7 @@
         none:'لا مجلد بهذا الاسم', hall:'أبواب القسم القانوني', arch:'أرشفة', arch_q:n=>`أرشفة المجلد «${n}»؟ يختفي من القائمة ولا يُحذف.`,
         show_arch:'المؤرشفة', st_draft:'مسودة', st_saved:'محفوظ', st_arch:'مؤرشف', members:n=>`${n} موظف`, open:'فتح',
         locked:(by)=>`قيد التحرير بواسطة ${by||'مستخدم آخر'}`,
-        s1:'اسم المجلد', s2:'الموظفون', s3:'الاستمارة', s4:'التعهد', s5:'تأييد المحطة', s6:'العلاقات العامة', s7:'حفظ', pr_word_fn:'كتاب العلاقات العامة', pr_auto_no:'يُولَّد تلقائيًا = رقم تأييد المحطة + 1 — لا يُعدَّل', pr_date_tip:'تاريخ كتاب تأييد المحطة — يمكنك تعديله', p_pr:'علاقات', p_pr_tip:'كتاب العلاقات العامة — صفر = لا يدخل في الطباعة', st_no_need:'اكتب «العدد» في كتاب تأييد المحطة أولًا', st_need_ph:'مطلوب', st_auto:'يُملأ تلقائيًا من قائمة الموظفين — لا يُعدَّل', st_date_tip:'تاريخ اليوم — يمكنك تعديله', st_locked:'ثابت — لا يُعدَّل', st_word_fn:'كتاب تأييد المحطة', st_edit:'نص افتراضي — يمكنك تعديله',st_hint:'انقر على أي نص في الكتاب لتعديله — الشعار والمربعات الخضراء وتوقيع المدير ثابتة', p_sta:'تأييد', p_sta_tip:'كتاب تأييد المحطة — صفر = لا يدخل في الطباعة',
+        s1:'اسم المجلد', s2:'الموظفون', s3:'الاستمارة', s4:'التعهد', s5:'تأييد المحطة', s6:'العلاقات العامة', s7:'حفظ', pr_word_fn:'كتاب العلاقات العامة', pr_auto_no:'يُولَّد تلقائيًا = رقم تأييد المحطة + 1 — لا يُعدَّل', pr_date_tip:'تاريخ مشترك مع كتاب تأييد المحطة — تعديله هنا يغيّره في الكتابين', p_pr:'علاقات', p_pr_tip:'كتاب العلاقات العامة — صفر = لا يدخل في الطباعة', st_no_need:'اكتب «العدد» في كتاب تأييد المحطة أولًا', st_need_ph:'مطلوب', st_auto:'يُملأ تلقائيًا من قائمة الموظفين — لا يُعدَّل', st_date_tip:'تاريخ اليوم — تعديله هنا يغيّره في كتاب العلاقات العامة أيضاً',date_fmt:'اكتب التاريخ هكذا: يوم/شهر/سنة — مثال 8/12/2026',date_fmt_ph:'يوم/شهر/سنة', st_locked:'ثابت — لا يُعدَّل', st_word_fn:'كتاب تأييد المحطة', st_edit:'نص افتراضي — يمكنك تعديله',st_hint:'انقر على أي نص في الكتاب لتعديله — الشعار والمربعات الخضراء وتوقيع المدير ثابتة', p_sta:'تأييد', p_sta_tip:'كتاب تأييد المحطة — صفر = لا يدخل في الطباعة',
         name_ph:'مثال: دفعة شنغهاي — تشرين الثاني', name_need:'اكتب اسم المجلد أولًا',
         src_q:'من أين نضيف الموظفين؟', src_reg:'من السجل', src_reg_s:'ابحث واختر موظفين مسجّلين', src_pc:'من الجهاز',
         src_pc_s:'ملفات جوازات PDF أو صور — أو مجلد كامل', pc_folder:'اختر مجلدًا كاملًا', pc_drop:'أو اسحب الملفات أو المجلدات إلى هنا',
@@ -50,7 +50,7 @@
         none:'No folder by that name', hall:'Legal section doors', arch:'Archive', arch_q:n=>`Archive folder “${n}”? It leaves the list; nothing is deleted.`,
         show_arch:'Archived', st_draft:'Draft', st_saved:'Saved', st_arch:'Archived', members:n=>`${n} employees`, open:'Open',
         locked:(by)=>`Being edited by ${by||'another user'}`,
-        s1:'Folder name', s2:'Employees', s3:'Istimara', s4:'Taahud', s5:'Station letter', s6:'Relations letter', s7:'Save', pr_word_fn:'كتاب العلاقات العامة', pr_auto_no:'Generated automatically = the station letter’s number + 1 — not editable', pr_date_tip:'The station letter’s date — you can edit it', p_pr:'Relations', p_pr_tip:'Public-relations letter — zero = not in the print', st_no_need:'Type the letter number (العدد) in the station letter first', st_need_ph:'required', st_auto:'Filled automatically from the employees list — not editable', st_date_tip:'Today’s date — you can edit it', st_locked:'Fixed — not editable', st_word_fn:'كتاب تأييد المحطة', st_edit:'Default text — you can edit it',st_hint:'Click any text in the letter to edit it — the logo, the green chips and the manager block are fixed', p_sta:'Letter', p_sta_tip:'Station letter — zero = not in the print',
+        s1:'Folder name', s2:'Employees', s3:'Istimara', s4:'Taahud', s5:'Station letter', s6:'Relations letter', s7:'Save', pr_word_fn:'كتاب العلاقات العامة', pr_auto_no:'Generated automatically = the station letter’s number + 1 — not editable', pr_date_tip:'Shared with the station letter — changing it here changes both letters', p_pr:'Relations', p_pr_tip:'Public-relations letter — zero = not in the print', st_no_need:'Type the letter number (العدد) in the station letter first', st_need_ph:'required', st_auto:'Filled automatically from the employees list — not editable', st_date_tip:'Today’s date — changing it here changes the relations letter too',date_fmt:'Type the date as day/month/year — e.g. 8/12/2026',date_fmt_ph:'day/month/year', st_locked:'Fixed — not editable', st_word_fn:'كتاب تأييد المحطة', st_edit:'Default text — you can edit it',st_hint:'Click any text in the letter to edit it — the logo, the green chips and the manager block are fixed', p_sta:'Letter', p_sta_tip:'Station letter — zero = not in the print',
         name_ph:'e.g. Shanghai batch — November', name_need:'Type the folder name first',
         src_q:'Where do the employees come from?', src_reg:'From the registry', src_reg_s:'Search and pick registered employees', src_pc:'From this device',
         src_pc_s:'Passport PDFs or images — or a whole folder', pc_folder:'Pick a whole folder', pc_drop:'or drop files or folders here',
@@ -855,24 +855,38 @@
   function stFacts(){ const rs=(W?W.rows:[]).filter(r=>r.row_state==='ok'||r.row_state==='review'), nm=r=>String((r&&r.name)||'').trim();
     return {count:rs.length, first:rs.length?nm(rs[0]):'', last:rs.length?nm(rs[rs.length-1]):'', last_no:rs.length}; }
   const stVal=k=>{ const v=W&&W.header[k]; return (v!=null&&String(v).trim()!=='')?String(v):ST_DEF[k]; };
-  function stHtml(k){ const f=stFacts(), src=stVal(k); let out='', pos=0, m; ST_TOK.lastIndex=0;
+  // The serial line (استمارة معلومات تبدأ بالتسلسل … وتنتهي بالتسلسل … ) : only the lead-in is editable; from «بالتسلسل» to the end is LOCKED
+  const LOCK_KEYS={st_att1:1,pr_att1:1}, LOCK_AT='بالتسلسل';
+  const lockSuffix=k=>{ const d=ST_DEF[k]; return d.slice(d.indexOf(LOCK_AT)); };
+  const lockPrefix=k=>{ const v=stVal(k), i=v.indexOf(LOCK_AT); return i>=0? v.slice(0,i) : ST_DEF[k].slice(0,ST_DEF[k].indexOf(LOCK_AT)); };
+  function stTok(src){ const f=stFacts(); let out='', pos=0, m; ST_TOK.lastIndex=0;
     while((m=ST_TOK.exec(src))){ out+=E(src.slice(pos,m.index)); const lat=(m[1]==='first'||m[1]==='last');
       out+=`<span class="st-chip${lat?' lat':''}" contenteditable="false" data-tok="${m[1]}" title="${E(t2('st_auto'))}"><bdi${lat?' dir="ltr"':''}>${E(String(f[m[1]]))}</bdi></span>`; pos=m.index+m[0].length; }
     return out+E(src.slice(pos)); }
-  function stSer(el){ let o=''; const walk=n=>{ n.childNodes.forEach(c=>{
-      if(c.nodeType===3) o+=c.nodeValue; else if(c.nodeType===1){ if(c.dataset&&c.dataset.tok) o+='{'+c.dataset.tok+'}'; else if(c.tagName==='BR') o+=' '; else walk(c); } }); };
-    walk(el); return o.replace(/\u00a0/g,' ').replace(/\s*\n\s*/g,' '); }
+  const lockHtml=k=>`<span class="st-lock" contenteditable="false" data-lock="1" title="${E(t2('st_locked'))}">${stTok(lockSuffix(k))}</span>`;
+  function stHtml(k){ return LOCK_KEYS[k]? E(lockPrefix(k))+lockHtml(k) : stTok(stVal(k)); }
+  // a select-all + delete can take the locked tail with it — put it straight back, caret stays in the lead-in
+  function stRelock(el){ const k=el.dataset.st; if(!LOCK_KEYS[k]||el.querySelector('[data-lock]')) return;
+    el.insertAdjacentHTML('beforeend',lockHtml(k)); const lk=el.querySelector('[data-lock]'), r=document.createRange(); r.setStartBefore(lk); r.collapse(true); const sel=getSelection(); sel.removeAllRanges(); sel.addRange(r); }
+  function stSer(el){ let o=''; const k=el.dataset&&el.dataset.st; const walk=n=>{ n.childNodes.forEach(c=>{
+      if(c.nodeType===3) o+=c.nodeValue; else if(c.nodeType===1){ if(c.dataset&&c.dataset.lock&&LOCK_KEYS[k]){ o=o.replace(/\s+$/,'')+' '+lockSuffix(k); }
+        else if(c.dataset&&c.dataset.tok) o+='{'+c.dataset.tok+'}'; else if(c.tagName==='BR') o+=' '; else walk(c); } }); };
+    walk(el); if(LOCK_KEYS[k]&&!el.querySelector('[data-lock]')) o=o.replace(/\s+$/,'')+' '+lockSuffix(k);
+    return o.replace(/\u00a0/g,' ').replace(/\s*\n\s*/g,' '); }
+  const stIsBlank=(el,k)=>{ const s=stSer(el).trim(); return !s || (LOCK_KEYS[k] && s===lockSuffix(k).trim()); };
   function stChips(){ const f=stFacts(); document.querySelectorAll('#d2-wiz .st-chip[data-tok]').forEach(c=>{ const b=c.querySelector('bdi'); if(b) b.textContent=String(f[c.dataset.tok]); }); }
   function wizLetter(kind){
     const H=W.header, pr=kind==='pr';
     if(!String(H.st_date||'').trim()) H.st_date=stToday();           // «today», filled once; the user may change it
+    Object.keys(LOCK_KEYS).forEach(k=>{ if(H[k]!=null&&String(H[k]).trim()!==''&&String(H[k]).indexOf(LOCK_AT)>=0){ const v=String(H[k]), i=v.indexOf(LOCK_AT); H[k]=v.slice(0,i).replace(/\s+$/,'')+' '+lockSuffix(k); } });   // the locked part always = the original wording
+    if('pr_date' in H) delete H.pr_date;                               // ONE date for both letters (old folders' separate relations date is dropped)
     const tx=(k,cls,chips)=>`<div class="ist-tx st-tx${cls?' '+cls:''}" contenteditable="${chips?'true':'plaintext-only'}" spellcheck="false" data-st="${k}" title="${E(t2('st_edit'))}">${chips?stHtml(k):E(stVal(k))}</div>`;
     const need=!String(H.st_no||'').trim();
     const meta = pr
       ? `<label class="st-m"><span>العدد</span><input class="ist-in st-in st-auto" id="d2-pr-no" value="${E(prNo(H.st_no))}" readonly tabindex="-1" title="${E(t2('pr_auto_no'))}"></label>
-          <label class="st-m"><span>التاريخ</span><input class="ist-in st-in" id="d2-pr-date" data-sth="pr_date" value="${E(H.pr_date||H.st_date||'')}" title="${E(t2('pr_date_tip'))}" autocomplete="off" maxlength="30"></label>`
+          <label class="st-m st-dm"><span>التاريخ</span><input class="ist-in st-in st-date" id="d2-pr-date" data-sth="st_date" value="${E(H.st_date||'')}" title="${E(t2('pr_date_tip'))}" placeholder="${E(t2('date_fmt_ph'))}" autocomplete="off" inputmode="text" dir="ltr" maxlength="30"><span class="st-dtip">${t2('date_fmt')}</span></label>`
       : `<label class="st-m"><span>العدد</span><input class="ist-in st-in${need?' st-need':''}" id="d2-st-no" data-sth="st_no" value="${E(H.st_no||'')}" placeholder="${E(t2('st_need_ph'))}" autocomplete="off" inputmode="text" maxlength="40"></label>
-          <label class="st-m"><span>التاريخ</span><input class="ist-in st-in" id="d2-st-date" data-sth="st_date" value="${E(H.st_date||'')}" title="${E(t2('st_date_tip'))}" autocomplete="off" maxlength="30"></label>`;
+          <label class="st-m st-dm"><span>التاريخ</span><input class="ist-in st-in st-date" id="d2-st-date" data-sth="st_date" value="${E(H.st_date||'')}" title="${E(t2('st_date_tip'))}" placeholder="${E(t2('date_fmt_ph'))}" autocomplete="off" inputmode="text" dir="ltr" maxlength="30"><span class="st-dtip">${t2('date_fmt')}</span></label>`;
     const lines = pr
       ? `${tx('pr_to1','to')}${tx('pr_to2','to')}${tx('pr_greet','to')}
         ${tx('pr_subject','mid')}
@@ -902,13 +916,16 @@
   function wireLetter(){
     const ov=$('#d2-wiz');
     ov.querySelectorAll('[data-sth]').forEach(inp=>inp.addEventListener('input',()=>{ const k=inp.dataset.sth;
-      if(k==='pr_date'&&!inp.value.trim()) delete W.header.pr_date; else W.header[k]=inp.value;       // emptied → follows the station letter's date again
+      W.header[k]=inp.value;
+      if(k==='st_date'){ const bad=!!inp.value.trim()&&!/^\d{1,2}\/\d{1,2}\/\d{4}$/.test(inp.value.trim()); inp.classList.toggle('st-bad',bad); }   // gentle nudge only — never blocks
       W.dirty=true; if(inp.id==='d2-st-no') inp.classList.toggle('st-need',!inp.value.trim()); }));
+    ov.querySelectorAll('.st-date').forEach(inp=>{ const chk=()=>inp.classList.toggle('st-bad',!!inp.value.trim()&&!/^\d{1,2}\/\d{1,2}\/\d{4}$/.test(inp.value.trim())); chk();
+      inp.addEventListener('blur',()=>{ if(!inp.value.trim()){ inp.value=W.header.st_date=stToday(); W.dirty=true; } chk(); }); });   // emptied → today again
     ov.querySelectorAll('.st-tx[data-st]').forEach(el=>{
-      el.addEventListener('input',()=>{ W.header[el.dataset.st]=stSer(el); W.dirty=true; });
+      el.addEventListener('input',()=>{ stRelock(el); W.header[el.dataset.st]=stSer(el); W.dirty=true; });
       el.addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); el.blur(); } });                 // one paragraph per line: Enter never splits it
       el.addEventListener('paste',e=>{ e.preventDefault(); const t=((e.clipboardData||window.clipboardData).getData('text')||'').replace(/\s*[\r\n]+\s*/g,' '); document.execCommand('insertText',false,t); });
-      el.addEventListener('blur',()=>{ if(!stSer(el).trim()){ delete W.header[el.dataset.st]; el.innerHTML=stHtml(el.dataset.st); } });   // emptied → the original wording returns
+      el.addEventListener('blur',()=>{ if(stIsBlank(el,el.dataset.st)){ delete W.header[el.dataset.st]; el.innerHTML=stHtml(el.dataset.st); } });   // emptied → the original wording returns
     });
     const wd=$('#d2-word'); if(wd) wd.onclick=()=>exportLetter(wd.dataset.kind);
     ov.scrollTop=0;

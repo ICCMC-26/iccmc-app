@@ -402,6 +402,15 @@ input.d2-pn::-webkit-outer-spin-button,input.d2-pn::-webkit-inner-spin-button{-w
 .st-page .ist-tx.st-tx:hover{background:rgba(197,149,107,.09)}
 .st-page .ist-tx.st-tx:focus{background:rgba(197,149,107,.13);border-bottom-color:rgba(197,149,107,.9)}
 .st-page .st-in:not(.st-need):not(.st-auto){border-bottom-color:rgba(197,149,107,.55);border-bottom-width:1.2px}
+/* shared date: a small note appears under the field while it is focused, and stays (amber) if the format is not d/m/yyyy */
+.st-dm{position:relative}
+.st-date{direction:ltr;text-align:right}
+.st-date::placeholder{color:#b9a58f;font-size:10pt}
+.st-dtip{position:absolute;top:calc(100% + 5px);inset-inline-end:0;z-index:5;white-space:nowrap;font-size:10.5pt;line-height:1.3;padding:4px 10px;border-radius:6px;background:#2b2a26;color:#f4efe6;box-shadow:0 4px 14px rgba(0,0,0,.28);opacity:0;pointer-events:none;transform:translateY(-3px);transition:opacity .15s,transform .15s}
+.st-dm:focus-within .st-dtip,.st-dm:hover .st-dtip{opacity:1;transform:none}
+.st-date.st-bad{background:rgba(214,150,30,.14);border-bottom-color:#d6961e!important;border-bottom-width:2px!important}
+.st-dm:has(.st-bad) .st-dtip{opacity:1;transform:none;background:#8a5a00;color:#fff}
+@media (max-width:820px){ .st-dtip{white-space:normal;width:210px} }
 .st-in{flex:none;width:150px;font-size:11pt;font-weight:400;color:#000;text-align:start;padding:2px 4px}
 .st-in.st-need{border-bottom-color:#e40014;border-bottom-width:2.2px;background:rgba(228,0,20,.06)}
 .st-in.st-need::placeholder{color:#e40014;opacity:.75}
@@ -444,3 +453,5 @@ input.d2-pn::-webkit-outer-spin-button,input.d2-pn::-webkit-inner-spin-button{-w
 /* ── STATION v1 · print drawer: a third number («تأييد», default 0) → the card's sideways drawer gets room for it ── */
 .d2-pdr-side.open{max-width:595px}
 .d2-pu-side .d2-pdr-side.open.has-note{max-width:745px}
+/* the locked tail of the serial line (from «بالتسلسل» to the end): plain, not selectable, no caret */
+.st-lock{cursor:default;user-select:none;-webkit-user-select:none}
