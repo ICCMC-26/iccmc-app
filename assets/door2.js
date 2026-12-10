@@ -41,7 +41,7 @@
         b_building:(k,n)=>`يُبنى… ${k}/${n}`, b_papers:'تُكتب الأوراق…', b_done:'جاهز', b_error:'تعذّر البناء', b_queued:'في الطابور…',
         b_zip:'⤓ تنزيل المجلد (ZIP)', b_print:'طباعة', p_tip:'طباعة نسخ من الاستمارة والتعهد وجوازات الموظفين', p_ist:'استمارة', p_taa:'تعهد', p_pass:'الجوازات', p_go:'اطبع', p_gotip:'جهّز الملف وافتح نافذة الطباعة', p_miss:n=>`⚠ ${n} بلا جواز`, p_stale:'التعديلات غير المحفوظة لا تدخل في الطباعة — احفظ ثم اطبع', p_ready:n=>`${n} صفحة`, p_reopen:'فتح', p_manual:'لم تُفتح نافذة الطباعة تلقائيًا — اضغط «فتح الملف» ثم اطبع', p_wait:'جارٍ تجهيز الملف…', p_tapopen:'الملف جاهز — اضغط «فتح» ثم اطبع من قائمة الهاتف', p_fail:'تعذّر تجهيز الطباعة', p_signin:'سجّل الدخول من جديد', p_empty:'اختر ما تريد طباعته', b_rebuild:'إعادة البناء', b_weak:n=>`صورة شخصية ضعيفة (من صورة الجواز الصغيرة): ${n}`, b_missing:n=>`بلا صورة: ${n}`,
         b_started:'بدأ بناء المجلد — الصور وملفات Word', b_fail:'تعذّر الاتصال بخدمة البناء',
-        flag_ph:'يُكتب عند المراجعة', ph_add:'صورة شخصية', ph_tip:'أرفق صورة شخصية لهذا الموظف (تُستعمل بدل المقطوعة من الجواز)', ph_set:'أُرفقت الصورة — أعِد البناء لتدخل في المجلد', ph_has:'صورة مرفقة ✓',
+        flag_ph:'يُكتب عند المراجعة', ph_add:'صورة شخصية', ph_tip:'أرفق صورة شخصية لهذا الموظف (تُستعمل بدل المقطوعة من الجواز)', ph_set:'أُرفقت الصورة — احفظ المجلد لتدخل فيه', ph_has:'صورة مرفقة ✓',
         v_contents:'المحتوى', v_edit:'تعديل', v_nopics:'بلا صور', v_dl:'تنزيل هذا الملف', v_building:'المجلد قيد البناء — حاول بعد قليل',
         v_built:()=>'بُني', v_onedrive:'نُسخ إلى OneDrive', v_onedrive_no:'لم يُنسخ إلى OneDrive', v_open_od:'فتح في OneDrive',
         v_exp:()=>'ينتهي', v_noport:'بلا صورة شخصية', v_nopass:'بلا صورة جواز', v_weakp:'صورة شخصية ضعيفة', v_hint:'هذا ما ستجده عند فتح ملف ZIP', v_fold:'طيّ الكل', v_unfold:'فتح الكل'},
@@ -68,7 +68,7 @@
         b_building:(k,n)=>`Building… ${k}/${n}`, b_papers:'Writing the papers…', b_done:'Ready', b_error:'Build failed', b_queued:'Queued…',
         b_zip:'⤓ Download folder (ZIP)', b_print:'Print', p_tip:"Print copies of the Istimara, the Taahud and the employees' passports", p_ist:'Istimara', p_taa:'Taahud', p_pass:'Passports', p_go:'Print', p_gotip:'Prepare the file and open the print window', p_miss:n=>`⚠ ${n} no passport`, p_stale:'Unsaved edits are not in the print — save, then print', p_ready:n=>`${n} pages`, p_reopen:'Open', p_manual:'The print window did not open by itself — press “Open the file”, then print', p_wait:'Preparing the file…', p_tapopen:'File ready — tap “Open”, then print from the phone menu', p_fail:'Could not prepare the print', p_signin:'Please sign in again', p_empty:'Choose what to print', b_rebuild:'Rebuild', b_weak:n=>`Weak portrait (cut from the small passport photo): ${n}`, b_missing:n=>`No picture: ${n}`,
         b_started:'Building the folder — pictures and Word files', b_fail:'Could not reach the build service',
-        flag_ph:'typed at review', ph_add:'Portrait', ph_tip:'Attach a portrait for this employee (used instead of the one cut from the passport)', ph_set:'Portrait attached — rebuild to put it in the folder', ph_has:'Portrait attached ✓',
+        flag_ph:'typed at review', ph_add:'Portrait', ph_tip:'Attach a portrait for this employee (used instead of the one cut from the passport)', ph_set:'Portrait attached — save the folder to put it in', ph_has:'Portrait attached ✓',
         v_contents:'Contents', v_edit:'Edit', v_nopics:'No pictures', v_dl:'Download this file', v_building:'The folder is still building — try again shortly',
         v_built:()=>'Built', v_onedrive:'Copied to OneDrive', v_onedrive_no:'Not copied to OneDrive', v_open_od:'Open in OneDrive',
         v_exp:()=>'expires', v_noport:'No portrait', v_nopass:'No passport page', v_weakp:'Weak portrait', v_hint:'This is what you will find when you open the ZIP', v_fold:'Collapse all', v_unfold:'Expand all'}
@@ -508,14 +508,9 @@
         <div class="d2-navs">${prev}${next}</div>
       </div>
       <div class="d2-stepsrow"><nav class="d2-steps" aria-label="steps">${steps}</nav></div>
-      ${buildStrip()}
       <div class="d2-body">${body}</div></div>`;
     $('#d2-close').onclick=wizClose;
     const tv=$('#d2-toview'); if(tv) tv.onclick=()=>{ if(tv.disabled) return; busyBtn(tv,true); W._toView=true; wizClose(); };
-    const zb=$('#d2-zip'); if(zb) zb.onclick=()=>downloadZip(W.id,W.files,W.name);
-    wirePrintAll();
-    const rb=$('#d2-rebuild'); if(rb) rb.onclick=async()=>{ if(W.dirty) await wizSave(W.status==='saved'?'saved':'draft',true); if(W.id){ W.build={state:'queued'}; wizPaint(); startBuild(W.id); } };
-    pollBuild();
     const nx=$('#d2-next'); if(nx) nx.onclick=()=>wizGo(W.step+1);
     const pv=$('#d2-prev'); if(pv) pv.onclick=()=>wizGo(W.step-1);
     ov.querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>wizGo(+b.dataset.step));
@@ -597,28 +592,6 @@
     };
     st.addEventListener('touchend',end); st.addEventListener('touchcancel',end);
     ['gesturestart','gesturechange'].forEach(ev=>st.addEventListener(ev,e=>e.preventDefault()));   // iOS: no page-zoom over the paper
-  }
-  // the build strip: what the service made of this folder (ZIP · rebuild · which portraits are weak/missing)
-  function buildStrip(){
-    if(!W||!W.id||!(W.build&&W.build.state)) return '';
-    const b=W.build, done=b.state==='done';
-    const flags=[]; if(done&&b.weak&&b.weak.length) flags.push(t2('b_weak',b.weak.map(n=>String(n).padStart(2,'0')).join('، ')));
-    if(done&&b.missing&&b.missing.length) flags.push(t2('b_missing',b.missing.map(n=>String(n).padStart(2,'0')).join('، ')));
-    if(!done && b.state!=='error' && !flags.length) return `<div class="d2-bstrip"><span class="ist-spin d2-spin"></span><span class="d2-muted">${E(b.step==='papers'?t2('b_papers'):t2('b_building',b.done||0,b.n||0))}</span></div>`;
-    return `<div class="d2-bstrip">${buildMark(b,null)}${flags.map(f=>`<span class="d2-bflag">⚑ ${E(f)}</span>`).join('')}<span class="spacer"></span>
-      ${done&&W.files&&W.files.istimara&&W.files.taahud?pBtn('w',W.id):''}${done&&W.files&&W.files.zip?`<button class="d2-nav primary" id="d2-zip" type="button">${t2('b_zip')}</button>`:''}
-      ${(done||b.state==='error')?`<button class="d2-nav" id="d2-rebuild" type="button">${t2('b_rebuild')}</button>`:''}${done&&W.files&&W.files.istimara&&W.files.taahud?pDrawer('w',W.id,'row'):''}</div>`;
-  }
-  let _bpoll=null;
-  function pollBuild(){                      // while the service builds, the strip follows the DB row
-    clearTimeout(_bpoll); if(!W||!W.id||!W.build||!(W.build.state==='building'||W.build.state==='queued')) return;
-    _bpoll=setTimeout(async()=>{ if(!W) return;
-      try{ const {data}=await sb.from('legal_dossiers').select('build,files').eq('dossier_id',W.id).single();
-        if(data&&W){ const was=JSON.stringify(W.build); W.build=data.build; W.files=data.files;
-          if(JSON.stringify(W.build)!==was){ const s=$('#d2-wiz .d2-bstrip'); if(s) s.outerHTML=buildStrip(); else { const r=$('#d2-wiz .d2-stepsrow'); if(r) r.insertAdjacentHTML('afterend',buildStrip()); }
-            const zb=$('#d2-zip'); if(zb) zb.onclick=()=>downloadZip(W.id,W.files,W.name); wirePrintAll(); const rb=$('#d2-rebuild'); if(rb) rb.onclick=()=>{ W.build={state:'queued'}; wizPaint(); startBuild(W.id); }; } }
-      }catch(_){}
-      pollBuild(); },3000);
   }
   function wizStep1(){ return `<div class="d2-q"><label class="d2-lbl" for="d2-name">${t2('s1')}</label>
     <input class="d2-in" id="d2-name" value="${E(W.name)}" placeholder="${E(t2('name_ph'))}" autocomplete="off"></div>`; }

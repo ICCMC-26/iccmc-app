@@ -122,8 +122,6 @@ tr.d2-review td{background:#fff8e6}
 @media (max-width:720px){ #d2-src{padding:0;align-items:flex-end} #d2-src .ist-src-box{border-radius:18px 18px 0 0;border-bottom:0;width:100%} }
 
 /* ── the build strip (after Save: the service's pictures + Word + ZIP) ─────────────────── */
-.d2-bstrip{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 18px 0;padding:10px 14px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
-.d2-bflag{font-size:12.5px;color:var(--st-soon)}
 .d2-zipbtn{background:transparent;border:1px solid var(--copper);color:var(--copper);border-radius:10px;min-height:40px;padding:0 12px;cursor:pointer;font:inherit;font-size:12.5px;font-weight:700;white-space:nowrap}
 .d2-zipbtn:hover{background:rgba(197,149,107,.14)}
 
@@ -255,7 +253,6 @@ button.d2-vfl:hover{border-color:var(--copper)}
 .d2-pdr-row.open{grid-template-rows:1fr}
 .d2-pdin{overflow:hidden;min-height:0}
 .d2-prow{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:10px 18px}
-.d2-bstrip .d2-prow{padding:10px 0 0}
 .d2-pf{display:inline-flex;align-items:center;gap:8px;font-size:13.5px;font-weight:700;color:var(--ink)}
 .d2-pf input.d2-pn{width:62px;min-height:40px;padding:0 8px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;font-size:15px;font-weight:700;text-align:center}
 .d2-pf input.d2-pn:focus{outline:none;border-color:var(--copper)}
@@ -267,7 +264,6 @@ button.d2-vfl:hover{border-color:var(--copper)}
 .d2-prow .d2-nav[disabled]{opacity:.55;cursor:default}
 .d2-pnote{padding:0 18px 10px;font-size:12.5px;color:var(--muted);min-height:0}
 .d2-pnote:empty{display:none}
-.d2-bstrip .d2-pnote{padding:6px 0 0}
 .d2-pwarn{color:var(--st-soon);font-weight:700}
 .d2-pnote a{color:var(--copper);font-weight:700;text-decoration:none}
 .d2-pnote a:hover{text-decoration:underline}
