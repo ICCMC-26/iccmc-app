@@ -30,6 +30,9 @@
         src_pc_s:'ملفات جوازات PDF أو صور — أو مجلد كامل', pc_folder:'اختر مجلدًا كاملًا', pc_drop:'أو اسحب الملفات أو المجلدات إلى هنا',
         roster_h:n=>`القائمة — ${n} موظف`, roster_empty:'لم يُضَف أحد بعد', need_rows:'أضِف موظفًا واحدًا على الأقل',
         rm:'إزالة', back:'‹ السابق', next:'التالي ›', save:'حفظ المجلد', saved:'حُفظ المجلد ✓', draft_saved:'حُفظت المسودة', no_change:'لا تغيير — المجلد كما هو',
+        kd_building:'يُبنى المجلد…', kd_building_s:'الصور وملفات Word — دقيقة تقريبًا', kd_done:'المجلد جاهز', kd_done_s:'نزّله أو اطبعه من هنا',
+        kd_dl:'تنزيل المجلد', kd_dl_done:'نُزِّل المجلد ✓', kd_edit:'تعديل الأوراق', kd_err:'تعذّر بناء المجلد', kd_retry:'أعد المحاولة',
+        kd_review:'هذا الموظف يحتاج مراجعة — راجعه من رابط المراجعة في المحادثة', kd_locked:'الاسم والموظفون من المحادثة — للعرض فقط',
         word:'تصدير Word', word_wait:'يُجهَّز ملف Word…', word_fail:'تعذّر التصدير — حاول مجددًا', word_done:'نُزِّل الملف ✓',
         gate:n=>`${n} صف يحتاج مراجعة أو إزالة قبل المتابعة`, gate_reading:n=>`${n} ملف ما زال قيد القراءة — انتظر اكتماله`,
         dup:'هذا الجواز موجود في المجلد', reading:'قيد القراءة', review:'تحتاج مراجعة', refused:'مرفوض', pre:'موجودة مسبقًا',
@@ -57,6 +60,9 @@
         src_pc_s:'Passport PDFs or images — or a whole folder', pc_folder:'Pick a whole folder', pc_drop:'or drop files or folders here',
         roster_h:n=>`Roster — ${n} employees`, roster_empty:'Nobody added yet', need_rows:'Add at least one employee',
         rm:'Remove', back:'‹ Back', next:'Next ›', save:'Save folder', saved:'Folder saved ✓', draft_saved:'Draft saved', no_change:'No changes — the folder is as it was',
+        kd_building:'Building the folder…', kd_building_s:'Pictures and Word files — about a minute', kd_done:'The folder is ready', kd_done_s:'Download or print it here',
+        kd_dl:'Download folder', kd_dl_done:'Folder downloaded ✓', kd_edit:'Edit the papers', kd_err:'The folder could not be built', kd_retry:'Try again',
+        kd_review:'This employee needs review — use the review link in the chat', kd_locked:'Name and employees come from the chat — view only',
         word:'Export Word', word_wait:'Preparing the Word file…', word_fail:'Export failed — try again', word_done:'Downloaded ✓',
         gate:n=>`${n} row(s) need review or removal before continuing`, gate_reading:n=>`${n} file(s) still being read — wait for them`,
         dup:'This passport is already in the folder', reading:'Reading', review:'Needs review', refused:'Refused', pre:'Already in the system',
@@ -74,6 +80,10 @@
         v_exp:()=>'expires', v_noport:'No portrait', v_nopass:'No passport page', v_weakp:'Weak portrait', v_hint:'This is what you will find when you open the ZIP', v_fold:'Collapse all', v_unfold:'Expand all'}
   };
   const $=s=>document.querySelector(s);
+  // KIOSK MODE (WhatsApp «المجلدات القانونية»): the bot serves THIS wizard to a chat user, behind its own ticket + PIN, with a seam in
+  // place of the Supabase client (every call goes through the bot, locked to ONE folder). Steps ①② are view-only (the chat did them),
+  // the wizard opens on ③, and after «حفظ» a done screen offers the download + print. Without window.__D2_KIOSK__ nothing below changes.
+  const K=window.__D2_KIOSK__||null;
   const lang=()=>document.documentElement.lang==='en'?'en':'ar';
   const t2=(k,...a)=>{ const v=(T[lang()]||T.ar)[k]; return typeof v==='function'?v(...a):(v||''); };
   // the app's helpers are top-level let/const/function in a classic script: visible by NAME in this global
@@ -449,7 +459,7 @@
   function wizKey(e){ if(e.key==='Escape'&&!document.querySelector('#istpick.on')&&!document.querySelector('#ikreview.on')){ e.stopPropagation(); wizClose(); } }
   // leaving mid-work asks, exactly as Door 1's sheet does: Save · Discard · Cancel (backdrop = cancel)
   function wizClose(){
-    if(!W) return;
+    if(!W||K) return;
     if(has('istPkClose')) istPkClose();   // a picker still open must close by its own path (drops its key handler)
     if(!(W.dirty && W.rows.length && W.name.trim())){ wizCloseNow(); return; }
     const ov=$('#d2-wiz'); if(!ov){ wizCloseNow(); return; }
@@ -468,6 +478,8 @@
   }
   async function wizCloseNow(){
     if(!W) return;
+    if(K){ const id=W.id; if(_watch){ clearInterval(_watch); _watch=null; } W=null; const ov=$('#d2-wiz'); if(ov){ ov.classList.remove('on'); ov.innerHTML=''; }
+      document.removeEventListener('keydown',wizKey); kDone(id); return; }
     const toView=W._toView?W.id:null;       // the wizard's «المحتوى» switch: Contents paints FIRST (it sits above the wizard), THEN the wizard closes and
     if(toView) await viewOpen(toView);      // releases its lock behind it — the folder list never flashes between the two
     if(!W) return;
@@ -502,20 +514,20 @@
                           : `<button class="d2-nav primary" id="d2-next" type="button">✓ ${t2('save')}</button>`;
     ov.innerHTML=`<div class="ist-wrap d2-wrap">
       <div class="ist-bar d2-bar">
-        <button class="icon" id="d2-close" title="${E(t2('closed'))}">✕</button>
+        ${K?'':`<button class="icon" id="d2-close" title="${E(t2('closed'))}">✕</button>`}
         <div class="ist-t">${ICON_FOLDER}<span class="ist-tnm">${E(W.name||t2('s1'))}</span></div>
         <span class="spacer"></span>
-        ${(W.id&&W.status==='saved'&&isReady(W))?`<div class="d2-seg"><button id="d2-toview" type="button">${t2('v_contents')}</button><button class="on" type="button" aria-current="true">${t2('v_edit')}</button></div>`:''}
+        ${(!K&&W.id&&W.status==='saved'&&isReady(W))?`<div class="d2-seg"><button id="d2-toview" type="button">${t2('v_contents')}</button><button class="on" type="button" aria-current="true">${t2('v_edit')}</button></div>`:''}
         <div class="d2-navs">${prev}${next}</div>
       </div>
       <div class="d2-stepsrow"><nav class="d2-steps" aria-label="steps">${steps}</nav></div>
       <div class="d2-body">${body}</div></div>`;
-    $('#d2-close').onclick=wizClose;
+    const cl=$('#d2-close'); if(cl) cl.onclick=wizClose;
     const tv=$('#d2-toview'); if(tv) tv.onclick=()=>{ if(tv.disabled) return; busyBtn(tv,true); W._toView=true; wizClose(); };
     const nx=$('#d2-next'); if(nx) nx.onclick=()=>wizGo(W.step+1);
     const pv=$('#d2-prev'); if(pv) pv.onclick=()=>wizGo(W.step-1);
     ov.querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>wizGo(+b.dataset.step));
-    if(W.step===1){ const inp=$('#d2-name'); inp.oninput=()=>{ W.name=inp.value; W.dirty=true; }; inp.onkeydown=e=>{ if(e.key==='Enter') wizGo(2); }; inp.focus(); }
+    if(W.step===1&&!K){ const inp=$('#d2-name'); inp.oninput=()=>{ W.name=inp.value; W.dirty=true; }; inp.onkeydown=e=>{ if(e.key==='Enter') wizGo(2); }; inp.focus(); }
     if(W.step===2) wireStep2();
     if(W.step>=3&&W.step<5) wireSheet();
     if(W.step===5||W.step===6) wireLetter();
@@ -595,15 +607,16 @@
     ['gesturestart','gesturechange'].forEach(ev=>st.addEventListener(ev,e=>e.preventDefault()));   // iOS: no page-zoom over the paper
   }
   function wizStep1(){ return `<div class="d2-q"><label class="d2-lbl" for="d2-name">${t2('s1')}</label>
-    <input class="d2-in" id="d2-name" value="${E(W.name)}" placeholder="${E(t2('name_ph'))}" autocomplete="off"></div>`; }
+    <input class="d2-in" id="d2-name" value="${E(W.name)}" placeholder="${E(t2('name_ph'))}" autocomplete="off"${K?' readonly':''}>${K?`<div class="d2-klock">${t2('kd_locked')}</div>`:''}</div>`; }
   // the step-② chip for a parked row is PRESSABLE: review here (same pane) or later in the sheet — either way
   const stateChip=(r,i)=>r.row_state==='reading'?`<span class="d2-chipst reading">${E(has('istRowStatusTxt')?(istRowStatusTxt(r)||t2('reading')):t2('reading'))}</span>`
     : r.row_state==='review'?`<button class="d2-chipst review d2-rvchip" data-rv="${i}" type="button" title="${E(T1('rv_ask'))}">⚑ ${t2('review')}</button>`
     : r.row_state==='refused'?`<span class="d2-chipst refused" title="${E(r._err||'')}">✕ ${t2('refused')}${r._err?' · '+E(r._err):''}</span>`
     : r._preexisting?`<span class="d2-chipst ok">✓ ${t2('pre')}</span>`:'';
   function wizStep2(){
-    const roster=W.rows.length? `<div class="d2-roster" id="d2-roster">${W.rows.map((r,i)=>`<div class="d2-rrow${r.row_state!=='ok'?' '+r.row_state:''}"><b>${i+1}</b><span class="d2-rnm">${E(r.name||(r._file&&r._file.name)||'…')}</span><small>${E(r.passport_no||'')}${r.passport_no?' · ':''}${E(TV(r.nationality||''))}</small>${stateChip(r,i)}<button class="ist-rowx sm" data-rm="${i}" title="${E(t2('rm'))}">✕</button></div>`).join('')}</div>`
+    const roster=W.rows.length? `<div class="d2-roster" id="d2-roster">${W.rows.map((r,i)=>`<div class="d2-rrow${r.row_state!=='ok'?' '+r.row_state:''}"><b>${i+1}</b><span class="d2-rnm">${E(r.name||(r._file&&r._file.name)||'…')}</span><small>${E(r.passport_no||'')}${r.passport_no?' · ':''}${E(TV(r.nationality||''))}</small>${stateChip(r,i)}${K?'':`<button class="ist-rowx sm" data-rm="${i}" title="${E(t2('rm'))}">✕</button>`}</div>`).join('')}</div>`
       : `<div class="d2-empty slim">${t2('roster_empty')}</div>`;
+    if(K) return `<div class="d2-q" id="d2-step2"><div class="d2-klock">${t2('kd_locked')}</div><div class="d2-lbl">${t2('roster_h',W.rows.length)}</div>${roster}</div>`;
     return `<div class="d2-q" id="d2-step2"><div class="d2-lbl">${t2('src_q')}</div>
       <div class="ist-src-opts d2-src">
         <button class="ist-src-opt" id="d2-src-pc" type="button"><span class="ist-src-ic">⬆</span><b>${t2('src_pc')}</b></button>
@@ -613,6 +626,7 @@
       <div class="d2-lbl">${t2('roster_h',W.rows.length)}</div>${roster}</div>`;
   }
   function wireStep2(){
+    if(K){ document.querySelectorAll('#d2-wiz [data-rv]').forEach(b=>b.onclick=()=>openReview(+b.dataset.rv)); return; }
     $('#d2-src-reg').onclick=pickRegistry;
     $('#d2-src-pc').onclick=()=>pickDevice(false);
     $('#d2-src-folder').onclick=()=>pickDevice(true);
@@ -881,6 +895,7 @@
   let _rvIdx=-1, _rvObs=null;
   const reviewIdx=()=>W.rows.map((r,i)=>r.row_state==='review'&&r._job?i:-1).filter(i=>i>=0);
   function openReview(i){
+    if(K){ say(t2('kd_review')); return; }
     const row=W&&W.rows[i]; if(!row||!row._job){ say(T1('ist_read_fail')); return; }
     if(!has('ikBuildReview')) return;
     _rvIdx=i;
@@ -1072,7 +1087,7 @@
     if(!W) return; const tb=$('#d2-tbody'); if(!tb){ if(W.step===5||W.step===6) stChips(); return; }
     const P=PAPERS()[W.paper], COLS=P.cols, N=COLS.length;
     tb.innerHTML=W.rows.map((r,i)=>{
-      const x=`<button class="d2-x" data-rm="${i}" type="button" title="${E(t2('rm'))}">✕</button>`;
+      const x=K?'':`<button class="d2-x" data-rm="${i}" type="button" title="${E(t2('rm'))}">✕</button>`;
       // a row still travelling the line: the same stage text the drop box shows
       if(r._status==='uploading'||r._status==='processing'||r._status==='committing')
         return `<tr class="ist-row-busy d2-bad"><td class="d2-ser"><span>${i+1}</span>${x}</td><td colspan="${N-1}">${E(has('istRowStatusTxt')?istRowStatusTxt(r):'…')} <small class="d2-fn">${E((r._file&&r._file.name)||'')}</small></td></tr>`;
@@ -1097,7 +1112,7 @@
         if(c.k==='name') return `<td class="ist-ecell d2-namecell"><input${ph('name')} data-ri="${i}" data-rk="name" value="${E(r.name||'')}">${badge}</td>`;
         return `<td class="ist-ecell"><input${ph(c.k)} data-ri="${i}" data-rk="${c.k}" value="${E(r[c.k]||'')}"></td>`; };
       return `<tr class="${bad?'d2-bad d2-review':''}">${COLS.map(cell).join('')}</tr>`;
-    }).join('')+`<tr class="ist-addrow"><td colspan="${N}" class="ist-drop slim" id="d2-drop">＋ ${E(T1('ist_add_more'))}</td></tr>`;
+    }).join('')+(K?'':`<tr class="ist-addrow"><td colspan="${N}" class="ist-drop slim" id="d2-drop">＋ ${E(T1('ist_add_more'))}</td></tr>`);
     tb.querySelectorAll('.ist-hin').forEach(inp=>inp.oninput=()=>{ const r=W.rows[+inp.dataset.ri]; if(!r) return; r.hand=r.hand||{}; r.hand[inp.dataset.rk]=inp.value; if(r._pre) delete r._pre[inp.dataset.rk]; inp.classList.remove('ist-pre'); W.dirty=true; });
     tb.querySelectorAll('.ist-ein').forEach(inp=>inp.oninput=()=>{ const r=W.rows[+inp.dataset.ri]; if(r){ r[inp.dataset.rk]=inp.value; W.dirty=true; } });
     tb.querySelectorAll('.ist-handle').forEach(b=>b.onclick=e=>{ e.stopPropagation(); cellMenu(b); });
@@ -1216,7 +1231,7 @@
       if(error) throw error;
       W.id=data; W.status=status; W.dirty=false;
       if(!quiet){ say(status==='saved'?t2('saved'):t2('draft_saved'));
-        if(status==='saved'){ const id=W.id; await wizCloseNow(); startBuild(id); } }   // saved → the list shows the spinner at once, then Door 2's service builds
+        if(status==='saved'){ const id=W.id; if(K){ await kBuildStart(id); await wizCloseNow(); return; } await wizCloseNow(); startBuild(id); } }   // saved → the list shows the spinner at once, then Door 2's service builds
     }catch(e){ console.warn('door2 save',e); say((e&&e.message)||String(e)); }
   }
 
@@ -1242,7 +1257,48 @@
     new MutationObserver(ms=>{ for(const m of ms) for(const n of m.addedNodes){ if(n.nodeType!==1) continue;
       if(n.classList&&n.classList.contains('ist-spin')) spinPhase(n); if(n.querySelectorAll) n.querySelectorAll('.ist-spin').forEach(spinPhase); } })
       .observe(document.body,{childList:true,subtree:true}); }
+  /* ── KIOSK: the done screen — the folder is built here, then downloaded / printed from here (nothing is sent to the chat) ── */
+  const KD={id:null, st:null, tm:null, dl:false, fail:false};
+  async function kBuildStart(id){
+    KD.id=id; KD.st='queued'; KD.dl=false; KD.fail=false;     // the bot marks the folder «queued» BEFORE it answers, so the first poll never sees the old build
+    try{ const r=await fetch(D2_SVC+'/build',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({dossier_id:id})});
+         if(!r.ok) throw new Error('http '+r.status); }
+    catch(e){ console.warn('door2 kiosk build',e); KD.st='error'; KD.fail=true; kPaint(); }
+  }
+  async function kPoll(){
+    clearTimeout(KD.tm); if(!KD.id) return;
+    if(KD.fail){ KD.st='error'; kPaint(); return; }
+    try{ const {data,error}=await sb.from('legal_dossiers').select('dossier_id,name,status,files,build').eq('dossier_id',KD.id).single(); if(error) throw error;
+      const b=(data&&data.build)||{}; KD.name=data&&data.name; KD.st=isReady(data)?'done':(b.state==='error'?'error':(b.state||KD.st||'queued')); }
+    catch(e){ console.warn('door2 kiosk poll',e); }
+    kPaint(); if(KD.st!=='done'&&KD.st!=='error') KD.tm=setTimeout(kPoll,3000);
+  }
+  function kDone(id){ KD.id=id; let ov=$('#d2-kd'); if(!ov){ ov=document.createElement('div'); ov.id='d2-kd'; document.body.appendChild(ov); }
+    ov.classList.add('on'); document.body.style.overflow='hidden'; kPaint(); kPoll(); }
+  function kPaint(){
+    const ov=$('#d2-kd'); if(!ov||!ov.classList.contains('on')) return;
+    const st=KD.st, done=st==='done', err=st==='error', open=ov.querySelector('.d2-pu.is-open');
+    if(done&&open) return;                    // never repaint under an open print drawer (its numbers are being typed)
+    const card=done?`<div class="d2-kd-ok">✓</div><div class="d2-kd-t">${t2('kd_done')}</div><div class="d2-kd-s">${t2('kd_done_s')}</div>
+        <div class="d2-kd-acts"><button class="d2-nav primary d2-kd-dl" id="d2-kd-dl" type="button"${KD.dl?' disabled':''}><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-4-4m4 4l4-4M5 21h14"/></svg><span>${KD.dl?t2('kd_dl_done'):t2('kd_dl')}</span></button>${pUnit('drop',KD.id)}</div>`
+      : err?`<div class="d2-kd-bad">!</div><div class="d2-kd-t">${t2('kd_err')}</div><div class="d2-kd-acts"><button class="d2-nav primary" id="d2-kd-retry" type="button">${t2('kd_retry')}</button></div>`
+      : `<div class="ist-spin d2-kd-spin"></div><div class="d2-kd-t">${t2('kd_building')}</div><div class="d2-kd-s">${t2('kd_building_s')}</div>`;
+    ov.innerHTML=`<div class="ist-wrap d2-wrap"><div class="ist-bar d2-bar"><div class="ist-t">${ICON_FOLDER}<span class="ist-tnm">${E(KD.name||'')}</span></div></div>
+      <div class="d2-kd-body"><div class="d2-kd-card">${card}</div>${(done||err)?`<button class="d2-link d2-kd-edit" id="d2-kd-edit" type="button">${t2('kd_edit')}</button>`:''}</div></div>`;
+    const dl=$('#d2-kd-dl'); if(dl) dl.onclick=async()=>{ if(KD.dl) return; busyBtn(dl,true);
+      try{ await K.download(); KD.dl=true; }catch(e){ say((e&&e.message)||String(e)); } finally{ kPaint(); } };
+    const rt=$('#d2-kd-retry'); if(rt) rt.onclick=()=>{ kBuildStart(KD.id); kPoll(); };
+    const ed=$('#d2-kd-edit'); if(ed) ed.onclick=async()=>{ clearTimeout(KD.tm); busyBtn(ed,true); const id=KD.id;
+      await wizOpen(id); if(W){ ov.classList.remove('on'); ov.innerHTML=''; } else busyBtn(ed,false,t2('kd_edit')); };
+    if(done) wirePrintAll();
+  }
+  function kioskInit(){
+    watchSpinners();
+    new MutationObserver(()=>{ paint(); kPaint(); }).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+    Promise.resolve(K.ready).then(()=>wizOpen(K.id)).catch(()=>{});
+  }
   function init(){
+    if(K){ kioskInit(); return; }
     watchSpinners();
     const blaw=$('#blaw'); if(!blaw||!build()) return;
     let was=blaw.classList.contains('on');   // EDGE-triggered: the app re-sets this class on repaints without changing it

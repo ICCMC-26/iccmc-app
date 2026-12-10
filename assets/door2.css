@@ -453,3 +453,29 @@ input.d2-pn::-webkit-outer-spin-button,input.d2-pn::-webkit-inner-spin-button{-w
 /* the wizard's top bar (✕ · السابق · التالي / حفظ المجلد) stays at the TOP of the wizard and scrolls away with it — never pinned, any device
    (owner's ask, 2026-12-08). Door 1's paper bar keeps its own behaviour. */
 #d2-wiz .ist-bar.d2-bar{position:relative;top:auto}
+
+/* ── KIOSK (WhatsApp «المجلدات القانونية»): steps ①② are view-only + the done screen (download · print) ── only when the bot serves the wizard */
+.d2-klock{font-size:13px;color:var(--muted);padding:2px 0}
+#d2-wiz .d2-in[readonly]{opacity:.8;cursor:default}
+#d2-kd{position:fixed;inset:0;display:none;z-index:70;background:var(--ws,var(--bg));overflow:auto;-webkit-overflow-scrolling:touch}
+#d2-kd.on{display:block}
+.d2-kd-body{display:flex;flex-direction:column;align-items:center;gap:14px;padding:56px 16px 120px}
+.d2-kd-card{width:100%;max-width:460px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;
+  padding:32px 22px 26px;border:1px solid var(--line);border-radius:16px;background:var(--panel);box-shadow:var(--shadow)}
+.d2-kd-spin{margin:6px auto 8px}
+.d2-kd-ok,.d2-kd-bad{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:800;margin-bottom:4px}
+.d2-kd-ok{color:var(--st-ok);border:2px solid var(--st-ok)}
+.d2-kd-bad{color:var(--st-bad);border:2px solid var(--st-bad)}
+.d2-kd-t{font-size:18px;font-weight:800;color:var(--ink)}
+.d2-kd-s{font-size:13px;color:var(--muted)}
+.d2-kd-acts{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:flex-start;margin-top:14px;width:100%}
+.d2-kd-acts>.d2-nav,.d2-kd-acts .d2-pbtn{min-height:44px;height:44px;min-width:160px;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.d2-kd-dl .ic{width:18px;height:18px;display:block}
+.d2-kd-dl[disabled]{opacity:.7;cursor:default}
+.d2-kd-acts .d2-pu-drop{min-width:160px}
+.d2-kd-acts .d2-pu-drop .d2-pbtn{width:100%}
+.d2-kd-edit{font-size:14px}
+@media (max-width:420px){ .d2-kd-acts>.d2-nav,.d2-kd-acts .d2-pu-drop{flex:1 1 100%} }
+/* kiosk: the print slider opens INSIDE the card (pushes the card down) — nothing floats over «تعديل الأوراق» */
+.d2-kd-acts .d2-pdr-drop{position:static;margin-top:-1px;width:100%;box-sizing:border-box}
+.d2-kd-acts .d2-pu-drop{flex-direction:column;align-items:stretch}
