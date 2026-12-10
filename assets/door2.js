@@ -29,7 +29,7 @@
         src_q:'من أين نضيف الموظفين؟', src_reg:'من السجل', src_reg_s:'ابحث واختر موظفين مسجّلين', src_pc:'من الجهاز',
         src_pc_s:'ملفات جوازات PDF أو صور — أو مجلد كامل', pc_folder:'اختر مجلدًا كاملًا', pc_drop:'أو اسحب الملفات أو المجلدات إلى هنا',
         roster_h:n=>`القائمة — ${n} موظف`, roster_empty:'لم يُضَف أحد بعد', need_rows:'أضِف موظفًا واحدًا على الأقل',
-        rm:'إزالة', back:'‹ السابق', next:'التالي ›', save:'حفظ المجلد', saved:'حُفظ المجلد ✓', draft_saved:'حُفظت المسودة',
+        rm:'إزالة', back:'‹ السابق', next:'التالي ›', save:'حفظ المجلد', saved:'حُفظ المجلد ✓', draft_saved:'حُفظت المسودة', no_change:'لا تغيير — المجلد كما هو',
         word:'تصدير Word', word_wait:'يُجهَّز ملف Word…', word_fail:'تعذّر التصدير — حاول مجددًا', word_done:'نُزِّل الملف ✓',
         gate:n=>`${n} صف يحتاج مراجعة أو إزالة قبل المتابعة`, gate_reading:n=>`${n} ملف ما زال قيد القراءة — انتظر اكتماله`,
         dup:'هذا الجواز موجود في المجلد', reading:'قيد القراءة', review:'تحتاج مراجعة', refused:'مرفوض', pre:'موجودة مسبقًا',
@@ -56,7 +56,7 @@
         src_q:'Where do the employees come from?', src_reg:'From the registry', src_reg_s:'Search and pick registered employees', src_pc:'From this device',
         src_pc_s:'Passport PDFs or images — or a whole folder', pc_folder:'Pick a whole folder', pc_drop:'or drop files or folders here',
         roster_h:n=>`Roster — ${n} employees`, roster_empty:'Nobody added yet', need_rows:'Add at least one employee',
-        rm:'Remove', back:'‹ Back', next:'Next ›', save:'Save folder', saved:'Folder saved ✓', draft_saved:'Draft saved',
+        rm:'Remove', back:'‹ Back', next:'Next ›', save:'Save folder', saved:'Folder saved ✓', draft_saved:'Draft saved', no_change:'No changes — the folder is as it was',
         word:'Export Word', word_wait:'Preparing the Word file…', word_fail:'Export failed — try again', word_done:'Downloaded ✓',
         gate:n=>`${n} row(s) need review or removal before continuing`, gate_reading:n=>`${n} file(s) still being read — wait for them`,
         dup:'This passport is already in the folder', reading:'Reading', review:'Needs review', refused:'Refused', pre:'Already in the system',
@@ -439,6 +439,7 @@
         files:(d&&d.files)||null, build:(d&&d.build)||null };
     if(d&&d.header&&d.header.photo) W.photo=d.header.photo;                      // the folder's own picture, as saved
     else if(has('istRepPhoto')){ try{ W.photo=await istRepPhoto()||null; }catch(_){} }
+    if(d&&d.status==='saved') W._fp0=fingerprint();                              // the folder as it opened (see wizSave)
     let ov=$('#d2-wiz'); if(!ov){ ov=document.createElement('div'); ov.id='d2-wiz'; document.body.appendChild(ov); }
     ov.classList.add('on'); document.body.style.overflow='hidden';
     document.addEventListener('keydown',wizKey);
@@ -1196,14 +1197,22 @@
   }
 
   /* ── Save = Door 2's own RPC, one transaction, serial = position ─────────────────────── */
+  // exactly what Save sends — also the folder's fingerprint: a finished folder opened in «تعديل» and saved with
+  // nothing changed (same fingerprint as when it opened) is NOT re-saved and NOT rebuilt — the wizard just closes
+  function savePayload(){
+    const rows=W.rows.map(r=>({person_id:r.person_id||null, passport_no:r.passport_no||'', name:r.name||'', nationality:r.nationality||'', passport_expiry:r.passport_expiry||'',
+      hand:r.hand||{}, row_state:r.row_state||'ok', scan_job_id:r.scan_job_id||null, scan_hash:r.scan_hash||null, src_path:r.src_path||null, portrait_src:r.portrait_src||null,
+      passport_jpg:r.passport_jpg||null, portrait_jpg:r.portrait_jpg||null, portrait_tier:r.portrait_tier||null}));
+    const header={...W.header, photo:W.photo||''};                   // the folder's picture travels with its header
+    return {p_name:W.name, p_header:header, p_hand:W.hand, p_rows:rows};
+  }
+  const fingerprint=()=>JSON.stringify(savePayload());
   async function wizSave(status,quiet){
     if(!W) return;
+    if(status==='saved' && !quiet && W._fp0 && W.status==='saved' && isReady(W) && fingerprint()===W._fp0){
+      say(t2('no_change')); await wizCloseNow(); return; }          // nothing changed → no save, no rebuild, the built files stay
     try{
-      const rows=W.rows.map(r=>({person_id:r.person_id||null, passport_no:r.passport_no||'', name:r.name||'', nationality:r.nationality||'', passport_expiry:r.passport_expiry||'',
-        hand:r.hand||{}, row_state:r.row_state||'ok', scan_job_id:r.scan_job_id||null, scan_hash:r.scan_hash||null, src_path:r.src_path||null, portrait_src:r.portrait_src||null,
-        passport_jpg:r.passport_jpg||null, portrait_jpg:r.portrait_jpg||null, portrait_tier:r.portrait_tier||null}));
-      const header={...W.header, photo:W.photo||''};                 // the folder's picture travels with its header
-      const {data,error}=await sb.rpc('dossier_save',{p_id:W.id, p_name:W.name, p_status:status, p_header:header, p_hand:W.hand, p_rows:rows});
+      const {data,error}=await sb.rpc('dossier_save',{p_id:W.id, p_status:status, ...savePayload()});
       if(error) throw error;
       W.id=data; W.status=status; W.dirty=false;
       if(!quiet){ say(status==='saved'?t2('saved'):t2('draft_saved'));
