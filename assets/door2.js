@@ -531,81 +531,9 @@
     if(W.step===2) wireStep2();
     if(W.step>=3&&W.step<5) wireSheet();
     if(W.step===5||W.step===6) wireLetter();
-    pzWire();
   }
-  /* ── PAPER ZOOM (phone · tablet) — the four papers (استمارة · تعهد · تأييد المحطة · العلاقات العامة) stay at their TRUE size, as on
-     the PC (Ibrahim's rule: pan left/right), and a two-finger pinch ON THE PAPER now zooms it: out until the WHOLE page fits one
-     screen, in up to 3×. The browser's own pinch never goes below 100 %, which is why the full paper could not be seen.
-     CSS zoom (not transform) keeps every field tappable and the scroll area honest. The size is kept per paper while the wizard is
-     open, and a pinch that ends near «whole page», «whole width» or «true size» settles exactly on it. Touch only: a mouse never
-     reaches this code, so the desktop is unchanged. */
-  const PZ_MAX=3;
-  let _pzRelock=null;                                 // one resize listener for whatever paper is open now
-  window.addEventListener('resize',()=>{ clearTimeout(window.__pzT); window.__pzT=setTimeout(()=>{ if(_pzRelock) _pzRelock(); },150); });
-  function pzWire(){
-    const ov=$('#d2-wiz'), st=ov&&ov.querySelector('.ist-stage'), pg=st&&st.querySelector('#d2-page'); if(!pg||!W) return;
-    W._pz=W._pz||{}; const key=W.paper;
-    /* two ways to scale, one feel. استمارة/تعهد: CSS zoom (approved as is). The LETTERS: a CSS zoom re-lays their text out at every
-       size (their tight justified paragraphs gained/lost lines while pinching), so a zoomed letter is scaled as a PICTURE instead —
-       laid out once at its normal size, then transform:scale inside a box sized to the scaled page (scroll area stays exact).
-       At 100 % the letter is unwrapped and untouched: exactly today's page. */
-    const letter=pg.classList.contains('st-page');
-    let zc=letter?1:(parseFloat(pg.style.zoom)||1), box=null, ro=null;
-    const cur=()=>zc;
-    const fitBox=()=>{ if(box){ box.style.width=(pg.offsetWidth*zc)+'px'; box.style.height=(pg.offsetHeight*zc)+'px'; } };
-    const unwrap=()=>{ if(!box) return; if(ro){ ro.disconnect(); ro=null; } box.replaceWith(pg); box=null;
-      ['position','top','left','width','minWidth','margin','transform','transformOrigin'].forEach(k=>pg.style[k]=''); };
-    const wrap=()=>{ const w=pg.getBoundingClientRect().width;                // its normal width, measured at 100 %
-      box=document.createElement('div'); box.className='pz-box'; pg.replaceWith(box); box.appendChild(pg);
-      Object.assign(pg.style,{position:'absolute',top:'0',left:'0',width:w+'px',minWidth:w+'px',margin:'0',transformOrigin:'0 0'});
-      ro=new ResizeObserver(fitBox); ro.observe(pg); };                       // typing a longer line grows the box with it
-    const set=z=>{ const one=Math.abs(z-1)<.001; zc=one?1:z; st.classList.toggle('pz-on',!one);
-      if(!letter){ pg.style.zoom=one?'':z.toFixed(4); return; }
-      if(one){ unwrap(); return; }
-      if(!box) wrap(); pg.style.transform=`scale(${z.toFixed(4)})`; fitBox(); };
-    _pzRelock=()=>{ if(letter&&box&&st.isConnected){ const z=zc; set(1); set(z); } };   // a turned phone: re-measure the normal width
-    set(W._pz[key]||1);
-    const fits=()=>{                                  // the page's natural size → «whole width» and «whole page» factors
-      const r=pg.getBoundingClientRect(), z=cur(), w=r.width/z, h=r.height/z, cs=getComputedStyle(st), bar=ov.querySelector('.ist-bar');
-      const aw=st.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);
-      const ah=ov.clientHeight-(bar?bar.offsetHeight:0)-24;
-      const fitW=Math.min(1,aw/w), whole=Math.max(.12,Math.min(fitW,ah/h));
-      return {fitW, whole};
-    };
-    let g=null, last=null, raf=0;
-    const two=e=>[e.touches[0],e.touches[1]];
-    const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY)||1;
-    const mid=t=>({x:(t[0].clientX+t[1].clientX)/2,y:(t[0].clientY+t[1].clientY)/2});
-    const place=(z,m)=>{                              // zoom, then scroll so the paper spot that was under the fingers stays under them
-      set(z); const r=g.el.getBoundingClientRect();
-      st.scrollBy({left:(r.left+g.fx*r.width)-m.x,behavior:'instant'});
-      ov.scrollBy({top:(r.top+g.fy*r.height)-m.y,behavior:'instant'});
-    };
-    st.addEventListener('touchstart',e=>{
-      if(e.touches.length!==2) return;
-      const t=two(e), m=mid(t), f=fits();
-      // anchor on the ELEMENT under the fingers, not on the page: thin lines can't shrink below a pixel, so a far-zoomed-out page is a
-      // few % taller than its true shape and a page-fraction anchor would slide; a cell or a line of text keeps its own shape
-      let el=document.elementFromPoint(m.x,m.y); if(!el||!pg.contains(el)) el=pg;
-      let r=el.getBoundingClientRect(); if(r.width<2||r.height<2){ el=pg; r=pg.getBoundingClientRect(); }
-      g={el, d0:dist(t), z0:cur(), fx:(m.x-r.left)/r.width, fy:(m.y-r.top)/r.height, min:f.whole, snaps:[f.whole,f.fitW,1]}; last={z:g.z0,m};
-    },{passive:true});
-    st.addEventListener('touchmove',e=>{
-      if(!g||e.touches.length<2) return;
-      if(e.cancelable) e.preventDefault();          // the two fingers belong to the paper, not to the page scroll
-      const t=two(e); last={z:Math.min(PZ_MAX,Math.max(g.min,g.z0*dist(t)/g.d0)), m:mid(t)};
-      if(!raf) raf=requestAnimationFrame(()=>{ raf=0; if(g&&last) place(last.z,last.m); });
-    },{passive:false});
-    const end=e=>{
-      if(!g||e.touches.length>=2) return;
-      if(raf){ cancelAnimationFrame(raf); raf=0; if(last) place(last.z,last.m); }
-      let z=cur(); for(const s of g.snaps){ if(Math.abs(z/s-1)<.07){ z=s; break; } }
-      if(Math.abs(z-cur())>.0005) place(z,last.m);
-      if(W&&W._pz) W._pz[key]=z; g=null;
-    };
-    st.addEventListener('touchend',end); st.addEventListener('touchcancel',end);
-    ['gesturestart','gesturechange'].forEach(ev=>st.addEventListener(ev,e=>e.preventDefault()));   // iOS: no page-zoom over the paper
-  }
+  /* ── the PAPERS on a phone move exactly like Door 1's manual استمارة/تعهد (Ibrahim 2026-12-10): the true-size paper, one finger pans,
+     the phone's OWN pinch zooms. Door 2's own two-finger paper zoom (2026-12-08) and its touch lock are removed. ── */
   function wizStep1(){ return `<div class="d2-q"><label class="d2-lbl" for="d2-name">${t2('s1')}</label>
     <input class="d2-in" id="d2-name" value="${E(W.name)}" placeholder="${E(t2('name_ph'))}" autocomplete="off"${K?' readonly':''}>${K?`<div class="d2-klock">${t2('kd_locked')}</div>`:''}</div>`; }
   // the step-② chip for a parked row is PRESSABLE: review here (same pane) or later in the sheet — either way

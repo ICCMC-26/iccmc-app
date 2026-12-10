@@ -424,7 +424,7 @@ input.d2-pn::-webkit-outer-spin-button,input.d2-pn::-webkit-inner-spin-button{-w
 .st-page .st-foot{margin-top:26mm;justify-content:center}
 .st-page .st-foot .ist-sig{align-items:center;text-align:center}
 .st-page .st-foot .ist-sig-sub{font-size:14pt;font-weight:700;line-height:1.6}
-/* letters: NO phone reflow — they stay the true A4 paper on every screen, like the تعهد (owner, 2026-12-08); zoom = pinch (door2.js pzWire) */
+/* letters: NO phone reflow — they stay the true A4 paper on every screen, like the تعهد (owner, 2026-12-08); zoom = the phone's own pinch, as Door 1 */
 
 /* ── RELATIONS v1 — «كتاب العلاقات العامة»: the 6th step, same sheet as the station letter; plain (non-italic) 12pt body, 10pt bold attachments
    the number is generated (station's + 1) → a locked teal field, not an input look ── */
@@ -443,11 +443,8 @@ input.d2-pn::-webkit-outer-spin-button,input.d2-pn::-webkit-inner-spin-button{-w
 /* a fully fixed line (passports count): reads as plain paper, no hover/focus wash, no text cursor */
 .st-page .ist-tx.st-tx.st-fixed,.st-page .ist-tx.st-tx.st-fixed:hover{background:transparent;cursor:default}
 
-/* ── PAPER ZOOM (phone · tablet): the paper takes the two-finger pinch itself (door2.js pzWire) — one finger still pans; a paper smaller
-   than the screen sits centred. The letters keep their phone layout (owner's choice). ── */
-#d2-wiz .ist-stage{touch-action:pan-x pan-y}
-#d2-wiz .ist-stage.pz-on{overflow-x:auto}   /* a zoomed-in letter pans inside its own stage, like the other papers */
-#d2-wiz .ist-stage>.pz-box{position:relative;flex:none;margin-inline:auto}   /* a zoomed letter's frame: the page scales inside it as a picture */
+/* ── the papers move like Door 1's (Ibrahim 2026-12-10): no touch lock — the phone's own pinch zooms; a paper smaller than the screen
+   sits centred ── */
 @media (max-width:1180px){ #d2-wiz .ist-stage>.ist-page{margin-inline:auto} }
 
 /* the wizard's top bar (✕ · السابق · التالي / حفظ المجلد) stays at the TOP of the wizard and scrolls away with it — never pinned, any device
