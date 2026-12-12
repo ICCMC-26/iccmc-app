@@ -227,19 +227,25 @@
       const {data:{session}}=await sb.auth.getSession(); if(!session) throw new Error(t2('p_signin'));
       const ac=new AbortController(), to=setTimeout(()=>ac.abort(),150000); let res;
       try{ res=await fetch(D2_PRINT+'/print',{method:'POST',signal:ac.signal,headers:{'Authorization':'Bearer '+session.access_token,'Content-Type':'application/json'},
-        body:JSON.stringify({dossier_id:id,istimara:P.ist,taahud:P.taa,station:P.sta,pr:P.pr,passports:P.pass})}); } finally{ clearTimeout(to); }
+        body:JSON.stringify({dossier_id:id,istimara:P.ist,taahud:P.taa,station:P.sta,pr:P.pr,passports:P.pass,as:isPhone()?'pdf':'html'})}); } finally{ clearTimeout(to); }
       if(!res.ok){ let m=''; try{ m=(await res.json()).error||''; }catch(_){} throw new Error(m||('http '+res.status)); }
-      const pages=+res.headers.get('X-Print-Pages')||0, url=URL.createObjectURL(await res.blob());
-      if(P.url) URL.revokeObjectURL(P.url); P.url=url; P.pages=pages; P.last=key; if(tab&&!tab.closed){ tab.location.href=url; } else if(isPhone()){ say(t2('p_tapopen')); } else pOpen(url);
+      const blob=await res.blob(), pages=+res.headers.get('X-Print-Pages')||0, url=URL.createObjectURL(blob), html=/html/i.test(blob.type);
+      if(P.url) URL.revokeObjectURL(P.url); P.url=url; P.pages=pages; P.last=key; if(tab&&!tab.closed){ tab.location.href=url; } else if(isPhone()){ say(t2('p_tapopen')); } else pOpen(url,html);
     }catch(e){ console.warn('door2 print',e); try{ if(tab&&!tab.closed) tab.close(); }catch(_){} say(t2('p_fail')+((e&&e.message)?' — '+e.message:'')); }
     finally{ P.busy=false; busyBtn(go(),false,t2('p_go')); pSyncAll(); }
   }
-  function pOpen(url){                       // the browser's own print window, with the job loaded: a hidden frame on the PDF, then print()
+  // the browser's own print window, with the job loaded in a hidden frame, then print(). The desktop job is an HTML page on @page A4
+  // (vector pages): the browser FITS it to the printer's paper — a PDF prints at actual size, and an A4 page came out cut on Letter
+  function pOpen(url,html){
     const old=document.getElementById('d2-pframe'); if(old) old.remove();
     const f=document.createElement('iframe'); f.id='d2-pframe'; f.setAttribute('aria-hidden','true'); f.tabIndex=-1;
     f.style.cssText='position:fixed;bottom:0;left:0;width:2px;height:2px;border:0;opacity:0;pointer-events:none';
     let fired=false; const manual=()=>say(t2('p_manual'));
-    f.onload=()=>{ if(fired) return; fired=true; setTimeout(()=>{ try{ f.contentWindow.focus(); f.contentWindow.print(); }catch(e){ manual(); } },600); };
+    const go=()=>{ try{ f.contentWindow.focus(); f.contentWindow.print(); }catch(e){ manual(); } };
+    f.onload=()=>{ if(fired) return; fired=true;
+      if(!html){ setTimeout(go,600); return; }
+      const t0=Date.now(), wait=()=>{ let ok=false; try{ ok=!!f.contentWindow.__ready; }catch(_){}   // every page decoded, then print
+        if(ok||Date.now()-t0>20000) go(); else setTimeout(wait,120); }; wait(); };
     setTimeout(()=>{ if(!fired) manual(); },15000);
     f.src=url; document.body.appendChild(f);
   }
