@@ -580,14 +580,16 @@
     const ids=sel.map(r=>r.person_id); let people=[];
     try{ const {data,error}=await sb.from('persons').select('person_id,name_latin,nationality,passport_no,passport_expiry,issuing_country').in('person_id',ids);
          if(error) throw error; people=data||[]; }catch(e){ say((e&&e.message)||String(e)); return; }
-    const byId=new Map(people.map(p=>[p.person_id,p])); let n=0;
+    const byId=new Map(people.map(p=>[p.person_id,p])); let n=0; const short=[];
     for(const id of ids){ const p=byId.get(id)||sel.find(r=>r.person_id===id); if(!p) continue;
       if(inRoster({person_id:id,passport_no:p.passport_no})) continue;
+      if(has('istVisaShort')&&istVisaShort(p.passport_expiry)){ short.push(istVisaWho({name:p.name_latin||p.name, passport_no:p.passport_no, passport_expiry:p.passport_expiry})); continue; }   // the visa rule
       const row={person_id:id, name:p.name_latin||p.name||'', nationality:p.nationality||'', passport_no:p.passport_no||'',
                  passport_expiry:p.passport_expiry||'', hand:{}, row_state:'ok', _status:'landed', _pre:{}};
       W.rows.push(row); n++; facts(row, p, id);
     }
     if(n) W.dirty=true;            // the caller repaints once the picker is gone
+    if(short.length) say(T1('ist_visa_skip',short.join(' · ')));
   }
   // the two FACT fills, from the same helpers Door 1 uses: residence ← the passport's country · visited ← any visa on file
   function facts(row, f, pid){
@@ -808,6 +810,8 @@
   }
   function landed(row,f,pid){
     row.row_state='ok'; row._status='landed'; row._job=null; row._flag=null; if(pid) row.person_id=pid; W.dirty=true;
+    const vs=has('istVisaShort')?istVisaShort(row.passport_expiry):'';
+    if(vs){ row.row_state='refused'; row._status='refused'; row._err=istVisaMsg(vs); return; }   // in the registry, NOT in the papers (visa rule)
     facts(row, f, row.person_id||null);
   }
   async function removeRow(i){
@@ -1160,7 +1164,8 @@
       W.id=data; W.status=status; W.dirty=false;
       if(!quiet){ say(status==='saved'?t2('saved'):t2('draft_saved'));
         if(status==='saved'){ const id=W.id; if(K){ await kBuildStart(id); await wizCloseNow(); return; } await wizCloseNow(); startBuild(id); } }   // saved → the list shows the spinner at once, then Door 2's service builds
-    }catch(e){ console.warn('door2 save',e); say((e&&e.message)||String(e)); }
+    }catch(e){ console.warn('door2 save',e); const m=(e&&e.message)||String(e), v=m.match(/passport_visa_short:\s*(.*)$/);
+      say(v?T1('ist_visa_gate',v[1]):m); }
   }
 
   /* ── boot ─────────────────────────────────────────────────────────────────────────────── */

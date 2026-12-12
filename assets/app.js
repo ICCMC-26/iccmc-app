@@ -164,6 +164,9 @@ const I18N={
     ist_pk_h:'اختر من السجل', ist_pk_ph:'ابحث بالاسم أو الجواز أو الجنسية…', ist_pk_sel:n=>`${n} محدد`, ist_pk_add:n=>n?`أضِف ${n}`:'أضِف', ist_pk_in:'في الجدول', ist_pk_none:'لا نتائج', ist_pk_more:n=>`يُعرض أول ${n} — ضيّق البحث`, ist_pk_done:n=>`أُضيف ${n} من السجل`, ist_pk_cancel:'إلغاء', ist_pk_keys:'↑↓ تنقّل · مسافة تحديد · Enter إضافة · Esc إغلاق',
     ist_close_q:'لديك عمل غير محفوظ — احفظه لتتابع لاحقًا؟', ist_save:'حفظ', ist_discard:'عدم الحفظ', ist_cancel:'إلغاء', ist_saved:'حُفظ ✓',
     ist_export:'تصدير', ist_export_tip:'ينزّل الملف بالصيغة المختارة إلى جهازك', ist_export_doc:'تصدير المستند', ist_bundle:'تصدير الملفات الشخصية', ist_fmt_pdf:'مستند جاهز للطباعة', ist_fmt_docx:'مستند قابل للتعديل', ist_fmt_xlsx:'جدول قابل للتعديل', ist_bundle_working:'جارٍ تجميع الملفات…', ist_bundle_done:'تم تنزيل الملفات الشخصية ✓', ist_bundle_fail:'تعذّر التجميع — أعِد المحاولة', ist_bundle_empty:'أضِف موظفاً واحداً على الأقل', ist_export_empty:'أضِف موظفاً واحداً على الأقل قبل التصدير', ist_pdf_done:'تم تنزيل الملف ✓', ist_pdf_fail:'تعذّر إنشاء الملف — أعِد المحاولة', ist_pdf_working:'جارٍ إنشاء الملف…', ist_pdf_step1:'تجهيز البيانات', ist_pdf_step2:'بناء الورقة الرسمية', ist_pdf_waiting:'في الطابور خلف قراءات الجوازات — لحظات', ist_pdf_step3:'المُصيّر يستيقظ — قد يستغرق لحظات في أول تصدير', ist_pdf_step4:'جارٍ التنزيل…',
+    ist_visa_short:(d,n)=>`الجواز ينتهي ${d} — قبل نهاية مدة الفيزا (${n} شهرًا من اليوم)؛ لا يدخل الأوراق`,
+    ist_visa_skip:x=>`لم يُضَف — الجواز ينتهي قبل نهاية مدة الفيزا: ${x}`,
+    ist_visa_gate:x=>`لا تُصدَر الأوراق — جواز ينتهي قبل نهاية مدة الفيزا؛ أزِله أولًا: ${x}`,
     ist_not_passport:'ورقة قانونية — ليست جوازاً. هذا الجدول للجوازات فقط؛ عالِجها من قسم المعاملات.', ist_remove:'إزالة',
     mk_ist:'إنشاء استمارة', mk_ist_s:'استمارة سمة الدخول', mk_taa:'إنشاء تعهد', mk_taa_s:'تعهد الشركة بالموظفين',
     taa_h:'تعهد الشركة', taa_title:'م/ تعهد', taa_to:'الى مديرية شؤون الاقامة',
@@ -330,6 +333,9 @@ const I18N={
     ist_reading:'… reading', ist_read_fail:'Could not read — try again', ist_drop_sub:'click or drop the employees’ passports',
     ist_close_q:'You have unsaved work — save it to continue later?', ist_save:'Save', ist_discard:'Discard', ist_cancel:'Cancel', ist_saved:'Saved ✓',
     ist_export:'Export', ist_export_tip:'Downloads the file in the selected format to your device', ist_export_doc:'Export document', ist_bundle:'Personal files', ist_fmt_pdf:'Print-ready document', ist_fmt_docx:'Editable document', ist_fmt_xlsx:'Editable table', ist_bundle_working:'Collecting the files…', ist_bundle_done:'Personal files downloaded ✓', ist_bundle_fail:'Could not collect — try again', ist_bundle_empty:'Add at least one employee', ist_export_empty:'Add at least one employee before exporting', ist_pdf_done:'File downloaded ✓', ist_pdf_fail:'Could not create the file — try again', ist_pdf_working:'Building your file…', ist_pdf_step1:'Preparing the data', ist_pdf_step2:'Building the official paper', ist_pdf_waiting:'Queued behind the passport readers — a moment', ist_pdf_step3:'Waking the renderer — the first export takes a moment', ist_pdf_step4:'Downloading…',
+    ist_visa_short:(d,n)=>`Passport expires ${d} — before the visa ends (${n} months from today); kept out of the papers`,
+    ist_visa_skip:x=>`Not added — passport expires before the visa ends: ${x}`,
+    ist_visa_gate:x=>`Papers not issued — a passport expires before the visa ends; remove it first: ${x}`,
     ist_not_passport:'A legal paper — not a passport. This table is passports only; handle it in the Procedures section.', ist_remove:'Remove',
     mk_ist:'New entry form', mk_ist_s:'Entry-visa form (استمارة)', mk_taa:'New undertaking', mk_taa_s:'Company undertaking (تعهد)',
     taa_h:'Company undertaking', taa_title:'Re / Undertaking', taa_to:'To the Directorate of Residence Affairs',
@@ -3626,7 +3632,9 @@ async function ikDoAdd(forcePid){
     const r=await ikCommitSerial(j,f,fpid);
     if(r.defer){ toast(t('rv_defer')); const b=$('#rvw-add'); if(b){b.disabled=false;b.textContent=t('rv_add');} return; }
     const _kidJid=(jk._kid&&jk.job)?jk.job.job_id:null;     // capture BEFORE jk.job is cleared
-    if(jk._istRow){ Object.assign(jk._istRow,{name:f.name_latin||'', nationality:f.nationality||'', passport_no:f.passport_no||'', passport_expiry:f.passport_expiry||'', _status:'landed', _job:null}); if(typeof istRenderRows==='function')istRenderRows(); }  // corrected data → back into the استمارة row
+    if(jk._istRow){ Object.assign(jk._istRow,{name:f.name_latin||'', nationality:f.nationality||'', passport_no:f.passport_no||'', passport_expiry:f.passport_expiry||'', _status:'landed', _job:null});
+      if(!jk._istRow.row_state){ const vs=istVisaShort(jk._istRow.passport_expiry); if(vs){ jk._istRow._status='refused'; jk._istRow._err=istVisaMsg(vs); } }   // Door 1 row: the visa rule (Door 2 checks in its own landed())
+      if(typeof istRenderRows==='function')istRenderRows(); }  // corrected data → back into the استمارة row
     jk.state='landed'; jk.job=null; if(jk.hash)delete _ikPending[jk.hash];
     toast(t('rv_added')+(r.pid||''));
     // IN A WALK the pane does not close — it advances, and says what landed, exactly as the legal
@@ -4310,15 +4318,17 @@ async function istAddFromRegistry(sel){
   try{ const {data,error}=await sb.from('persons').select('person_id,name_latin,nationality,passport_no,passport_expiry,issuing_country').in('person_id',ids);
        if(error) throw error; people=data||[]; }
   catch(e){ toast((e&&e.message)||String(e)); return; }
-  const byId=new Map(people.map(p=>[p.person_id,p])); let n=0;
+  const byId=new Map(people.map(p=>[p.person_id,p])); let n=0; const short=[];
   for(const id of ids){ const p=byId.get(id)||selById.get(id); if(!p) continue;
     if(istPkInTable({person_id:id,passport_no:p.passport_no})) continue;             // never twice
+    if(istVisaShort(p.passport_expiry)){ short.push(istVisaWho({name:p.name_latin||p.name, passport_no:p.passport_no, passport_expiry:p.passport_expiry})); continue; }   // the visa rule
     const row={name:p.name_latin||p.name||'', nationality:p.nationality||'', passport_no:p.passport_no||'', passport_expiry:p.passport_expiry||'', _status:'landed', _pid:id};
     _istFactSet(row,'res_country',istResCountry(p));                                // fact: residence ← the passport's country
     istPrefillRow(row); _IST.rows.push(row); n++;
     istFactVisited(row,id).catch(()=>{});                                             // fact: visited ← any visa on file
   }
   if(n){ _IST._dirty=true; istRenderRows(); toast(t('ist_pk_done',n)); }
+  if(short.length) setTimeout(()=>toast(t('ist_visa_skip',short.join(' · '))), n?1600:0);
 }
 // ⚑ مراجعة → open the SAME OCR review pane on this scan (see the passport, fix the number, confirm). On commit,
 // ikDoAdd writes the corrected data back into this استمارة row (via _rvJob._istRow) and flips it to done.
@@ -4331,6 +4341,23 @@ function istOpenReview(i){
 }
 // the استمارة date format: day/month/year, zero-padded (dd/mm/yyyy). Handles ISO (yyyy-mm-dd) or an
 // already d/m/y value; anything else is shown as-is (never guessed).
+/* THE VISA-VALIDITY RULE (owner, 2026-12-12) — a person enters the papers (استمارة · تعهد · تأييد · علاقات) only if the passport
+   outlives the visa: today (Baghdad) + 1 year + 1 month processing. Mirror of the DB's public.passport_short_for_visa(); the
+   number of months is the DB's public.visa_margin_months() (13 until it answers). Unknown expiry → '' (the ⚑ review settles it). */
+let IST_VISA_MONTHS=13;
+try{ sb.rpc('visa_margin_months').then(({data})=>{ if(Number.isInteger(data)&&data>0) IST_VISA_MONTHS=data; }).catch(()=>{}); }catch(_){}
+function istExpIso(v){
+  const s=String(v||'').trim(); let m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/), y,mo,d;
+  if(m){ y=+m[1]; mo=+m[2]; d=+m[3]; } else { m=s.match(/^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})$/); if(!m) return ''; d=+m[1]; mo=+m[2]; y=+m[3]; }
+  if(!(mo>=1&&mo<=12&&d>=1&&d<=31)) return '';
+  const p=x=>String(x).padStart(2,'0'); return `${y}-${p(mo)}-${p(d)}`; }
+function istVisaCut(){                                   // today in Baghdad + N months, the day clamped like Postgres's date + interval
+  const b=new Date(Date.now()+3*3600e3), y=b.getUTCFullYear(), m0=b.getUTCMonth()+IST_VISA_MONTHS, ty=y+Math.floor(m0/12), tm=m0%12;
+  const dim=new Date(Date.UTC(ty,tm+1,0)).getUTCDate(), d=Math.min(b.getUTCDate(),dim), p=x=>String(x).padStart(2,'0');
+  return `${ty}-${p(tm+1)}-${p(d)}`; }
+function istVisaShort(v){ const iso=istExpIso(v); return iso && iso<istVisaCut() ? iso : ''; }   // → the expiry when refused, else ''
+function istVisaMsg(iso){ return t('ist_visa_short', istFmtDate(iso), IST_VISA_MONTHS); }
+function istVisaWho(r){ return `${r.name||r.passport_no||'?'} (${istFmtDate(istExpIso(r.passport_expiry))})`; }
 function istFmtDate(s){
   s=String(s||'').trim(); if(!s) return '';
   let d,m,y, iso=s.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})$/);
@@ -4574,6 +4601,8 @@ async function istApply(row,j){
          if(res&&res.defer){ row._status='review'; row._job=j; } else row._status='landed'; }   // defer = needs a human → pend, keep the job so ⚑ opens the review
     catch(_){ row._status='landed'; }                          // the data still shows; a later intake sweep retries the commit
     row._committing=false;
+    const vs=row._status==='landed'?istVisaShort(row.passport_expiry):'';
+    if(vs){ row._status='refused'; row._err=istVisaMsg(vs); return true; }   // in the registry, NOT in the papers (visa rule)
     istFactVisited(row, res&&res.pid).catch(()=>{});           // fact: visited ← any visa on file (needs the person → after the commit)
     return true;
   }
@@ -4662,6 +4691,8 @@ function istWarmRenderer(){
 }
 async function istExport(fmt){
   if(!_IST || !(_IST.rows||[]).some(r=>r.passport_no||r.name)){ toast(t('ist_export_empty')); return; }
+  const vShort=(_IST.rows||[]).filter(r=>(r.passport_no||r.name)&&istVisaShort(r.passport_expiry));
+  if(vShort.length){ toast(t('ist_visa_gate',vShort.map(istVisaWho).join(' · '))); return; }   // the visa rule — nothing leaves
   if(!sb){ toast(t('ist_pdf_fail')); return; }
   const btn=document.getElementById('ist-export'), old=btn?btn.innerHTML:'';
   // a real spinner + a staged, honest message — a silent 20s button looks broken
