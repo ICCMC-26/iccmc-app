@@ -71,3 +71,11 @@
 !README.md
 # Cloudflare cache headers — keep the shell fresh, cache assets hard. Explicit allowlist entry.
 !_headers
+# V3 — the LEGAL DESK (2026-12-19): the simple door for the legal employees, served at /v3/. Three files only:
+# its page, style and script. It saves nothing of its own: it reads the same Supabase with the SAME publishable key
+# the site already ships (RLS is the guard) and shows the Admin UI's own pages (index.html) for folders and «إضافة».
+# Explicit entries only.
+!v3/
+!v3/index.html
+!v3/v3.css
+!v3/v3.js

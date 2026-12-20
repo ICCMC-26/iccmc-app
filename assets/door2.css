@@ -476,3 +476,26 @@ input.d2-pn::-webkit-outer-spin-button,input.d2-pn::-webkit-inner-spin-button{-w
 /* kiosk: the print slider opens INSIDE the card (pushes the card down) — nothing floats over «تعديل الأوراق» */
 .d2-kd-acts .d2-pdr-drop{position:static;margin-top:-1px;width:100%;box-sizing:border-box}
 .d2-kd-acts .d2-pu-drop{flex-direction:column;align-items:stretch}
+
+/* ── the EMPLOYEE CARD's folders (V3 step 1, door2.js pcSync) — one quiet card, a row per folder ── */
+.d2-efcard .doc-t{display:inline-flex;align-items:center;gap:8px}
+.d2-efcard .doc-t .ic{width:18px;height:18px;flex:none}
+.d2-efrow{display:flex;align-items:center;gap:10px;width:calc(100% + 16px);margin:0 -8px;padding:12px 8px;background:none;border:0;border-bottom:1px solid var(--line2);border-radius:10px;color:var(--ink);font:inherit;font-size:14px;text-align:start;cursor:pointer;transition:background .12s}
+.d2-efrow:last-child{border-bottom:0}
+.d2-efrow:hover,.d2-efrow:focus-visible{background:var(--line2);outline:none}
+.d2-efnm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.d2-efdr{flex:none;font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:1px 10px}
+.d2-efgo{flex:none;color:var(--faint);font-size:18px;line-height:1}
+
+/* ── READ MODE (V3 = the employee door, owner 2026-12-19): ?d2read=<id> inside V3's screen — only the wizard's pages, read-only.
+   Nothing here applies without html.d2-readmode / #d2-wiz.d2-ro / .d2-bare (set only by door2.js read mode). ─────────────────── */
+html.d2-readmode body>*:not(#d2-wiz){visibility:hidden!important}       /* the app behind never shows */
+#d2-wiz.d2-bare .d2-bar,#d2-wiz.d2-bare .d2-stepsrow{display:none}         /* V3 draws the bar + the step tabs */
+#d2-wiz.d2-ro .ist-pick,#d2-wiz.d2-ro .ist-handle,#d2-wiz.d2-ro .d2-ph,#d2-wiz.d2-ro .ist-review,#d2-wiz.d2-ro .d2-rvchip,
+#d2-wiz.d2-ro .ist-photo,#d2-wiz.d2-ro .ist-ph-x{pointer-events:none}    /* still drawn, nothing to press */
+#d2-wiz.d2-ro input,#d2-wiz.d2-ro [contenteditable]{caret-color:transparent;cursor:default}
+
+/* ── ADD MODE (V3's «إضافة», owner 2026-12-19): ?v3add=1 inside V3 — only the live UI's own add shows (the intake box or a new
+   folder's wizard + their own pop-ups); the registry behind them never shows. Nothing here applies without html.v3-addmode. */
+html.v3-addmode #gate,html.v3-addmode #app{visibility:hidden!important}
+html.v3-addmode,html.v3-addmode body{overflow:hidden;background:transparent}

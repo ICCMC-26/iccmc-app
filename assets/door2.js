@@ -84,6 +84,15 @@
   // place of the Supabase client (every call goes through the bot, locked to ONE folder). Steps ①② are view-only (the chat did them),
   // the wizard opens on ③, and after «حفظ» a done screen offers the download + print. Without window.__D2_KIOSK__ nothing below changes.
   const K=window.__D2_KIOSK__||null;
+  // READ MODE (V3 = the employee door, owner 2026-12-19): this page, opened INSIDE V3's screen with ?d2read=<folder id>, paints
+  // ONLY the wizard's pages ②…⑥ of that folder — drawn by the code below, so they are the wizard's own pixels — READ-ONLY: it
+  // never takes the edit lock (it reads the tables directly, like viewOpen), never saves, every field is locked, and V3 keeps its
+  // own bar + step tabs and moves the step by message. Outside an iframe, or without ?d2read, nothing below changes.
+  const RO=(()=>{ try{ const v=new URLSearchParams(location.search).get('d2read'); return (v&&window.parent!==window)?v:null; }catch(_){ return null; } })();
+  // ADD MODE (V3, owner 2026-12-19): this page, opened INSIDE V3 with ?v3add=1, is V3's «إضافة» — the live UI's OWN add,
+  // untouched: V3 asks for the employee intake (#intake) or a NEW legal folder (this wizard), the app behind stays hidden,
+  // and closing tells V3. The page stays alive in V3 after it closes, so uploads and a folder's build go on.
+  const AD=(()=>{ try{ return new URLSearchParams(location.search).get('v3add')==='1'&&window.parent!==window; }catch(_){ return false; } })();
   const lang=()=>document.documentElement.lang==='en'?'en':'ar';
   const t2=(k,...a)=>{ const v=(T[lang()]||T.ar)[k]; return typeof v==='function'?v(...a):(v||''); };
   // the app's helpers are top-level let/const/function in a classic script: visible by NAME in this global
@@ -341,7 +350,7 @@
   }
   function viewClose(){
     lbClose(); V=null; const ov=$('#d2-view'); if(ov){ ov.classList.remove('on'); ov.innerHTML=''; }
-    if(!W) document.body.style.overflow=''; document.removeEventListener('keydown',viewKey); }
+    if(!W&&!pcHolds()) document.body.style.overflow=''; document.removeEventListener('keydown',viewKey); }
   // the full-size viewer walks EVERY picture of the folder (passport then portrait, person by person): ‹ › or the arrow keys
   let LB=null;
   function viewKey(e){
@@ -446,13 +455,7 @@
         d=data.dossier; members=data.members||[]; }
       catch(e){ say((e&&e.message)||String(e)); return; }
     }
-    const fh=freshHeader();
-    W={ id:d?d.dossier_id:null, name:d?d.name:'', status:d?d.status:'draft',
-        // a NEW folder opens with the two hand columns the owner fills the same way every time, as REAL
-        // values (editable, menu still offers the alternatives) — Door 2's own defaults, Door 1's untouched
-        header:Object.assign(fh.H, (d&&d.header)||{}), _pre:d?{}:fh.pre, hand:(d&&d.hand)||{profession:'مهندس', border:'مطار بغداد'},
-        rows:members.map(rowFromMember), step:d?3:1, paper:'istimara', photo:null, dirty:false,
-        files:(d&&d.files)||null, build:(d&&d.build)||null };
+    W=wizState(d,members);
     if(d&&d.header&&d.header.photo) W.photo=d.header.photo;                      // the folder's own picture, as saved
     else if(has('istRepPhoto')){ try{ W.photo=await istRepPhoto()||null; }catch(_){} }
     if(d&&d.status==='saved') W._fp0=fingerprint();                              // the folder as it opened (see wizSave)
@@ -462,10 +465,19 @@
     wizPaint();
     if(W.rows.some(r=>r._hash && (r.row_state==='reading'||r.row_state==='review'))) ensureWatch();   // heal rows left mid-read
   }
+  function wizState(d,members){
+    const fh=freshHeader();
+    return { id:d?d.dossier_id:null, name:d?d.name:'', status:d?d.status:'draft',
+        // a NEW folder opens with the two hand columns the owner fills the same way every time, as REAL
+        // values (editable, menu still offers the alternatives) — Door 2's own defaults, Door 1's untouched
+        header:Object.assign(fh.H, (d&&d.header)||{}), _pre:d?{}:fh.pre, hand:(d&&d.hand)||{profession:'مهندس', border:'مطار بغداد'},
+        rows:members.map(rowFromMember), step:d?3:1, paper:'istimara', photo:null, dirty:false,
+        files:(d&&d.files)||null, build:(d&&d.build)||null };
+  }
   function wizKey(e){ if(e.key==='Escape'&&!document.querySelector('#istpick.on')&&!document.querySelector('#ikreview.on')){ e.stopPropagation(); wizClose(); } }
   // leaving mid-work asks, exactly as Door 1's sheet does: Save · Discard · Cancel (backdrop = cancel)
   function wizClose(){
-    if(!W||K) return;
+    if(!W||K||RO) return;
     if(has('istPkClose')) istPkClose();   // a picker still open must close by its own path (drops its key handler)
     if(!(W.dirty && W.rows.length && W.name.trim())){ wizCloseNow(); return; }
     const ov=$('#d2-wiz'); if(!ov){ wizCloseNow(); return; }
@@ -484,6 +496,7 @@
   }
   async function wizCloseNow(){
     if(!W) return;
+    const adId=W.id, adSt=W.status;                                    // add mode: what V3 is told when the wizard closes
     if(K){ const id=W.id; if(_watch){ clearInterval(_watch); _watch=null; } W=null; const ov=$('#d2-wiz'); if(ov){ ov.classList.remove('on'); ov.innerHTML=''; }
       document.removeEventListener('keydown',wizKey); kDone(id); return; }
     const toView=W._toView?W.id:null;       // the wizard's «المحتوى» switch: Contents paints FIRST (it sits above the wizard), THEN the wizard closes and
@@ -491,8 +504,9 @@
     if(!W) return;
     if(W.id){ try{ await sb.rpc('dossier_release',{p_id:W.id}); }catch(_){} }
     if(_watch){ clearInterval(_watch); _watch=null; }
-    W=null; const ov=$('#d2-wiz'); if(ov){ ov.classList.remove('on'); ov.innerHTML=''; } document.body.style.overflow=V?'hidden':'';
+    W=null; const ov=$('#d2-wiz'); if(ov){ ov.classList.remove('on'); ov.innerHTML=''; } document.body.style.overflow=(V||pcHolds())?'hidden':'';
     document.removeEventListener('keydown',wizKey);
+    if(AD) adPost({op:'closed',what:'folder',id:adId,status:adId?adSt:null});
     await loadList();
   }
   const badRows=()=>W.rows.filter(r=>r.row_state==='review'||r.row_state==='refused');
@@ -520,10 +534,10 @@
                           : `<button class="d2-nav primary" id="d2-next" type="button">✓ ${t2('save')}</button>`;
     ov.innerHTML=`<div class="ist-wrap d2-wrap">
       <div class="ist-bar d2-bar">
-        ${K?'':`<button class="icon" id="d2-close" title="${E(t2('closed'))}">✕</button>`}
+        ${(K||RO)?'':`<button class="icon" id="d2-close" title="${E(t2('closed'))}">✕</button>`}
         <div class="ist-t">${ICON_FOLDER}<span class="ist-tnm">${E(W.name||t2('s1'))}</span></div>
         <span class="spacer"></span>
-        ${(!K&&W.id&&W.status==='saved'&&isReady(W))?`<div class="d2-seg"><button id="d2-toview" type="button">${t2('v_contents')}</button><button class="on" type="button" aria-current="true">${t2('v_edit')}</button></div>`:''}
+        ${(!K&&!RO&&W.id&&W.status==='saved'&&isReady(W))?`<div class="d2-seg"><button id="d2-toview" type="button">${t2('v_contents')}</button><button class="on" type="button" aria-current="true">${t2('v_edit')}</button></div>`:''}
         <div class="d2-navs">${prev}${next}</div>
       </div>
       <div class="d2-stepsrow"><nav class="d2-steps" aria-label="steps">${steps}</nav></div>
@@ -537,6 +551,7 @@
     if(W.step===2) wireStep2();
     if(W.step>=3&&W.step<5) wireSheet();
     if(W.step===5||W.step===6) wireLetter();
+    if(RO) roLock();
   }
   /* ── the PAPERS on a phone move exactly like Door 1's manual استمارة/تعهد (Ibrahim 2026-12-10): the true-size paper, one finger pans,
      the phone's OWN pinch zooms. Door 2's own two-finger paper zoom (2026-12-08) and its touch lock are removed. ── */
@@ -548,8 +563,9 @@
     : r.row_state==='refused'?`<span class="d2-chipst refused" title="${E(r._err||'')}">✕ ${t2('refused')}${r._err?' · '+E(r._err):''}</span>`
     : r._preexisting?`<span class="d2-chipst ok">✓ ${t2('pre')}</span>`:'';
   function wizStep2(){
-    const roster=W.rows.length? `<div class="d2-roster" id="d2-roster">${W.rows.map((r,i)=>`<div class="d2-rrow${r.row_state!=='ok'?' '+r.row_state:''}"><b>${i+1}</b><span class="d2-rnm">${E(r.name||(r._file&&r._file.name)||'…')}</span><small>${E(r.passport_no||'')}${r.passport_no?' · ':''}${E(TV(r.nationality||''))}</small>${stateChip(r,i)}${K?'':`<button class="ist-rowx sm" data-rm="${i}" title="${E(t2('rm'))}">✕</button>`}</div>`).join('')}</div>`
+    const roster=W.rows.length? `<div class="d2-roster" id="d2-roster">${W.rows.map((r,i)=>`<div class="d2-rrow${r.row_state!=='ok'?' '+r.row_state:''}"><b>${i+1}</b><span class="d2-rnm">${E(r.name||(r._file&&r._file.name)||'…')}</span><small>${E(r.passport_no||'')}${r.passport_no?' · ':''}${E(TV(r.nationality||''))}</small>${stateChip(r,i)}${(K||RO)?'':`<button class="ist-rowx sm" data-rm="${i}" title="${E(t2('rm'))}">✕</button>`}</div>`).join('')}</div>`
       : `<div class="d2-empty slim">${t2('roster_empty')}</div>`;
+    if(RO) return `<div class="d2-q" id="d2-step2"><div class="d2-lbl">${t2('roster_h',W.rows.length)}</div>${roster}</div>`;   // = the kiosk's step ②, without its chat line
     if(K) return `<div class="d2-q" id="d2-step2"><div class="d2-klock">${t2('kd_locked')}</div><div class="d2-lbl">${t2('roster_h',W.rows.length)}</div>${roster}</div>`;
     return `<div class="d2-q" id="d2-step2"><div class="d2-lbl">${t2('src_q')}</div>
       <div class="ist-src-opts d2-src">
@@ -560,6 +576,7 @@
       <div class="d2-lbl">${t2('roster_h',W.rows.length)}</div>${roster}</div>`;
   }
   function wireStep2(){
+    if(RO){ document.querySelectorAll('#d2-roster .d2-rrow').forEach((el,i)=>{ const r=W.rows[i]; if(r&&r.person_id){ el.style.cursor='pointer'; el.onclick=()=>roPost({op:'person',pid:r.person_id}); } }); return; }   // a row → that employee's card in V3
     if(K){ document.querySelectorAll('#d2-wiz [data-rv]').forEach(b=>b.onclick=()=>openReview(+b.dataset.rv)); return; }
     $('#d2-src-reg').onclick=pickRegistry;
     $('#d2-src-pc').onclick=()=>pickDevice(false);
@@ -833,6 +850,7 @@
   let _rvIdx=-1, _rvObs=null;
   const reviewIdx=()=>W.rows.map((r,i)=>r.row_state==='review'&&r._job?i:-1).filter(i=>i>=0);
   function openReview(i){
+    if(RO) return;
     if(K){ say(t2('kd_review')); return; }
     const row=W&&W.rows[i]; if(!row||!row._job){ say(T1('ist_read_fail')); return; }
     if(!has('ikBuildReview')) return;
@@ -1025,7 +1043,7 @@
     if(!W) return; const tb=$('#d2-tbody'); if(!tb){ if(W.step===5||W.step===6) stChips(); return; }
     const P=PAPERS()[W.paper], COLS=P.cols, N=COLS.length;
     tb.innerHTML=W.rows.map((r,i)=>{
-      const x=K?'':`<button class="d2-x" data-rm="${i}" type="button" title="${E(t2('rm'))}">✕</button>`;
+      const x=(K||RO)?'':`<button class="d2-x" data-rm="${i}" type="button" title="${E(t2('rm'))}">✕</button>`;
       // a row still travelling the line: the same stage text the drop box shows
       if(r._status==='uploading'||r._status==='processing'||r._status==='committing')
         return `<tr class="ist-row-busy d2-bad"><td class="d2-ser"><span>${i+1}</span>${x}</td><td colspan="${N-1}">${E(has('istRowStatusTxt')?istRowStatusTxt(r):'…')} <small class="d2-fn">${E((r._file&&r._file.name)||'')}</small></td></tr>`;
@@ -1050,7 +1068,7 @@
         if(c.k==='name') return `<td class="ist-ecell d2-namecell"><input${ph('name')} data-ri="${i}" data-rk="name" value="${E(r.name||'')}">${badge}</td>`;
         return `<td class="ist-ecell"><input${ph(c.k)} data-ri="${i}" data-rk="${c.k}" value="${E(r[c.k]||'')}"></td>`; };
       return `<tr class="${bad?'d2-bad d2-review':''}">${COLS.map(cell).join('')}</tr>`;
-    }).join('')+(K?'':`<tr class="ist-addrow"><td colspan="${N}" class="ist-drop slim" id="d2-drop">＋ ${E(T1('ist_add_more'))}</td></tr>`);
+    }).join('')+((K||RO)?'':`<tr class="ist-addrow"><td colspan="${N}" class="ist-drop slim" id="d2-drop">＋ ${E(T1('ist_add_more'))}</td></tr>`);
     tb.querySelectorAll('.ist-hin').forEach(inp=>inp.oninput=()=>{ const r=W.rows[+inp.dataset.ri]; if(!r) return; r.hand=r.hand||{}; r.hand[inp.dataset.rk]=inp.value; if(r._pre) delete r._pre[inp.dataset.rk]; inp.classList.remove('ist-pre'); W.dirty=true; });
     tb.querySelectorAll('.ist-ein').forEach(inp=>inp.oninput=()=>{ const r=W.rows[+inp.dataset.ri]; if(r){ r[inp.dataset.rk]=inp.value; W.dirty=true; } });
     tb.querySelectorAll('.ist-handle').forEach(b=>b.onclick=e=>{ e.stopPropagation(); cellMenu(b); });
@@ -1063,6 +1081,7 @@
       dz.ondragover=e=>{ e.preventDefault(); dz.classList.add('over'); }; dz.ondragleave=()=>dz.classList.remove('over');
       dz.ondrop=async e=>{ e.preventDefault(); dz.classList.remove('over'); const fs=await filesFromDrop(e.dataTransfer); if(fs.length) addFromDevice(fs); };
     }
+    if(RO) roLock();
   }
   // Door 2's copy of Door 1's source question (same classes → same look), hosted in the wizard
   function chooseSource(){
@@ -1117,7 +1136,7 @@
     ov.querySelectorAll('.ist-tx[data-h]').forEach(el=>el.addEventListener('input',()=>{ W.header[el.dataset.h]=el.textContent; W.dirty=true; }));
     const wd=$('#d2-word'); if(wd) wd.onclick=exportWord;
     // the photo box: click → pick an image from the device → data URL (the export carries it); ✕ → clear
-    const ph=$('#d2-photo'); if(ph){
+    const ph=$('#d2-photo'); if(ph&&!RO){
       ph.onclick=e=>{ if(e.target.closest('#d2-ph-x')){ W.photo=null; W.dirty=true; wizPaint(); return; }
         const inp=document.createElement('input'); inp.type='file'; inp.accept='image/*';
         inp.onchange=()=>{ const f=inp.files&&inp.files[0]; if(!f) return; const fr=new FileReader();
@@ -1236,9 +1255,128 @@
     new MutationObserver(()=>{ paint(); kPaint(); }).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
     Promise.resolve(K.ready).then(()=>wizOpen(K.id)).catch(()=>{});
   }
+  /* ── the EMPLOYEE CARD's folders (V3 plan, step 1) ──────────────────────────────────────────────
+     The registry's employee card (#detail, painted by app.js renderDetail) gains ONE card: the Door 2
+     folders this person is in. Tap a folder = open it exactly as the folders list does (built →
+     Contents, otherwise → the wizard). app.js is NOT touched: renderDetail rewrites #detail's innerHTML,
+     so an observer on #detail adds the card after each paint (and again when the language flips).
+     Reads only — legal_dossier_members.person_id → legal_dossiers, archived hidden — no lock, no write.
+     No folder → no card at all (nothing new on the screen for most people). */
+  const PC={pid:null, want:null, rows:[], open:false};
+  const pcHolds=()=>!!document.querySelector('#detail.on');   // the card is still open under Door 2 → keep the page locked
+  const curPid=()=>{ try{ const p=has('CURRENT_P')?(0,eval)('CURRENT_P'):null; return (p&&p.person_id)||null; }catch(_){ return null; } };
+  async function pcLoad(pid){
+    try{
+      const a=await sb.from('legal_dossier_members').select('dossier_id').eq('person_id',pid);
+      if(a.error) throw a.error;
+      const ids=[...new Set((a.data||[]).map(r=>r.dossier_id))];
+      let rows=[];
+      if(ids.length){
+        const b=await sb.from('legal_dossiers').select('dossier_id,name,status,files,build,saved_at,updated_at').in('dossier_id',ids).is('archived_at',null);
+        if(b.error) throw b.error;
+        rows=(b.data||[]).sort((x,y)=>String(y.saved_at||y.updated_at||'').localeCompare(String(x.saved_at||x.updated_at||'')));   // newest first, like the list
+      }
+      if(PC.want!==pid) return;                                   // another employee was opened meanwhile
+      PC.pid=pid; PC.rows=rows; pcSync();
+    }catch(e){ console.warn('door2 employee folders',e); if(PC.want===pid) PC.want=null; }
+  }
+  function pcSync(){
+    const det=$('#detail'); if(!det||!det.classList.contains('on')||!has('sb')) return;
+    const sheet=det.querySelector('.d-sheet'), pid=curPid(); if(!sheet||!pid) return;
+    if(PC.pid!==pid){ if(PC.want!==pid){ PC.want=pid; pcLoad(pid); } return; }
+    if(sheet.querySelector('.d2-efcard')||!PC.rows.length) return;
+    const el=document.createElement('div'); el.className='doc d2-efcard';
+    el.innerHTML=`<div class="doc-h"><span class="doc-t">${ICON_FOLDER}<span>${E(t2('door2'))}</span></span></div>`
+      +PC.rows.map(d=>`<button type="button" class="d2-efrow" data-pc="${d.dossier_id}" title="${E(t2('open'))}"><span class="d2-efnm">${E(d.name||'—')}</span>${d.status==='draft'?`<span class="d2-efdr">${E(t2('st_draft'))}</span>`:''}<span class="d2-efgo" aria-hidden="true">›</span></button>`).join('');
+    sheet.insertBefore(el, sheet.querySelector('.hx-card'));      // after the legal card, before the history cards
+    el.querySelectorAll('[data-pc]').forEach(b=>b.onclick=()=>{ const d=PC.rows.find(x=>x.dossier_id===+b.dataset.pc); if(!d) return;
+      if(isReady(d)) viewOpen(d.dossier_id); else wizOpen(d.dossier_id); });
+  }
+  function cardInit(){
+    const det=$('#detail'); if(!det) return;
+    new MutationObserver(()=>{ const now=det.classList.contains('on');
+      if(now&&!PC.open){ PC.pid=null; PC.want=null; }            // a fresh open reads the folders again (one may have just been added)
+      PC.open=now; pcSync(); }).observe(det,{childList:true,attributes:true,attributeFilter:['class']});
+    new MutationObserver(()=>{ const c=$('#detail .d2-efcard'); if(c) c.remove(); pcSync(); }).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+    // Escape on a folder opened OVER the card must close that folder only. app.js's Escape handler sits on
+    // document BEFORE Door 2's and would close the card underneath too — so take the key one step earlier
+    // (window, capture) and close Door 2's top layer here. Only while the card is open; every other path is as before.
+    window.addEventListener('keydown',e=>{
+      if(e.key!=='Escape'||!pcHolds()) return;
+      if(V){ e.stopPropagation(); if(LB) lbClose(); else viewClose(); return; }
+      if(!W||document.querySelector('#istpick.on,#ikreview.on')) return;   // the app's own pop-ups keep their own Escape
+      e.stopPropagation(); const src=$('#d2-src.on'); if(src) src.classList.remove('on'); else wizClose();
+    },true);
+  }
+  /* ── READ MODE (see RO above): the pages ②…⑥ of one folder, read-only, for V3's screen ─────────────────── */
+  const RO_PAPER={3:'istimara',4:'taahud',5:'station',6:'pr'};          // = wizGo's step → paper
+  let roSeq=0;
+  const roPost=m=>{ try{ window.parent.postMessage(Object.assign({d2r:1},m),location.origin); }catch(_){} };
+  function roLock(){                                                    // every field locked; the look is untouched
+    const ov=$('#d2-wiz'); if(!ov) return;
+    ov.querySelectorAll('input,textarea').forEach(i=>{ i.readOnly=true; i.tabIndex=-1; });
+    ov.querySelectorAll('[contenteditable]').forEach(el=>el.setAttribute('contenteditable','false'));
+  }
+  function roGo(s){ if(!W) return; s=Math.max(2,Math.min(6,+s||2)); if(RO_PAPER[s]) W.paper=RO_PAPER[s]; W.step=s; wizPaint(); const ov=$('#d2-wiz'); if(ov) ov.scrollTop=0; }
+  async function roOpen(id,step){
+    const seq=++roSeq; id=(+id)||id;
+    if(has('istLoadDefaults')){ try{ await istLoadDefaults(); }catch(_){} }
+    let d=null, members=[];
+    try{
+      const a=await sb.from('legal_dossiers').select('*').eq('dossier_id',id).maybeSingle(); if(a.error) throw a.error; d=a.data;
+      const b=await sb.from('legal_dossier_members').select('*').eq('dossier_id',id).order('serial',{ascending:true}); if(b.error) throw b.error; members=b.data||[];
+    }catch(e){ console.warn('door2 read',e); }
+    if(seq!==roSeq) return;
+    if(!d){ roPost({op:'opened',id,ok:false}); return; }
+    W=wizState(d,members);
+    if(d.header&&d.header.photo) W.photo=d.header.photo;                 // = wizOpen
+    else if(has('istRepPhoto')){ try{ W.photo=await istRepPhoto()||null; }catch(_){} }
+    if(seq!==roSeq) return;
+    let ov=$('#d2-wiz'); if(!ov){ ov=document.createElement('div'); ov.id='d2-wiz'; document.body.appendChild(ov); }
+    ov.classList.add('on','d2-ro','d2-bare'); document.body.style.overflow='hidden';
+    roGo(step); roPost({op:'opened',id,ok:true});
+  }
+  function roInit(){
+    document.documentElement.classList.add('d2-readmode');
+    window.addEventListener('message',e=>{ const m=e.data;
+      if(e.origin!==location.origin||e.source!==window.parent||!m||!m.d2r) return;
+      if(m.op==='open') roOpen(m.id,m.step); else if(m.op==='step') roGo(m.step); });
+    document.addEventListener('keydown',e=>{ if(e.key==='Escape'||e.key==='ArrowLeft'||e.key==='ArrowRight'){ e.preventDefault(); roPost({op:'key',key:e.key}); } });   // V3's keys work here too
+    (async()=>{ for(let i=0;i<400&&!has('sb');i++) await new Promise(r=>setTimeout(r,50));
+      if(!has('sb')){ roPost({op:'opened',id:RO,ok:false}); return; }
+      roOpen(RO,+new URLSearchParams(location.search).get('step')||2); })();
+  }
+  /* ── ADD MODE (see AD above): V3's «إضافة» = the live UI's own add ─────────────────────────────────────── */
+  const adPost=m=>{ try{ window.parent.postMessage(Object.assign({d2r:1,add:1},m),location.origin); }catch(_){} };
+  // for now V3 takes passports (pictures · PDF) and compressed files only — no Word/Excel legal papers (owner 2026-12-19)
+  const AD_ACCEPT='image/*,application/pdf,.zip,.rar,.7z,.tar,.tgz,.gz,.bz2,.xz,.tbz2,.txz,application/zip,application/x-zip-compressed,application/x-rar-compressed,application/vnd.rar,application/x-7z-compressed,application/x-tar,application/gzip,application/x-gzip,application/x-bzip2,application/x-xz';
+  function adPeople(){
+    const ik=$('#intake'); if(!ik||!has('openIntake')) return adPost({op:'closed',what:'people'});
+    const inp=$('#dz-input'); if(inp) inp.accept=AD_ACCEPT;
+    const s=$('#dz-s'); if(s) s.textContent=lang()==='ar'?'أو انقر للاختيار · صورة الجواز أو PDF أو ملف مضغوط · عدة ملفات وموظفين معًا':'or click to choose · passport picture, PDF or a compressed file · many files and people at once';
+    openIntake(); adPost({op:'shown',what:'people'});
+  }
+  function adInit(){
+    document.documentElement.classList.add('v3-addmode');
+    if(typeof window.ikAdd==='function'){ const ikAdd0=window.ikAdd;          // a dropped Word/Excel file is set aside, with a word why
+      window.ikAdd=files=>{ const all=Array.from(files||[]), keep=all.filter(f=>!/\.(xlsx|docx)$/i.test(f.name||''));
+        if(keep.length<all.length) say(lang()==='ar'?'هنا: صور الجوازات أو PDF أو ملفات مضغوطة فقط':'Here: passport pictures, PDF or compressed files only'); return keep.length?ikAdd0(keep):Promise.resolve(); }; }
+    const ik=$('#intake'); if(ik){ let was=false; new MutationObserver(()=>{ const on=ik.classList.contains('on');
+      if(was&&!on) adPost({op:'closed',what:'people'}); was=on; }).observe(ik,{attributes:true,attributeFilter:['class']}); }
+    window.addEventListener('message',async e=>{ const m=e.data;
+      if(e.origin!==location.origin||e.source!==window.parent||!m||!m.d2r) return;
+      if(m.op==='people') adPeople();
+      else if(m.op==='folder'){ if(W) return adPost({op:'shown',what:'folder'}); await wizOpen(null); adPost({op:W?'shown':'closed',what:'folder'}); } });
+    (async()=>{ for(let i=0;i<400&&!has('sb');i++) await new Promise(r=>setTimeout(r,50));
+      let ok=false; try{ const {data}=await sb.auth.getSession(); ok=!!(data&&data.session); }catch(_){}
+      adPost({op:'ready',ok}); })();
+  }
   function init(){
+    if(RO){ roInit(); return; }
+    if(AD) adInit();
     if(K){ kioskInit(); return; }
     watchSpinners();
+    cardInit();
     const blaw=$('#blaw'); if(!blaw||!build()) return;
     let was=blaw.classList.contains('on');   // EDGE-triggered: the app re-sets this class on repaints without changing it
     new MutationObserver(()=>{ const now=blaw.classList.contains('on'); if(now!==was){ was=now; onLaw(now); } }).observe(blaw,{attributes:true,attributeFilter:['class']});

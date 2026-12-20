@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>الأمين للمحاماة والاستشارات القانونية · الموظفين والمعاملات</title>
+<!--
+  V3 — the employee door (plan: V2.0/_guide/V3-PLAN.md).
+  V2 is the main system; V3 is a simpler door onto the SAME data. It FETCHES from V2:
+  the brand (V2's own app.css: tokens · fonts · background · the sign-in card), the Supabase
+  library (V2's vendor.js), the database and its rules. V3's own files only lay out V3's screens.
+-->
+<link rel="icon" href="../assets/alamin-icon-dark.png">
+<link rel="stylesheet" href="../assets/app.css?v=169">
+<link rel="stylesheet" href="../assets/door2.css?v=42">
+<link rel="stylesheet" href="v3.css?v=34">
+</head>
+<body>
+
+<!-- sign-in: V2's own card, same ids → styled by V2's app.css, nothing new -->
+<div id="gate" style="display:none">
+  <div class="gate-card">
+    <img class="gate-logo" src="../assets/alamin-gate-logo.png?v=2" alt="ALAMIN">
+    <div class="tag"><span class="dot"></span><span>الموظفين والمعاملات</span></div>
+    <div class="field"><label>Email</label><input type="email" id="email" placeholder="you@alaminlegal.com" autocomplete="username" inputmode="email"></div>
+    <div class="field"><label>Password</label><input type="password" id="pass" placeholder="••••••••" autocomplete="current-password"></div>
+    <button class="btn primary" id="signin" type="button" style="width:100%;margin-top:6px">تسجيل الدخول ›</button>
+    <div class="err-box" id="gerr"></div>
+  </div>
+</div>
+
+<!-- one-stroke icons (owner, 2026-12-19: "make the passport icon a passport, the visa a rectangle with VISA on it").
+     v-pass = a passport booklet: the cover, the globe emblem, the name bar below it.
+     v-visa = a rectangle with «VISA» written on it (wider: 34×24, so the word stays readable).
+     v-folder = the home's المعاملات door, so the folder means the same thing everywhere. -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="v-pass" viewBox="0 0 24 24"><rect x="4.5" y="2.5" width="15" height="19" rx="2.2"/><circle cx="12" cy="10" r="3.9"/><path d="M8.1 10h7.8M12 6.1c-1.25 1.1-1.9 2.4-1.9 3.9s.65 2.8 1.9 3.9M12 6.1c1.25 1.1 1.9 2.4 1.9 3.9s-.65 2.8-1.9 3.9M9 17.6h6"/></symbol>
+  <symbol id="v-visa" viewBox="0 0 34 24"><rect x="1.5" y="3.5" width="31" height="17" rx="3"/><text x="17" y="15.4" text-anchor="middle" font-family="IBM Plex Mono, ui-monospace, Consolas, monospace" font-size="9.6" font-weight="600" letter-spacing=".8" fill="currentColor" stroke="none">VISA</text></symbol>
+  <symbol id="v-folder" viewBox="0 0 24 24"><path d="M3 7.5V18a1.5 1.5 0 0 0 1.5 1.5h15A1.5 1.5 0 0 0 21 18V9.5A1.5 1.5 0 0 0 19.5 8h-7.3l-2-2.5H4.5A1.5 1.5 0 0 0 3 7z"/></symbol>
+  <symbol id="v-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="v-back" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+  <symbol id="v-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7.5"/><path d="m20.5 20.5-4.2-4.2"/></symbol>
+  <symbol id="v-filter" viewBox="0 0 24 24"><path d="M4 5.5h16l-6.2 7.3v5.4l-3.6 1.8v-7.2z"/></symbol>
+  <symbol id="v-down" viewBox="0 0 24 24"><path d="M12 4v11m-4.5-4.5L12 15l4.5-4.5M5 19.5h14"/></symbol>
+</svg>
+
+<div id="v3">
+<!-- HOME: two doors + one review button that exists only while something waits -->
+<div id="v3home">
+  <!-- no logo here on purpose (owner, 2026-12-19): it shows on the sign-in card, that's enough -->
+  <header class="v3-top">
+    <div class="v3-icons">
+      <button class="v3-ib" id="v3theme" type="button" title="فاتح / داكن" aria-label="فاتح / داكن">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor" stroke="none"/></svg>
+      </button>
+      <button class="v3-ib" id="v3out" type="button" title="خروج" aria-label="خروج">
+        <svg viewBox="0 0 24 24"><path d="M12 3v9M18.4 6.6a9 9 0 1 1-12.8 0"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="v3-main">
+    <nav class="v3-doors" aria-label="الأبواب">
+      <button class="v3-door" id="v3emp" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M15.5 4.6a3.5 3.5 0 0 1 0 6.8"/><path d="M17.6 14.7c2 .8 3.3 2.6 3.9 5.3"/></svg>
+        <span>الموظفين</span>
+      </button>
+      <button class="v3-door" id="v3legal" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5V18a1.5 1.5 0 0 0 1.5 1.5h15A1.5 1.5 0 0 0 21 18V9.5A1.5 1.5 0 0 0 19.5 8h-7.3l-2-2.5H4.5A1.5 1.5 0 0 0 3 7z"/></svg>
+        <span>المعاملات</span>
+      </button>
+    </nav>
+    <button class="v3-review" id="v3rev" type="button" hidden>
+      <span class="v3-flag" aria-hidden="true">⚑</span><span>بانتظار المراجعة</span><b id="v3revn" dir="ltr"></b>
+    </button>
+  </main>
+</div>
+
+<!-- الموظفين: one search box, then names — each with the passport · visa marks (+ the folder mark when he is in a legal folder) -->
+<section id="v3people" class="v3-screen" hidden>
+  <div class="v3-sticky">
+    <header class="v3-bar">
+      <button class="v3-ib" data-back type="button" title="رجوع" aria-label="رجوع"><svg><use href="#v-back"/></svg></button>
+      <h1>الموظفين</h1>
+      <!-- «إضافة» = the live UI's own add, opened from V2's page (owner 2026-12-19): passports and compressed files → the intake -->
+      <button class="add v3-addbtn" data-add="people" type="button" title="إضافة" aria-label="إضافة"><svg class="ic" aria-hidden="true"><use href="#v-plus"/></svg><span>إضافة</span></button>
+    </header>
+    <div class="v3-search">
+      <svg aria-hidden="true"><use href="#v-search"/></svg>
+      <input id="v3q" type="search" placeholder="ابحث بالاسم أو الجواز أو التأشيرة…" autocomplete="off" spellcheck="false" enterkeyhint="search" aria-label="بحث">
+      <!-- the filter lives IN the search box: a small icon; tap → the three choices appear (owner, 2026-12-19) -->
+      <button class="v3-fbtn" id="v3fbtn" type="button" title="تصفية" aria-label="تصفية" aria-expanded="false" aria-controls="v3fpanel"><svg aria-hidden="true"><use href="#v-filter"/></svg></button>
+    </div>
+    <!-- step 1 = the row's own three marks, EXACT: lit = must have it, unlit = must NOT have it, none lit = everyone.
+         step 2 = the expiry, shown ONLY under a lit passport / visa -->
+    <div class="v3-fpanel" id="v3fpanel" hidden>
+      <div class="v3-chips" id="v3chips" role="group" aria-label="تصفية">
+        <button class="v3-chip" type="button" data-f="pass" aria-pressed="false"><svg aria-hidden="true"><use href="#v-pass"/></svg>جواز</button>
+        <button class="v3-chip v-visa" type="button" data-f="visa" aria-pressed="false"><svg aria-hidden="true"><use href="#v-visa"/></svg>تأشيرة</button>
+        <button class="v3-chip" type="button" data-f="folder" aria-pressed="false"><svg aria-hidden="true"><use href="#v-folder"/></svg>معاملة</button>
+      </div>
+      <div class="v3-sub" data-for="pass" hidden><span class="v3-subl">انتهاء الجواز</span><span class="v3-seg" role="radiogroup" aria-label="انتهاء الجواز"></span></div>
+      <div class="v3-sub" data-for="visa" hidden><span class="v3-subl">انتهاء التأشيرة</span><span class="v3-seg" role="radiogroup" aria-label="انتهاء التأشيرة"></span></div>
+    </div>
+    <!-- shown only on the calm screen (nothing typed, no filter): lists everyone -->
+    <button class="v3-all" id="v3all" type="button">عرض الكل</button>
+    <div class="v3-count" id="v3count" aria-live="polite"></div>
+  </div>
+  <div class="v3-list" id="v3list"></div>
+</section>
+
+<!-- the employee's card: the face, the name, the passport, the visa, and his legal folder(s) — nothing else -->
+<section id="v3person" class="v3-screen v3-narrow" hidden>
+  <header class="v3-bar">
+    <button class="v3-ib" data-back type="button" title="رجوع" aria-label="رجوع"><svg><use href="#v-back"/></svg></button>
+  </header>
+  <div id="v3pbody"></div>
+</section>
+
+<!-- المعاملات = the archive shelf: opens CALM (the search box only); then every live Door 2 folder, newest first, under its month. No statuses — only «مسودة» -->
+<section id="v3legalv" class="v3-screen" hidden>
+  <div class="v3-sticky">
+    <header class="v3-bar">
+      <button class="v3-ib" data-back type="button" title="رجوع" aria-label="رجوع"><svg><use href="#v-back"/></svg></button>
+      <h1>المعاملات</h1>
+      <!-- «إضافة» = the live UI's own add, opened from V2's page (owner 2026-12-19): a NEW legal folder → Door 2's wizard -->
+      <button class="add v3-addbtn" data-add="folder" type="button" title="إضافة" aria-label="إضافة"><svg class="ic" aria-hidden="true"><use href="#v-plus"/></svg><span>إضافة</span></button>
+    </header>
+    <div class="v3-search">
+      <svg aria-hidden="true"><use href="#v-search"/></svg>
+      <input id="v3lq" type="search" placeholder="ابحث باسم المعاملة أو باسم موظف…" autocomplete="off" spellcheck="false" enterkeyhint="search" aria-label="بحث في المعاملات">
+    </div>
+    <!-- search-first, like الموظفين (owner, 2026-12-19): the calm screen = only the box in the middle; typing or «عرض الكل» → the list -->
+    <button class="v3-all" id="v3lall" type="button">عرض الكل</button>
+    <div class="v3-count" id="v3lcount" aria-live="polite"></div>
+  </div>
+  <div id="v3shelf"></div>
+</section>
+
+<!-- the folder = V2's Door 2 wizard (owner, 2026-12-19): V2's bar + V2's numbered steps as its tabs + ① the cover; ②…⑥ are
+     the live UI's own Door 2 pages (V2's index.html in door2.js read mode, an iframe v3.js adds under the tabs). -->
+<section id="v3book" hidden>
+  <div class="ist-wrap d2-wrap" dir="rtl">
+    <div class="ist-bar d2-bar">
+      <button class="icon" data-back type="button" title="إغلاق" aria-label="إغلاق">✕</button>
+      <div class="ist-t"><svg class="v3-wzi" aria-hidden="true"><use href="#v-folder"/></svg><span class="ist-tnm" id="v3bkt"></span></div>
+      <span class="spacer"></span>
+      <div class="d2-navs"><button class="d2-nav" id="v3wprev" type="button">‹ السابق</button><button class="d2-nav primary" id="v3wnext" type="button">التالي ›</button></div>
+    </div>
+    <div class="d2-stepsrow"><nav class="d2-steps" id="v3steps" aria-label="الخطوات"></nav></div>
+    <div class="d2-body" id="v3pages"></div>
+  </div>
+</section>
+</div>
+
+<div class="v3-toast" id="v3toast" role="status" aria-live="polite"></div>
+
+<script src="../assets/vendor.js?v=1"></script>
+<script src="v3.js?v=34"></script>
+</body>
+</html>

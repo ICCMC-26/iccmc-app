@@ -1,0 +1,274 @@
+/* ══ V3 — the employee door ══════════════════════════════════════════════════════════════════
+   The brand (tokens · fonts · page background · light/dark · the sign-in card) comes from V2's own
+   app.css, loaded BEFORE this file. This file only lays out V3's screens, with V2's tokens only —
+   no colour of its own. Calm on purpose: no reds, no counters except the review button. */
+
+#v3{display:none}
+#v3.on{display:block}
+#v3home{display:flex;min-height:100vh;min-height:100dvh;flex-direction:column;
+  padding:calc(16px + env(safe-area-inset-top)) 18px calc(28px + env(safe-area-inset-bottom))}
+#v3home[hidden],.v3-screen[hidden]{display:none}
+
+/* top: two quiet icons only (theme · sign out). No logo — the sign-in card carries it (owner, 2026-12-19) */
+.v3-top{display:flex;align-items:center;justify-content:flex-end;gap:12px;width:100%;max-width:760px;margin:0 auto}
+.v3-icons{display:flex;gap:4px}
+.v3-ib{width:40px;height:40px;display:grid;place-items:center;border-radius:var(--radius-l);border:1px solid transparent;
+  background:none;color:var(--muted);cursor:pointer;transition:color .15s,border-color .15s}
+.v3-ib:hover,.v3-ib:focus-visible{color:var(--ink);border-color:var(--line);outline:none}
+.v3-ib svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+
+/* the middle: two doors, and under them the review button (only when something waits) */
+.v3-main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;
+  width:100%;max-width:760px;margin:0 auto;padding:28px 0}
+.v3-doors{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;width:100%}
+.v3-door{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;min-height:220px;
+  padding:28px 18px;border-radius:20px;border:1px solid var(--line);background:var(--card);color:var(--ink);
+  font:inherit;cursor:pointer;box-shadow:var(--shadow);transition:transform .18s ease,border-color .18s ease}
+.v3-door:hover,.v3-door:focus-visible{border-color:var(--copper);transform:translateY(-2px);outline:none}
+.v3-door:active{transform:none}
+.v3-door svg{width:58px;height:58px;fill:none;stroke:var(--teal);stroke-width:1.35;stroke-linecap:round;stroke-linejoin:round}
+.v3-door span{font-size:22px;font-weight:600}
+
+.v3-review{display:inline-flex;align-items:center;gap:10px;padding:10px 14px 10px 18px;border-radius:var(--radius-pill);
+  border:1px solid var(--line);background:var(--panel);color:var(--ink2);font:inherit;font-size:15px;cursor:pointer;
+  transition:border-color .15s,color .15s}
+.v3-review[hidden]{display:none}
+.v3-review:hover,.v3-review:focus-visible{border-color:var(--copper);color:var(--ink);outline:none}
+.v3-review .v3-flag{color:var(--teal)}
+.v3-review b{min-width:28px;padding:2px 9px;border-radius:var(--radius-pill);border:1px solid var(--line);
+  color:var(--teal);font-family:var(--mono);font-size:13px;font-weight:600;text-align:center}
+
+/* a quiet note at the bottom (e.g. "this door is being built") */
+.v3-toast{position:fixed;inset-inline:0;bottom:calc(24px + env(safe-area-inset-bottom));margin:0 auto;width:max-content;
+  max-width:calc(100% - 32px);padding:10px 16px;border-radius:var(--radius-l);background:var(--panel2);border:1px solid var(--line);
+  color:var(--ink);font-size:14px;opacity:0;transform:translateY(8px);transition:opacity .2s,transform .2s;pointer-events:none;z-index:200}
+.v3-toast.on{opacity:1;transform:none}
+
+/* ══ the screens behind the doors (الموظفين · the employee's card) ══════════════════════════════ */
+.v3-screen{max-width:760px;margin:0 auto;padding:0 18px calc(40px + env(safe-area-inset-bottom))}
+.v3-narrow{max-width:720px}   /* the card: room for V2's two-column field grid */
+.v3-ib svg use,.v3-search svg,.v3-row svg,.v3-dic svg{pointer-events:none}
+/* the top stays in reach while the list scrolls (solid face behind it, so names don't show through) */
+.v3-sticky{position:sticky;top:0;z-index:5;background:var(--bg);padding-top:env(safe-area-inset-top);
+  margin:0 -18px;padding-inline:18px;border-bottom:1px solid var(--line2);
+  box-shadow:0 0 0 100vmax var(--bg);clip-path:inset(0 -100vmax)}   /* the band runs edge to edge on a wide screen */
+.v3-bar{display:flex;align-items:center;gap:6px;min-height:60px}
+.v3-bar h1{font-size:20px;font-weight:600;margin:0}
+.v3-search{display:flex;align-items:center;gap:10px;padding:0 14px;border:1px solid var(--line);border-radius:16px;
+  background:var(--card);transition:border-color .15s}
+.v3-search:focus-within{border-color:var(--copper)}
+.v3-search svg{width:20px;height:20px;flex:none;fill:none;stroke:var(--muted);stroke-width:1.7;stroke-linecap:round}
+.v3-search input{flex:1;min-width:0;border:0;background:none;color:var(--ink);font:inherit;font-size:16px;padding:14px 0;outline:none}
+.v3-search input::-webkit-search-cancel-button{opacity:.5}
+/* the filter icon sits IN the search box (at its far end); lit = a filter is on, with a small dot */
+.v3-fbtn{position:relative;display:grid;place-items:center;width:40px;height:40px;margin-inline-end:-8px;flex:none;border:0;
+  border-radius:12px;background:none;color:var(--muted);cursor:pointer}
+.v3-fbtn svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;pointer-events:none}
+.v3-fbtn:hover,.v3-fbtn[aria-expanded="true"]{background:var(--line2);color:var(--ink)}
+.v3-fbtn.on{color:var(--teal)}
+.v3-fbtn.on::after{content:"";position:absolute;top:8px;inset-inline-end:8px;width:7px;height:7px;border-radius:50%;background:var(--teal)}
+.v3-fbtn:focus-visible{outline:2px solid var(--teal);outline-offset:1px}
+/* the panel under the box: step 1 (the three pills), then step 2 lines only under a lit passport / visa */
+.v3-fpanel{padding:10px 0 2px}
+.v3-fpanel[hidden]{display:none}
+.v3-sub{display:flex;align-items:center;flex-wrap:wrap;gap:8px 10px;margin-top:10px}
+.v3-sub[hidden]{display:none}
+.v3-subl{font-size:13px;color:var(--muted);min-width:92px}
+.v3-seg{display:inline-flex;flex-wrap:wrap;gap:6px}
+.v3-seg button{height:32px;padding:0 12px;border:1px solid var(--line);border-radius:var(--radius-pill);background:none;
+  color:var(--ink2);font:inherit;font-size:13.5px;cursor:pointer}
+.v3-seg button[aria-checked="true"]{border-color:var(--teal);color:var(--ink);background:color-mix(in srgb,var(--teal) 14%,var(--card))}
+.v3-seg button:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+/* the filter: three quiet pill buttons = the row's three marks. Off = like the box; lit = teal ring + tint */
+.v3-chips{display:flex;flex-wrap:wrap;gap:8px}
+.v3-chip{display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 14px;border:1px solid var(--line);
+  border-radius:var(--radius-pill);background:var(--card);color:var(--ink2);font:inherit;font-size:14.5px;cursor:pointer;
+  transition:border-color .15s,background .15s,color .15s}
+.v3-chip svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;
+  color:var(--muted);pointer-events:none;overflow:visible}
+.v3-chip.v-visa svg{width:28px}
+.v3-chip:hover{border-color:var(--copper)}
+.v3-chip[aria-pressed="true"]{border-color:var(--teal);color:var(--ink);background:color-mix(in srgb,var(--teal) 14%,var(--card))}
+.v3-chip[aria-pressed="true"] svg{color:var(--teal)}
+.v3-chip:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.v3-count{min-height:34px;display:flex;align-items:center;font-size:13px;color:var(--muted)}
+.v3-count .num{font-family:var(--mono);direction:ltr;unicode-bidi:isolate}
+
+/* one row = the name, then the marks: passport · visa · (folder). The folder slot is kept even when
+   empty, so the passport and visa marks stand in straight columns down the list. */
+.v3-row{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;min-height:66px;padding:10px 4px;
+  border:0;border-bottom:1px solid var(--line2);background:none;color:var(--ink);font:inherit;text-align:start;cursor:pointer}
+.v3-row:hover,.v3-row:focus-visible{background:var(--line2);outline:none}
+/* the photo = V2's own `.ava` frame (app.css: 46 px, rounded, inner ring), first in the row → the far
+   right in Arabic, then the name (owner, 2026-12-19, from a V2 row). Only its initials size is set here. */
+.v3-row .ava{font-size:13px}
+.v3-nm{flex:1;min-width:0}
+/* the line is the (RTL) block and the name an inline <bdi>: a Latin name stays readable AND sits on the
+   right like the Arabic around it (a block-level <bdi> turns itself LTR and drifts to the left) */
+.v3-n1{display:block;font-size:16.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v3-nm small{display:block;margin-top:2px;font-size:13.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* the marks: passport 24×24 · VISA 34×24 (wider, so the word reads) · folder 24×24 (an empty slot keeps the columns) */
+.v3-mk{display:flex;align-items:center;gap:12px;flex:none}
+.v3-mk>span{width:24px;height:24px;display:grid;place-items:center;color:var(--faint);opacity:.35}
+.v3-mk>span.v-visa{width:34px}
+.v3-mk>span.v-visa svg{width:34px}
+/* the passport / visa marks in colour (owner, 2026-12-19): V2's own state colours (app.js _MKC — the only
+   colour values in this file, copied from V2 so both screens speak the same colours). Owner's tuning:
+   "clear to see, not messy" → green is NOT dimmed to V2's 38%, only softened a touch so the eye still
+   goes to yellow and red first. The folder mark keeps the brand colour (it has no expiry). */
+#v3{--mk-valid:#24A148;--mk-soon:#f1c21b;--mk-expired:#da1e28}
+/* light mode: V2's yellow is 1.47:1 on the cream page (too faint). Deeper shades of the same three, each ≥3:1,
+   and an amber that cannot be mistaken for the brand's gold (#8C6E2C): green 3.8 · amber 3.4 · red 5.3 */
+html[data-theme="light"] #v3{--mk-valid:#1f8a42;--mk-soon:#c26a00;--mk-expired:#c4161f}
+.v3-mk>span.on.st-valid{color:var(--mk-valid);opacity:.85}
+.v3-mk>span.on.st-soon{color:var(--mk-soon);opacity:1}
+.v3-mk>span.on.st-expired{color:var(--mk-expired);opacity:1}
+.v3-mk>span.on.st-expired svg,.v3-mk>span.on.st-soon svg{stroke-width:1.8}   /* fixed sizes on purpose: a % height in a grid cell became 150 px and drew each icon one row LOWER */
+.v3-mk>span.on{color:var(--teal);opacity:1}
+.v3-mk svg,.v3-dic svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+.v3-note{padding:40px 8px;text-align:center;color:var(--muted);font-size:15px}
+.v3-sentinel{height:1px}
+
+/* the employee's card */
+.v3-phead{display:flex;flex-direction:column;align-items:center;gap:6px;padding:6px 0 22px;text-align:center}
+/* the card's big photo = the same V2 frame as the rows, just larger (one shape for a face everywhere) */
+.ava.v3-face{width:112px;height:112px;border-radius:18px;font-size:30px;margin-bottom:8px}
+.v3-phead h2{font-size:22px;font-weight:600;margin:0;line-height:1.35;overflow-wrap:anywhere}
+.v3-phead .v3-native{font-size:15px;color:var(--muted)}
+/* the passport / visa / folders blocks = V2's own .doc · .doc-h · .doc-t · .grid · .cell (app.css), so the
+   card reads exactly like V2's; V3 only adds the icon before each title */
+.v3-dic{display:inline-grid;place-items:center;width:26px;height:26px;flex:none;color:var(--teal)}
+.v3-dic.v-visa{width:37px}
+.v3-dic svg{width:26px;height:26px}   /* explicit: a % height inside a grid cell fell back to the SVG default 150 px */
+.v3-dic.v-visa svg{width:37px}
+/* owner, 2026-12-19: the fields read ONE LINE EACH, like a document: label on the right (quiet),
+   value on the left (bold), a hairline between rows. V2's markup and classes are kept; only V3's
+   look changes (scoped to .v3-docb, so V2 is untouched). PC = two columns of rows, phone = one. */
+.v3-docb{padding-bottom:6px}
+.v3-docb .doc-h{margin-bottom:0}
+.v3-docb .grid{gap:0 32px}
+.v3-docb .cell{display:flex;align-items:baseline;justify-content:space-between;gap:16px;min-height:48px;padding:12px 0;
+  border-top:1px solid var(--line2)}
+.v3-docb .cell:nth-child(-n+2){border-top:0}
+.v3-docb .cell label{flex:none;margin:0;font-size:14px;font-weight:500;white-space:nowrap}
+.v3-docb .cell .v{flex:1;min-width:0;text-align:end;font-size:16px;font-weight:600;line-height:1.4;unicode-bidi:isolate;overflow-wrap:anywhere}
+@media(max-width:520px){.v3-docb .cell:nth-child(2){border-top:1px solid var(--line2)}}
+.v3-folders{padding-bottom:6px}
+.v3-folders .doc-h{margin-bottom:0}
+.v3-frow{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:12px 4px;border:0;border-top:1px solid var(--line2);
+  background:none;color:var(--ink);font:inherit;font-size:16px;text-align:start;cursor:pointer}
+.v3-folders .doc-h+.v3-frow{border-top:0}
+.v3-frow:hover,.v3-frow:focus-visible{background:var(--line2);outline:none}
+.v3-fn{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v3-draft{flex:none;padding:1px 9px;border:1px solid var(--line);border-radius:var(--radius-pill);font-size:12.5px;color:var(--muted)}
+.v3-go{flex:none;color:var(--faint);font-size:20px;line-height:1}
+
+/* layout (owner, 2026-12-19): computer = the two doors SIDE BY SIDE (above);
+   phone = UNDER EACH OTHER, each a full-width, easy target (339×160 at 375 px vs 164×168 side by side) */
+@media (max-width:560px){
+  .v3-doors{grid-template-columns:1fr;gap:14px}
+  .v3-door{min-height:160px;gap:14px}
+  .v3-door svg{width:50px;height:50px}
+}
+
+/* ══ search-first (owner, 2026-12-19): the calm screen = the search box in the middle, no names.
+   Typing / a filter / «عرض الكل» → the box slides up and the list appears; «مسح» brings the calm back. ══ */
+.v3-search{transition:margin-top .28s ease}
+#v3people.idle .v3-search,#v3legalv.idle .v3-search{margin-top:max(18dvh,90px)}
+#v3people.idle .v3-sticky,#v3legalv.idle .v3-sticky{border-bottom-color:transparent;background:transparent;box-shadow:none}   /* calm = one even page, no band */
+#v3people.idle .v3-count,#v3legalv.idle .v3-count{display:none}
+.v3-all{display:none;margin:16px auto 0;padding:8px 16px;border:0;border-radius:var(--radius-pill);background:none;
+  color:var(--teal);font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+#v3people.idle .v3-all,#v3legalv.idle .v3-all{display:block}
+.v3-all:hover{background:var(--line2)}
+.v3-all:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.v3-count{justify-content:space-between;gap:10px}
+.v3-clear{border:0;background:none;padding:6px 4px;color:var(--teal);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.v3-clear:hover{text-decoration:underline}
+@media (prefers-reduced-motion:reduce){.v3-search{transition:none}}
+/* ══ المعاملات — the archive (V3 step 4). V2's tokens only, no colour of its own. ══════════════════════
+   The shelf = folders under their month, newest first; the folder itself = the binder (v3-binder.css). */
+.v3-month{margin:24px 4px 2px;font-size:13px;font-weight:600;color:var(--muted)}
+#v3shelf .v3-month:first-child{margin-top:16px}
+.v3-shic{width:46px;height:46px;flex:none;display:grid;place-items:center;border-radius:12px;
+  background:color-mix(in srgb,var(--teal) 12%,var(--card));color:var(--teal)}
+.v3-shic svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round}
+.v3-date{font-family:var(--mono);font-size:.92em}
+
+/* the folder: a full screen of its own — the bar, THE BINDER (v3-binder.css), the page turner */
+/* the folder = V2's Door 2 wizard (door2.css #d2-wiz): a full-screen sheet that scrolls, V2's bar, V2's steps */
+#v3book{position:fixed;inset:0;z-index:20;background:var(--ws,var(--bg));overflow:auto;-webkit-overflow-scrolling:touch}
+#v3book[hidden]{display:none}
+body.v3-bookopen{overflow:hidden}
+#v3book .ist-bar.d2-bar{position:relative;top:auto}                  /* = door2.css: the wizard's bar scrolls with it */
+#v3book .ist-t .v3-wzi{width:18px;height:18px;fill:none;stroke:var(--copper);stroke-width:1.6;stroke-linejoin:round;flex:none}
+#v3book .d2-navs [hidden]{display:none}
+
+/* ① the cover = the folder shown ON A SCREEN (owner 2026-12-19: "a bigger cover · coloring like looking from a screen"):
+   it fills the page, gives off light (a soft gold backlight around it, lit gold letters), and a glass shine runs across it.
+   V2's gold only, mixed toward black; the same in light mode, because a screen is lit whatever the room. */
+.v3-cover{position:relative;isolation:isolate;overflow:hidden;
+  width:min(100%,640px,calc((100dvh - 210px) * .74));aspect-ratio:.74;margin:8px auto 0;padding:7% 7% 6%;border-radius:18px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(16px,3.2vh,30px);text-align:center;cursor:pointer;outline:none;
+  --cv-gold:color-mix(in srgb,var(--copper) 80%,white);--cv-glow:color-mix(in srgb,var(--copper) 45%,transparent);color:var(--cv-gold);
+  background:
+    radial-gradient(90% 60% at 50% 38%,color-mix(in srgb,var(--copper) 24%,transparent),transparent 70%),
+    linear-gradient(180deg,color-mix(in srgb,var(--copper-dim) 40%,black) 0%,color-mix(in srgb,var(--copper-dim) 22%,black) 100%);
+  border:1px solid color-mix(in srgb,var(--copper) 45%,transparent);
+  box-shadow:0 0 0 6px color-mix(in srgb,black 82%,var(--copper)),0 0 0 7px color-mix(in srgb,var(--copper) 22%,transparent),
+    0 0 70px -6px var(--cv-glow),0 30px 60px -24px rgba(0,0,0,.65),inset 0 0 60px rgba(0,0,0,.45);
+  transition:box-shadow .25s ease-out,transform .25s ease-out}
+#v3book .d2-wrap:has(.v3-cover){padding-bottom:0}                 /* the cover step fits one screen: no scrolling */
+#v3book .d2-body:has(> .v3-cover){padding-bottom:24px}
+.v3-cover:hover,.v3-cover:focus-visible{transform:translateY(-2px);
+  box-shadow:0 0 0 6px color-mix(in srgb,black 82%,var(--copper)),0 0 0 7px color-mix(in srgb,var(--copper) 40%,transparent),
+    0 0 95px -4px var(--cv-glow),0 30px 60px -24px rgba(0,0,0,.65),inset 0 0 60px rgba(0,0,0,.45)}
+.v3-cover::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.35;   /* the screen's fine line pattern */
+  background:repeating-linear-gradient(0deg,rgba(255,255,255,.035) 0 1px,transparent 1px 3px)}
+.v3-cover::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;    /* the glass shine */
+  background:linear-gradient(118deg,rgba(255,255,255,.13) 0%,rgba(255,255,255,.05) 34%,transparent 34.5%,transparent 100%)}
+.v3-cvplate{position:relative;width:86%;padding:clamp(22px,4vh,40px) 6% clamp(18px,3.4vh,32px);border-radius:10px;
+  border:1px solid color-mix(in srgb,var(--copper) 55%,transparent);outline:1px solid color-mix(in srgb,var(--copper) 20%,transparent);outline-offset:7px;
+  background:color-mix(in srgb,black 30%,transparent);box-shadow:0 0 30px -10px var(--cv-glow),inset 0 0 24px -8px var(--cv-glow)}
+.v3-cvic{display:inline-grid;place-items:center;width:clamp(46px,8vh,72px);height:clamp(46px,8vh,72px);margin-bottom:clamp(6px,1.4vh,14px)}
+.v3-cvic svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.1;stroke-linejoin:round;filter:drop-shadow(0 0 8px var(--cv-glow))}
+.v3-cvplate h2{margin:0 0 clamp(8px,1.6vh,16px);font-size:clamp(24px,min(6.4vw,4.4vh),40px);font-weight:700;line-height:1.3;overflow-wrap:anywhere;
+  color:color-mix(in srgb,var(--cv-gold) 85%,white);text-shadow:0 0 18px var(--cv-glow),0 0 2px color-mix(in srgb,var(--copper) 60%,transparent)}
+.v3-cvmeta{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 10px;font-size:clamp(14px,2vh,17px);color:color-mix(in srgb,var(--cv-gold) 78%,transparent)}
+.v3-cvmeta bdi{font-family:var(--mono);font-size:.92em}
+.v3-cvstamp{position:absolute;top:6%;left:7%;padding:4px 14px;border:2px solid color-mix(in srgb,var(--copper) 80%,transparent);border-radius:7px;
+  transform:rotate(-9deg);font-size:clamp(15px,2.2vh,19px);font-weight:700;text-shadow:0 0 10px var(--cv-glow);box-shadow:0 0 14px -4px var(--cv-glow)}
+.v3-cvzip{position:relative;z-index:1;display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 20px;border-radius:999px;cursor:pointer;
+  border:1px solid color-mix(in srgb,var(--copper) 70%,transparent);background:color-mix(in srgb,var(--copper) 14%,transparent);color:var(--cv-gold);
+  font:inherit;font-size:15px;font-weight:600;box-shadow:0 0 18px -6px var(--cv-glow)}
+.v3-cvzip svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.v3-cvzip:hover,.v3-cvzip:focus-visible{background:color-mix(in srgb,var(--copper) 24%,transparent);outline:none}
+.v3-cvopen{font-size:14.5px;color:color-mix(in srgb,var(--cv-gold) 72%,transparent)}
+
+/* ②…⑥ = V2's own Door 2 pages (door2.js read mode) in a frame that fills the screen under the tabs; they scroll inside it */
+#v3book.v3-onframe{overflow:hidden}
+#v3book.v3-onframe .d2-wrap{height:100%;display:flex;flex-direction:column;padding-bottom:0}
+.v3-d2{display:block;flex:1;min-height:0;width:100%;border:0;background:var(--ws,var(--bg))}
+.v3-d2[hidden]{display:none}
+@media (max-width:600px){ .v3-cover{width:100%;aspect-ratio:auto;height:max(440px,calc(100dvh - 200px))} }   /* a phone: the cover fills the screen down to the bottom */
+@media (prefers-reduced-motion:reduce){ .v3-cover{transition:none} .v3-cover:hover{transform:none} }
+
+.v3-ib:disabled{opacity:.28;cursor:default;border-color:transparent}
+.v3-ib svg.v3-flip{transform:scaleX(-1)}
+
+.v3-lb{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:20px;cursor:zoom-out;
+  background:color-mix(in srgb,var(--bg) 94%,transparent)}
+.v3-lb[hidden]{display:none}
+.v3-lb figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:10px;max-width:100%}
+.v3-lb img{max-width:100%;max-height:calc(100dvh - 90px);border-radius:8px;box-shadow:var(--shadow)}
+.v3-lb figcaption{font-size:14px;color:var(--ink2)}
+
+/* «إضافة» (owner 2026-12-19): V2's own add button (.add, app.css) beside the title; on a phone V2's rule = the ＋ alone */
+.v3-addbtn{margin-inline-start:10px}
+.v3-addbtn .ic{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+.v3-addbtn[aria-busy="true"]{opacity:.6;cursor:progress}
+@media(max-width:520px){ .v3-addbtn span{display:none} }
+/* the add itself = V2's page (index.html?v3add=1) over V3: the live UI's intake box / new-folder wizard, exactly */
+.v3-addpg{position:fixed;inset:0;width:100%;height:100%;border:0;z-index:60;background:transparent;color-scheme:normal}
+.v3-addpg[hidden]{display:none}
+body.v3-adding{overflow:hidden}
