@@ -215,6 +215,7 @@
       L.loaded=true;
     }catch(e){ console.warn('door2 list',e); say((e&&e.message)||String(e)); }
     paintList(); if(L.mode==='emp') loadMembers();
+    spRevChip();                                                       // STAMPED PAPERS: «⚑ … للمراجعة (n)» when something waits
     // a folder still building → the list refreshes itself until it is done (one timer, never two)
     clearTimeout(L.tm); if(L.rows.some(d=>d.build&&(d.build.state==='building'||d.build.state==='queued'))) L.tm=setTimeout(loadList,4000);
   }
@@ -420,6 +421,7 @@
       viewPaint();
       const me=V; me.urls=await signMany(me.members.flatMap(m=>[m.portrait_jpg,m.passport_jpg]));
       if(V===me) viewPaint();                                   // second paint: the pictures
+      if(V===me) stpViewLine(me.id);                            // STAMPED PAPERS: one line under the tree (not part of the ZIP)
       return true;
     }catch(e){ console.warn('door2 view',e); say((e&&e.message)||String(e)); return false; }
   }
@@ -538,7 +540,9 @@
     let ov=$('#d2-wiz'); if(!ov){ ov=document.createElement('div'); ov.id='d2-wiz'; document.body.appendChild(ov); }
     ov.classList.add('on'); document.body.style.overflow='hidden';
     document.addEventListener('keydown',wizKey);
+    STP={id:null,on:false,by:{}};
     wizPaint();
+    if(W.id){ const me=W; stpLoad(W.id).then(x=>{ if(x&&W===me) wizPaint(); }); }
     if(W.rows.some(r=>r._hash && (r.row_state==='reading'||r.row_state==='review'))) ensureWatch();   // heal rows left mid-read
   }
   function wizState(d,members){
@@ -607,9 +611,10 @@
   function wizPaint(){
     const ov=$('#d2-wiz'); if(!ov||!W) return;
     if(has('istPkClose') && ov.querySelector('#istpick')) istPkClose();   // never wipe an open picker without its close
-    const steps=[1,2,3,4,5,6,7].map(i=>`<button class="d2-step${W.step===i?' on':''}${i<W.step?' done':''}${i===5&&W._callSt&&!String(W.header.st_no||'').trim()?' d2-need':''}" data-step="${i}" type="button"><i>${i}</i><span>${t2('s'+i)}</span></button>`).join('');
-    const body = W.step===1 ? wizStep1() : W.step===2 ? wizStep2() : (W.step===5||W.step===6) ? wizLetter(W.step===6?'pr':'st') : wizSheet();
-    const prev = W.step>1 ? `<button class="d2-nav" id="d2-prev" type="button">${t2('back')}</button>` : '';
+    const SN=W.step==='m'?6.5:W.step;                                  // the منح page sits after ⑥ (STAMPED PAPERS)
+    const steps=[1,2,3,4,5,6,7].map(i=>`<button class="d2-step${W.step===i?' on':''}${i<SN?' done':''}${i===5&&W._callSt&&!String(W.header.st_no||'').trim()?' d2-need':''}" data-step="${i}" type="button"><i>${i}</i><span>${t2('s'+i)}</span></button>`+(i===6?stpManhStep():'')).join('');
+    const body = W.step==='m' ? stpManhSheet() : W.step===1 ? wizStep1() : W.step===2 ? wizStep2() : (W.step===5||W.step===6) ? wizLetter(W.step===6?'pr':'st') : wizSheet();
+    const prev = (W.step==='m'||W.step>1) ? `<button class="d2-nav" id="d2-prev" type="button">${t2('back')}</button>` : '';
     const next = W.step<6 ? `<button class="d2-nav primary" id="d2-next" type="button">${t2('next')}</button>`
                           : `<button class="d2-nav primary" id="d2-next" type="button">✓ ${t2('save')}</button>`;
     ov.innerHTML=`<div class="ist-wrap d2-wrap">
@@ -624,14 +629,16 @@
       <div class="d2-body">${body}</div></div>`;
     const cl=$('#d2-close'); if(cl) cl.onclick=wizClose;
     const tv=$('#d2-toview'); if(tv) tv.onclick=()=>{ if(tv.disabled) return; busyBtn(tv,true); W._toView=true; wizClose(); };
-    const nx=$('#d2-next'); if(nx) nx.onclick=()=>wizGo(W.step+1);
-    const pv=$('#d2-prev'); if(pv) pv.onclick=()=>wizGo(W.step-1);
+    const nx=$('#d2-next'); if(nx) nx.onclick=()=>wizGo(W.step==='m'?7:W.step+1);
+    const pv=$('#d2-prev'); if(pv) pv.onclick=()=>wizGo(W.step==='m'?6:W.step-1);
     ov.querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>wizGo(+b.dataset.step));
+    ov.querySelectorAll('[data-stepm]').forEach(b=>b.onclick=()=>{ W.step='m'; ov.scrollTop=0; wizPaint(); });
     if(W.step===1&&!K){ const inp=$('#d2-name'); inp.oninput=()=>{ W.name=inp.value; W.dirty=true; }; inp.onkeydown=e=>{ if(e.key==='Enter') wizGo(2); }; inp.focus(); }
     if(W.step===2) wireStep2();
     if(W.step===2&&MARK) document.querySelectorAll('#d2-roster .d2-rrow').forEach((el,i)=>el.classList.toggle('d2-hl',isMarked(W.rows[i])));
     if(W.step===2&&(FLASH||FL_ON)) flashApply([...document.querySelectorAll('#d2-roster .d2-rrow')].map((el,i)=>[el,W.rows[i]&&W.rows[i].name,W.rows[i]&&W.rows[i].passport_no]),W.id);
-    if(W.step>=3&&W.step<5) wireSheet();
+    if(W.step>=3&&W.step<5&&!stpShow()) wireSheet();
+    if(W.step===3||W.step===4||W.step==='m') stpWire();
     if(RO&&W.step>=2&&W.step<5){ const hl=document.querySelector('#d2-tbody tr.d2-hl, #d2-roster .d2-rrow.d2-hl'); if(hl) requestAnimationFrame(()=>hl.scrollIntoView({block:'center'})); }
     if(W.step===5||W.step===6) wireLetter();
     if(RO) roLock();
@@ -998,6 +1005,7 @@
 
   /* ── the sheet: ONE roster, two papers (same classes as Door 1's sheet → same look) ──── */
   function wizSheet(){
+    if(stpShow()) return stpSheet();                                     // the stamped copy (STAMPED PAPERS below) — the dots switch back
     const PP=PAPERS(); if(!PP) return '<div class="d2-empty">IST_PAPERS?</div>';
     const P=PP[W.paper], H=W.header;
     const frow=f=>`<div class="ist-frow"><span class="ist-lbl">${T1(f.lab)}:</span><span class="ist-fw"><input class="ist-in${W._pre[f.k]?' ist-pre':''}" data-h="${f.k}" value="${E(H[f.k]||'')}" placeholder="${f.ph?E(T1(f.ph)):''}">`
@@ -1010,7 +1018,7 @@
     const authSig=W.paper==='taahud'?'':`<div class="ist-sig"><div class="ist-sig-lbl">${T1('ist_sig_auth')}</div><input class="ist-in ist-in-name ist-sig-name" data-h="authorized" value="${E(H.authorized||'')}"></div>`;
     const heads=P.cols.map(c=>`<th${c.hand?' class="ist-hcol"':''}>${T1(c.lab)}</th>`).join('');
     const cgroup=P.cols.map(c=>`<col class="c-${c.k}">`).join('');
-    const tabs=`<div class="d2-papers"><span class="spacer"></span>
+    const tabs=`<div class="d2-papers">${stpDots()}<span class="spacer"></span>
       <button class="ist-btn2 ist-exp2 d2-word" id="d2-word" type="button"><svg viewBox="0 0 24 24" class="ist-bic"><path d="M12 3v12m0 0l-4-4m4 4l4-4M5 21h14"/></svg><span>${t2('word')}</span></button></div>`;
     return `${tabs}<div class="ist-stage"><div class="ist-page${P.land?'':' portrait'}" id="d2-page"><div class="ist-body">
       ${photoBox}${P.logo?`<img class="ist-logo" src="${P.logo}" alt="">`:''}${txt(0)}
@@ -1434,6 +1442,180 @@
       e.stopPropagation(); const src=$('#d2-src.on'); if(src) src.classList.remove('on'); else wizClose();
     },true);
   }
+  /* ── STAMPED PAPERS (owner 2026-12-20 · plan V2.0/_guide/STAMPED-PAPERS-PLAN.md) ─────────────────────────────────────
+     A paper the ministry stamped comes back through the ONE pump door («إضافة»). The database (schema-stamped-papers.sql,
+     trigger on scan_jobs → dossier_take_paper) finds its folder with Door 1's own method — both ends agree + the passports
+     overlap + the count — and keeps it in legal_dossier_papers: 'stamped' (the folder's stamped copy) or 'review' (a 3rd
+     copy · several identical folders · a partial match). Here, read-only, are only its FACE and the review's answer:
+       · ③ ④: two small dots — الأصل (the built paper, today's page, untouched) · المختوم (the scan, a «مختوم» stamp on it)
+       · the منح (the 5th paper, pumped only): its own page after ⑥, shown only when the folder has it
+       · the review: one case at a time; the answer goes to dossier_paper_decide (the database decides, never this page)
+     Everything here is OFF while app_settings.stamped_mode ≠ 'on' (the switch): nothing is read, nothing is drawn.
+     Save · build · ZIP are not touched. */
+  const SPT={ar:{orig:'الأصل',stamp:'المختوم',mark:'مختوم',manh:'منح سمة الدخول',istimara:'الاستمارة',taahud:'التعهد',
+      loading:'… جاري فتح النسخة المختومة',nofile:'تعذّر فتح هذه النسخة',stamped_set:'الأوراق المختومة',view:'عرض',
+      rv_chip:n=>`⚑ أوراق مختومة للمراجعة (${n})`,rv_t:'مراجعة ورقة مختومة',rv_of:(i,n)=>`${i} من ${n}`,
+      rv_third:(t,f)=>`وصلت نسخة ثالثة من ${t} للمجلد «${f}». أيّ نسخة هي المختومة؟`,
+      rv_which:t=>`هذه النسخة من ${t} تطابق أكثر من مجلد — من أيّ مجلد هي؟`,
+      rv_check:t=>`هذه النسخة من ${t} تطابق مجلدًا تطابقًا جزئيًا — تأكّد من مجلدها:`,
+      rv_cur:'النسخة المختومة الحالية',rv_new:'النسخة الجديدة',rv_this:'هذه هي المختومة',rv_none:'ولا واحدة منها مختومة',
+      rv_folder:'من هذا المجلد',rv_newf:'مجلد جديد لها',rv_notf:'ليست من هذه المجلدات',rv_done:'تمّت المراجعة',
+      rv_ends:'الأول والأخير متطابقان',rv_end1:'طرف واحد متطابق',rv_cnt:(a,b)=>`العدد ${a} / ${b}`,rv_ov:p=>`${p}% من الجوازات`,
+      rv_close:'إغلاق',members:n=>`${n} موظف`,saved_new:'أُنشئ مجلد جديد لها',kept:'بقي كل شيء كما هو'},
+    en:{orig:'Original',stamp:'Stamped',mark:'STAMPED',manh:'Entry-visa grant',istimara:'the istimara',taahud:'the taahud',
+      loading:'… opening the stamped copy',nofile:'This copy could not be opened',stamped_set:'Stamped papers',view:'View',
+      rv_chip:n=>`⚑ Stamped papers to review (${n})`,rv_t:'Review a stamped paper',rv_of:(i,n)=>`${i} of ${n}`,
+      rv_third:(t,f)=>`A third copy of ${t} arrived for «${f}». Which copy is the stamped one?`,
+      rv_which:t=>`This copy of ${t} matches more than one folder — which folder is it from?`,
+      rv_check:t=>`This copy of ${t} only partly matches a folder — confirm its folder:`,
+      rv_cur:'Current stamped copy',rv_new:'New copy',rv_this:'This is the stamped one',rv_none:'None of them is stamped',
+      rv_folder:'From this folder',rv_newf:'A new folder for it',rv_notf:'Not from these folders',rv_done:'Review done',
+      rv_ends:'first and last agree',rv_end1:'one end agrees',rv_cnt:(a,b)=>`count ${a} / ${b}`,rv_ov:p=>`${p}% of passports`,
+      rv_close:'Close',members:n=>`${n} employees`,saved_new:'A new folder was made for it',kept:'Nothing changed'}};
+  const sp=(k,...a)=>{ const v=(SPT[lang()]||SPT.ar)[k]; return typeof v==='function'?v(...a):v; };
+  const SP_TYPE=t=>sp(t==='manh'?'manh':t==='taahud'?'taahud':'istimara');
+  let STP={id:null,on:false,by:{}};                                    // the open folder's stamped copies {paper_type: link}
+  let SP_ON=null;                                                      // the switch (read once per page, re-read on each list load)
+  async function spSwitch(){
+    try{ const {data}=await sb.from('app_settings').select('value').eq('key','stamped_mode').maybeSingle(); SP_ON=!!(data&&data.value==='on'); }
+    catch(_){ SP_ON=false; }
+    return SP_ON;
+  }
+  async function stpLoad(id){                                           // → true when the folder has something stamped
+    STP={id,on:false,by:{}};
+    if(!id||!has('sb')) return false;
+    if(SP_ON===null) await spSwitch();
+    if(!SP_ON) return false;
+    try{
+      const {data,error}=await sb.from('legal_dossier_papers').select('link_id,paper_type,created_at,legal_papers(scan_path,created_at)')
+        .eq('dossier_id',id).eq('state','stamped');
+      if(error) throw error;
+      if(STP.id!==id) return false;
+      (data||[]).forEach(r=>{ if(r.legal_papers&&r.legal_papers.scan_path) STP.by[r.paper_type]={link_id:r.link_id,path:r.legal_papers.scan_path,at:r.created_at}; });
+      STP.on=Object.keys(STP.by).length>0; return STP.on;
+    }catch(e){ console.warn('stamped load',e); return false; }
+  }
+  const stpHas=t=>!!(W&&STP.on&&STP.id===W.id&&STP.by[t]);
+  const stpShow=()=>!!(W&&(W.step===3||W.step===4)&&stpHas(W.paper)&&((W._sv&&W._sv[W.paper])||'orig')==='stamp');
+  const stpDots=()=>!(W&&(W.step===3||W.step===4)&&stpHas(W.paper))?'':(()=>{
+    const cur=(W._sv&&W._sv[W.paper])||'orig';   // the built paper first (today's page, his yellow row) — the stamped one is one tap away
+    return `<div class="d2-dots" role="radiogroup" aria-label="${E(sp('orig'))} / ${E(sp('stamp'))}">
+      <button class="d2-dot${cur==='orig'?' on':''}" data-dot="orig" type="button" role="radio" aria-checked="${cur==='orig'}" title="${E(sp('orig'))}"></button>
+      <button class="d2-dot st${cur==='stamp'?' on':''}" data-dot="stamp" type="button" role="radio" aria-checked="${cur==='stamp'}" title="${E(sp('stamp'))}"></button>
+      <span class="d2-dotl">${E(sp(cur==='stamp'?'stamp':'orig'))}</span></div>`; })();
+  // the scan pages of one stamped copy (Door 1's own renderer: a PDF → its pages, a picture → itself), «مختوم» on the first
+  // (not in the review: there the question IS which copy is stamped)
+  const spPages=(id)=>`<div class="d2-scan" id="${id}"><div class="d2-empty">${E(sp('loading'))}</div></div>`;
+  async function spFill(id,path,thumb){
+    const box=document.getElementById(id); if(!box) return;
+    let urls=[]; try{ urls=has('scanImagesAll')?await scanImagesAll(path,0,thumb?1.4:2.2):[]; }catch(e){ console.warn('stamped scan',e); }
+    const el=document.getElementById(id); if(!el) return;
+    el.innerHTML=urls.length?urls.map((u,i)=>`<div class="d2-scanpg">${i===0&&!thumb?`<span class="d2-stampmk">${E(sp('mark'))}</span>`:''}<img src="${E(u)}" alt="" decoding="async"></div>`).join('')
+      :`<div class="d2-empty">${E(sp('nofile'))}</div>`;
+  }
+  const stpSheet=()=>`<div class="d2-papers">${stpDots()}<span class="spacer"></span></div><div class="ist-stage">${spPages('d2-scanbox')}</div>`;
+  const stpManhSheet=()=>`<div class="d2-papers"><span class="d2-dotl">${E(sp('manh'))} · ${E(sp('stamp'))}</span><span class="spacer"></span></div><div class="ist-stage">${spPages('d2-scanbox')}</div>`;
+  function stpWire(){                                                    // after wizPaint on ③ ④ ⑦(منح)
+    const ov=$('#d2-wiz'); if(!ov||!W) return;
+    ov.querySelectorAll('[data-dot]').forEach(b=>b.onclick=()=>{ W._sv=W._sv||{}; W._sv[W.paper]=b.dataset.dot; wizPaint(); });
+    if(stpShow()) spFill('d2-scanbox',STP.by[W.paper].path);
+    else if(W.step==='m'&&stpHas('manh')) spFill('d2-scanbox',STP.by.manh.path);
+  }
+  const stpManhStep=()=>!stpHas('manh')?'':`<button class="d2-step d2-step-m${W.step==='m'?' on':''}" data-stepm="1" type="button"><i>✓</i><span>${E(sp('manh'))}</span></button>`;
+  // the folder's contents (read-only view): one quiet line under the tree — the ZIP's tree itself is untouched
+  async function stpViewLine(id){
+    const ov=$('#d2-view'); if(!ov||!V||V.id!==id) return;
+    if(!await stpLoad(id)||!V||V.id!==id) return;
+    const tree=ov.querySelector('.d2-tree'); if(!tree||ov.querySelector('#d2-stpline')) return;
+    const line=document.createElement('div'); line.id='d2-stpline'; line.className='d2-stpline';
+    line.innerHTML=`<span class="d2-stpl">${E(sp('stamped_set'))}</span>`+['istimara','taahud','manh'].filter(t=>STP.by[t])
+      .map(t=>`<button class="d2-vmini" type="button" data-stpv="${t}">✓ ${E(t==='manh'?sp('manh'):t==='taahud'?T1('lg_taahud')||'تعهد':T1('lg_istimara')||'استمارة')}</button>`).join('');
+    tree.after(line);
+    line.querySelectorAll('[data-stpv]').forEach(b=>b.onclick=()=>spLight(STP.by[b.dataset.stpv].path,b.textContent.replace('✓','').trim()));
+  }
+  // a big look at one copy (contents line + the review's «عرض»)
+  function spLight(path,title){
+    let w=$('#d2-splb'); if(!w){ w=document.createElement('div'); w.id='d2-splb'; document.body.appendChild(w); }
+    w.className='d2-splb on'; w.innerHTML=`<div class="d2-splb-bar"><b>${E(title||'')}</b><span class="spacer"></span><button class="icon" type="button" data-x="1">✕</button></div>${spPages('d2-splbpg')}`;
+    const close=()=>{ w.classList.remove('on'); w.innerHTML=''; document.removeEventListener('keydown',esc,true); };
+    const esc=e=>{ if(e.key==='Escape'){ e.stopPropagation(); close(); } };
+    w.querySelector('[data-x]').onclick=close; w.onclick=e=>{ if(e.target===w) close(); };
+    document.addEventListener('keydown',esc,true); spFill('d2-splbpg',path);
+  }
+
+  /* the REVIEW — Admin UI: a chip above the folder list (all waiting cases) · V3: «مراجعة» in add mode (the person's own) */
+  async function spQueue(mine){
+    if(!has('sb')) return [];
+    if(SP_ON===null) await spSwitch();
+    if(!SP_ON) return [];
+    try{
+      let q=sb.from('legal_dossier_papers').select('link_id,paper_id,paper_type,dossier_id,reason,candidates,score,created_by,created_at,legal_papers(scan_path,row_count,first_name,last_name)')
+        .eq('state','review');
+      if(mine){ const {data:s}=await sb.auth.getSession(), me=s&&s.session&&s.session.user&&s.session.user.email; if(!me) return []; q=q.eq('created_by',String(me).toLowerCase()); }
+      const {data,error}=await q.order('created_at',{ascending:true}).limit(100); if(error) throw error; return data||[];
+    }catch(e){ console.warn('stamped queue',e); return []; }
+  }
+  async function spRevChip(){
+    const list=$('#d2-list'); if(!list) return;
+    await spSwitch(); const n=SP_ON?(await spQueue(false)).length:0;
+    let c=$('#d2-sprev');
+    if(!n){ if(c) c.remove(); return; }
+    if(!c){ c=document.createElement('button'); c.id='d2-sprev'; c.type='button'; c.className='d2-sprev'; list.before(c); c.onclick=()=>spReviewOpen(false); }
+    c.textContent=sp('rv_chip',n);
+  }
+  let SPR=null;                                                          // {rows,i,mine,onDone,names}
+  async function spReviewOpen(mine,onDone){
+    const rows=await spQueue(mine);
+    if(!rows.length){ say(lang()==='ar'?'لا شيء بانتظار مراجعتك':'Nothing waiting for your review'); if(onDone) onDone(0); return 0; }
+    SPR={rows,i:0,mine,onDone,n:0}; await spRevPaint(); return rows.length;
+  }
+  async function spRevPaint(){
+    let w=$('#d2-sprv'); if(!w){ w=document.createElement('div'); w.id='d2-sprv'; document.body.appendChild(w); }
+    if(!SPR||SPR.i>=SPR.rows.length){ spRevClose(); return; }
+    const r=SPR.rows[SPR.i], typ=SP_TYPE(r.paper_type), lp=r.legal_papers||{};
+    w.className='d2-sprv on'; w.innerHTML=`<div class="d2-sprv-card"><div class="d2-splb-bar"><b>${E(sp('rv_t'))}</b><span class="d2-sprv-of">${E(sp('rv_of',SPR.i+1,SPR.rows.length))}</span><span class="spacer"></span><button class="icon" type="button" data-x="1" title="${E(sp('rv_close'))}">✕</button></div><div class="d2-sprv-body"><div class="d2-empty">…</div></div></div>`;
+    w.querySelector('[data-x]').onclick=spRevClose;
+    const body=w.querySelector('.d2-sprv-body');
+    let cands=[];
+    try{ const {data}=await sb.rpc('dossier_paper_candidates',{p_paper:r.paper_id}); cands=(data||[]).filter(c=>(r.candidates||[]).map(Number).includes(Number(c.dossier_id))); }catch(e){ console.warn('stamped cands',e); }
+    if(!SPR||SPR.rows[SPR.i]!==r) return;
+    const fname=id=>{ const c=cands.find(x=>Number(x.dossier_id)===Number(id)); return c?c.name:('#'+id); };
+    const copy=(title,id,btn)=>`<div class="d2-spcopy"><div class="d2-spct">${E(title)}</div>${spPages(id)}${btn||''}</div>`;
+    if(r.reason==='third'){
+      let cur=null;
+      try{ const {data}=await sb.from('legal_dossier_papers').select('link_id,legal_papers(scan_path)').eq('dossier_id',r.dossier_id).eq('paper_type',r.paper_type).eq('state','stamped').maybeSingle(); cur=data; }catch(_){}
+      body.innerHTML=`<p class="d2-spq">${E(sp('rv_third',typ,fname(r.dossier_id)))}</p>
+        <div class="d2-spgrid">${cur?copy(sp('rv_cur'),'d2-spc0',`<button class="d2-nav" type="button" data-pick="${cur.link_id}">${E(sp('rv_this'))}</button>`):''}
+          ${copy(sp('rv_new'),'d2-spc1',`<button class="d2-nav" type="button" data-pick="${r.link_id}">${E(sp('rv_this'))}</button>`)}</div>
+        <div class="d2-spfoot"><button class="d2-nav" type="button" data-none="1">${E(sp('rv_none'))}</button></div>`;
+      if(cur&&cur.legal_papers) spFill('d2-spc0',cur.legal_papers.scan_path,true);
+    } else {
+      const sc=s=>{ s=s||{}; const bits=[]; if(s.ends===2) bits.push(sp('rv_ends')); else if(s.ends===1) bits.push(sp('rv_end1'));
+        if(s.paper_n!=null&&s.folder_n!=null) bits.push(sp('rv_cnt',s.paper_n,s.folder_n)); if(s.overlap!=null) bits.push(sp('rv_ov',Math.round(s.overlap*100))); return bits.join(' · '); };
+      body.innerHTML=`<p class="d2-spq">${E(sp(r.reason==='which'?'rv_which':'rv_check',typ))}</p>
+        <div class="d2-spgrid">${copy(sp('rv_new'),'d2-spc1','')}
+          <div class="d2-spfolders">${cands.map(c=>`<div class="d2-spf"><div class="d2-spfn">${ICON_FOLDER}<bdi>${E(c.name)}</bdi></div><small>${E(sc(c.score))}</small>
+            <button class="d2-nav primary" type="button" data-folder="${c.dossier_id}">${E(sp('rv_folder'))}</button></div>`).join('')}</div></div>
+        <div class="d2-spfoot"><button class="d2-nav" type="button" data-new="1">${E(sp('rv_newf'))}</button><button class="d2-nav" type="button" data-none="1">${E(sp('rv_notf'))}</button></div>`;
+    }
+    spFill('d2-spc1',lp.scan_path,true);
+    const go=async(args,b)=>{ if(b) busyBtn(b,true);
+      try{ const {data,error}=await sb.rpc('dossier_paper_decide',Object.assign({p_link:r.link_id},args)); if(error) throw error;
+        say(data==='born'?sp('saved_new'):data==='none'||data==='kept'?sp('kept'):sp('rv_done')); SPR.n++; SPR.i++; spRevPaint(); }
+      catch(e){ if(b) busyBtn(b,false); say((e&&e.message)||String(e)); } };
+    body.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>go({p_pick:+b.dataset.pick},b));
+    body.querySelectorAll('[data-folder]').forEach(b=>b.onclick=()=>go({p_folder:+b.dataset.folder},b));
+    body.querySelectorAll('[data-none]').forEach(b=>b.onclick=()=>go({p_choice:'none'},b));
+    body.querySelectorAll('[data-new]').forEach(b=>b.onclick=()=>go({p_choice:'new'},b));
+    body.querySelectorAll('.d2-scan').forEach(s=>s.addEventListener('click',()=>{ const id=s.id, p=id==='d2-spc1'?lp.scan_path:null; if(p) spLight(p,sp('rv_new')); }));
+  }
+  function spRevClose(){
+    const w=$('#d2-sprv'); if(w){ w.classList.remove('on'); w.innerHTML=''; }
+    const s=SPR; SPR=null; if(!s) return;
+    if(!s.mine&&has('sb')) loadList();
+    if(s.onDone) s.onDone(s.n);
+  }
+
   /* ── READ MODE (see RO above): the pages ②…⑥ of one folder, read-only, for V3's screen ─────────────────── */
   const RO_PAPER={3:'istimara',4:'taahud',5:'station',6:'pr'};          // = wizGo's step → paper
   let roSeq=0;
@@ -1443,7 +1625,7 @@
     ov.querySelectorAll('input,textarea').forEach(i=>{ i.readOnly=true; i.tabIndex=-1; });
     ov.querySelectorAll('[contenteditable]').forEach(el=>el.setAttribute('contenteditable','false'));
   }
-  function roGo(s){ if(!W) return; s=Math.max(2,Math.min(6,+s||2)); if(RO_PAPER[s]) W.paper=RO_PAPER[s]; W.step=s; const ov=$('#d2-wiz'); if(ov) ov.scrollTop=0; wizPaint(); }
+  function roGo(s){ if(!W) return; if(s==='m'){ W.step='m'; const o=$('#d2-wiz'); if(o) o.scrollTop=0; wizPaint(); return; } s=Math.max(2,Math.min(6,+s||2)); if(RO_PAPER[s]) W.paper=RO_PAPER[s]; W.step=s; const ov=$('#d2-wiz'); if(ov) ov.scrollTop=0; wizPaint(); }
   async function roOpen(id,step){
     const seq=++roSeq; id=(+id)||id;
     if(has('istLoadDefaults')){ try{ await istLoadDefaults(); }catch(_){} }
@@ -1460,7 +1642,8 @@
     if(seq!==roSeq) return;
     let ov=$('#d2-wiz'); if(!ov){ ov=document.createElement('div'); ov.id='d2-wiz'; document.body.appendChild(ov); }
     ov.classList.add('on','d2-ro','d2-bare'); document.body.style.overflow='hidden';
-    roGo(step); roPost({op:'opened',id,ok:true});
+    await stpLoad(W.id); if(seq!==roSeq) return;
+    roGo(step); roPost({op:'opened',id,ok:true,stamped:Object.keys(STP.by)});
   }
   function roInit(){
     document.documentElement.classList.add('d2-readmode');
@@ -1666,6 +1849,9 @@
       if(m.since) ADQ.since=String(m.since); if(Array.isArray(m.kinds)&&m.kinds.length) ADQ.kinds=m.kinds.map(String);
       if(m.op==='people') adPeople();
       else if(m.op==='review') adReview();
+      else if(m.op==='papers'){ const q=await spQueue(true);                    // none left (settled elsewhere) → the people's review, as the button promised
+        if(!q.length) adReview(); else { const n=await spReviewOpen(true,k=>adPost({op:'closed',what:'papers',n:k})); if(n) adPost({op:'shown',what:'papers',n}); } }
+      else if(m.op==='pcount'){ const rid=m.rid; adPost({op:'reply',rid,ok:true,n:(await spQueue(true)).length}); }
       else if(m.op==='fwarm'){ pWarm(+m.id); }                                   // V3 cover of a ready folder: Door 2's own warm-up
       else if(m.op==='file'||m.op==='print'||m.op==='prep'||m.op==='fprint'||m.op==='fcounts'){ const rid=m.rid;
         try{ adPost(Object.assign({op:'reply',rid,ok:true},await (m.op==='file'?adFile(m):m.op==='prep'?adPrep(m):m.op==='fprint'?adFolderPrint(m):m.op==='fcounts'?adFolderCounts(m):adPrint(m)))); }

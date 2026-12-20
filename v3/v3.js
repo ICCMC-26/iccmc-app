@@ -48,8 +48,17 @@
       if(error) throw error; return count||0; }
     catch(e){ console.warn('v3 review count',e); return 0; }       // can't read it → show nothing
   }
+  const REVP={n:0};                                                   // STAMPED PAPERS: this person's stamped papers waiting for a choice
+  async function paperCount(){
+    try{ const {data:{session}}=await sb.auth.getSession();
+      const email=((session&&session.user&&session.user.email)||'').toLowerCase(); if(!email) return 0;
+      const sw=await sb.from('app_settings').select('value').eq('key','stamped_mode').maybeSingle(); if(!sw.data||sw.data.value!=='on') return 0;
+      const {count,error}=await sb.from('legal_dossier_papers').select('link_id',{count:'exact',head:true}).eq('state','review').eq('created_by',email);
+      if(error) throw error; return count||0; }
+    catch(e){ console.warn('v3 paper review count',e); return 0; }
+  }
   async function paintReview(){
-    const n=await reviewCount(), b=$('#v3rev');
+    const [np,nf]=await Promise.all([paperCount(),reviewCount()]), n=np+nf, b=$('#v3rev'); REVP.n=np;
     $('#v3revn').textContent=n>0?n.toLocaleString('en-US'):'';      // digits written the way V2 writes them
     b.hidden=!(n>0);
   }
@@ -416,7 +425,10 @@
 
   /* ── the folder = V2's wizard: V3's tabs + ① the cover; ②…⑥ = V2's Door 2 pages in read mode ── */
   const STEPS=['الغلاف','الموظفون','الاستمارة','التعهد','تأييد المحطة','العلاقات العامة'];   // ① V3's cover · ②…⑥ = door2.js t2 s2…s6
-  const BOOK={id:null, d:null, n:0, seq:0, step:1, from:null};
+  const BOOK={id:null, d:null, n:0, seq:0, step:1, from:null, manh:false};
+  // STAMPED PAPERS (owner 2026-12-20): a folder whose stamped منح came back gets a 7th tab = V2's own منح page (door2.js 'm'),
+  // known from V2's page itself (its «opened» says what the folder holds stamped) — V3 decides nothing
+  const steps=()=>BOOK.manh?STEPS.concat(['منح سمة الدخول']):STEPS;
   const RMOT=window.matchMedia?matchMedia('(prefers-reduced-motion: reduce)'):{matches:false};
   /* the wizard grows out of the row that was tapped (owner: the opening leads the user into the wizard) */
   function growIn(){
@@ -427,7 +439,7 @@
   }
   async function openBook(id,reuse){
     if(reuse&&BOOK.id===id&&BOOK.d){ wizPaint(); return; }                   // back from an employee's card → the same step
-    const seq=++BOOK.seq; Object.assign(BOOK,{id, d:null, n:0, step:1});
+    const seq=++BOOK.seq; Object.assign(BOOK,{id, d:null, n:0, step:1, manh:false});
     $('#v3bkt').textContent=''; $('#v3steps').innerHTML=''; $('#v3wprev').hidden=true; $('#v3wnext').hidden=true;
     frameShow(false); $('#v3pages').innerHTML='<div class="v3-note">…</div>';
     growIn();
@@ -457,13 +469,13 @@
     }catch(e){ console.warn('v3 book refresh',e); return; }
     d2Want(id); wizPaint(); buildWatch();
   }
-  function setStep(n){ if(!BOOK.d) return; n=Math.max(1,Math.min(STEPS.length,n)); if(n===BOOK.step) return; BOOK.step=n; wizPaint(); $('#v3book').scrollTop=0; }
+  function setStep(n){ if(!BOOK.d) return; n=Math.max(1,Math.min(steps().length,n)); if(n===BOOK.step) return; BOOK.step=n; wizPaint(); $('#v3book').scrollTop=0; }
   function wizPaint(){
     const d=BOOK.d; if(!d) return;
     const i=BOOK.step;
-    $('#v3steps').innerHTML=STEPS.map((t,n)=>`<button class="d2-step${n+1===i?' on':''}${n+1<i?' done':''}" data-step="${n+1}" type="button"><i>${n+1}</i><span>${esc(t)}</span></button>`).join('');
+    $('#v3steps').innerHTML=steps().map((t,n)=>`<button class="d2-step${n+1===i?' on':''}${n+1<i?' done':''}" data-step="${n+1}" type="button"><i>${n===6?'✓':n+1}</i><span>${esc(t)}</span></button>`).join('');
     const on=$('#v3steps .d2-step.on'); if(on&&on.scrollIntoView) on.scrollIntoView({block:'nearest',inline:'nearest'});
-    $('#v3wprev').hidden=i<=1; $('#v3wnext').hidden=i>=STEPS.length;
+    $('#v3wprev').hidden=i<=1; $('#v3wnext').hidden=i>=steps().length;
     if(i>1){ d2Step(i); return; }
     frameShow(false);
     $('#v3pages').innerHTML=`<div class="v3-cover" role="button" tabindex="0" aria-label="افتح المعاملة">
@@ -493,7 +505,7 @@
   function d2Step(i){
     if(String(D2.at)!==String(BOOK.id)){ frameShow(false); $('#v3pages').innerHTML='<div class="v3-note">…</div>'; return; }   // shows on «opened»
     const via=VIA.id===String(BOOK.id), flash=via&&i===2?VIA.flash:null; if(flash) VIA.flash=null;
-    d2Post({op:'step',step:i,mark:via?VIA.mark:null,flash}); frameShow(true);
+    d2Post({op:'step',step:i===7?'m':i,mark:via?VIA.mark:null,flash}); frameShow(true);
   }
   function frameShow(on){ $('#v3book').classList.toggle('v3-onframe',on); if(D2.el) D2.el.hidden=!on; $('#v3pages').hidden=on; }
   function d2Drop(){ if(D2.el) D2.el.remove(); Object.assign(D2,{el:null, ready:false, at:null, want:null}); }
@@ -524,7 +536,8 @@
     const b=ADD.btn; addIdle(); if(b&&!b.closest('[hidden]')) b.focus();
     if(m.what==='folder'&&m.id){ SHELF.loaded=false; if(lastView==='legal'){ SHELF.showAll=true; loadShelf(); }   // the new folder is on the shelf at once
       if(BOOK.d&&String(BOOK.id)===String(m.id)) bookRefresh(); }                                                  // the open folder shows what was just added
-    if(m.what==='people'||m.what==='review'){ EMP.loaded=false; EMP.folders=null; paintReview(); }                                                       // the next visit reads the new people
+    if(m.what==='people'||m.what==='review'){ EMP.loaded=false; EMP.folders=null; paintReview(); }
+    if(m.what==='papers'){ SHELF.loaded=false; EMP.folders=null; paintReview(); if(lastView==='legal') loadShelf(); if(BOOK.d) bookRefresh(); }   // a paper's answer may make a folder                                                       // the next visit reads the new people
   }
   function addDrop(){ if(ADD.el) ADD.el.remove(); Object.assign(ADD,{el:null, ready:false}); addIdle(); document.body.classList.remove('v3-adding');
     ASK.queue.length=0; ASK.wait.forEach(w=>w.rej(new Error('closed'))); ASK.wait.clear(); }
@@ -621,7 +634,7 @@
     if(m.op==='ready'){ ADD.ready=true; ADD.ok=!!m.ok; ASK.queue.splice(0).forEach(askSend); if(!m.ok){ if(ADD.want){ addIdle(); note('تعذّر فتح الإضافة — سجّل الدخول من جديد'); } return; } addSend(); return; }
     if(m.op==='reply'){ const w=ASK.wait.get(m.rid); if(!w) return; ASK.wait.delete(m.rid); if(m.ok) w.res(m); else w.rej(new Error(m.err||'fail')); return; }
     if(m.op==='shown'){ addShow(); return; }
-    if(m.op==='closed'){ if(ADD.el&&ADD.el.hidden){ addIdle(); if(m.what==='review') paintReview(); return; } addHide(m); } });
+    if(m.op==='closed'){ if(ADD.el&&ADD.el.hidden){ addIdle(); if(m.what==='review'||m.what==='papers') paintReview(); return; } addHide(m); } });
   document.addEventListener('click',e=>{ const b=e.target.closest('.v3-addbtn'); if(b) addOpen(b.dataset.add==='folder'?'folder':'people',b); });
   const addWarm=()=>{ if(ADD.el) return; (window.requestIdleCallback||setTimeout)(()=>addPage(),{timeout:1500}); };   // made while the list is read → the add opens at once
   window.addEventListener('message',e=>{ const m=e.data;
@@ -629,7 +642,10 @@
     if(m.op==='opened'){ D2.ready=true;
       if(String(m.id)!==String(D2.want)){ d2Post({op:'open',id:D2.want,step:BOOK.step>1?BOOK.step:2}); return; }
       if(!m.ok){ if(BOOK.step>1&&!$('#v3book').hidden) $('#v3pages').innerHTML='<div class="v3-note">تعذّر فتح صفحات المعاملة — حاول مرة أخرى.</div>'; return; }
-      D2.at=D2.want; if(!$('#v3book').hidden&&BOOK.step>1&&String(BOOK.id)===String(D2.at)) d2Step(BOOK.step); return; }
+      D2.at=D2.want;
+      if(String(BOOK.id)===String(D2.at)){ const mh=Array.isArray(m.stamped)&&m.stamped.includes('manh');      // STAMPED PAPERS: the منح tab
+        if(mh!==BOOK.manh){ BOOK.manh=mh; if(BOOK.step>steps().length) BOOK.step=1; if(BOOK.d&&!$('#v3book').hidden){ wizPaint(); return; } } }
+      if(!$('#v3book').hidden&&BOOK.step>1&&String(BOOK.id)===String(D2.at)) d2Step(BOOK.step); return; }
     if(m.op==='person'&&m.pid){ go('people/'+encodeURIComponent(m.pid)); return; }
     if(m.op==='addpeople'&&m.id){ addOpen('folder',null,m.id,{src:m.src,files:m.files}); return; }   // an empty draft's «من الجهاز» / «من السجل» (V2's page ②)
     if(m.op==='key'){ if(m.key==='Escape') back(); else setStep(BOOK.step+(m.key==='ArrowLeft'?1:-1)); } });
@@ -712,7 +728,7 @@
   $('#v3legal').onclick=()=>go('legal');
   $('#v3pbody').addEventListener('click',e=>{ const b=e.target.closest('.v3-vbtn'); if(b) viewOpen(b); });
   $('#v3print').onclick=printCard;
-  $('#v3rev').onclick=e=>addOpen('review',e.currentTarget);   // = the live UI's review walk on MY waiting files, straight on the first case (door2.js add mode)
+  $('#v3rev').onclick=e=>addOpen(REVP.n>0?'papers':'review',e.currentTarget);   // the stamped papers first (door2.js spReviewOpen), then the people   // = the live UI's review walk on MY waiting files, straight on the first case (door2.js add mode)
   document.querySelectorAll('[data-back]').forEach(b=>{ b.onclick=back; });
   $('#v3q').addEventListener('input',e=>{ clearTimeout(EMP.timer); const v=e.target.value; EMP.timer=setTimeout(()=>runSearch(v),250); });
   $('#v3q').addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); clearTimeout(EMP.timer); runSearch(e.target.value); e.target.blur(); } });

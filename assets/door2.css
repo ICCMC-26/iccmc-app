@@ -545,3 +545,37 @@ html.v3-addmode #rvw-renewal{display:none!important}
 .v3-kic svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
 .v3-kic svg.w{width:34px}
 html.v3-addmode,html.v3-addmode body{overflow:hidden;background:transparent}
+
+/* ── STAMPED PAPERS (owner 2026-12-20): two dots on ③ ④ · the «مختوم» stamp · the منح page · the review. V2 tokens only. ── */
+.d2-dots{display:inline-flex;align-items:center;gap:7px;padding:4px 10px;border:1px solid var(--line);border-radius:999px;background:var(--panel)}
+.d2-dot{width:14px;height:14px;padding:0;border-radius:50%;border:2px solid var(--muted);background:transparent;cursor:pointer}
+.d2-dot.on{border-color:var(--copper);background:var(--copper)}
+.d2-dot.st.on{box-shadow:0 0 0 3px rgba(197,149,107,.25)}
+.d2-dot:focus-visible{outline:2px solid var(--copper);outline-offset:2px}
+.d2-dotl{font-size:12.5px;font-weight:700;color:var(--ink)}
+.d2-step-m{border-style:dashed;border-color:var(--line)}
+.d2-scan{display:flex;flex-direction:column;align-items:center;gap:14px;margin:0 auto;max-width:1123px}
+.d2-scanpg{position:relative;max-width:100%;background:#fff;border:1px solid var(--line);border-radius:6px;overflow:hidden;box-shadow:0 2px 14px rgba(0,0,0,.18)}
+.d2-scanpg img{display:block;max-width:100%;height:auto}
+.d2-stampmk{position:absolute;top:5%;inset-inline-start:6%;z-index:1;padding:4px 14px;border:2px solid var(--copper);border-radius:7px;color:var(--copper);
+  background:rgba(255,255,255,.82);font-size:18px;font-weight:800;transform:rotate(-9deg);pointer-events:none}
+.d2-stpline{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:14px 4px 0;padding:10px 12px;border:1px dashed var(--line);border-radius:10px}
+.d2-stpl{font-size:12.5px;font-weight:700;color:var(--muted)}
+.d2-splb,.d2-sprv{position:fixed;inset:0;z-index:2147483000;display:none;background:rgba(0,0,0,.72);overflow:auto;padding:24px 14px}
+.d2-splb.on,.d2-sprv.on{display:block}
+.d2-splb-bar{display:flex;align-items:center;gap:10px;max-width:1123px;margin:0 auto 12px;padding:10px 14px;border-radius:12px;background:var(--panel);color:var(--ink);border:1px solid var(--line)}
+.d2-sprv-card{max-width:1180px;margin:0 auto}
+.d2-sprv-of{font-size:12.5px;color:var(--muted)}
+.d2-sprv-body{padding:14px;border-radius:12px;background:var(--panel);border:1px solid var(--line);color:var(--ink)}
+.d2-spq{margin:0 0 14px;font-size:14.5px;font-weight:700}
+.d2-spgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;align-items:start}
+.d2-spcopy{display:flex;flex-direction:column;gap:10px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.d2-spct{font-size:13px;font-weight:700;color:var(--muted)}
+.d2-spcopy .d2-scan{max-height:62vh;overflow:auto;cursor:zoom-in}
+.d2-spfolders{display:flex;flex-direction:column;gap:10px}
+.d2-spf{display:flex;flex-direction:column;gap:6px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.d2-spfn{display:flex;align-items:center;gap:8px;font-weight:700}
+.d2-spfn .ic{width:18px;height:18px;color:var(--copper)}
+.d2-spf small{color:var(--muted)}
+.d2-spfoot{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;margin-top:14px}
+.d2-sprev{display:block;margin:0 0 10px;padding:8px 14px;border-radius:10px;border:1px dashed var(--copper);background:rgba(197,149,107,.08);color:var(--ink);font:inherit;font-size:13.5px;font-weight:700;cursor:pointer}
