@@ -516,5 +516,3 @@ html.v3-addmode #rvw-renewal{display:none!important}
 .v3-kic svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
 .v3-kic svg.w{width:34px}
 html.v3-addmode,html.v3-addmode body{overflow:hidden;background:transparent}
-/* V3 read mode: an empty draft's «إضافة موظفين» (owner 2026-12-20) */
-.d2-roadd{margin-top:12px;display:flex;justify-content:center}

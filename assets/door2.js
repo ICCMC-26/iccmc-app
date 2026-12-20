@@ -28,7 +28,7 @@
         name_ph:'مثال: دفعة شنغهاي — تشرين الثاني', name_need:'اكتب اسم المجلد أولًا',
         src_q:'من أين نضيف الموظفين؟', src_reg:'من السجل', src_reg_s:'ابحث واختر موظفين مسجّلين', src_pc:'من الجهاز',
         src_pc_s:'ملفات جوازات PDF أو صور — أو مجلد كامل', pc_folder:'اختر مجلدًا كاملًا', pc_drop:'أو اسحب الملفات أو المجلدات إلى هنا',
-        roster_h:n=>`القائمة — ${n} موظف`, roster_empty:'لم يُضَف أحد بعد', ro_add:'إضافة موظفين', need_rows:'أضِف موظفًا واحدًا على الأقل',
+        roster_h:n=>`القائمة — ${n} موظف`, roster_empty:'لم يُضَف أحد بعد', need_rows:'أضِف موظفًا واحدًا على الأقل',
         rm:'إزالة', back:'‹ السابق', next:'التالي ›', save:'حفظ المجلد', saved:'حُفظ المجلد ✓', draft_saved:'حُفظت المسودة', no_change:'لا تغيير — المجلد كما هو',
         kd_building:'يُبنى المجلد…', kd_building_s:'الصور وملفات Word — دقيقة تقريبًا', kd_done:'المجلد جاهز', kd_done_s:'نزّله أو اطبعه من هنا',
         kd_dl:'تنزيل المجلد', kd_dl_done:'نُزِّل المجلد ✓', kd_edit:'تعديل الأوراق', kd_err:'تعذّر بناء المجلد', kd_retry:'أعد المحاولة',
@@ -58,7 +58,7 @@
         name_ph:'e.g. Shanghai batch — November', name_need:'Type the folder name first',
         src_q:'Where do the employees come from?', src_reg:'From the registry', src_reg_s:'Search and pick registered employees', src_pc:'From this device',
         src_pc_s:'Passport PDFs or images — or a whole folder', pc_folder:'Pick a whole folder', pc_drop:'or drop files or folders here',
-        roster_h:n=>`Roster — ${n} employees`, roster_empty:'Nobody added yet', ro_add:'Add employees', need_rows:'Add at least one employee',
+        roster_h:n=>`Roster — ${n} employees`, roster_empty:'Nobody added yet', need_rows:'Add at least one employee',
         rm:'Remove', back:'‹ Back', next:'Next ›', save:'Save folder', saved:'Folder saved ✓', draft_saved:'Draft saved', no_change:'No changes — the folder is as it was',
         kd_building:'Building the folder…', kd_building_s:'Pictures and Word files — about a minute', kd_done:'The folder is ready', kd_done_s:'Download or print it here',
         kd_dl:'Download folder', kd_dl_done:'Folder downloaded ✓', kd_edit:'Edit the papers', kd_err:'The folder could not be built', kd_retry:'Try again',
@@ -582,9 +582,15 @@
   function wizStep2(){
     const roster=W.rows.length? `<div class="d2-roster" id="d2-roster">${W.rows.map((r,i)=>`<div class="d2-rrow${r.row_state!=='ok'?' '+r.row_state:''}"><b>${i+1}</b><span class="d2-rnm">${E(r.name||(r._file&&r._file.name)||'…')}</span><small>${E(r.passport_no||'')}${r.passport_no?' · ':''}${E(TV(r.nationality||''))}</small>${stateChip(r,i)}${(K||RO)?'':`<button class="ist-rowx sm" data-rm="${i}" title="${E(t2('rm'))}">✕</button>`}</div>`).join('')}</div>`
       : `<div class="d2-empty slim">${t2('roster_empty')}</div>`;
-    // V3 read mode (owner 2026-12-20): an EMPTY DRAFT offers «إضافة موظفين» → V3 opens this same draft in the live wizard (add mode) at ②
-    if(RO) return `<div class="d2-q" id="d2-step2"><div class="d2-lbl">${t2('roster_h',W.rows.length)}</div>${(!W.rows.length&&W.status==='draft')
-      ?`<div class="d2-empty slim">${t2('roster_empty')}<div class="d2-roadd"><button class="d2-nav primary" id="d2-ro-add" type="button">${t2('ro_add')}</button></div></div>`:roster}</div>`;   // = the kiosk's step ②, without its chat line
+    // V3 read mode (owner 2026-12-20): an EMPTY DRAFT shows the wizard's own «من أين نضيف الموظفين؟» at once — a choice opens this
+    // same draft in the live wizard (add mode) at ② and carries on there: «من الجهاز» picks the files HERE (the tap is here), «من السجل» opens its search
+    if(RO&&!W.rows.length&&W.status==='draft') return `<div class="d2-q" id="d2-step2"><div class="d2-lbl">${t2('src_q')}</div>
+      <div class="ist-src-opts d2-src">
+        <button class="ist-src-opt" id="d2-ro-pc" type="button"><span class="ist-src-ic">⬆</span><b>${t2('src_pc')}</b></button>
+        <button class="ist-src-opt" id="d2-ro-reg" type="button"><span class="ist-src-ic">⌕</span><b>${t2('src_reg')}</b></button>
+      </div>
+      <div class="d2-lbl">${t2('roster_h',0)}</div>${roster}</div>`;
+    if(RO) return `<div class="d2-q" id="d2-step2"><div class="d2-lbl">${t2('roster_h',W.rows.length)}</div>${roster}</div>`;   // = the kiosk's step ②, without its chat line
     if(K) return `<div class="d2-q" id="d2-step2"><div class="d2-klock">${t2('kd_locked')}</div><div class="d2-lbl">${t2('roster_h',W.rows.length)}</div>${roster}</div>`;
     return `<div class="d2-q" id="d2-step2"><div class="d2-lbl">${t2('src_q')}</div>
       <div class="ist-src-opts d2-src">
@@ -650,10 +656,10 @@
      a second copy of the file into its own bucket, for the pictures (slice 4). */
   const isDoc=f=>((has('IK_OK')?IK_OK:/^(image\/|application\/pdf)/).test(f.type)||/\.pdf$/i.test(f.name));
   const maxB=()=>has('IK_MAX')?IK_MAX:200*1024*1024;
-  function pickDevice(folder){
+  function pickDevice(folder,then){              // then: V3's read page hands the picked files on (default = this wizard's own intake)
     const inp=document.createElement('input'); inp.type='file'; inp.multiple=true;
     if(folder) inp.webkitdirectory=true; else inp.accept='image/*,application/pdf,.zip,.rar,.7z,.tar,.gz,.tgz,.bz2,.xz,.tbz2,.txz,application/zip,application/x-rar-compressed,application/vnd.rar,application/x-7z-compressed,application/gzip,application/x-tar';
-    inp.onchange=()=>{ const fs=Array.from(inp.files||[]); if(fs.length) addFromDevice(fs); }; inp.click();
+    inp.onchange=()=>{ const fs=Array.from(inp.files||[]); if(fs.length) (then||addFromDevice)(fs); }; inp.click();
   }
   async function filesFromDrop(dt){                      // folders dropped → walked recursively, flattened
     const out=[]; const items=[...((dt&&dt.items)||[])];
@@ -1360,7 +1366,9 @@
     window.addEventListener('message',e=>{ const m=e.data;
       if(e.origin!==location.origin||e.source!==window.parent||!m||!m.d2r) return;
       if(m.op==='open') roOpen(m.id,m.step); else if(m.op==='step') roGo(m.step); });
-    document.addEventListener('click',e=>{ if(W&&W.id&&e.target.closest('#d2-ro-add')) roPost({op:'addpeople',id:W.id}); });
+    document.addEventListener('click',e=>{ if(!W||!W.id) return; const id=W.id;
+      if(e.target.closest('#d2-ro-pc')) pickDevice(false,fs=>roPost({op:'addpeople',id,src:'pc',files:fs}));
+      else if(e.target.closest('#d2-ro-reg')) roPost({op:'addpeople',id,src:'reg'}); });
     document.addEventListener('keydown',e=>{ if(e.key==='Escape'||e.key==='ArrowLeft'||e.key==='ArrowRight'){ e.preventDefault(); roPost({op:'key',key:e.key}); } });   // V3's keys work here too
     (async()=>{ for(let i=0;i<400&&!has('sb');i++) await new Promise(r=>setTimeout(r,50));
       if(!has('sb')){ roPost({op:'opened',id:RO,ok:false}); return; }
@@ -1560,7 +1568,8 @@
         try{ adPost(Object.assign({op:'reply',rid,ok:true},await (m.op==='file'?adFile(m):m.op==='prep'?adPrep(m):m.op==='fprint'?adFolderPrint(m):m.op==='fcounts'?adFolderCounts(m):adPrint(m)))); }
         catch(err){ console.warn('v3 '+m.op,err); adPost({op:'reply',rid,ok:false,err:String(err&&err.message||err)}); } }
       else if(m.op==='folder'){ if(W) return adPost({op:'shown',what:'folder'});
-        if(m.id){ await wizOpen(+m.id); if(W){ W.step=2; wizPaint(); } }        // V3: an existing draft, straight on ② «الموظفون»
+        if(m.id){ await wizOpen(+m.id); if(W){ W.step=2; wizPaint();            // V3: an existing draft, straight on ② «الموظفون», carrying on the choice made there
+          if(m.src==='reg') pickRegistry(); else if(m.src==='pc'&&Array.isArray(m.files)&&m.files.length) addFromDevice(m.files); } }
         else await wizOpen(null);
         adPost({op:W?'shown':'closed',what:'folder'}); } });
     (async()=>{ for(let i=0;i<400&&!has('sb');i++) await new Promise(r=>setTimeout(r,50));

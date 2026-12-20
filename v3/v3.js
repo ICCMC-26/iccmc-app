@@ -447,18 +447,18 @@
   /* «إضافة» = the live UI's own add (owner 2026-12-19): ONE V2 page in add mode (../index.html?v3add=1) shows V2's intake
      box (الموظفين: passports + compressed files) or a NEW legal folder in Door 2's wizard (المعاملات). It is made once and
      stays alive after it closes, so uploads and a folder's build go on in it; V3 only shows / hides it. */
-  const ADD={el:null, ready:false, want:null, btn:null, id:null};
+  const ADD={el:null, ready:false, want:null, btn:null, id:null, more:null};
   function addPage(){
     if(ADD.el) return ADD.el;
     const f=document.createElement('iframe'); f.className='v3-addpg'; f.title='إضافة'; f.hidden=true;
     f.src='../index.html?v3add=1'; document.body.appendChild(f); return ADD.el=f;
   }
-  function addOpen(what,btn,id){
+  function addOpen(what,btn,id,more){
     if(ADD.want) return;
-    ADD.want=what; ADD.btn=btn||null; ADD.id=id||null;            // id = an existing draft folder (its «إضافة موظفين») if(btn) btn.setAttribute('aria-busy','true');
+    ADD.want=what; ADD.btn=btn||null; ADD.id=id||null; ADD.more=more||null;   // id = an existing empty draft · more = the choice made on its ② (src, files) if(btn) btn.setAttribute('aria-busy','true');
     addPage(); if(ADD.ready) addSend();
   }
-  function addSend(){ if(ADD.want&&ADD.el) ADD.el.contentWindow.postMessage({d2r:1,op:ADD.want,id:ADD.id||undefined,since:V3_SINCE,kinds:REV_KINDS},location.origin); }
+  function addSend(){ if(ADD.want&&ADD.el) ADD.el.contentWindow.postMessage(Object.assign({d2r:1,op:ADD.want,id:ADD.id||undefined,since:V3_SINCE,kinds:REV_KINDS},ADD.more||{}),location.origin); }
   function addIdle(){ ADD.want=null; if(ADD.btn) ADD.btn.removeAttribute('aria-busy'); }
   function addShow(){
     const f=ADD.el; f.hidden=false; document.body.classList.add('v3-adding'); f.focus();
@@ -578,7 +578,7 @@
       if(!m.ok){ if(BOOK.step>1&&!$('#v3book').hidden) $('#v3pages').innerHTML='<div class="v3-note">تعذّر فتح صفحات المعاملة — حاول مرة أخرى.</div>'; return; }
       D2.at=D2.want; if(!$('#v3book').hidden&&BOOK.step>1&&String(BOOK.id)===String(D2.at)) d2Step(BOOK.step); return; }
     if(m.op==='person'&&m.pid){ go('people/'+encodeURIComponent(m.pid)); return; }
-    if(m.op==='addpeople'&&m.id){ addOpen('folder',null,m.id); return; }      // an empty draft's «إضافة موظفين» (V2's page ②)
+    if(m.op==='addpeople'&&m.id){ addOpen('folder',null,m.id,{src:m.src,files:m.files}); return; }   // an empty draft's «من الجهاز» / «من السجل» (V2's page ②)
     if(m.op==='key'){ if(m.key==='Escape') back(); else setStep(BOOK.step+(m.key==='ArrowLeft'?1:-1)); } });
   /* downloads under the ZIP's own names: fetch → blob → a.download (= door2.js saveAs: a signed link is cross-origin
      and would otherwise be saved under the storage name) */
