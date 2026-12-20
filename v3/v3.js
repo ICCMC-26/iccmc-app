@@ -7,7 +7,8 @@
      · review   = V2's own 'review' bucket (v_intake_ledger), cut to the signed-in person's files
                   added since V3 started — see reviewCount();
      · theme    = V2's own stored choice (localStorage 'iccmc_theme'); the toggle writes the same key.
-   الموظفين = step 3 · المعاملات = step 4 (below). The review list is not built yet — a tap says so quietly. */
+   الموظفين = step 3 · المعاملات = step 4 (below). The review button opens the live UI's review WALK on these same files
+   (2026-12-20): straight on the first case, each confirm opens the next, the last one returns here. */
 (function(){
   'use strict';
 
@@ -37,12 +38,13 @@
      registry had 364 files in review, all an old Aug–Nov backlog, 327 of them one editor's — a
      "364 waiting" on day one is the panic V3 exists to avoid. That old pile stays in V2. ── */
   const V3_SINCE='2026-12-19';   // ⚑ set to the day V3 goes live
+  const REV_KINDS=['passport','visa'];   // what V3 takes in today; the walk (door2.js adMine) reads the SAME rule
   let revTimer=null;
   async function reviewCount(){
     try{ const {data:{session}}=await sb.auth.getSession();
       const email=((session&&session.user&&session.user.email)||'').toLowerCase(); if(!email) return 0;
       const {count,error}=await sb.from('v_intake_ledger').select('job_id',{count:'exact',head:true})
-        .eq('bucket','review').eq('created_by',email).gte('created_at',V3_SINCE);
+        .eq('bucket','review').in('kind',REV_KINDS).eq('created_by',email).gte('created_at',V3_SINCE);
       if(error) throw error; return count||0; }
     catch(e){ console.warn('v3 review count',e); return 0; }       // can't read it → show nothing
   }
@@ -419,7 +421,7 @@
     ADD.want=what; ADD.btn=btn||null; if(btn) btn.setAttribute('aria-busy','true');
     addPage(); if(ADD.ready) addSend();
   }
-  function addSend(){ if(ADD.want&&ADD.el) ADD.el.contentWindow.postMessage({d2r:1,op:ADD.want},location.origin); }
+  function addSend(){ if(ADD.want&&ADD.el) ADD.el.contentWindow.postMessage({d2r:1,op:ADD.want,since:V3_SINCE,kinds:REV_KINDS},location.origin); }
   function addIdle(){ ADD.want=null; if(ADD.btn) ADD.btn.removeAttribute('aria-busy'); }
   function addShow(){
     const f=ADD.el; f.hidden=false; document.body.classList.add('v3-adding'); f.focus();
@@ -431,14 +433,14 @@
     const f=ADD.el; if(f) f.hidden=true; document.body.classList.remove('v3-adding');
     const b=ADD.btn; addIdle(); if(b&&!b.closest('[hidden]')) b.focus();
     if(m.what==='folder'&&m.id){ SHELF.loaded=false; if(lastView==='legal'){ SHELF.showAll=true; loadShelf(); } }   // the new folder is on the shelf at once
-    if(m.what==='people'){ EMP.loaded=false; EMP.folders=null; }                                                       // the next visit reads the new people
+    if(m.what==='people'||m.what==='review'){ EMP.loaded=false; EMP.folders=null; paintReview(); }                                                       // the next visit reads the new people
   }
   function addDrop(){ if(ADD.el) ADD.el.remove(); Object.assign(ADD,{el:null, ready:false}); addIdle(); document.body.classList.remove('v3-adding'); }
   window.addEventListener('message',e=>{ const m=e.data;
     if(!ADD.el||e.source!==ADD.el.contentWindow||e.origin!==location.origin||!m||!m.d2r||!m.add) return;
     if(m.op==='ready'){ ADD.ready=true; if(!m.ok){ addIdle(); note('تعذّر فتح الإضافة — سجّل الدخول من جديد'); return; } addSend(); return; }
     if(m.op==='shown'){ addShow(); return; }
-    if(m.op==='closed'){ if(ADD.el&&ADD.el.hidden){ addIdle(); return; } addHide(m); } });
+    if(m.op==='closed'){ if(ADD.el&&ADD.el.hidden){ addIdle(); if(m.what==='review') paintReview(); return; } addHide(m); } });
   document.addEventListener('click',e=>{ const b=e.target.closest('.v3-addbtn'); if(b) addOpen(b.dataset.add==='folder'?'folder':'people',b); });
   const addWarm=()=>{ if(ADD.el) return; (window.requestIdleCallback||setTimeout)(()=>addPage(),{timeout:1500}); };   // made while the list is read → the add opens at once
   window.addEventListener('message',e=>{ const m=e.data;
@@ -526,7 +528,7 @@
   $('#v3out').onclick=signOut;
   $('#v3emp').onclick=()=>go('people');
   $('#v3legal').onclick=()=>go('legal');
-  $('#v3rev').onclick=()=>note('قائمة المراجعة قيد البناء');
+  $('#v3rev').onclick=e=>addOpen('review',e.currentTarget);   // = the live UI's review walk on MY waiting files, straight on the first case (door2.js add mode)
   document.querySelectorAll('[data-back]').forEach(b=>{ b.onclick=back; });
   $('#v3q').addEventListener('input',e=>{ clearTimeout(EMP.timer); const v=e.target.value; EMP.timer=setTimeout(()=>runSearch(v),250); });
   $('#v3q').addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); clearTimeout(EMP.timer); runSearch(e.target.value); e.target.blur(); } });

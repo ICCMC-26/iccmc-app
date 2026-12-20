@@ -1356,16 +1356,68 @@
     const s=$('#dz-s'); if(s) s.textContent=lang()==='ar'?'أو انقر للاختيار · صورة الجواز أو PDF أو ملف مضغوط · عدة ملفات وموظفين معًا':'or click to choose · passport picture, PDF or a compressed file · many files and people at once';
     openIntake(); adPost({op:'shown',what:'people'});
   }
+  /* «مراجعة» in V3 (owner 2026-12-20): the review opens STRAIGHT on the case and, once it is confirmed, the next one
+     opens by itself until none are left. It is the live UI's own REVIEW WALK (_rvWalk → rvOpenAt → ikDoAdd →
+     rvAfterCommit), only handed a different queue: the signed-in person's OWN passports/visas waiting for review
+     (never the shared backlog). The same walk serves a card's «مراجعة ›» inside the add box, starting at that card. */
+  let adMode=null, ADQ={since:null,kinds:['passport','visa']};   // V3 sends its rule (since · kinds) with every request — ONE rule for its count and this walk
+  async function adMine(){
+    try{ const {data:s}=await sb.auth.getSession(), me=s&&s.session&&s.session.user&&s.session.user.email; if(!me) return [];
+      let q=sb.from('v_intake_ledger').select('job_id,doc_type,kind,image_hash,image_path,fields,status,created_at')
+        .eq('bucket','review').in('kind',ADQ.kinds).eq('created_by',String(me).toLowerCase());
+      if(ADQ.since) q=q.gte('created_at',ADQ.since);
+      const {data,error}=await q.order('created_at',{ascending:true}).limit(200);
+      if(error) throw error; return data||[];
+    }catch(e){ console.warn('v3 review queue',e); return []; }
+  }
+  async function adWalk(rows,firstJob){
+    if(!has('rvOpenAt')||!rows.length) return false;
+    const i=firstJob?rows.findIndex(r=>String(r.job_id)===String(firstJob)):0; if(i<0) return false;
+    const ord=rows.slice(i).concat(rows.slice(0,i));
+    _rvWalk={items:ord.map(r=>({kind:r.kind,hash:r.image_hash||(r.fields&&r.fields.scan_hash)||'',job_id:r.job_id,row:r})),pos:0};
+    await rvOpenAt(0); return true;
+  }
+  async function adReview(){
+    const rows=await adMine();
+    if(!rows.length){ say(lang()==='ar'?'لا شيء بانتظار مراجعتك':'Nothing waiting for your review'); return adPost({op:'closed',what:'review',n:0}); }
+    adMode='review'; await adWalk(rows); adPost({op:'shown',what:'review',n:rows.length});
+  }
+  function adReviewHooks(){
+    // what the walk commits is also ticked in the add box (the walk opens by job, so the box's own card is told here)
+    if(typeof window.rvAfterCommit==='function'){ const after0=window.rvAfterCommit;
+      window.rvAfterCommit=async function(){ try{ const it=_rvWalk&&_rvWalk.items[_rvWalk.pos], ik=has('IK')?(0,eval)('IK'):[];
+          if(it) for(const x of ik){
+            if((x.job&&String(x.job.job_id)===String(it.job_id))||(it.hash&&x.hash===it.hash)){ x.state='landed'; x.stage=null; if(x.hash&&has('_ikPending')) delete (0,eval)('_ikPending')[x.hash]; }
+            if(x.kids) for(const k of x.kids) if(String(k.job_id)===String(it.job_id)){ k.status='done'; x.kidsSettled=false; } }
+        }catch(_){}
+        return after0.apply(this,arguments); }; }
+    // a card's «مراجعة ›» in the add box → the same walk, starting at that card (falls back to the single card if it is not in the queue)
+    document.addEventListener('click',async e=>{
+      const b=e.target.closest('#intake [data-review],#intake [data-kidreview]'); if(!b) return;
+      let jid=b.getAttribute('data-kidreview');
+      if(!jid){ try{ const ik=(0,eval)('IK'), c=ik.find(x=>x.id===+b.dataset.review); jid=c&&c.job&&c.job.job_id; }catch(_){} }
+      if(!jid) return;
+      e.preventDefault(); e.stopImmediatePropagation();
+      if(!await adWalk(await adMine(),jid)){ if(b.hasAttribute('data-kidreview')) openKidReview(jid); else openIkReview(+b.dataset.review); }
+    },true);
+    // the walk is over (last case confirmed, or ✕) → back to V3, but only when V3 opened it as «مراجعة»
+    const rv=$('#ikreview'); if(rv) new MutationObserver(()=>{ if(adMode!=='review'||rv.classList.contains('on')) return;
+      setTimeout(()=>{ if(adMode==='review'&&!rv.classList.contains('on')){ adMode=null; adPost({op:'closed',what:'review'}); } },250);
+    }).observe(rv,{attributes:true,attributeFilter:['class']});
+  }
   function adInit(){
     document.documentElement.classList.add('v3-addmode');
     if(typeof window.ikAdd==='function'){ const ikAdd0=window.ikAdd;          // a dropped Word/Excel file is set aside, with a word why
       window.ikAdd=files=>{ const all=Array.from(files||[]), keep=all.filter(f=>!/\.(xlsx|docx)$/i.test(f.name||''));
         if(keep.length<all.length) say(lang()==='ar'?'هنا: صور الجوازات أو PDF أو ملفات مضغوطة فقط':'Here: passport pictures, PDF or compressed files only'); return keep.length?ikAdd0(keep):Promise.resolve(); }; }
+    adReviewHooks();
     const ik=$('#intake'); if(ik){ let was=false; new MutationObserver(()=>{ const on=ik.classList.contains('on');
       if(was&&!on) adPost({op:'closed',what:'people'}); was=on; }).observe(ik,{attributes:true,attributeFilter:['class']}); }
     window.addEventListener('message',async e=>{ const m=e.data;
       if(e.origin!==location.origin||e.source!==window.parent||!m||!m.d2r) return;
+      if(m.since) ADQ.since=String(m.since); if(Array.isArray(m.kinds)&&m.kinds.length) ADQ.kinds=m.kinds.map(String);
       if(m.op==='people') adPeople();
+      else if(m.op==='review') adReview();
       else if(m.op==='folder'){ if(W) return adPost({op:'shown',what:'folder'}); await wizOpen(null); adPost({op:W?'shown':'closed',what:'folder'}); } });
     (async()=>{ for(let i=0;i<400&&!has('sb');i++) await new Promise(r=>setTimeout(r,50));
       let ok=false; try{ const {data}=await sb.auth.getSession(); ok=!!(data&&data.session); }catch(_){}
