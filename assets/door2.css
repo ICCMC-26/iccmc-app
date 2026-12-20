@@ -39,6 +39,9 @@ body.door2 #door2{display:block}
 /* year / month = two compact drop-downs in V2's own field look */
 .d2-fsel{height:34px;min-width:96px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);font:inherit;font-size:13.5px;cursor:pointer}
 .d2-fsel:hover{border-color:var(--copper)}
+input.d2-fsel{width:96px;cursor:text}            /* typable + a list to pick from (owner 2026-12-20) */
+input.d2-fselm{width:132px}
+input.d2-fsel::placeholder{color:var(--muted)}
 .d2-fsel:focus-visible{outline:2px solid var(--copper);outline-offset:1px}
 /* owner 2026-12-20 — a folder reached through «الموظف»: the matching employee(s) flash ~3.5 s, then fade (the print's yellow) */
 /* it PULSES (owner: «make it pulse a bit»): brighter ↔ softer three times (3 × 1.15 s), then fades. Drawn as an inset shadow over the

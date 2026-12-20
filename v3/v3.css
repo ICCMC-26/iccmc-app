@@ -79,6 +79,9 @@
 .v3-dl{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
 .v3-sel{height:36px;min-width:104px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
 .v3-sel:hover{border-color:var(--copper)}
+input.v3-sel{width:104px;cursor:text}            /* typable + a list to pick from (owner 2026-12-20) */
+input.v3-selm{width:136px}
+input.v3-sel::placeholder{color:var(--muted)}
 .v3-sel:focus-visible{outline:2px solid var(--teal);outline-offset:1px}
 .v3-subl{font-size:13px;color:var(--muted);min-width:92px}
 .v3-seg{display:inline-flex;flex-wrap:wrap;gap:6px}

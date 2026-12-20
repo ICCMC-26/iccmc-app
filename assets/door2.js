@@ -142,12 +142,26 @@
   function paintDate(){ const box=$('#d2-fdate'); if(!box) return; const on=L.mode==='date'; box.hidden=!on; if(!on) return;
     const rows=L.rows.filter(d=>L.arch?d.status==='archived':d.status!=='archived');
     const years=[...new Set(rows.map(d=>ymOf(d)[0]).filter(Boolean))].sort((a,b)=>b-a);
-    if(!years.includes(L.y)){ L.y=years[0]||new Date().getFullYear(); L.mo=0; }
+    if(!L.y){ L.y=years[0]||new Date().getFullYear(); L.mo=0; }                         // a TYPED year stays, even one with no folders
     const months=[...new Set(rows.map(ymOf).filter(([y])=>y===L.y).map(([,m])=>m))].sort((a,b)=>a-b);
-    if(L.mo&&!months.includes(L.mo)) L.mo=0;
-    // two compact drop-downs (owner 2026-12-20: many years side by side is not effective) — the years / months that HAVE folders
-    box.innerHTML=`<label class="d2-fdl">${t2('f_year')}<select class="d2-fsel" id="d2-fy">${years.map(y=>`<option value="${y}"${y===L.y?' selected':''}>${y}</option>`).join('')}</select></label>
-      <label class="d2-fdl">${t2('f_month')}<select class="d2-fsel" id="d2-fm">${[[0,t2('f_all')],...months.map(m=>[m,moName(m)])].map(([m,t])=>`<option value="${m}"${m===L.mo?' selected':''}>${E(t)}</option>`).join('')}</select></label>`; }
+    /* two compact fields (owner 2026-12-20: many years side by side is not effective) — TYPABLE, with a list to pick from that
+       offers the years / months that HAVE folders. Built once; later paints only refresh the lists and the field not being typed in. */
+    if(!$('#d2-fy')||box.dataset.lang!==lang()){ box.dataset.lang=lang();
+      box.innerHTML=`<label class="d2-fdl">${t2('f_year')}<input class="d2-fsel" id="d2-fy" list="d2-fyl" inputmode="numeric" autocomplete="off"><datalist id="d2-fyl"></datalist></label>
+      <label class="d2-fdl">${t2('f_month')}<input class="d2-fsel d2-fselm" id="d2-fm" list="d2-fml" autocomplete="off"><datalist id="d2-fml"></datalist></label>`; }
+    $('#d2-fyl').innerHTML=years.map(y=>`<option value="${y}"></option>`).join('');
+    $('#d2-fml').innerHTML=[t2('f_all'),...months.map(moName)].map(t=>`<option value="${E(t)}"></option>`).join('');
+    const fy=$('#d2-fy'), fm=$('#d2-fm');
+    if(document.activeElement!==fy){ fy.value=L.y||''; fy.placeholder=''; }
+    if(document.activeElement!==fm){ fm.value=L.mo?moName(L.mo):t2('f_all'); fm.placeholder=''; } }
+  /* what was typed → a year (4 digits) / a month (1–12, its name, «اب» = «آب», the start of ONE name, «الكل»/All or empty = whole year);
+     null = not (yet) a clear answer → nothing changes */
+  const normMo=s=>latinDigits(s).toLowerCase().replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/\s+/g,' ').trim();
+  const parseYear=s=>{ const t=latinDigits(s).trim(); return /^\d{4}$/.test(t)?+t:null; };
+  function parseMonth(s,final){ const t=normMo(s); if(!t) return null; if(t===normMo(t2('f_all'))) return 0;   // empty = no change · «الكل» = whole year
+    if(/^\d{1,2}$/.test(t)){ if(t==='1'&&!final) return null; const n=+t; return n>=1&&n<=12?n:null; }   // a lone «1» waits: 10 · 11 · 12 (12 = كانون الأول)
+    const names=[...Array(12)].map((_,i)=>normMo(moName(i+1))), i=names.indexOf(t); if(i>=0) return i+1;
+    const hits=names.map((n,k)=>n.startsWith(t)?k:-1).filter(k=>k>=0); return hits.length===1?hits[0]+1:null; }
   /* what the list's search box searches (owner, 2026-12-20) — ONE choice at a time, picking one turns the others off:
        nothing picked → the folder's NAME only (as always) · st → the station letter's number, EXACT («5» ≠ 55)
        pr → the relations letter's OWN number (= the station number + 1, prNo — exactly what its letter prints), EXACT; a
@@ -1303,9 +1317,16 @@
       L.mode=L.mode===b.dataset.m?'':b.dataset.m;                     // one at a time · tapping the lit one = back to the folder name
       if(L.mode==='date'){ $('#d2-q').value=''; L.q=''; L.y=0; L.mo=0; } else paintDate();   // no typing there: the box rests
       fOpen(false); paint(); if(L.mode==='emp'&&!L.mem) loadMembers(); if(L.mode!=='date') $('#d2-q').focus(); };
-    $('#d2-fdate').onchange=e=>{ const s=e.target;
-      if(s.id==='d2-fy'){ L.y=+s.value; L.mo=0; } else if(s.id==='d2-fm') L.mo=+s.value;   // a new year starts on «الكل»
-      paintList(); };
+    const fd=$('#d2-fdate');
+    if(fd&&!fd.dataset.wired){ fd.dataset.wired='1';
+      fd.addEventListener('input',e=>{ const s=e.target;                                // typed OR picked from the list
+        if(s.id==='d2-fy'){ const y=parseYear(s.value); if(y&&y!==L.y){ L.y=y; L.mo=0; paintList(); } }   // a new year starts on «الكل»
+        else if(s.id==='d2-fm'){ const m=parseMonth(s.value); if(m!=null&&m!==L.mo){ L.mo=m; paintList(); } } });
+      fd.addEventListener('focusin',e=>{ const s=e.target; if(s.tagName!=='INPUT') return; s.placeholder=s.value; s.value=''; });   // empty → the whole list shows
+      fd.addEventListener('focusout',e=>{ const s=e.target; if(s.tagName!=='INPUT') return;
+        if(s.id.endsWith('m')){ const m=parseMonth(s.value,true); if(m!=null&&m!==L.mo){ L.mo=m; paintList(); } }   // leaving / Enter settles it (a lone «1» = كانون الثاني)
+        setTimeout(paintDate,0); });                              // back to what is applied
+      fd.addEventListener('keydown',e=>{ if(e.key==='Enter'&&e.target.tagName==='INPUT'){ e.preventDefault(); e.target.blur(); } }); }
     document.addEventListener('click',e=>{ const f=$('#d2-fchips'); if(f&&!f.hidden&&!e.target.closest('#d2-fchips,#d2-fbtn')) fOpen(false); });
     return true;
   }

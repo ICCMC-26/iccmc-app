@@ -352,11 +352,22 @@
   const moName=m=>{ try{ return new Date(2000,m-1,15).toLocaleDateString('ar-IQ-u-nu-latn',{month:'long'}); }catch(_){ return String(m); } };
   function paintLDate(){ const on=LMODE.k==='date'; $('#v3ldate').hidden=!on; if(!on) return;
     const years=[...new Set(SHELF.rows.map(d=>ymOf(d)[0]).filter(Boolean))].sort((a,b)=>b-a);
-    if(!years.includes(LMODE.y)){ LMODE.y=years[0]||new Date().getFullYear(); LMODE.mo=0; }
+    if(!LMODE.y){ LMODE.y=years[0]||new Date().getFullYear(); LMODE.mo=0; }            // a TYPED year stays, even one with no folders
     const months=[...new Set(SHELF.rows.map(ymOf).filter(([y])=>y===LMODE.y).map(([,m])=>m))].sort((a,b)=>a-b);
-    if(LMODE.mo&&!months.includes(LMODE.mo)) LMODE.mo=0;
-    $('#v3ly').innerHTML=years.map(y=>`<option value="${y}"${y===LMODE.y?' selected':''}>${y}</option>`).join('');
-    $('#v3lm').innerHTML=[[0,'الكل'],...months.map(m=>[m,moName(m)])].map(([m,t])=>`<option value="${m}"${m===LMODE.mo?' selected':''}>${esc(t)}</option>`).join(''); }
+    // typable fields + a list to pick from (owner 2026-12-20): the list offers the years / months that HAVE folders
+    $('#v3lyl').innerHTML=years.map(y=>`<option value="${y}"></option>`).join('');
+    $('#v3lml').innerHTML=['الكل',...months.map(moName)].map(t=>`<option value="${esc(t)}"></option>`).join('');
+    const fy=$('#v3ly'), fm=$('#v3lm');                                                // never rewrite the field being typed in
+    if(document.activeElement!==fy){ fy.value=LMODE.y||''; fy.placeholder=''; }
+    if(document.activeElement!==fm){ fm.value=LMODE.mo?moName(LMODE.mo):'الكل'; fm.placeholder=''; } }
+  /* what was typed → a year (4 digits) / a month (1–12, its name, «اب» = «آب», the start of ONE name, «الكل» or empty = whole year);
+     null = not (yet) a clear answer → nothing changes */
+  const normAr=s=>latinDigits(s).toLowerCase().replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/\s+/g,' ').trim();
+  const parseYear=s=>{ const t=latinDigits(s).trim(); return /^\d{4}$/.test(t)?+t:null; };
+  function parseMonth(s,final){ const t=normAr(s); if(!t) return null; if(t===normAr('الكل')) return 0;   // empty = no change · «الكل» = whole year
+    if(/^\d{1,2}$/.test(t)){ if(t==='1'&&!final) return null; const n=+t; return n>=1&&n<=12?n:null; }   // a lone «1» waits: 10 · 11 · 12 (12 = كانون الأول)
+    const names=[...Array(12)].map((_,i)=>normAr(moName(i+1))), i=names.indexOf(t); if(i>=0) return i+1;
+    const hits=names.map((n,k)=>n.startsWith(t)?k:-1).filter(k=>k>=0); return hits.length===1?hits[0]+1:null; }
   const LM_PH={'':'ابحث باسم المعاملة…', st:'اكتب رقم التأييد…', pr:'اكتب رقم العلاقات العامة…', emp:'اكتب اسم الموظف أو رقم جوازه…', date:'اختر السنة والشهر بالأسفل'};
   const LM_NONE={'':'لا معاملة بهذا الاسم.', st:'لا معاملة برقم التأييد هذا.', pr:'لا معاملة برقم العلاقات العامة هذا.', emp:'لا معاملة فيها هذا الموظف.', date:'لا معاملة في هذه الفترة.'};
   const latinDigits=s=>String(s==null?'':s).replace(/[\u0660-\u0669]/g,ch=>String(ch.charCodeAt(0)-0x660)).replace(/[\u06F0-\u06F9]/g,ch=>String(ch.charCodeAt(0)-0x6F0));
@@ -725,9 +736,15 @@
     LMODE.k=LMODE.k===b.dataset.m?'':b.dataset.m;                    // one at a time · tapping the lit one = back to the folder name
     if(LMODE.k==='date'){ $('#v3lq').value=''; SHELF.q=''; LMODE.y=0; LMODE.mo=0; }   // no typing here: the box rests
     paintLMode(); openLPanel(false); paintShelf(); window.scrollTo(0,0); if(LMODE.k!=='date') $('#v3lq').focus(); });
-  $('#v3ldate').addEventListener('change',e=>{ const s=e.target;
-    if(s.id==='v3ly'){ LMODE.y=+s.value; LMODE.mo=0; } else if(s.id==='v3lm') LMODE.mo=+s.value;   // a new year starts on «الكل»
-    paintLDate(); paintShelf(); });
+  const ld=$('#v3ldate');
+  ld.addEventListener('input',e=>{ const s=e.target;                                   // typed OR picked from the list
+    if(s.id==='v3ly'){ const y=parseYear(s.value); if(y&&y!==LMODE.y){ LMODE.y=y; LMODE.mo=0; paintLDate(); paintShelf(); } }   // a new year starts on «الكل»
+    else if(s.id==='v3lm'){ const m=parseMonth(s.value); if(m!=null&&m!==LMODE.mo){ LMODE.mo=m; paintLDate(); paintShelf(); } } });
+  ld.addEventListener('focusin',e=>{ const s=e.target; if(s.tagName!=='INPUT') return; s.placeholder=s.value; s.value=''; });   // empty → the whole list shows
+  ld.addEventListener('focusout',e=>{ const s=e.target; if(s.tagName!=='INPUT') return;
+    if(s.id.endsWith('m')){ const m=parseMonth(s.value,true); if(m!=null&&m!==LMODE.mo){ LMODE.mo=m; paintShelf(); } }   // leaving / Enter settles it (a lone «1» = كانون الثاني)
+    setTimeout(paintLDate,0); });                              // back to what is applied
+  ld.addEventListener('keydown',e=>{ if(e.key==='Enter'&&e.target.tagName==='INPUT'){ e.preventDefault(); e.target.blur(); } });
   document.addEventListener('click',e=>{ if(!$('#v3lfpanel').hidden&&!e.target.closest('#v3lfpanel,#v3lfbtn')) openLPanel(false); });
   document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&!$('#v3lfpanel').hidden) openLPanel(false); });
   $('#v3lall').addEventListener('click',()=>{ SHELF.showAll=true; paintShelf(); });

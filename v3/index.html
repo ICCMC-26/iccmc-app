@@ -12,8 +12,8 @@
 -->
 <link rel="icon" href="../assets/alamin-icon-dark.png">
 <link rel="stylesheet" href="../assets/app.css?v=169">
-<link rel="stylesheet" href="../assets/door2.css?v=52">
-<link rel="stylesheet" href="v3.css?v=42">
+<link rel="stylesheet" href="../assets/door2.css?v=53">
+<link rel="stylesheet" href="v3.css?v=43">
 </head>
 <body>
 
@@ -145,8 +145,8 @@
     </div>
     <!-- «السنة / الشهر»: shown while that choice is on — a year (newest first), then a month or «الكل» (= the whole year) -->
     <div id="v3ldate" class="v3-ldate" hidden>
-      <label class="v3-dl">السنة<select class="v3-sel" id="v3ly" aria-label="السنة"></select></label>
-      <label class="v3-dl">الشهر<select class="v3-sel" id="v3lm" aria-label="الشهر"></select></label>
+      <label class="v3-dl">السنة<input class="v3-sel" id="v3ly" list="v3lyl" inputmode="numeric" autocomplete="off" aria-label="السنة"><datalist id="v3lyl"></datalist></label>
+      <label class="v3-dl">الشهر<input class="v3-sel v3-selm" id="v3lm" list="v3lml" autocomplete="off" aria-label="الشهر"><datalist id="v3lml"></datalist></label>
     </div>
     <!-- search-first, like الموظفين (owner, 2026-12-19): the calm screen = only the box in the middle; typing or «عرض الكل» → the list -->
     <button class="v3-all" id="v3lall" type="button">عرض الكل</button>
@@ -174,6 +174,6 @@
 <div class="v3-toast" id="v3toast" role="status" aria-live="polite"></div>
 
 <script src="../assets/vendor.js?v=1"></script>
-<script src="v3.js?v=47"></script>
+<script src="v3.js?v=48"></script>
 </body>
 </html>
