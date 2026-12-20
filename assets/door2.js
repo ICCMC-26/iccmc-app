@@ -1433,16 +1433,42 @@
     const urls=[]; for(const ph of adPaths(d,m.kind,m.key)){ const u=await docUrl(ph); if(u) urls.push(u); }
     return {urls};
   }
-  async function adFolderPages(pid,tok){        // [{src,l,p}] of his LAST MADE live folder (owner 2026-12-20: only the newest, never all) + its name if not built yet
-    const pages=[], skipped=[];                   // «legal paper» in V3 = his place in a Door 2 legal folder — never Door 1's batches
+  async function adNewest(pid){                 // his live Door 2 folders, newest first → the newest that HAS papers + the newer unfinished ones' names
     const {data:ms}=await sb.from('legal_dossier_members').select('dossier_id').eq('person_id',pid);
-    const ids=[...new Set((ms||[]).map(x=>x.dossier_id))]; if(!ids.length) return {pages,skipped};
+    const ids=[...new Set((ms||[]).map(x=>x.dossier_id))]; if(!ids.length) return {f:null,skipped:[]};
     const {data:ds}=await sb.from('legal_dossiers').select('dossier_id,name,files,build,created_at').in('dossier_id',ids).is('archived_at',null)
       .order('created_at',{ascending:false});
-    // the newest folder that HAS papers; a newer one still a draft / building is named in the note, never printed half-made
     const live=ds||[], at=live.findIndex(isReady);
-    live.slice(0,at<0?live.length:at).forEach(f=>skipped.push(f.name||('#'+f.dossier_id)));
-    for(const f of (at<0?[]:[live[at]])){
+    return {f:at<0?null:live[at], skipped:live.slice(0,at<0?live.length:at).map(f=>f.name||('#'+f.dossier_id))};
+  }
+  /* SPEED (owner 2026-12-20: «it takes a noticeable time to open the print»). Measured: one passport/visa PDF → print pages ≈ 1.4 s
+     (pdf.js + JPEG), and the folder's papers need the print service, which converts the Word papers again after it has slept.
+     So the card's opening prepares: the service is warmed for his newest folder (Door 2's own pWarm), and on a computer his
+     passport + visa pages are rendered while he reads the card; «طباعة» then runs whatever is left side by side. */
+  const ADP={pid:null,at:0,emp:null,scans:null}, ADF={pid:null,at:0,p:null};
+  function adPrepScans(pid,force){
+    if(!force&&ADP.pid===pid&&ADP.scans&&Date.now()-ADP.at<300000) return ADP;
+    ADP.pid=pid; ADP.at=Date.now(); ADP.emp=fetchEmployee(pid);
+    ADP.scans=ADP.emp.then(d=>d?Promise.all([adPages(adPaths(d,'passport')),adPages(adPaths(d,'visa'))]):[[],[]]);
+    ADP.scans.catch(()=>{ if(ADP.pid===pid) ADP.pid=null; }); return ADP;
+  }
+  function adPrepFolder(pid,tok,force){        // his newest folder's papers, fetched once from the print service (it converts them while he reads the card)
+    if(!force&&ADF.pid===pid&&ADF.p&&Date.now()-ADF.at<300000) return ADF.p;
+    ADF.pid=pid; ADF.at=Date.now(); ADF.p=adFolderPages(pid,tok);
+    ADF.p.then(r=>{ if(ADF.pid===pid&&r.pages.length===0&&r.skipped.length) ADF.pid=null; },()=>{ if(ADF.pid===pid) ADF.pid=null; });
+    return ADF.p;
+  }
+  async function adPrep(m){
+    const {data:{session}}=await sb.auth.getSession(); if(!session) return {};
+    adPrepFolder(m.pid,session.access_token,true);
+    if(!isPhone()) adPrepScans(m.pid,true);         // a phone renders on the tap (no heavy work while the card is only read)
+    return {};
+  }
+  async function adFolderPages(pid,tok){        // [{src,l,p}] of his LAST MADE live folder (owner 2026-12-20: only the newest, never all) + its name if not built yet
+    const pages=[];                               // «legal paper» in V3 = his place in a Door 2 legal folder — never Door 1's batches
+    // the newest folder that HAS papers; a newer one still a draft / building is named in the note, never printed half-made
+    const nw=await adNewest(pid), skipped=nw.skipped;
+    for(const f of (nw.f?[nw.f]:[])){
       try{
         const ac=new AbortController(), to=setTimeout(()=>ac.abort(),150000); let res;
         try{ res=await fetch(D2_PRINT+'/print',{method:'POST',signal:ac.signal,headers:{'Authorization':'Bearer '+tok,'Content-Type':'application/json'},
@@ -1457,10 +1483,10 @@
   }
   async function adPrint(m){
     const {data:{session}}=await sb.auth.getSession(); if(!session) throw new Error('signin');
-    const d=await fetchEmployee(m.pid); if(!d) throw new Error('nf');
-    const pages=[];
-    for(const kind of ['passport','visa']) (await adPages(adPaths(d,kind))).forEach(s=>pages.push({src:s,p:true}));
-    const fo=await adFolderPages(m.pid,session.access_token); fo.pages.forEach(x=>pages.push(x));
+    const P=adPrepScans(m.pid), fo0=adPrepFolder(m.pid,session.access_token);      // what the card prepared is reused; the rest starts NOW, side by side
+    const d=await P.emp; if(!d) throw new Error('nf');
+    const [[pp,vp],fo]=await Promise.all([P.scans,fo0]), pages=[];
+    pp.concat(vp).forEach(s=>pages.push({src:s,p:true})); fo.pages.forEach(x=>pages.push(x));
     if(!pages.length) return {pages:0,skipped:fo.skipped};
     // the print service's own sheet (pack.py make_pack_html): the sheet IS the printer's paper, margin 0, each page fitted inside it,
     // a landscape paper turned a quarter, a passport/visa page kept 10 mm off the edge
@@ -1500,8 +1526,8 @@
       if(m.since) ADQ.since=String(m.since); if(Array.isArray(m.kinds)&&m.kinds.length) ADQ.kinds=m.kinds.map(String);
       if(m.op==='people') adPeople();
       else if(m.op==='review') adReview();
-      else if(m.op==='file'||m.op==='print'){ const rid=m.rid;
-        try{ adPost(Object.assign({op:'reply',rid,ok:true},await (m.op==='file'?adFile(m):adPrint(m)))); }
+      else if(m.op==='file'||m.op==='print'||m.op==='prep'){ const rid=m.rid;
+        try{ adPost(Object.assign({op:'reply',rid,ok:true},await (m.op==='file'?adFile(m):m.op==='prep'?adPrep(m):adPrint(m)))); }
         catch(err){ console.warn('v3 '+m.op,err); adPost({op:'reply',rid,ok:false,err:String(err&&err.message||err)}); } }
       else if(m.op==='folder'){ if(W) return adPost({op:'shown',what:'folder'}); await wizOpen(null); adPost({op:W?'shown':'closed',what:'folder'}); } });
     (async()=>{ for(let i=0;i<400&&!has('sb');i++) await new Promise(r=>setTimeout(r,50));

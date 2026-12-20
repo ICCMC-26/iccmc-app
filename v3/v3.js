@@ -255,6 +255,8 @@
     if(seq!==CARD.seq) return;
     if(!p){ body.innerHTML='<div class="v3-note">لم يُعثر على هذا الموظف.</div>'; return; }
     $('#v3print').hidden=false;
+    // «طباعة» is prepared while the card is read (door2.js adPrep: the print service warmed for his newest folder, his files rendered on a PC)
+    (window.requestIdleCallback||setTimeout)(()=>{ if(CARD.pid===pid&&CARD.seq===seq) addAsk('prep',{pid}).catch(()=>{}); },{timeout:1500});
     const name=p.name_latin||p.person_id, fs=EMP.folders.get(p.person_id)||[];
     body.innerHTML=`
       <div class="v3-phead">
