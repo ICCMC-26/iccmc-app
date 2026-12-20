@@ -1405,12 +1405,80 @@
       setTimeout(()=>{ if(adMode==='review'&&!rv.classList.contains('on')){ adMode=null; adPost({op:'closed',what:'review'}); } },250);
     }).observe(rv,{attributes:true,attributeFilter:['class']});
   }
+  /* An employee's FILES for V3's card (owner 2026-12-20): «عرض» shows his passport / visa file; «طباعة» prints his passport
+     + visa files, then the papers of every live legal folder he is in. All the live UI's own engines: fetchEmployee (the ONE
+     employee loader) → PRINT_DOCS (which file is his passport / his CURRENT visa) → scanImagesAll (a PDF → its pages) →
+     Door 2's print service (the folder's استمارة + تعهد, one copy each, no other employee's passport). V3 only shows the pages. */
+  const adScale=3.5;                                        // = the print dossier's scale, so a view then a print reuse the cache
+  function adPaths(d,kind,key){
+    const doc=(PRINT_DOCS||[]).find(x=>x.scanTitle===(kind==='visa'?'pv_visa':'pv_passport')); if(!doc) return [];
+    let recs=doc.records(d.p,d.vs).filter(r=>r&&doc.has(r));
+    if(kind==='visa'&&key){ const hit=recs.filter(r=>String(r.visa_no)===String(key)); if(hit.length) recs=hit; }
+    return recs.map(r=>doc.scan(r)).filter(Boolean);
+  }
+  async function adPages(paths){ const out=[]; for(const ph of paths){ try{ (await scanImagesAll(ph,0,adScale)).filter(Boolean).forEach(s=>out.push(s)); }catch(e){ console.warn('v3 file',e); } } return out; }
+  async function adFile(m){
+    const d=await fetchEmployee(m.pid); if(!d) throw new Error('nf');
+    const paths=adPaths(d,m.kind,m.key); if(!paths.length) return {imgs:[],none:true};
+    return {imgs:await adPages(paths)};
+  }
+  async function adFolderPages(pid,tok){        // [{src,l,p}] of every live, built folder he is in + the names of those not built yet
+    const pages=[], skipped=[];
+    const {data:ms}=await sb.from('legal_dossier_members').select('dossier_id').eq('person_id',pid);
+    const ids=[...new Set((ms||[]).map(x=>x.dossier_id))]; if(!ids.length) return {pages,skipped};
+    const {data:ds}=await sb.from('legal_dossiers').select('dossier_id,name,files,build,saved_at,updated_at').in('dossier_id',ids).is('archived_at',null);
+    for(const f of (ds||[]).sort((a,b)=>String(b.saved_at||b.updated_at||'').localeCompare(String(a.saved_at||a.updated_at||'')))){
+      if(!isReady(f)){ skipped.push(f.name||('#'+f.dossier_id)); continue; }
+      try{
+        const ac=new AbortController(), to=setTimeout(()=>ac.abort(),150000); let res;
+        try{ res=await fetch(D2_PRINT+'/print',{method:'POST',signal:ac.signal,headers:{'Authorization':'Bearer '+tok,'Content-Type':'application/json'},
+          body:JSON.stringify({dossier_id:f.dossier_id,istimara:1,taahud:1,station:0,pr:0,passports:false,as:'html'})}); } finally{ clearTimeout(to); }
+        if(!res.ok) throw new Error('http '+res.status);
+        const h=await res.text(), i=h.indexOf('const IM='), j=h.indexOf(',PG=',i), k=h.indexOf(';',j);
+        const IM=JSON.parse(h.slice(i+9,j)), PG=JSON.parse(h.slice(j+4,k));
+        PG.forEach(([n,l])=>pages.push({src:'data:'+IM[n][0]+';base64,'+IM[n][1],l:!!l}));
+      }catch(e){ console.warn('v3 print folder',f.dossier_id,e); skipped.push(f.name||('#'+f.dossier_id)); }
+    }
+    return {pages,skipped};
+  }
+  async function adPrint(m){
+    const {data:{session}}=await sb.auth.getSession(); if(!session) throw new Error('signin');
+    const d=await fetchEmployee(m.pid); if(!d) throw new Error('nf');
+    const pages=[];
+    for(const kind of ['passport','visa']) (await adPages(adPaths(d,kind))).forEach(s=>pages.push({src:s,p:true}));
+    const fo=await adFolderPages(m.pid,session.access_token); fo.pages.forEach(x=>pages.push(x));
+    if(!pages.length) return {pages:0,skipped:fo.skipped};
+    // the print service's own sheet (pack.py make_pack_html): the sheet IS the printer's paper, margin 0, each page fitted inside it,
+    // a landscape paper turned a quarter, a passport/visa page kept 10 mm off the edge
+    const esc2=s=>String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;');
+    const html='<!doctype html><html><head><meta charset="utf-8"><title> </title><style>@page{margin:0}html,body{margin:0;padding:0;background:#fff}'
+      +'.pg{position:relative;width:100vw;height:100vh;overflow:hidden;break-after:page}.pg:last-child{break-after:auto}'
+      +'.pg img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain}'
+      +'.pg.l img{left:50%;top:50%;width:100vh;height:100vw;transform:translate(-50%,-50%) rotate(-90deg)}'
+      +'.pg.p img{left:10mm;top:10mm;width:calc(100% - 20mm);height:calc(100% - 20mm)}</style></head><body>'
+      +pages.map(x=>'<div class="pg'+(x.l?' l':'')+(x.p?' p':'')+'"><img src="'+esc2(x.src)+'" alt=""></div>').join('')
+      +'<script>Promise.all([...document.images].map(g=>g.decode().catch(()=>{}))).then(()=>{window.__ready=true;if(window.top===window)setTimeout(()=>print(),300);});<\/script></body></html>';
+    return {html,pages:pages.length,skipped:fo.skipped};
+  }
+  // the review's title (جواز السفر · التأشيرة · a legal paper) gets its kind's icon — the same icons as V3's card
+  const AD_IC={
+    pass:'<svg viewBox="0 0 24 24"><rect x="4.5" y="2.5" width="15" height="19" rx="2.2"/><circle cx="12" cy="10" r="3.9"/><path d="M8.1 10h7.8M12 6.1c-1.25 1.1-1.9 2.4-1.9 3.9s.65 2.8 1.9 3.9M12 6.1c1.25 1.1 1.9 2.4 1.9 3.9s-.65 2.8-1.9 3.9M9 17.6h6"/></svg>',
+    visa:'<svg viewBox="0 0 34 24" class="w"><rect x="1.5" y="3.5" width="31" height="17" rx="3"/><text x="17" y="15.4" text-anchor="middle" font-family="IBM Plex Mono, ui-monospace, Consolas, monospace" font-size="9.6" font-weight="600" letter-spacing=".8" fill="currentColor" stroke="none">VISA</text></svg>',
+    folder:'<svg viewBox="0 0 24 24"><path d="M3 7.5V18a1.5 1.5 0 0 0 1.5 1.5h15A1.5 1.5 0 0 0 21 18V9.5A1.5 1.5 0 0 0 19.5 8h-7.3l-2-2.5H4.5A1.5 1.5 0 0 0 3 7z"/></svg>'};
+  function adKindIcons(){
+    const tag=()=>document.querySelectorAll('.lr-walk-t:not([data-v3ic])').forEach(el=>{
+      let k='folder';
+      if(el.closest('#ikreview')){ let dt=''; try{ const j=(0,eval)('_rvJob'); dt=String(j&&j.job&&j.job.doc_type||''); }catch(_){}
+        k=dt==='passport'?'pass':dt==='visa'?'visa':'folder'; }
+      el.setAttribute('data-v3ic',k); el.insertAdjacentHTML('afterbegin','<span class="v3-kic" aria-hidden="true">'+AD_IC[k]+'</span>'); });
+    new MutationObserver(tag).observe(document.body,{childList:true,subtree:true}); tag();
+  }
   function adInit(){
     document.documentElement.classList.add('v3-addmode');
     if(typeof window.ikAdd==='function'){ const ikAdd0=window.ikAdd;          // a dropped Word/Excel file is set aside, with a word why
       window.ikAdd=files=>{ const all=Array.from(files||[]), keep=all.filter(f=>!/\.(xlsx|docx)$/i.test(f.name||''));
         if(keep.length<all.length) say(lang()==='ar'?'هنا: صور الجوازات أو PDF أو ملفات مضغوطة فقط':'Here: passport pictures, PDF or compressed files only'); return keep.length?ikAdd0(keep):Promise.resolve(); }; }
-    adReviewHooks();
+    adReviewHooks(); adKindIcons();
     const ik=$('#intake'); if(ik){ let was=false; new MutationObserver(()=>{ const on=ik.classList.contains('on');
       if(was&&!on) adPost({op:'closed',what:'people'}); was=on; }).observe(ik,{attributes:true,attributeFilter:['class']}); }
     window.addEventListener('message',async e=>{ const m=e.data;
@@ -1418,6 +1486,9 @@
       if(m.since) ADQ.since=String(m.since); if(Array.isArray(m.kinds)&&m.kinds.length) ADQ.kinds=m.kinds.map(String);
       if(m.op==='people') adPeople();
       else if(m.op==='review') adReview();
+      else if(m.op==='file'||m.op==='print'){ const rid=m.rid;
+        try{ adPost(Object.assign({op:'reply',rid,ok:true},await (m.op==='file'?adFile(m):adPrint(m)))); }
+        catch(err){ console.warn('v3 '+m.op,err); adPost({op:'reply',rid,ok:false,err:String(err&&err.message||err)}); } }
       else if(m.op==='folder'){ if(W) return adPost({op:'shown',what:'folder'}); await wizOpen(null); adPost({op:W?'shown':'closed',what:'folder'}); } });
     (async()=>{ for(let i=0;i<400&&!has('sb');i++) await new Promise(r=>setTimeout(r,50));
       let ok=false; try{ const {data}=await sb.auth.getSession(); ok=!!(data&&data.session); }catch(_){}

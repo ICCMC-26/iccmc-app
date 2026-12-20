@@ -237,13 +237,13 @@
     visa_stay_days:'مدة الإقامة' };                    // = app.js FL (Arabic side), word for word
   const cell=(k,val)=>(val==null||String(val).trim()==='')?'':
     `<div class="cell"><label>${FL[k]||k}</label><div class="v">${esc(val)}</div></div>`;
-  const docBlock=(icon,title,row,keys)=>`<div class="doc v3-docb">
-      <div class="doc-h"><span class="v3-dic ${icon}" aria-hidden="true"><svg><use href="#${icon}"/></svg></span><span class="doc-t">${title}</span></div>
+  const docBlock=(icon,title,row,keys,view)=>`<div class="doc v3-docb">
+      <div class="doc-h"><span class="v3-dic ${icon}" aria-hidden="true"><svg><use href="#${icon}"/></svg></span><span class="doc-t">${title}</span>${view?`<button class="v3-vbtn" type="button" ${view} title="عرض الملف"><svg aria-hidden="true"><use href="#v-eye"/></svg><span>عرض</span></button>`:''}</div>
       <div class="grid">${keys.map(k=>cell(k,row[k])).join('')}</div></div>`;
 
   const CARD={seq:0};
   async function openPerson(pid){
-    const seq=++CARD.seq, body=$('#v3pbody'); body.innerHTML='<div class="v3-note">…</div>';
+    const seq=++CARD.seq, body=$('#v3pbody'); body.innerHTML='<div class="v3-note">…</div>'; $('#v3print').hidden=true; CARD.pid=pid;
     let p=null, vs=[];
     try{
       const [pr,vr]=await Promise.all([
@@ -254,6 +254,7 @@
     if(!EMP.folders) EMP.folders=await loadFolders();      // the card was opened straight from a link
     if(seq!==CARD.seq) return;
     if(!p){ body.innerHTML='<div class="v3-note">لم يُعثر على هذا الموظف.</div>'; return; }
+    $('#v3print').hidden=false;
     const name=p.name_latin||p.person_id, fs=EMP.folders.get(p.person_id)||[];
     body.innerHTML=`
       <div class="v3-phead">
@@ -261,8 +262,8 @@
         <h2><bdi>${esc(name)}</bdi></h2>
         ${p.name_native?`<div class="v3-native"><bdi>${esc(p.name_native)}</bdi></div>`:''}
       </div>
-      ${P_FIELDS.some(k=>p[k])?docBlock('v-pass','جواز السفر',p,P_FIELDS):''}
-      ${vs.length?vs.map(v=>docBlock('v-visa','التأشيرة',v,V_FIELDS)).join(''):'<div class="doc empty2">لا تأشيرة مسجّلة</div>'}
+      ${P_FIELDS.some(k=>p[k])?docBlock('v-pass','جواز السفر',p,P_FIELDS,'data-view="passport"'):''}
+      ${vs.length?vs.map(v=>docBlock('v-visa','التأشيرة',v,V_FIELDS,`data-view="visa" data-key="${esc(v.visa_no||'')}"`)).join(''):'<div class="doc empty2">لا تأشيرة مسجّلة</div>'}
       ${fs.length?`<div class="doc v3-docb v3-folders">
         <div class="doc-h"><span class="v3-dic v-folder" aria-hidden="true"><svg><use href="#v-folder"/></svg></span><span class="doc-t">المعاملات</span></div>
         ${fs.map(d=>`<button class="v3-frow" type="button" data-fid="${esc(d.dossier_id)}"><span class="v3-fn"><bdi>${esc(d.name||'—')}</bdi></span>${d.status==='draft'?'<span class="v3-draft">مسودة</span>':''}<span class="v3-go" aria-hidden="true">‹</span></button>`).join('')}
@@ -435,10 +436,53 @@
     if(m.what==='folder'&&m.id){ SHELF.loaded=false; if(lastView==='legal'){ SHELF.showAll=true; loadShelf(); } }   // the new folder is on the shelf at once
     if(m.what==='people'||m.what==='review'){ EMP.loaded=false; EMP.folders=null; paintReview(); }                                                       // the next visit reads the new people
   }
-  function addDrop(){ if(ADD.el) ADD.el.remove(); Object.assign(ADD,{el:null, ready:false}); addIdle(); document.body.classList.remove('v3-adding'); }
+  function addDrop(){ if(ADD.el) ADD.el.remove(); Object.assign(ADD,{el:null, ready:false}); addIdle(); document.body.classList.remove('v3-adding');
+    ASK.queue.length=0; ASK.wait.forEach(w=>w.rej(new Error('closed'))); ASK.wait.clear(); }
+  /* ── the card's «عرض» · «طباعة» (owner 2026-12-20) are ASKED of the same live-UI page: it finds his files with the live UI's own
+     rules and engines (door2.js adFile / adPrint) and answers with the pages; V3 only shows or prints them. ── */
+  const ASK={n:0, wait:new Map(), queue:[]};
+  function addAsk(op,data){ return new Promise((res,rej)=>{ const rid=++ASK.n, msg=Object.assign({d2r:1,op,rid},data); ASK.wait.set(rid,{res,rej});
+    addPage(); if(ADD.ready) askSend(msg); else ASK.queue.push(msg); }); }
+  function askSend(msg){ if(ADD.ok&&ADD.el){ ADD.el.contentWindow.postMessage(msg,location.origin); return; }
+    const w=ASK.wait.get(msg.rid); ASK.wait.delete(msg.rid); if(w) w.rej(new Error('signin')); }
+  const isPhone=()=>/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Mac/i.test(navigator.platform));   // = door2.js isPhone
+  const VIEW={seq:0, back:null};
+  async function viewOpen(btn){
+    const kind=btn.dataset.view, seq=++VIEW.seq, v=$('#v3view'), pg=$('#v3vp'), ic=kind==='visa'?'v-visa':'v-pass';
+    VIEW.back=btn; $('#v3vt').textContent=kind==='visa'?'التأشيرة':'جواز السفر';
+    $('#v3vic').className='v3-dic '+ic; $('#v3vic').innerHTML=`<svg><use href="#${ic}"/></svg>`;
+    pg.innerHTML='<div class="v3-note">…</div>'; v.hidden=false; document.body.classList.add('v3-viewing'); $('#v3vx').focus();
+    try{ const r=await addAsk('file',{pid:CARD.pid,kind,key:btn.dataset.key||''}); if(seq!==VIEW.seq||v.hidden) return;
+      pg.innerHTML=r.imgs&&r.imgs.length?r.imgs.map((s,i)=>`<img src="${esc(s)}" alt="${esc($('#v3vt').textContent)} ${i+1}">`).join('')
+        :'<div class="v3-note">لا يوجد ملف محفوظ لهذا المستند.</div>';
+    }catch(e){ if(seq!==VIEW.seq) return; console.warn('v3 view',e); pg.innerHTML='<div class="v3-note">تعذّر فتح الملف — حاول مرة أخرى.</div>'; }
+  }
+  function viewClose(){ const v=$('#v3view'); if(!v||v.hidden) return; VIEW.seq++; v.hidden=true; $('#v3vp').innerHTML=''; document.body.classList.remove('v3-viewing');
+    const b=VIEW.back; VIEW.back=null; if(b&&b.isConnected) b.focus(); }
+  const viewOn=()=>!$('#v3view').hidden;
+  async function printCard(){
+    const b=$('#v3print'); if(b.getAttribute('aria-busy')==='true') return; b.setAttribute('aria-busy','true');
+    let tab=null; if(isPhone()){ try{ tab=window.open('','_blank'); if(tab) tab.document.write('<meta name=viewport content="width=device-width"><body style="font:18px system-ui;text-align:center;padding:48px 16px;color:#444" dir="rtl">جارٍ تجهيز الطباعة…'); }catch(_){ tab=null; } }
+    try{ const r=await addAsk('print',{pid:CARD.pid});
+      if(r.skipped&&r.skipped.length) note('لم تُجهَّز بعد فلم تُطبع: '+r.skipped.join('، '));
+      if(!r.pages||!r.html){ if(tab) tab.close(); if(!(r.skipped&&r.skipped.length)) note('لا توجد ملفات للطباعة'); return; }
+      const url=URL.createObjectURL(new Blob([r.html],{type:'text/html'})); setTimeout(()=>URL.revokeObjectURL(url),600000);
+      if(tab&&!tab.closed) tab.location.href=url; else printFrame(url);
+    }catch(e){ console.warn('v3 print',e); try{ if(tab) tab.close(); }catch(_){} note('تعذّرت الطباعة — حاول مرة أخرى'); }
+    finally{ b.removeAttribute('aria-busy'); }
+  }
+  function printFrame(url){   // = door2.js pOpen: the page in a tiny frame, every page decoded, then the browser's own print window
+    const old=document.getElementById('v3pframe'); if(old) old.remove();
+    const f=document.createElement('iframe'); f.id='v3pframe'; f.setAttribute('aria-hidden','true'); f.tabIndex=-1;
+    f.style.cssText='position:fixed;bottom:0;left:0;width:2px;height:2px;border:0;opacity:0;pointer-events:none';
+    f.onload=()=>{ const t0=Date.now(), wait=()=>{ let ok=false; try{ ok=!!f.contentWindow.__ready; }catch(_){}
+      if(ok||Date.now()-t0>20000){ try{ f.contentWindow.focus(); f.contentWindow.print(); }catch(_){ note('تعذّرت الطباعة — حاول مرة أخرى'); } } else setTimeout(wait,120); }; wait(); };
+    f.src=url; document.body.appendChild(f);
+  }
   window.addEventListener('message',e=>{ const m=e.data;
     if(!ADD.el||e.source!==ADD.el.contentWindow||e.origin!==location.origin||!m||!m.d2r||!m.add) return;
-    if(m.op==='ready'){ ADD.ready=true; if(!m.ok){ addIdle(); note('تعذّر فتح الإضافة — سجّل الدخول من جديد'); return; } addSend(); return; }
+    if(m.op==='ready'){ ADD.ready=true; ADD.ok=!!m.ok; ASK.queue.splice(0).forEach(askSend); if(!m.ok){ if(ADD.want){ addIdle(); note('تعذّر فتح الإضافة — سجّل الدخول من جديد'); } return; } addSend(); return; }
+    if(m.op==='reply'){ const w=ASK.wait.get(m.rid); if(!w) return; ASK.wait.delete(m.rid); if(m.ok) w.res(m); else w.rej(new Error(m.err||'fail')); return; }
     if(m.op==='shown'){ addShow(); return; }
     if(m.op==='closed'){ if(ADD.el&&ADD.el.hidden){ addIdle(); if(m.what==='review') paintReview(); return; } addHide(m); } });
   document.addEventListener('click',e=>{ const b=e.target.closest('.v3-addbtn'); if(b) addOpen(b.dataset.add==='folder'?'folder':'people',b); });
@@ -477,7 +521,7 @@
     const view=(v==='people'||v==='legal')?v:'', was=lastView;
     if(was==='people') EMP.scrollY=window.scrollY;                    // leaving a list → remember where it was
     if(was==='legal') SHELF.scrollY=window.scrollY;
-    lbClose();
+    lbClose(); viewClose();
     ['#v3people','#v3person','#v3legalv','#v3book'].forEach(s=>{ $(s).hidden=true; });
     $('#v3home').hidden=!!view;
     if(view==='people'&&!id){
@@ -502,7 +546,7 @@
   /* ── gate ⇄ home ── */
   function showHome(){ $('#gate').style.display='none'; $('#v3').classList.add('on'); startReview(); route(); }
   function showGate(){ clearInterval(revTimer); $('#v3').classList.remove('on'); $('#v3rev').hidden=true;
-    depth=0; lastView=''; EMP.loaded=false; EMP.folders=null; SHELF.loaded=false; BOOK.id=null; BOOK.d=null; BOOK.seq++; lbClose(); d2Drop(); addDrop();
+    depth=0; lastView=''; EMP.loaded=false; EMP.folders=null; SHELF.loaded=false; BOOK.id=null; BOOK.d=null; BOOK.seq++; lbClose(); viewClose(); d2Drop(); addDrop();
     if(location.hash) history.replaceState(null,'',location.pathname+location.search);
     $('#gate').style.display=''; const e=$('#email'); if(e) e.focus(); }
   async function signIn(){
@@ -528,6 +572,9 @@
   $('#v3out').onclick=signOut;
   $('#v3emp').onclick=()=>go('people');
   $('#v3legal').onclick=()=>go('legal');
+  $('#v3pbody').addEventListener('click',e=>{ const b=e.target.closest('.v3-vbtn'); if(b) viewOpen(b); });
+  $('#v3vx').onclick=viewClose;
+  $('#v3print').onclick=printCard;
   $('#v3rev').onclick=e=>addOpen('review',e.currentTarget);   // = the live UI's review walk on MY waiting files, straight on the first case (door2.js add mode)
   document.querySelectorAll('[data-back]').forEach(b=>{ b.onclick=back; });
   $('#v3q').addEventListener('input',e=>{ clearTimeout(EMP.timer); const v=e.target.value; EMP.timer=setTimeout(()=>runSearch(v),250); });
@@ -567,6 +614,7 @@
     if(e.key!=='Escape'||!$('#v3').classList.contains('on')) return;
     if(ADD.el&&!ADD.el.hidden) return;                                  // the add is open: its own Escape (V2's) closes it
     if(lbOn()){ e.preventDefault(); lbClose(); return; }
+    if(viewOn()){ e.preventDefault(); viewClose(); return; }
     if(location.hash.length<2) return;
     if(e.target&&(e.target.id==='v3q'||e.target.id==='v3lq')&&e.target.value) return;
     e.preventDefault(); back(); });
