@@ -589,7 +589,7 @@
         <button class="ist-src-opt" id="d2-src-pc" type="button"><span class="ist-src-ic">⬆</span><b>${t2('src_pc')}</b></button>
         <button class="ist-src-opt" id="d2-src-reg" type="button"><span class="ist-src-ic">⌕</span><b>${t2('src_reg')}</b></button>
       </div>
-      <div class="d2-pcline"><button class="d2-link" id="d2-src-folder" type="button">📁 ${t2('pc_folder')}</button></div>
+      ${''/* «📁 اختر مجلدًا كاملًا» removed (owner 2026-12-20) — a whole folder can still be dropped on the page */}
       <div class="d2-lbl">${t2('roster_h',W.rows.length)}</div>${roster}</div>`;
   }
   function wireStep2(){
@@ -597,7 +597,7 @@
     if(K){ document.querySelectorAll('#d2-wiz [data-rv]').forEach(b=>b.onclick=()=>openReview(+b.dataset.rv)); return; }
     $('#d2-src-reg').onclick=pickRegistry;
     $('#d2-src-pc').onclick=()=>pickDevice(false);
-    $('#d2-src-folder').onclick=()=>pickDevice(true);
+    const sf=$('#d2-src-folder'); if(sf) sf.onclick=()=>pickDevice(true);
     const z=$('#d2-step2');
     z.ondragover=e=>{ e.preventDefault(); z.classList.add('over'); }; z.ondragleave=()=>z.classList.remove('over');
     z.ondrop=async e=>{ e.preventDefault(); z.classList.remove('over'); const fs=await filesFromDrop(e.dataTransfer); if(fs.length) addFromDevice(fs); };
