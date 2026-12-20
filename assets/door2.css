@@ -29,6 +29,14 @@ body.door2 #door2{display:block}
 .d2-sbox .ic{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;color:var(--muted);flex:none}
 .d2-sbox input{flex:1;min-width:0;background:transparent;border:none;outline:none;color:var(--ink);font:inherit;font-size:15px}
 .d2-sbox input::placeholder{color:var(--faint)}
+/* the list search's «تصفية» (2026-12-20): V2's own .fbtn / .fchip — one choice at a time */
+.d2-sbox .d2-fbtn{margin-inline-end:-6px}
+.d2-fchips{display:flex;flex-wrap:wrap;gap:8px;margin:-4px 0 14px}
+.d2-fchips[hidden]{display:none}
+.d2-fdate{display:grid;gap:8px;margin:-4px 0 14px}
+.d2-fdate[hidden]{display:none}
+.d2-fdrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.d2-fdl{min-width:56px;font-size:12.5px;color:var(--muted)}
 .d2-chip{min-height:48px;padding:0 14px;border-radius:14px;border:1px solid var(--line);background:var(--panel);color:var(--muted);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
 .d2-chip.on{color:var(--copper);border-color:var(--copper)}
 .d2-add{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 18px;border-radius:14px;cursor:pointer;

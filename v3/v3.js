@@ -322,7 +322,7 @@
     const seq=++SHELF.seq; SHELF.loaded=false;
     paintShelf();                                                  // calm stays calm; a list shows «…» until the read lands
     try{
-      const ds=await allRows(()=>sb.from('legal_dossiers').select('dossier_id,name,status,created_at,saved_at,updated_at,build,files')
+      const ds=await allRows(()=>sb.from('legal_dossiers').select('dossier_id,name,status,created_at,saved_at,updated_at,build,files,st_no:header->>st_no')
         .is('archived_at',null).order('created_at',{ascending:false}));
       const by=new Map(ds.map(d=>[d.dossier_id,Object.assign({},d,{members:[]})]));
       if(by.size){
@@ -338,34 +338,70 @@
   /* search-first (owner, 2026-12-19) = the same as الموظفين: the screen opens CALM — only the box, in the middle, no
      folders. Typing or «عرض الكل» → the box slides up and the folders appear; «مسح» brings the calm back. The shelf is
      still read on entry, in the background, so the list answers at once. */
-  const shelfIdle=()=>!SHELF.q.trim()&&!SHELF.showAll;
+  const shelfIdle=()=>!SHELF.q.trim()&&!SHELF.showAll&&LMODE.k!=='date';
+  /* ── what the box searches (owner, 2026-12-20) — ONE choice at a time; picking one turns the others off:
+       nothing picked → the folder's NAME only (employees are NOT searched unless «الموظف» is picked)
+       رقم التأييد       → the station letter's number only, EXACT («5» ≠ 55)
+       رقم العلاقات العامة → the relations letter's number only, EXACT — its own number (= the تأييد number + 1, as the
+                            letter prints it: door2.js prNo / pr_letter.pr_number); a folder without one never shows
+       الموظف           → the folders holding an employee whose name or passport number contains the text
+       السنة / الشهر     → no typing: a year (newest first) + a month or «الكل» = the whole year, by the date the folder was
+                            created — the same date the list groups its months by ── */
+  const LMODE={k:'', y:0, mo:0};
+  const ymOf=d=>{ const t=new Date(d.created_at); return isNaN(t)?[0,0]:[t.getFullYear(),t.getMonth()+1]; };
+  const moName=m=>{ try{ return new Date(2000,m-1,15).toLocaleDateString('ar-IQ-u-nu-latn',{month:'long'}); }catch(_){ return String(m); } };
+  function paintLDate(){ const on=LMODE.k==='date'; $('#v3ldate').hidden=!on; if(!on) return;
+    const years=[...new Set(SHELF.rows.map(d=>ymOf(d)[0]).filter(Boolean))].sort((a,b)=>b-a);
+    if(!years.includes(LMODE.y)){ LMODE.y=years[0]||new Date().getFullYear(); LMODE.mo=0; }
+    const months=[...new Set(SHELF.rows.map(ymOf).filter(([y])=>y===LMODE.y).map(([,m])=>m))].sort((a,b)=>a-b);
+    if(LMODE.mo&&!months.includes(LMODE.mo)) LMODE.mo=0;
+    $('#v3ly').innerHTML=years.map(y=>`<button type="button" role="radio" data-y="${y}" aria-checked="${y===LMODE.y}">${y}</button>`).join('');
+    $('#v3lm').innerHTML=[[0,'الكل'],...months.map(m=>[m,moName(m)])].map(([m,t])=>`<button type="button" role="radio" data-mo="${m}" aria-checked="${m===LMODE.mo}">${esc(t)}</button>`).join(''); }
+  const LM_PH={'':'ابحث باسم المعاملة…', st:'اكتب رقم التأييد…', pr:'اكتب رقم العلاقات العامة…', emp:'اكتب اسم الموظف أو رقم جوازه…', date:'اختر السنة والشهر بالأسفل'};
+  const LM_NONE={'':'لا معاملة بهذا الاسم.', st:'لا معاملة برقم التأييد هذا.', pr:'لا معاملة برقم العلاقات العامة هذا.', emp:'لا معاملة فيها هذا الموظف.', date:'لا معاملة في هذه الفترة.'};
+  const latinDigits=s=>String(s==null?'':s).replace(/[\u0660-\u0669]/g,ch=>String(ch.charCodeAt(0)-0x660)).replace(/[\u06F0-\u06F9]/g,ch=>String(ch.charCodeAt(0)-0x6F0));
+  const noKey=s=>latinDigits(s).replace(/\s+/g,'').toLowerCase();
+  const stNoOf=d=>String((d.st_no!=null?d.st_no:(d.header&&d.header.st_no))||'').trim();
+  const prNoOf=d=>{ const x=stNoOf(d), m=/\d+/.exec(x); return m? x.slice(0,m.index)+String(parseInt(m[0],10)+1)+x.slice(m.index+m[0].length) : ''; };   // = door2.js prNo
+  function noHit(no,q){ const a=noKey(no), b=noKey(q); if(!a||!b) return false; if(a===b) return true;
+    const m=/\d+/.exec(a); return /^\d+$/.test(b)&&!!m&&parseInt(m[0],10)===parseInt(b,10); }          // «55» finds «55» and «ش/55», never «555»
+  function paintLMode(){ const k=LMODE.k;
+    document.querySelectorAll('#v3lchips .v3-chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===k?'true':'false'));
+    $('#v3lfbtn').classList.toggle('on',!!k); $('#v3lfbtn').setAttribute('aria-label',k?'تصفية — مفعّلة':'تصفية');
+    $('#v3lq').placeholder=LM_PH[k]; $('#v3lq').disabled=k==='date'; paintLDate(); }
+  function openLPanel(open){ $('#v3lfpanel').hidden=!open; $('#v3lfbtn').setAttribute('aria-expanded',open?'true':'false'); }
   function paintShelf(){
     const idle=shelfIdle(); $('#v3legalv').classList.toggle('idle',idle);
     if(idle){ $('#v3lcount').innerHTML=''; $('#v3shelf').innerHTML=''; return; }
     if(!SHELF.loaded){ $('#v3lcount').innerHTML=''; $('#v3shelf').innerHTML='<div class="v3-note">…</div>'; return; }
-    const q=SHELF.q.trim().toLowerCase(), hit=[];
+    const q=SHELF.q.trim().toLowerCase(), k=LMODE.k, hit=[];
+    if(k==='date') paintLDate();                                      // the years/months follow the shelf as it loads
     SHELF.rows.forEach(d=>{
-      if(!q||String(d.name||'').toLowerCase().includes(q)){ hit.push([d,null]); return; }
-      const m=d.members.find(m=>(String(m.name||'')+' '+String(m.passport_no||'')).toLowerCase().includes(q));
-      if(m) hit.push([d,m]); });                                     // found through an employee → his name shows under the folder
-    $('#v3lcount').innerHTML=(SHELF.rows.length?`<span><span class="num">${num(hit.length)}</span>&nbsp;${q?'نتيجة':'معاملة'}</span>`:'<span></span>')
+      if(k==='date'){ const [y,m]=ymOf(d); if(y===LMODE.y&&(!LMODE.mo||m===LMODE.mo)) hit.push([d,null]); return; }
+      if(!q){ hit.push([d,null]); return; }                           // «عرض الكل»
+      if(k==='st'){ if(noHit(stNoOf(d),q)) hit.push([d,null,'رقم التأييد '+stNoOf(d)]); return; }
+      if(k==='pr'){ const p=prNoOf(d); if(noHit(p,q)) hit.push([d,null,'رقم العلاقات العامة '+p]); return; }
+      if(k==='emp'){ const m=d.members.find(m=>(String(m.name||'')+' '+String(m.passport_no||'')).toLowerCase().includes(q));
+        if(m) hit.push([d,m]); return; }                             // found through an employee → his name shows under the folder
+      if(String(d.name||'').toLowerCase().includes(q)) hit.push([d,null]); });
+    $('#v3lcount').innerHTML=(SHELF.rows.length?`<span><span class="num">${num(hit.length)}</span>&nbsp;${q||k==='date'?'نتيجة':'معاملة'}</span>`:'<span></span>')
       +'<button class="v3-clear" id="v3lclear" type="button">مسح</button>';     // = الموظفين: «مسح» = back to the calm middle
     if(!SHELF.rows.length){ $('#v3shelf').innerHTML='<div class="v3-note">لا مجلدات بعد</div>'; return; }      // = door2.js empty_h
-    if(!hit.length){ $('#v3shelf').innerHTML='<div class="v3-note">لا معاملة بهذا الاسم.</div>'; return; }
+    if(!hit.length){ $('#v3shelf').innerHTML=`<div class="v3-note">${LM_NONE[k]}</div>`; return; }
     let month=null, html='';
-    hit.forEach(([d,m])=>{
+    hit.forEach(([d,m,tag])=>{
       const mo=monthOf(d.created_at); if(mo!==month){ html+=`<h2 class="v3-month">${esc(mo)}</h2>`; month=mo; }
       html+=`<button class="v3-row v3-shrow" type="button" data-fid="${esc(d.dossier_id)}">
         <span class="v3-shic" aria-hidden="true"><svg><use href="#v-folder"/></svg></span>
         <span class="v3-nm"><span class="v3-n1"><bdi>${esc(d.name||'—')}</bdi></span>
-          <small>${m?`<bdi>${esc(m.name||m.passport_no)}</bdi>`:`${members(d.members.length)} · <bdi dir="ltr" class="v3-date">${esc(fmtDay(d.created_at))}</bdi>`}</small></span>
+          <small>${m?`<bdi>${esc(m.name||m.passport_no)}</bdi>`:tag?`<bdi>${esc(tag)}</bdi> · ${members(d.members.length)}`:`${members(d.members.length)} · <bdi dir="ltr" class="v3-date">${esc(fmtDay(d.created_at))}</bdi>`}</small></span>
         ${d.status==='draft'?'<span class="v3-draft">مسودة</span>':''}${isBusy(d)?'<span class="v3-zipst" title="يُجهَّز ملف التنزيل (ZIP)"><i class="v3-spin" aria-hidden="true"></i>يُجهَّز…</span>':justReady(d)?'<span class="v3-zipok">التنزيل جاهز</span>':''}<span class="v3-go" aria-hidden="true">‹</span>
       </button>`; });
     $('#v3shelf').innerHTML=html;
   }
-  function enterShelf(){ $('#v3lq').value=''; SHELF.q=''; SHELF.showAll=false; loadShelf();
+  function enterShelf(){ $('#v3lq').value=''; SHELF.q=''; SHELF.showAll=false; LMODE.k=''; paintLMode(); openLPanel(false); loadShelf();
     if(matchMedia('(hover:hover) and (pointer:fine)').matches) $('#v3lq').focus(); }   // computer only: no surprise phone keyboard
-  function clearShelf(){ $('#v3lq').value=''; SHELF.q=''; SHELF.showAll=false; paintShelf(); window.scrollTo(0,0); }
+  function clearShelf(){ $('#v3lq').value=''; SHELF.q=''; SHELF.showAll=false; LMODE.k=''; paintLMode(); openLPanel(false); paintShelf(); window.scrollTo(0,0); }
 
   /* ── the folder = V2's wizard: V3's tabs + ① the cover; ②…⑥ = V2's Door 2 pages in read mode ── */
   const STEPS=['الغلاف','الموظفون','الاستمارة','التعهد','تأييد المحطة','العلاقات العامة'];   // ① V3's cover · ②…⑥ = door2.js t2 s2…s6
@@ -676,6 +712,16 @@
   $('#v3pbody').addEventListener('click',e=>{ const f=e.target.closest('.v3-frow'); if(f){ BOOK.from=f.getBoundingClientRect(); go('legal/'+encodeURIComponent(f.dataset.fid)); } });
   // المعاملات
   $('#v3lq').addEventListener('input',e=>{ SHELF.q=e.target.value; paintShelf(); window.scrollTo(0,0); });
+  $('#v3lfbtn').addEventListener('click',e=>{ e.stopPropagation(); openLPanel($('#v3lfpanel').hidden); });
+  $('#v3lchips').addEventListener('click',e=>{ const b=e.target.closest('.v3-chip'); if(!b) return;
+    LMODE.k=LMODE.k===b.dataset.m?'':b.dataset.m;                    // one at a time · tapping the lit one = back to the folder name
+    if(LMODE.k==='date'){ $('#v3lq').value=''; SHELF.q=''; LMODE.y=0; LMODE.mo=0; }   // no typing here: the box rests
+    paintLMode(); openLPanel(false); paintShelf(); window.scrollTo(0,0); if(LMODE.k!=='date') $('#v3lq').focus(); });
+  $('#v3ldate').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return;
+    if(b.dataset.y){ LMODE.y=+b.dataset.y; LMODE.mo=0; } else if(b.dataset.mo!=null) LMODE.mo=+b.dataset.mo;   // a new year starts on «الكل»
+    paintLDate(); paintShelf(); });
+  document.addEventListener('click',e=>{ if(!$('#v3lfpanel').hidden&&!e.target.closest('#v3lfpanel,#v3lfbtn')) openLPanel(false); });
+  document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&!$('#v3lfpanel').hidden) openLPanel(false); });
   $('#v3lall').addEventListener('click',()=>{ SHELF.showAll=true; paintShelf(); });
   $('#v3lcount').addEventListener('click',e=>{ if(e.target.closest('#v3lclear')) clearShelf(); });
   $('#v3lq').addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); e.target.blur(); } });

@@ -21,7 +21,9 @@
     ar:{door1:'المعاملات', door1s:'استمارة · تعهد · منح', door2:'المجلدات القانونية', door2s:'مجلدات جاهزة للتأشيرة',
         q:'ابحث باسم المجلد…', add:'＋ مجلد جديد', empty_h:'لا مجلدات بعد',
         empty:'كل مجلد = استمارة + تعهد بصيغة Word، ومجلد «الأسماء» بصورة الجواز والصورة الشخصية لكل موظف.',
-        none:'لا مجلد بهذا الاسم', hall:'أبواب القسم القانوني', arch:'أرشفة', arch_q:n=>`أرشفة المجلد «${n}»؟ يختفي من القائمة ولا يُحذف.`,
+        none:'لا مجلد بهذا الاسم', none_st:'لا مجلد برقم التأييد هذا', none_pr:'لا مجلد برقم العلاقات العامة هذا', none_emp:'لا مجلد فيه هذا الموظف',
+        f_btn:'تصفية', f_st:'رقم التأييد', f_pr:'رقم العلاقات العامة', f_emp:'الموظف', f_date:'السنة / الشهر', f_year:'السنة', f_month:'الشهر', f_all:'الكل',
+        q_st:'اكتب رقم التأييد…', q_pr:'اكتب رقم العلاقات العامة…', q_emp:'اكتب اسم الموظف أو رقم جوازه…', q_date:'اختر السنة والشهر بالأسفل', none_date:'لا مجلد في هذه الفترة', hall:'أبواب القسم القانوني', arch:'أرشفة', arch_q:n=>`أرشفة المجلد «${n}»؟ يختفي من القائمة ولا يُحذف.`,
         show_arch:'المؤرشفة', st_draft:'مسودة', st_saved:'محفوظ', st_arch:'مؤرشف', members:n=>`${n} موظف`, open:'فتح',
         locked:(by)=>`قيد التحرير بواسطة ${by||'مستخدم آخر'}`,
         s1:'اسم المجلد', s2:'الموظفون', s3:'الاستمارة', s4:'التعهد', s5:'تأييد المحطة', s6:'العلاقات العامة', s7:'حفظ', pr_word_fn:'كتاب العلاقات العامة', pr_auto_no:'يُولَّد تلقائيًا = رقم تأييد المحطة + 1 — لا يُعدَّل', pr_date_tip:'تاريخ مشترك مع كتاب تأييد المحطة — تعديله هنا يغيّره في الكتابين', p_pr:'علاقات', p_pr_tip:'كتاب العلاقات العامة — صفر = لا يدخل في الطباعة', st_no_need:'اكتب «العدد» في كتاب تأييد المحطة أولًا', st_need_ph:'مطلوب', st_auto:'يُملأ تلقائيًا من قائمة الموظفين — لا يُعدَّل', st_date_tip:'تاريخ اليوم — تعديله هنا يغيّره في كتاب العلاقات العامة أيضاً',date_fmt:'اكتب التاريخ هكذا: يوم/شهر/سنة — مثال 8/12/2026',date_fmt_ph:'يوم/شهر/سنة', st_locked:'ثابت — لا يُعدَّل', st_word_fn:'كتاب تأييد المحطة', st_edit:'نص افتراضي — يمكنك تعديله',p_sta:'تأييد', p_sta_tip:'كتاب تأييد المحطة — صفر = لا يدخل في الطباعة',
@@ -51,7 +53,9 @@
     en:{door1:'Procedures', door1s:'Istimara · Taahud · Grant', door2:'Legal folders', door2s:'Visa-ready folders',
         q:'Search by folder name…', add:'＋ New folder', empty_h:'No folders yet',
         empty:'Each folder = Istimara + Taahud as Word, and a «Names» folder with the passport page and portrait of every employee.',
-        none:'No folder by that name', hall:'Legal section doors', arch:'Archive', arch_q:n=>`Archive folder “${n}”? It leaves the list; nothing is deleted.`,
+        none:'No folder by that name', none_st:'No folder with that station-letter number', none_pr:'No folder with that relations-letter number', none_emp:'No folder holds that employee',
+        f_btn:'Filter', f_st:'Station-letter no.', f_pr:'Relations-letter no.', f_emp:'Employee', f_date:'Year / month', f_year:'Year', f_month:'Month', f_all:'All',
+        q_st:'Type the station-letter number…', q_pr:'Type the relations-letter number…', q_emp:'Type the employee’s name or passport number…', q_date:'Pick the year and month below', none_date:'No folder in that period', hall:'Legal section doors', arch:'Archive', arch_q:n=>`Archive folder “${n}”? It leaves the list; nothing is deleted.`,
         show_arch:'Archived', st_draft:'Draft', st_saved:'Saved', st_arch:'Archived', members:n=>`${n} employees`, open:'Open',
         locked:(by)=>`Being edited by ${by||'another user'}`,
         s1:'Folder name', s2:'Employees', s3:'Istimara', s4:'Taahud', s5:'Station letter', s6:'Relations letter', s7:'Save', pr_word_fn:'كتاب العلاقات العامة', pr_auto_no:'Generated automatically = the station letter’s number + 1 — not editable', pr_date_tip:'Shared with the station letter — changing it here changes both letters', p_pr:'Relations', p_pr_tip:'Public-relations letter — zero = not in the print', st_no_need:'Type the letter number (العدد) in the station letter first', st_need_ph:'required', st_auto:'Filled automatically from the employees list — not editable', st_date_tip:'Today’s date — changing it here changes the relations letter too',date_fmt:'Type the date as day/month/year — e.g. 8/12/2026',date_fmt_ph:'day/month/year', st_locked:'Fixed — not editable', st_word_fn:'كتاب تأييد المحطة', st_edit:'Default text — you can edit it',p_sta:'Letter', p_sta_tip:'Station letter — zero = not in the print',
@@ -118,7 +122,9 @@
     d1.classList.toggle('on',door==='door1'); d2.classList.toggle('on',door==='door2');
     d1.setAttribute('aria-selected',door==='door1'); d2.setAttribute('aria-selected',door==='door2');
     const nav=$('#law-doors'); if(nav) nav.setAttribute('aria-label',t2('hall'));
-    const q=$('#d2-q'); if(q) q.placeholder=t2('q');
+    const q=$('#d2-q'); if(q){ q.placeholder=t2(L.mode?'q_'+L.mode:'q'); q.disabled=L.mode==='date'; }
+    const fb=$('#d2-fbtn'); if(fb){ fb.querySelector('span').textContent=t2('f_btn'); fb.classList.toggle('on',!!L.mode); }
+    document.querySelectorAll('#d2-fchips [data-m]').forEach(b=>{ b.textContent=t2('f_'+b.dataset.m); b.classList.toggle('on',b.dataset.m===L.mode); b.setAttribute('aria-pressed',b.dataset.m===L.mode?'true':'false'); });
     const a=$('#d2-add'); if(a) a.textContent=t2('add');
     const ar=$('#d2-arch-t'); if(ar) ar.textContent=t2('show_arch');
     paintList();
@@ -129,12 +135,41 @@
   function onLaw(on){ document.body.classList.toggle('lawmode',!!on); if(on) select('door1'); else { door='door1'; document.body.classList.remove('door2'); paint(); } }
 
   /* ── the folder list ──────────────────────────────────────────────────────────────────── */
-  const L={rows:[], q:'', arch:false, loaded:false, justDone:new Set()};
+  const L={rows:[], q:'', arch:false, loaded:false, justDone:new Set(), mode:'', mem:null, y:0, mo:0};
+  // «السنة / الشهر»: no typing — a year (newest first) + a month or «الكل» (= the whole year), by the folder's created date
+  const ymOf=d=>{ const t=new Date(d.created_at); return isNaN(t)?[0,0]:[t.getFullYear(),t.getMonth()+1]; };
+  const moName=m=>{ try{ return new Date(2000,m-1,15).toLocaleDateString(lang()==='ar'?'ar-IQ-u-nu-latn':'en-GB',{month:'long'}); }catch(_){ return String(m); } };
+  function paintDate(){ const box=$('#d2-fdate'); if(!box) return; const on=L.mode==='date'; box.hidden=!on; if(!on) return;
+    const rows=L.rows.filter(d=>L.arch?d.status==='archived':d.status!=='archived');
+    const years=[...new Set(rows.map(d=>ymOf(d)[0]).filter(Boolean))].sort((a,b)=>b-a);
+    if(!years.includes(L.y)){ L.y=years[0]||new Date().getFullYear(); L.mo=0; }
+    const months=[...new Set(rows.map(ymOf).filter(([y])=>y===L.y).map(([,m])=>m))].sort((a,b)=>a-b);
+    if(L.mo&&!months.includes(L.mo)) L.mo=0;
+    box.innerHTML=`<div class="d2-fdrow"><span class="d2-fdl">${t2('f_year')}</span>${years.map(y=>`<button class="fchip${y===L.y?' on':''}" type="button" data-y="${y}">${y}</button>`).join('')}</div>
+      <div class="d2-fdrow"><span class="d2-fdl">${t2('f_month')}</span>${[[0,t2('f_all')],...months.map(m=>[m,moName(m)])].map(([m,t])=>`<button class="fchip${m===L.mo?' on':''}" type="button" data-mo="${m}">${E(t)}</button>`).join('')}</div>`; }
+  /* what the list's search box searches (owner, 2026-12-20) — ONE choice at a time, picking one turns the others off:
+       nothing picked → the folder's NAME only (as always) · st → the station letter's number, EXACT («5» ≠ 55)
+       pr → the relations letter's OWN number (= the station number + 1, prNo — exactly what its letter prints), EXACT; a
+            folder without one never shows · emp → the folders holding an employee whose name or passport number contains it */
+  const latinDigits=s=>String(s==null?'':s).replace(/[\u0660-\u0669]/g,ch=>String(ch.charCodeAt(0)-0x660)).replace(/[\u06F0-\u06F9]/g,ch=>String(ch.charCodeAt(0)-0x6F0));
+  const noKey=s=>latinDigits(s).replace(/\s+/g,'').toLowerCase();
+  function noHit(no,q){ const a=noKey(no), b=noKey(q); if(!a||!b) return false; if(a===b) return true;
+    const m=/\d+/.exec(a); return /^\d+$/.test(b)&&!!m&&parseInt(m[0],10)===parseInt(b,10); }          // «55» finds «55» and «ش/55», never «555»
+  async function loadMembers(){                                       // only while «الموظف» is picked: names + passports of every listed folder
+    const ids=L.rows.map(d=>d.dossier_id); if(!ids.length||!has('sb')){ L.mem=new Map(); return; }
+    const mem=new Map(); let from=0;
+    try{ for(;;){ const {data,error}=await sb.from('legal_dossier_members').select('dossier_id,serial,name,passport_no').in('dossier_id',ids)
+          .order('dossier_id',{ascending:true}).order('serial',{ascending:true}).range(from,from+999); if(error) throw error;
+        (data||[]).forEach(m=>{ if(!mem.has(m.dossier_id)) mem.set(m.dossier_id,[]); mem.get(m.dossier_id).push(m); });
+        if(!data||data.length<1000) break; from+=1000; }
+      L.mem=mem; }catch(e){ console.warn('door2 members',e); L.mem=L.mem||new Map(); }
+    paintList(); }
+  const empHit=(d,q)=>((L.mem&&L.mem.get(d.dossier_id))||[]).find(m=>(String(m.name||'')+' '+String(m.passport_no||'')).toLowerCase().includes(q));
   async function loadList(){
     if(!has('sb')) return;
     try{
       const {data,error}=await sb.from('legal_dossiers')
-        .select('dossier_id,name,status,created_at,saved_at,updated_at,editing_by,editing_at,build,files,legal_dossier_members(count)')
+        .select('dossier_id,name,status,created_at,saved_at,updated_at,editing_by,editing_at,build,files,st_no:header->>st_no,legal_dossier_members(count)')
         .order('updated_at',{ascending:false}).limit(500);     // last edited/saved on top — the universal order
       if(error) throw error;
       // a build that just finished while the list was watching says «جاهز ✓» once, then the mark disappears:
@@ -146,7 +181,7 @@
           setTimeout(()=>{ L.justDone.delete(d.dossier_id); paintList(); },4000); } });
       L.loaded=true;
     }catch(e){ console.warn('door2 list',e); say((e&&e.message)||String(e)); }
-    paintList();
+    paintList(); if(L.mode==='emp') loadMembers();
     // a folder still building → the list refreshes itself until it is done (one timer, never two)
     clearTimeout(L.tm); if(L.rows.some(d=>d.build&&(d.build.state==='building'||d.build.state==='queued'))) L.tm=setTimeout(loadList,4000);
   }
@@ -290,10 +325,15 @@
   const fmtDay=s=>{ try{ return new Date(s).toLocaleDateString(lang()==='ar'?'ar-IQ-u-nu-latn':'en-GB',{day:'2-digit',month:'2-digit',year:'numeric'}); }catch(_){ return String(s||'').slice(0,10); } };
   function paintList(){
     const box=$('#d2-list'); if(!box) return;
-    const q=L.q.trim().toLowerCase();
-    const rows=L.rows.filter(d=>(L.arch?d.status==='archived':d.status!=='archived') && (!q||String(d.name||'').toLowerCase().includes(q)));
+    const q=L.q.trim().toLowerCase(), k=L.mode;
+    const stOf=d=>String((d.st_no!=null?d.st_no:(d.header&&d.header.st_no))||'').trim();
+    if(k==='date') paintDate();
+    const hit=d=>k==='date' ? (([y,m])=>y===L.y&&(!L.mo||m===L.mo))(ymOf(d)) : !q ? true : k==='st' ? noHit(stOf(d),q) : k==='pr' ? noHit(prNo(stOf(d)),q) : k==='emp' ? !!empHit(d,q) : String(d.name||'').toLowerCase().includes(q);
+    const rows=L.rows.filter(d=>(L.arch?d.status==='archived':d.status!=='archived') && hit(d));
+    const why=d=>{ if(!q||!k) return ''; if(k==='st') return ' · '+E(t2('f_st'))+' '+E(stOf(d)); if(k==='pr') return ' · '+E(t2('f_pr'))+' '+E(prNo(stOf(d)));
+      const m=empHit(d,q); return m?` · <bdi>${E(m.name||m.passport_no||'')}</bdi>`:''; };
     if(!L.rows.length){ box.innerHTML=`<div class="d2-empty" id="d2-empty"><b>${t2('empty_h')}</b>${t2('empty')}</div>`; return; }
-    if(!rows.length){ box.innerHTML=`<div class="d2-empty"><b>${t2(L.arch?'st_arch':'none')}</b></div>`; return; }
+    if(!rows.length){ box.innerHTML=`<div class="d2-empty"><b>${L.arch?t2('st_arch'):k==='emp'&&q&&!L.mem?'…':t2(k?'none_'+k:'none')}</b></div>`; return; }
     box.innerHTML=rows.map(d=>{
       const st=d.status==='saved'?'saved':d.status==='archived'?'arch':'draft';
       const lock=d.editing_by && d.editing_at && (Date.now()-new Date(d.editing_at).getTime()<15*60e3);
@@ -302,7 +342,7 @@
       return `<div class="row d2-row${busy?' busy':''}${canP?' d2-hasp':''}" ${busy?'':`data-open="${d.dossier_id}"`}>
         <div class="ava d2-ava">${ICON_FOLDER}</div>
         <div class="who"><div class="nm">${E(d.name)} ${st==='draft'?`<span class="d2-st draft">${t2('st_draft')}</span>`:''}${lock?` <span class="d2-lock" title="${E(t2('locked',d.editing_by))}">✎ ${E(d.editing_by||'')}</span>`:''}</div>
-          <div class="sub">${fmtDay(d.created_at)} · ${t2('members',d.n)}</div></div>
+          <div class="sub">${fmtDay(d.created_at)} · ${t2('members',d.n)}${why(d)}</div></div>
         <div class="d2-slot">${buildMark(d.build,d.dossier_id)}${canP?pUnit('side',d.dossier_id):''}${(d.files&&d.files.zip&&d.build&&d.build.state==='done')?`<button class="d2-zipbtn" data-zip="${d.dossier_id}" title="${E(t2('b_zip'))}">⤓ ZIP</button>`:''}</div>
       </div>`; }).join('');
     // no archive / remove control here on purpose: the app's UI never deletes or hides a record — a folder
@@ -1226,12 +1266,25 @@
     nav.setAttribute('role','tablist');
     nav.innerHTML=`<button class="door on" id="door-1" role="tab" type="button"></button><button class="door" id="door-2" role="tab" type="button"></button>`;
     room.innerHTML=`<div class="d2-head">
-        <label class="d2-sbox"><svg class="ic"><use href="#i-search"/></svg><input id="d2-q" autocomplete="off" spellcheck="false"></label>
+        <label class="d2-sbox"><svg class="ic"><use href="#i-search"/></svg><input id="d2-q" autocomplete="off" spellcheck="false">
+          <button class="fbtn d2-fbtn" id="d2-fbtn" type="button" aria-expanded="false" aria-controls="d2-fchips"><svg class="ic"><use href="#i-filter"/></svg><span></span></button></label>
         <button class="d2-add" id="d2-add" type="button"></button></div>
+      <div class="d2-fchips" id="d2-fchips" role="group" hidden><button class="fchip" type="button" data-m="st"></button><button class="fchip" type="button" data-m="pr"></button><button class="fchip" type="button" data-m="emp"></button><button class="fchip" type="button" data-m="date"></button></div>
+      <div class="d2-fdate" id="d2-fdate" hidden></div>
       <div id="d2-list"></div>`;
     $('#door-1').onclick=()=>select('door1'); $('#door-2').onclick=()=>select('door2');
     $('#d2-add').onclick=()=>wizOpen(null);
     $('#d2-q').oninput=e=>{ L.q=e.target.value; paintList(); };
+    const fOpen=o=>{ $('#d2-fchips').hidden=!o; $('#d2-fbtn').setAttribute('aria-expanded',o?'true':'false'); };
+    $('#d2-fbtn').onclick=e=>{ e.preventDefault(); e.stopPropagation(); fOpen($('#d2-fchips').hidden); };
+    $('#d2-fchips').onclick=e=>{ const b=e.target.closest('[data-m]'); if(!b) return;
+      L.mode=L.mode===b.dataset.m?'':b.dataset.m;                     // one at a time · tapping the lit one = back to the folder name
+      if(L.mode==='date'){ $('#d2-q').value=''; L.q=''; L.y=0; L.mo=0; } else paintDate();   // no typing there: the box rests
+      fOpen(false); paint(); if(L.mode==='emp'&&!L.mem) loadMembers(); if(L.mode!=='date') $('#d2-q').focus(); };
+    $('#d2-fdate').onclick=e=>{ const b=e.target.closest('button'); if(!b) return;
+      if(b.dataset.y){ L.y=+b.dataset.y; L.mo=0; } else if(b.dataset.mo!=null) L.mo=+b.dataset.mo;   // a new year starts on «الكل»
+      paintList(); };
+    document.addEventListener('click',e=>{ const f=$('#d2-fchips'); if(f&&!f.hidden&&!e.target.closest('#d2-fchips,#d2-fbtn')) fOpen(false); });
     return true;
   }
   /* SEAMLESS SPINNERS — while a folder builds, the list / wizard strip / print button repaint every few seconds and every repaint

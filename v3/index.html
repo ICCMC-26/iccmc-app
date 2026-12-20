@@ -12,7 +12,7 @@
 -->
 <link rel="icon" href="../assets/alamin-icon-dark.png">
 <link rel="stylesheet" href="../assets/app.css?v=169">
-<link rel="stylesheet" href="../assets/door2.css?v=48">
+<link rel="stylesheet" href="../assets/door2.css?v=50">
 <link rel="stylesheet" href="v3.css?v=41">
 </head>
 <body>
@@ -131,7 +131,22 @@
     </header>
     <div class="v3-search">
       <svg aria-hidden="true"><use href="#v-search"/></svg>
-      <input id="v3lq" type="search" placeholder="ابحث باسم المعاملة أو باسم موظف…" autocomplete="off" spellcheck="false" enterkeyhint="search" aria-label="بحث في المعاملات">
+      <input id="v3lq" type="search" placeholder="ابحث باسم المعاملة…" autocomplete="off" spellcheck="false" enterkeyhint="search" aria-label="بحث في المعاملات">
+      <!-- what the box searches (owner, 2026-12-20): nothing picked = the folder's name; ONE choice at a time, the rest go off -->
+      <button class="v3-fbtn" id="v3lfbtn" type="button" title="تصفية" aria-label="تصفية" aria-expanded="false" aria-controls="v3lfpanel"><svg aria-hidden="true"><use href="#v-filter"/></svg></button>
+    </div>
+    <div class="v3-fpanel" id="v3lfpanel" hidden>
+      <div class="v3-chips" id="v3lchips" role="group" aria-label="ابحث بـ">
+        <button class="v3-chip" type="button" data-m="st" aria-pressed="false">رقم التأييد</button>
+        <button class="v3-chip" type="button" data-m="pr" aria-pressed="false">رقم العلاقات العامة</button>
+        <button class="v3-chip" type="button" data-m="emp" aria-pressed="false"><svg aria-hidden="true"><use href="#v-pass"/></svg>الموظف</button>
+        <button class="v3-chip" type="button" data-m="date" aria-pressed="false">السنة / الشهر</button>
+      </div>
+    </div>
+    <!-- «السنة / الشهر»: shown while that choice is on — a year (newest first), then a month or «الكل» (= the whole year) -->
+    <div id="v3ldate" hidden>
+      <div class="v3-sub"><span class="v3-subl">السنة</span><span class="v3-seg" role="radiogroup" aria-label="السنة" id="v3ly"></span></div>
+      <div class="v3-sub"><span class="v3-subl">الشهر</span><span class="v3-seg" role="radiogroup" aria-label="الشهر" id="v3lm"></span></div>
     </div>
     <!-- search-first, like الموظفين (owner, 2026-12-19): the calm screen = only the box in the middle; typing or «عرض الكل» → the list -->
     <button class="v3-all" id="v3lall" type="button">عرض الكل</button>
@@ -159,6 +174,6 @@
 <div class="v3-toast" id="v3toast" role="status" aria-live="polite"></div>
 
 <script src="../assets/vendor.js?v=1"></script>
-<script src="v3.js?v=44"></script>
+<script src="v3.js?v=46"></script>
 </body>
 </html>
