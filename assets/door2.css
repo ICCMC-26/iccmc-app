@@ -501,6 +501,8 @@ html.v3-addmode #gate,html.v3-addmode #app{visibility:hidden!important}
 /* V3's review (owner 2026-12-20): no «تجديد محتمل» banner — the confirm links on its own (passport no. → else a CERTAIN
    name+birth match); an uncertain one goes to the Admin UI's board, never an employee's tap. The Admin UI keeps it. */
 html.v3-addmode #rvw-renewal{display:none!important}
+/* V3 read mode: a step-② row whose employee is not in the registry (never registered / removed) is faded and opens nothing */
+.d2-rrow.d2-nreg{opacity:.42;cursor:default}
 /* V3's review: the title carries its kind's icon (passport · visa · legal paper = folder), V3's own icons */
 .v3-kic{display:inline-grid;place-items:center;vertical-align:-6px;margin-inline-end:8px;color:var(--teal,currentColor)}
 .v3-kic svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;overflow:visible}

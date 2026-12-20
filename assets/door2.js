@@ -562,6 +562,17 @@
     : r.row_state==='review'?`<button class="d2-chipst review d2-rvchip" data-rv="${i}" type="button" title="${E(T1('rv_ask'))}">⚑ ${t2('review')}</button>`
     : r.row_state==='refused'?`<span class="d2-chipst refused" title="${E(r._err||'')}">✕ ${t2('refused')}${r._err?' · '+E(r._err):''}</span>`
     : r._preexisting?`<span class="d2-chipst ok">✓ ${t2('pre')}</span>`:'';
+  /* read mode (V3): a row opens that employee's card ONLY if he is in the registry now (owner 2026-12-20). A row never registered, or whose
+     employee was removed, is faded, says so, and opens nothing — one read of persons for the whole roster. */
+  async function roRows(){
+    const els=[...document.querySelectorAll('#d2-roster .d2-rrow')], rows=W.rows.slice();
+    const ids=[...new Set(rows.map(r=>r&&r.person_id).filter(Boolean))]; let have=new Set(ids);
+    try{ if(ids.length){ const {data,error}=await sb.from('persons').select('person_id').in('person_id',ids); if(!error) have=new Set((data||[]).map(x=>x.person_id)); } }catch(_){}
+    if(W.rows!==rows&&W.rows.length!==rows.length) return;
+    els.forEach((el,i)=>{ const r=rows[i]; if(!el.isConnected) return;
+      if(r&&r.person_id&&have.has(r.person_id)){ el.classList.remove('d2-nreg'); el.style.cursor='pointer'; el.removeAttribute('title'); el.onclick=()=>roPost({op:'person',pid:r.person_id}); }
+      else{ el.classList.add('d2-nreg'); el.style.cursor=''; el.onclick=null; el.title=lang()==='ar'?'غير موجود في السجل بعد':'Not in the registry yet'; } });
+  }
   function wizStep2(){
     const roster=W.rows.length? `<div class="d2-roster" id="d2-roster">${W.rows.map((r,i)=>`<div class="d2-rrow${r.row_state!=='ok'?' '+r.row_state:''}"><b>${i+1}</b><span class="d2-rnm">${E(r.name||(r._file&&r._file.name)||'…')}</span><small>${E(r.passport_no||'')}${r.passport_no?' · ':''}${E(TV(r.nationality||''))}</small>${stateChip(r,i)}${(K||RO)?'':`<button class="ist-rowx sm" data-rm="${i}" title="${E(t2('rm'))}">✕</button>`}</div>`).join('')}</div>`
       : `<div class="d2-empty slim">${t2('roster_empty')}</div>`;
@@ -576,7 +587,7 @@
       <div class="d2-lbl">${t2('roster_h',W.rows.length)}</div>${roster}</div>`;
   }
   function wireStep2(){
-    if(RO){ document.querySelectorAll('#d2-roster .d2-rrow').forEach((el,i)=>{ const r=W.rows[i]; if(r&&r.person_id){ el.style.cursor='pointer'; el.onclick=()=>roPost({op:'person',pid:r.person_id}); } }); return; }   // a row → that employee's card in V3
+    if(RO){ roRows(); return; }   // a row → that employee's card in V3
     if(K){ document.querySelectorAll('#d2-wiz [data-rv]').forEach(b=>b.onclick=()=>openReview(+b.dataset.rv)); return; }
     $('#d2-src-reg').onclick=pickRegistry;
     $('#d2-src-pc').onclick=()=>pickDevice(false);
@@ -1405,7 +1416,7 @@
       setTimeout(()=>{ if(adMode==='review'&&!rv.classList.contains('on')){ adMode=null; adPost({op:'closed',what:'review'}); } },250);
     }).observe(rv,{attributes:true,attributeFilter:['class']});
   }
-  /* An employee's FILES for V3's card (owner 2026-12-20): «عرض» shows his passport / visa file; «طباعة» prints his passport
+  /* An employee's FILES for V3's card (owner 2026-12-20): «عرض» opens his passport / visa file (the original, in a new tab); «طباعة» prints his passport
      + visa files, then the papers of every live legal folder he is in. All the live UI's own engines: fetchEmployee (the ONE
      employee loader) → PRINT_DOCS (which file is his passport / his CURRENT visa) → scanImagesAll (a PDF → its pages) →
      Door 2's print service (the folder's استمارة + تعهد, one copy each, no other employee's passport). V3 only shows the pages. */
@@ -1417,10 +1428,10 @@
     return recs.map(r=>doc.scan(r)).filter(Boolean);
   }
   async function adPages(paths){ const out=[]; for(const ph of paths){ try{ (await scanImagesAll(ph,0,adScale)).filter(Boolean).forEach(s=>out.push(s)); }catch(e){ console.warn('v3 file',e); } } return out; }
-  async function adFile(m){
+  async function adFile(m){   // «عرض» = the ORIGINAL file, as the live UI's «عرض» opens it (openDocScan → docUrl: a signed link, opened as-is)
     const d=await fetchEmployee(m.pid); if(!d) throw new Error('nf');
-    const paths=adPaths(d,m.kind,m.key); if(!paths.length) return {imgs:[],none:true};
-    return {imgs:await adPages(paths)};
+    const urls=[]; for(const ph of adPaths(d,m.kind,m.key)){ const u=await docUrl(ph); if(u) urls.push(u); }
+    return {urls};
   }
   async function adFolderPages(pid,tok){        // [{src,l,p}] of every live, built folder he is in + the names of those not built yet
     const pages=[], skipped=[];

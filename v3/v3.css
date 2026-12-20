@@ -273,23 +273,15 @@ body.v3-bookopen{overflow:hidden}
 .v3-addpg[hidden]{display:none}
 body.v3-adding{overflow:hidden}
 
-/* ── the card's «عرض» (a quiet link in the block's head) · «طباعة» (the bar's end) · the file viewer (owner 2026-12-20) ── */
+/* ── the card's «عرض» (a quiet link in the block's head: the original file in a new tab) · «طباعة» (the bar's end) (owner 2026-12-20) ── */
 .v3-docb .doc-h{display:flex;align-items:center;gap:10px}
 .v3-vbtn{margin-inline-start:auto;display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px;border-radius:var(--radius-l);
   border:1px solid var(--line);background:transparent;color:var(--teal);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
 .v3-vbtn:hover{background:var(--line2)}
+.v3-vbtn[aria-busy="true"]{opacity:.6;cursor:progress}
 .v3-vbtn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
 .v3-printbtn{margin-inline-start:auto}
 .v3-printbtn[hidden]{display:none}
 .v3-printbtn .ic{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .v3-printbtn[aria-busy="true"]{opacity:.6;cursor:progress}
 @media(max-width:520px){ .v3-printbtn span{display:none} }
-.v3-view{position:fixed;inset:0;z-index:70;display:flex;flex-direction:column;background:var(--bg)}
-.v3-view[hidden]{display:none}
-.v3-vbar{display:flex;align-items:center;gap:10px;min-height:60px;padding:0 18px;border-bottom:1px solid var(--line2)}
-.v3-vbar b{font-size:18px;font-weight:700;color:var(--ink)}
-.v3-vbar .v3-ib{margin-inline-start:auto}
-.v3-vbar .v3-ib svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
-.v3-vpages{flex:1;overflow:auto;display:flex;flex-direction:column;align-items:center;gap:16px;padding:18px}
-.v3-vpages img{display:block;max-width:min(100%,900px);height:auto;border-radius:8px;box-shadow:var(--shadow);background:#fff}
-body.v3-viewing{overflow:hidden}

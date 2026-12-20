@@ -262,7 +262,7 @@
         <h2><bdi>${esc(name)}</bdi></h2>
         ${p.name_native?`<div class="v3-native"><bdi>${esc(p.name_native)}</bdi></div>`:''}
       </div>
-      ${P_FIELDS.some(k=>p[k])?docBlock('v-pass','جواز السفر',p,P_FIELDS,'data-view="passport"'):''}
+      ${p.passport_no?docBlock('v-pass','جواز السفر',p,P_FIELDS,'data-view="passport"'):'<div class="doc empty2">لا جواز مسجّل</div>'}
       ${vs.length?vs.map(v=>docBlock('v-visa','التأشيرة',v,V_FIELDS,`data-view="visa" data-key="${esc(v.visa_no||'')}"`)).join(''):'<div class="doc empty2">لا تأشيرة مسجّلة</div>'}
       ${fs.length?`<div class="doc v3-docb v3-folders">
         <div class="doc-h"><span class="v3-dic v-folder" aria-hidden="true"><svg><use href="#v-folder"/></svg></span><span class="doc-t">المعاملات</span></div>
@@ -446,20 +446,17 @@
   function askSend(msg){ if(ADD.ok&&ADD.el){ ADD.el.contentWindow.postMessage(msg,location.origin); return; }
     const w=ASK.wait.get(msg.rid); ASK.wait.delete(msg.rid); if(w) w.rej(new Error('signin')); }
   const isPhone=()=>/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Mac/i.test(navigator.platform));   // = door2.js isPhone
-  const VIEW={seq:0, back:null};
+  /* «عرض» = the ORIGINAL file in a new tab, as the live UI's «عرض» (owner 2026-12-20). The tab opens on the tap itself (a tab opened after
+     a wait is blocked as a pop-up), shows «…», then goes to the file's link that the live-UI page hands back. */
   async function viewOpen(btn){
-    const kind=btn.dataset.view, seq=++VIEW.seq, v=$('#v3view'), pg=$('#v3vp'), ic=kind==='visa'?'v-visa':'v-pass';
-    VIEW.back=btn; $('#v3vt').textContent=kind==='visa'?'التأشيرة':'جواز السفر';
-    $('#v3vic').className='v3-dic '+ic; $('#v3vic').innerHTML=`<svg><use href="#${ic}"/></svg>`;
-    pg.innerHTML='<div class="v3-note">…</div>'; v.hidden=false; document.body.classList.add('v3-viewing'); $('#v3vx').focus();
-    try{ const r=await addAsk('file',{pid:CARD.pid,kind,key:btn.dataset.key||''}); if(seq!==VIEW.seq||v.hidden) return;
-      pg.innerHTML=r.imgs&&r.imgs.length?r.imgs.map((s,i)=>`<img src="${esc(s)}" alt="${esc($('#v3vt').textContent)} ${i+1}">`).join('')
-        :'<div class="v3-note">لا يوجد ملف محفوظ لهذا المستند.</div>';
-    }catch(e){ if(seq!==VIEW.seq) return; console.warn('v3 view',e); pg.innerHTML='<div class="v3-note">تعذّر فتح الملف — حاول مرة أخرى.</div>'; }
+    let tab=null; try{ tab=window.open('','_blank'); if(tab){ tab.opener=null; tab.document.write('<meta name=viewport content="width=device-width"><title>…</title><body style="font:18px system-ui;text-align:center;padding:48px 16px;color:#888;background:#1c1b18" dir="rtl">جارٍ فتح الملف…'); } }catch(_){ tab=null; }
+    btn.setAttribute('aria-busy','true');
+    try{ const r=await addAsk('file',{pid:CARD.pid,kind:btn.dataset.view,key:btn.dataset.key||''}), u=r.urls&&r.urls[0];
+      if(!u){ if(tab) tab.close(); note('لا يوجد ملف محفوظ لهذا المستند'); return; }
+      if(tab&&!tab.closed) tab.location.href=u; else window.open(u,'_blank','noopener');
+    }catch(e){ console.warn('v3 view',e); try{ if(tab) tab.close(); }catch(_){} note('تعذّر فتح الملف — حاول مرة أخرى'); }
+    finally{ btn.removeAttribute('aria-busy'); }
   }
-  function viewClose(){ const v=$('#v3view'); if(!v||v.hidden) return; VIEW.seq++; v.hidden=true; $('#v3vp').innerHTML=''; document.body.classList.remove('v3-viewing');
-    const b=VIEW.back; VIEW.back=null; if(b&&b.isConnected) b.focus(); }
-  const viewOn=()=>!$('#v3view').hidden;
   async function printCard(){
     const b=$('#v3print'); if(b.getAttribute('aria-busy')==='true') return; b.setAttribute('aria-busy','true');
     let tab=null; if(isPhone()){ try{ tab=window.open('','_blank'); if(tab) tab.document.write('<meta name=viewport content="width=device-width"><body style="font:18px system-ui;text-align:center;padding:48px 16px;color:#444" dir="rtl">جارٍ تجهيز الطباعة…'); }catch(_){ tab=null; } }
@@ -521,7 +518,7 @@
     const view=(v==='people'||v==='legal')?v:'', was=lastView;
     if(was==='people') EMP.scrollY=window.scrollY;                    // leaving a list → remember where it was
     if(was==='legal') SHELF.scrollY=window.scrollY;
-    lbClose(); viewClose();
+    lbClose();
     ['#v3people','#v3person','#v3legalv','#v3book'].forEach(s=>{ $(s).hidden=true; });
     $('#v3home').hidden=!!view;
     if(view==='people'&&!id){
@@ -546,7 +543,7 @@
   /* ── gate ⇄ home ── */
   function showHome(){ $('#gate').style.display='none'; $('#v3').classList.add('on'); startReview(); route(); }
   function showGate(){ clearInterval(revTimer); $('#v3').classList.remove('on'); $('#v3rev').hidden=true;
-    depth=0; lastView=''; EMP.loaded=false; EMP.folders=null; SHELF.loaded=false; BOOK.id=null; BOOK.d=null; BOOK.seq++; lbClose(); viewClose(); d2Drop(); addDrop();
+    depth=0; lastView=''; EMP.loaded=false; EMP.folders=null; SHELF.loaded=false; BOOK.id=null; BOOK.d=null; BOOK.seq++; lbClose(); d2Drop(); addDrop();
     if(location.hash) history.replaceState(null,'',location.pathname+location.search);
     $('#gate').style.display=''; const e=$('#email'); if(e) e.focus(); }
   async function signIn(){
@@ -573,7 +570,6 @@
   $('#v3emp').onclick=()=>go('people');
   $('#v3legal').onclick=()=>go('legal');
   $('#v3pbody').addEventListener('click',e=>{ const b=e.target.closest('.v3-vbtn'); if(b) viewOpen(b); });
-  $('#v3vx').onclick=viewClose;
   $('#v3print').onclick=printCard;
   $('#v3rev').onclick=e=>addOpen('review',e.currentTarget);   // = the live UI's review walk on MY waiting files, straight on the first case (door2.js add mode)
   document.querySelectorAll('[data-back]').forEach(b=>{ b.onclick=back; });
@@ -614,7 +610,6 @@
     if(e.key!=='Escape'||!$('#v3').classList.contains('on')) return;
     if(ADD.el&&!ADD.el.hidden) return;                                  // the add is open: its own Escape (V2's) closes it
     if(lbOn()){ e.preventDefault(); lbClose(); return; }
-    if(viewOn()){ e.preventDefault(); viewClose(); return; }
     if(location.hash.length<2) return;
     if(e.target&&(e.target.id==='v3q'||e.target.id==='v3lq')&&e.target.value) return;
     e.preventDefault(); back(); });
