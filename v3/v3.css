@@ -255,7 +255,7 @@ body.v3-bookopen{overflow:hidden}
 .v3-cvprep .v3-spin{width:18px;height:18px;border-color:color-mix(in srgb,var(--cv-gold) 25%,transparent);border-top-color:var(--cv-gold)}
 .v3-cvok{position:relative;z-index:1;font-size:16px;font-weight:700;color:var(--cv-gold);text-shadow:0 0 12px var(--cv-glow);opacity:0;animation:v3ready 3.6s ease forwards;margin-bottom:-8px}
 .v3-cover .v3-cvprint{margin-top:calc(-1 * clamp(6px,1.6vh,18px))}           /* «طباعة» sits right under the ZIP, one pair */
-.v3-cvzip[aria-busy=true]{opacity:.6;cursor:progress}
+.v3-cvzip[aria-busy=true]:not(.v3-cvprint){opacity:.6;cursor:progress}
 @media (prefers-reduced-motion:reduce){ .v3-spin{animation-duration:2.4s} }
 
 /* ②…⑥ = V2's own Door 2 pages (door2.js read mode) in a frame that fills the screen under the tabs; they scroll inside it */
@@ -296,5 +296,9 @@ body.v3-adding{overflow:hidden}
 .v3-printbtn{margin-inline-start:auto}
 .v3-printbtn[hidden]{display:none}
 .v3-printbtn .ic{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.v3-printbtn[aria-busy="true"]{opacity:.6;cursor:progress}
+/* while the print is being prepared (owner 2026-12-20) the print icon turns into the spinner — the card's and the cover's «طباعة» */
+.v3-printbtn[aria-busy="true"],.v3-cvprint[aria-busy="true"]{cursor:progress}
+.v3-printbtn[aria-busy="true"] .ic,.v3-cvprint[aria-busy="true"] svg{display:none}
+.v3-printbtn[aria-busy="true"]::before,.v3-cvprint[aria-busy="true"]::before{content:"";flex:none;width:14px;height:14px;margin:2px;border-radius:50%;
+  border:2px solid color-mix(in srgb,currentColor 28%,transparent);border-top-color:currentColor;animation:v3spin .8s linear infinite}
 @media(max-width:520px){ .v3-printbtn span{display:none} }
