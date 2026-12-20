@@ -1434,12 +1434,13 @@
     return {urls};
   }
   async function adNewest(pid){                 // his live Door 2 folders, newest first → the newest that HAS papers + the newer unfinished ones' names
-    const {data:ms}=await sb.from('legal_dossier_members').select('dossier_id').eq('person_id',pid);
+    const {data:ms}=await sb.from('legal_dossier_members').select('dossier_id,name,passport_no').eq('person_id',pid);
     const ids=[...new Set((ms||[]).map(x=>x.dossier_id))]; if(!ids.length) return {f:null,skipped:[]};
     const {data:ds}=await sb.from('legal_dossiers').select('dossier_id,name,files,build,created_at').in('dossier_id',ids).is('archived_at',null)
       .order('created_at',{ascending:false});
     const live=ds||[], at=live.findIndex(isReady);
-    return {f:at<0?null:live[at], skipped:live.slice(0,at<0?live.length:at).map(f=>f.name||('#'+f.dossier_id))};
+    const f=at<0?null:live[at], me=f&&(ms||[]).find(x=>x.dossier_id===f.dossier_id);   // HIS row in that folder = what its papers print
+    return {f, mark:me?[me.passport_no,me.name].filter(Boolean):[], skipped:live.slice(0,at<0?live.length:at).map(f=>f.name||('#'+f.dossier_id))};
   }
   /* SPEED (owner 2026-12-20: «it takes a noticeable time to open the print»). Measured: one passport/visa PDF → print pages ≈ 1.4 s
      (pdf.js + JPEG), and the folder's papers need the print service, which converts the Word papers again after it has slept.
@@ -1472,7 +1473,8 @@
       try{
         const ac=new AbortController(), to=setTimeout(()=>ac.abort(),150000); let res;
         try{ res=await fetch(D2_PRINT+'/print',{method:'POST',signal:ac.signal,headers:{'Authorization':'Bearer '+tok,'Content-Type':'application/json'},
-          body:JSON.stringify({dossier_id:f.dossier_id,istimara:1,taahud:1,station:0,pr:0,passports:false,as:'html'})}); } finally{ clearTimeout(to); }
+          body:JSON.stringify({dossier_id:f.dossier_id,istimara:1,taahud:1,station:f.files&&f.files.station?1:0,pr:f.files&&f.files.pr?1:0,
+            more:true,mark:nw.mark,passports:false,as:'html'})}); } finally{ clearTimeout(to); }
         if(!res.ok) throw new Error('http '+res.status);
         const h=await res.text(), i=h.indexOf('const IM='), j=h.indexOf(',PG=',i), k=h.indexOf(';',j);
         const IM=JSON.parse(h.slice(i+9,j)), PG=JSON.parse(h.slice(j+4,k));
