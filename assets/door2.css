@@ -498,4 +498,7 @@ html.d2-readmode body>*:not(#d2-wiz){visibility:hidden!important}       /* the a
 /* ── ADD MODE (V3's «إضافة», owner 2026-12-19): ?v3add=1 inside V3 — only the live UI's own add shows (the intake box or a new
    folder's wizard + their own pop-ups); the registry behind them never shows. Nothing here applies without html.v3-addmode. */
 html.v3-addmode #gate,html.v3-addmode #app{visibility:hidden!important}
+/* V3's review (owner 2026-12-20): no «تجديد محتمل» banner — the confirm links on its own (passport no. → else a CERTAIN
+   name+birth match); an uncertain one goes to the Admin UI's board, never an employee's tap. The Admin UI keeps it. */
+html.v3-addmode #rvw-renewal{display:none!important}
 html.v3-addmode,html.v3-addmode body{overflow:hidden;background:transparent}
