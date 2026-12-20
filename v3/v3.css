@@ -244,6 +244,19 @@ body.v3-bookopen{overflow:hidden}
 .v3-cvzip svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .v3-cvzip:hover,.v3-cvzip:focus-visible{background:color-mix(in srgb,var(--copper) 24%,transparent);outline:none}
 .v3-cvopen{font-size:14.5px;color:color-mix(in srgb,var(--cv-gold) 72%,transparent)}
+/* the ZIP being prepared (owner 2026-12-20): a quiet spinner on the row and on the cover; «التنزيل جاهز» once, then it fades out */
+.v3-spin{display:inline-block;width:14px;height:14px;border-radius:50%;border:2px solid color-mix(in srgb,var(--copper) 30%,transparent);
+  border-top-color:var(--copper);animation:v3spin .8s linear infinite;flex:none}
+@keyframes v3spin{to{transform:rotate(360deg)}}
+@keyframes v3ready{0%{opacity:0;filter:blur(2px)}12%,62%{opacity:1;filter:none}100%{opacity:0;filter:blur(5px)}}
+.v3-zipst{flex:none;display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:var(--muted)}
+.v3-zipok{flex:none;font-size:12.5px;font-weight:600;color:var(--copper);opacity:0;animation:v3ready 3.6s ease forwards}
+.v3-cvprep{position:relative;z-index:1;display:inline-flex;align-items:center;gap:10px;height:44px;font-size:15px;color:color-mix(in srgb,var(--cv-gold) 80%,transparent)}
+.v3-cvprep .v3-spin{width:18px;height:18px;border-color:color-mix(in srgb,var(--cv-gold) 25%,transparent);border-top-color:var(--cv-gold)}
+.v3-cvok{position:relative;z-index:1;font-size:16px;font-weight:700;color:var(--cv-gold);text-shadow:0 0 12px var(--cv-glow);opacity:0;animation:v3ready 3.6s ease forwards;margin-bottom:-8px}
+.v3-cover .v3-cvprint{margin-top:calc(-1 * clamp(6px,1.6vh,18px))}           /* «طباعة» sits right under the ZIP, one pair */
+.v3-cvzip[aria-busy=true]{opacity:.6;cursor:progress}
+@media (prefers-reduced-motion:reduce){ .v3-spin{animation-duration:2.4s} }
 
 /* ②…⑥ = V2's own Door 2 pages (door2.js read mode) in a frame that fills the screen under the tabs; they scroll inside it */
 #v3book.v3-onframe{overflow:hidden}

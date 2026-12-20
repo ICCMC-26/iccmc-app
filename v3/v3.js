@@ -294,6 +294,28 @@
   const isReady=d=>!!(d&&d.files&&d.files.zip&&d.build&&d.build.state==='done');     // = door2.js isReady
   const zipName=n=>(String(n||'').replace(/[\\/:*?"<>|\u0000-\u001f]/g,' ').replace(/\s+/g,' ').trim()||'folder')+'.zip';   // = door2.js zipName
   const members=n=>`${num(n)} موظف`;                                  // = door2.js t2('members')
+  /* the ZIP being prepared (owner 2026-12-20): Door 2's own build state, followed while it runs — a spinner on the folder's row and
+     on its cover; when the ZIP is there, «التنزيل جاهز» shows once and fades out, and the cover gets «تنزيل المجلد (ZIP)» + «طباعة». */
+  const isBusy=d=>!!(d&&d.build&&(d.build.state==='queued'||d.build.state==='building'));   // = door2.js paintList busy
+  const JUST=new Map();                                               // folder id → when its ZIP became ready (the fading note)
+  const justReady=d=>Date.now()-(JUST.get(d.dossier_id)||0)<4000;
+  const BW={tm:null};
+  function buildWatch(){
+    if(BW.tm) return;
+    const ids=()=>[...new Set([...SHELF.rows.filter(isBusy).map(d=>d.dossier_id),...(BOOK.d&&isBusy(BOOK.d)?[BOOK.d.dossier_id]:[])])];
+    if(!ids().length) return;
+    BW.tm=setTimeout(async()=>{ BW.tm=null; const want=ids(); if(!want.length) return;
+      try{ const {data,error}=await sb.from('legal_dossiers').select('dossier_id,build,files').in('dossier_id',want); if(error) throw error;
+        let shelf=false, book=false;
+        (data||[]).forEach(x=>{
+          const upd=d=>{ if(!d||d.dossier_id!==x.dossier_id) return false; const was=isBusy(d); d.build=x.build; d.files=x.files;
+            if(was&&isReady(d)) JUST.set(d.dossier_id,Date.now()); return true; };
+          SHELF.rows.forEach(d=>{ if(upd(d)) shelf=true; }); if(upd(BOOK.d)) book=true; });
+        if(shelf) paintShelf();
+        if(book&&BOOK.step===1&&$('#v3pages .v3-cover')) wizPaint();
+      }catch(e){ console.warn('v3 build watch',e); }
+      buildWatch(); },3000);
+  }
 
   const SHELF={rows:[], loaded:false, q:'', seq:0, scrollY:0, showAll:false};
   async function loadShelf(){
@@ -309,7 +331,7 @@
         ms.forEach(m=>{ const d=by.get(m.dossier_id); if(d) d.members.push(m); });
       }
       if(seq!==SHELF.seq) return;
-      SHELF.rows=[...by.values()]; SHELF.loaded=true; paintShelf();
+      SHELF.rows=[...by.values()]; SHELF.loaded=true; paintShelf(); buildWatch();
     }catch(e){ if(seq!==SHELF.seq) return; console.warn('v3 shelf',e);
       $('#v3shelf').innerHTML='<div class="v3-note">تعذّر فتح المعاملات — حاول مرة أخرى.</div>'; }
   }
@@ -337,7 +359,7 @@
         <span class="v3-shic" aria-hidden="true"><svg><use href="#v-folder"/></svg></span>
         <span class="v3-nm"><span class="v3-n1"><bdi>${esc(d.name||'—')}</bdi></span>
           <small>${m?`<bdi>${esc(m.name||m.passport_no)}</bdi>`:`${members(d.members.length)} · <bdi dir="ltr" class="v3-date">${esc(fmtDay(d.created_at))}</bdi>`}</small></span>
-        ${d.status==='draft'?'<span class="v3-draft">مسودة</span>':''}<span class="v3-go" aria-hidden="true">‹</span>
+        ${d.status==='draft'?'<span class="v3-draft">مسودة</span>':''}${isBusy(d)?'<span class="v3-zipst" title="يُجهَّز ملف التنزيل (ZIP)"><i class="v3-spin" aria-hidden="true"></i>يُجهَّز…</span>':justReady(d)?'<span class="v3-zipok">التنزيل جاهز</span>':''}<span class="v3-go" aria-hidden="true">‹</span>
       </button>`; });
     $('#v3shelf').innerHTML=html;
   }
@@ -366,7 +388,7 @@
     let d=null, n=0;
     try{
       const [a,b]=await Promise.all([
-        sb.from('legal_dossiers').select('dossier_id,name,status,created_at,files').eq('dossier_id',id).is('archived_at',null).maybeSingle(),
+        sb.from('legal_dossiers').select('dossier_id,name,status,created_at,files,build').eq('dossier_id',id).is('archived_at',null).maybeSingle(),
         sb.from('legal_dossier_members').select('serial').eq('dossier_id',id)]);
       if(a.error) throw a.error; if(b.error) throw b.error;
       d=a.data; n=(b.data||[]).length;
@@ -375,7 +397,8 @@
     if(!d){ $('#v3pages').innerHTML='<div class="v3-note">لم يُعثر على هذه المعاملة.</div>'; return; }
     BOOK.d=d; BOOK.n=n;
     $('#v3bkt').innerHTML=`<bdi>${esc(d.name||'—')}</bdi>`;
-    wizPaint();
+    wizPaint(); buildWatch();
+    if(isReady(d)) addAsk('fwarm',{id:d.dossier_id}).catch(()=>{});   // Door 2's own warm-up → «طباعة» skips the paper conversion
   }
   function setStep(n){ if(!BOOK.d) return; n=Math.max(1,Math.min(STEPS.length,n)); if(n===BOOK.step) return; BOOK.step=n; wizPaint(); $('#v3book').scrollTop=0; }
   function wizPaint(){
@@ -391,7 +414,8 @@
           <h2><bdi>${esc(d.name||'—')}</bdi></h2>
           <div class="v3-cvmeta"><span>${esc(members(BOOK.n))}</span><span aria-hidden="true">·</span><bdi dir="ltr">${esc(fmtDay(d.created_at))}</bdi></div></div>
         ${d.status==='draft'?'<span class="v3-cvstamp">مسودة</span>':''}
-        ${d.files&&d.files.zip?'<button class="v3-cvzip" type="button" data-zip><svg aria-hidden="true"><use href="#v-down"/></svg>تنزيل المجلد (ZIP)</button>':''}
+        ${isBusy(d)?'<div class="v3-cvprep" role="status"><i class="v3-spin" aria-hidden="true"></i>يُجهَّز ملف التنزيل…</div>'
+          :`${justReady(d)?'<div class="v3-cvok" role="status">التنزيل جاهز</div>':''}${d.files&&d.files.zip?'<button class="v3-cvzip" type="button" data-zip><svg aria-hidden="true"><use href="#v-down"/></svg>تنزيل المجلد (ZIP)</button>':''}${isReady(d)?'<button class="v3-cvzip v3-cvprint" type="button" data-fprint><svg aria-hidden="true"><use href="#v-print"/></svg>طباعة</button>':''}`}
         <span class="v3-cvopen">افتح <span aria-hidden="true">‹</span></span></div>`;
   }
   /* ②…⑥ = V2's own page (../index.html?d2read=<id>) under the tabs. ONE V2 page serves the whole visit: the next folder and
@@ -468,6 +492,16 @@
       const url=URL.createObjectURL(new Blob([r.html],{type:'text/html'})); setTimeout(()=>URL.revokeObjectURL(url),600000);
       if(tab&&!tab.closed) tab.location.href=url; else printFrame(url);
     }catch(e){ console.warn('v3 print',e); try{ if(tab) tab.close(); }catch(_){} note('تعذّرت الطباعة — حاول مرة أخرى'); }
+    finally{ b.removeAttribute('aria-busy'); }
+  }
+  async function printFolder(b){              // the cover's «طباعة» = Door 2's own folder print (door2.js adFolderPrint), printed here
+    if(!BOOK.d||b.getAttribute('aria-busy')==='true') return; b.setAttribute('aria-busy','true');
+    let tab=null; if(isPhone()){ try{ tab=window.open('','_blank'); if(tab) tab.document.write('<meta name=viewport content="width=device-width"><body style="font:18px system-ui;text-align:center;padding:48px 16px;color:#444" dir="rtl">جارٍ تجهيز الطباعة…'); }catch(_){ tab=null; } }
+    try{ const r=await addAsk('fprint',{id:BOOK.d.dossier_id});
+      if(!r.html){ if(tab) tab.close(); note('لا توجد ملفات للطباعة'); return; }
+      const url=URL.createObjectURL(new Blob([r.html],{type:'text/html'})); setTimeout(()=>URL.revokeObjectURL(url),600000);
+      if(tab&&!tab.closed) tab.location.href=url; else printFrame(url);
+    }catch(e){ console.warn('v3 folder print',e); try{ if(tab) tab.close(); }catch(_){} note('تعذّرت الطباعة — حاول مرة أخرى'); }
     finally{ b.removeAttribute('aria-busy'); }
   }
   function printFrame(url){   // = door2.js pOpen: the page in a tiny frame, every page decoded, then the browser's own print window
@@ -601,6 +635,7 @@
   $('#v3wnext').onclick=()=>setStep(BOOK.step+1);
   $('#v3pages').addEventListener('click',e=>{
     if(e.target.closest('[data-zip]')){ saveAs(BOOK.d.files.zip,zipName(BOOK.d.name)); return; }
+    if(e.target.closest('[data-fprint]')){ printFolder(e.target.closest('[data-fprint]')); return; }
     if(e.target.closest('.v3-cover')) setStep(2); });
   $('#v3pages').addEventListener('keydown',e=>{ if(e.key!=='Enter'&&e.key!==' ') return; const t=e.target;
     if(t.classList&&t.classList.contains('v3-cover')){ e.preventDefault(); setStep(2); } });

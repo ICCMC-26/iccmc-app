@@ -1471,6 +1471,16 @@
     if(!isPhone()) adPrepScans(m.pid,true);         // a phone renders on the tap (no heavy work while the card is only read)
     return {};
   }
+  /* V3 cover «طباعة» (owner 2026-12-20: «exactly as the Admin UI's Door 2 print»): the SAME job pRun sends — the copies this PC
+     remembers in Door 2's drawer (استمارة · تعهد · تأييد · علاقات) + the members' passports — as the print page; V3 prints it. */
+  async function adFolderPrint(m){
+    const {data:{session}}=await sb.auth.getSession(); if(!session) throw new Error('signin');
+    const ac=new AbortController(), to=setTimeout(()=>ac.abort(),150000); let res;
+    try{ res=await fetch(D2_PRINT+'/print',{method:'POST',signal:ac.signal,headers:{'Authorization':'Bearer '+session.access_token,'Content-Type':'application/json'},
+      body:JSON.stringify({dossier_id:+m.id,istimara:P.ist,taahud:P.taa,station:P.sta,pr:P.pr,passports:P.pass,as:'html'})}); } finally{ clearTimeout(to); }
+    if(!res.ok){ let e=''; try{ e=(await res.json()).error||''; }catch(_){} throw new Error(e||('http '+res.status)); }
+    return {html:await res.text(), pages:+res.headers.get('X-Print-Pages')||0};
+  }
   async function adFolderPages(pid,tok){        // [{src,l,p}] of his LAST MADE live folder (owner 2026-12-20: only the newest, never all) + its name if not built yet
     const pages=[];                               // «legal paper» in V3 = his place in a Door 2 legal folder — never Door 1's batches
     // the newest folder that HAS papers; a newer one still a draft / building is named in the note, never printed half-made
@@ -1534,8 +1544,9 @@
       if(m.since) ADQ.since=String(m.since); if(Array.isArray(m.kinds)&&m.kinds.length) ADQ.kinds=m.kinds.map(String);
       if(m.op==='people') adPeople();
       else if(m.op==='review') adReview();
-      else if(m.op==='file'||m.op==='print'||m.op==='prep'){ const rid=m.rid;
-        try{ adPost(Object.assign({op:'reply',rid,ok:true},await (m.op==='file'?adFile(m):m.op==='prep'?adPrep(m):adPrint(m)))); }
+      else if(m.op==='fwarm'){ pWarm(+m.id); }                                   // V3 cover of a ready folder: Door 2's own warm-up
+      else if(m.op==='file'||m.op==='print'||m.op==='prep'||m.op==='fprint'){ const rid=m.rid;
+        try{ adPost(Object.assign({op:'reply',rid,ok:true},await (m.op==='file'?adFile(m):m.op==='prep'?adPrep(m):m.op==='fprint'?adFolderPrint(m):adPrint(m)))); }
         catch(err){ console.warn('v3 '+m.op,err); adPost({op:'reply',rid,ok:false,err:String(err&&err.message||err)}); } }
       else if(m.op==='folder'){ if(W) return adPost({op:'shown',what:'folder'}); await wizOpen(null); adPost({op:W?'shown':'closed',what:'folder'}); } });
     (async()=>{ for(let i=0;i<400&&!has('sb');i++) await new Promise(r=>setTimeout(r,50));
