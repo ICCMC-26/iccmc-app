@@ -1417,7 +1417,7 @@
     }).observe(rv,{attributes:true,attributeFilter:['class']});
   }
   /* An employee's FILES for V3's card (owner 2026-12-20): «عرض» opens his passport / visa file (the original, in a new tab); «طباعة» prints his passport
-     + visa files, then the papers of every live legal folder he is in. All the live UI's own engines: fetchEmployee (the ONE
+     + visa files, then the papers of the LAST MADE live legal folder he is in (Door 2 only). All the live UI's own engines: fetchEmployee (the ONE
      employee loader) → PRINT_DOCS (which file is his passport / his CURRENT visa) → scanImagesAll (a PDF → its pages) →
      Door 2's print service (the folder's استمارة + تعهد, one copy each, no other employee's passport). V3 only shows the pages. */
   const adScale=3.5;                                        // = the print dossier's scale, so a view then a print reuse the cache
@@ -1433,13 +1433,16 @@
     const urls=[]; for(const ph of adPaths(d,m.kind,m.key)){ const u=await docUrl(ph); if(u) urls.push(u); }
     return {urls};
   }
-  async function adFolderPages(pid,tok){        // [{src,l,p}] of every live, built folder he is in + the names of those not built yet
-    const pages=[], skipped=[];
+  async function adFolderPages(pid,tok){        // [{src,l,p}] of his LAST MADE live folder (owner 2026-12-20: only the newest, never all) + its name if not built yet
+    const pages=[], skipped=[];                   // «legal paper» in V3 = his place in a Door 2 legal folder — never Door 1's batches
     const {data:ms}=await sb.from('legal_dossier_members').select('dossier_id').eq('person_id',pid);
     const ids=[...new Set((ms||[]).map(x=>x.dossier_id))]; if(!ids.length) return {pages,skipped};
-    const {data:ds}=await sb.from('legal_dossiers').select('dossier_id,name,files,build,saved_at,updated_at').in('dossier_id',ids).is('archived_at',null);
-    for(const f of (ds||[]).sort((a,b)=>String(b.saved_at||b.updated_at||'').localeCompare(String(a.saved_at||a.updated_at||'')))){
-      if(!isReady(f)){ skipped.push(f.name||('#'+f.dossier_id)); continue; }
+    const {data:ds}=await sb.from('legal_dossiers').select('dossier_id,name,files,build,created_at').in('dossier_id',ids).is('archived_at',null)
+      .order('created_at',{ascending:false});
+    // the newest folder that HAS papers; a newer one still a draft / building is named in the note, never printed half-made
+    const live=ds||[], at=live.findIndex(isReady);
+    live.slice(0,at<0?live.length:at).forEach(f=>skipped.push(f.name||('#'+f.dossier_id)));
+    for(const f of (at<0?[]:[live[at]])){
       try{
         const ac=new AbortController(), to=setTimeout(()=>ac.abort(),150000); let res;
         try{ res=await fetch(D2_PRINT+'/print',{method:'POST',signal:ac.signal,headers:{'Authorization':'Bearer '+tok,'Content-Type':'application/json'},
