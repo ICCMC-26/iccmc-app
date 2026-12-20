@@ -56,6 +56,8 @@ input.d2-fsel::placeholder{color:var(--muted)}
 /* owner 2026-12-20 — a folder opened from HIS card (V3): his row in the استمارة / تعهد carries the print's yellow highlighter */
 .ist-table tr.d2-hl td{background:rgba(255,231,0,.45)!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .ist-table tr.d2-hl td input{background:transparent!important}
+.d2-rrow.d2-hl{background:rgba(255,231,0,.45);border-color:rgba(214,150,30,.8)}      /* ② الموظفون — the same highlighter */
+.d2-rrow.d2-hl small{color:var(--ink);opacity:.85}
 .d2-chip{min-height:48px;padding:0 14px;border-radius:14px;border:1px solid var(--line);background:var(--panel);color:var(--muted);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
 .d2-chip.on{color:var(--copper);border-color:var(--copper)}
 .d2-add{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 18px;border-radius:14px;cursor:pointer;

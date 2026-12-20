@@ -190,11 +190,13 @@
     const on=items.filter(([el,nm,pp])=>el&&(String(nm||'')+' '+String(pp||'')).toLowerCase().includes(FL_ON.q)).map(x=>x[0]);
     on.forEach(el=>el.classList.add('d2-flash'));
     if(FL_ON.first&&on.length){ FL_ON.first=false; requestAnimationFrame(()=>on[0].scrollIntoView({block:'nearest'})); } }
-  /* HIS ROW in yellow (owner 2026-12-20): a folder opened from an employee's own card (V3) shows his row in the استمارة and the
-     تعهد with the print's yellow highlighter — RO_MARK = {id, pid, pass}, sent by V3 with every step; read mode only. */
-  let RO_MARK=null;
+  /* THE EMPLOYEE(S) in yellow (owner 2026-12-20) — the print's highlighter on ② الموظفون, ③ الاستمارة and ④ التعهد, whichever way
+     the folder was reached: from an employee's OWN card (V3) → MARK {id, pid, pass} = him · through «الموظف» (V3 shelf or this list)
+     → MARK {id, q} = everyone whose name / passport holds what was typed (the same test the filter used). Lasts the folder visit. */
+  let MARK=null;
   const passKey=s=>String(s||'').replace(/[\s-]/g,'').toUpperCase();
-  const isMarked=r=>!!(RO_MARK&&W&&String(RO_MARK.id)===String(W.id)&&r&&((RO_MARK.pid&&r.person_id===RO_MARK.pid)||(RO_MARK.pass&&passKey(r.passport_no)===passKey(RO_MARK.pass))));
+  const isMarked=r=>!!(MARK&&W&&String(MARK.id)===String(W.id)&&r&&((MARK.pid&&r.person_id===MARK.pid)||(MARK.pass&&passKey(r.passport_no)===passKey(MARK.pass))
+    ||(MARK.q&&(String(r.name||'')+' '+String(r.passport_no||'')).toLowerCase().includes(MARK.q))));
   const empHit=(d,q)=>((L.mem&&L.mem.get(d.dossier_id))||[]).find(m=>(String(m.name||'')+' '+String(m.passport_no||'')).toLowerCase().includes(q));
   async function loadList(){
     if(!has('sb')) return;
@@ -381,7 +383,7 @@
     // a BUILT folder opens on its CONTENTS (read-only, no edit lock); a draft / unbuilt one opens the wizard as before
     box.querySelectorAll('[data-open]').forEach(el=>el.onclick=e=>{ if(e.target.closest('[data-zip],.d2-pu')) return;
       const id=+el.dataset.open, d=L.rows.find(x=>x.dossier_id===id);
-      FLASH=(L.mode==='emp'&&L.q.trim())?{id,q:L.q.trim().toLowerCase()}:null;
+      FLASH=(L.mode==='emp'&&L.q.trim())?{id,q:L.q.trim().toLowerCase()}:null; MARK=FLASH?{id,q:FLASH.q}:null;   // through «الموظف» → also the steady yellow on ② ③ ④
       if(isReady(d)) viewOpen(id); else wizOpen(id); });
     box.querySelectorAll('[data-zip]').forEach(b=>b.onclick=()=>{ const d=L.rows.find(x=>x.dossier_id===+b.dataset.zip); if(d) downloadZip(d.dossier_id,d.files,d.name); });
     wirePrintAll();
@@ -627,9 +629,10 @@
     ov.querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>wizGo(+b.dataset.step));
     if(W.step===1&&!K){ const inp=$('#d2-name'); inp.oninput=()=>{ W.name=inp.value; W.dirty=true; }; inp.onkeydown=e=>{ if(e.key==='Enter') wizGo(2); }; inp.focus(); }
     if(W.step===2) wireStep2();
+    if(W.step===2&&MARK) document.querySelectorAll('#d2-roster .d2-rrow').forEach((el,i)=>el.classList.toggle('d2-hl',isMarked(W.rows[i])));
     if(W.step===2&&(FLASH||FL_ON)) flashApply([...document.querySelectorAll('#d2-roster .d2-rrow')].map((el,i)=>[el,W.rows[i]&&W.rows[i].name,W.rows[i]&&W.rows[i].passport_no]),W.id);
     if(W.step>=3&&W.step<5) wireSheet();
-    if(RO&&W.step>=3&&W.step<5){ const hl=document.querySelector('#d2-tbody tr.d2-hl'); if(hl) requestAnimationFrame(()=>hl.scrollIntoView({block:'center'})); }
+    if(RO&&W.step>=2&&W.step<5){ const hl=document.querySelector('#d2-tbody tr.d2-hl, #d2-roster .d2-rrow.d2-hl'); if(hl) requestAnimationFrame(()=>hl.scrollIntoView({block:'center'})); }
     if(W.step===5||W.step===6) wireLetter();
     if(RO) roLock();
     if(W.step===5&&W._callSt&&!RO){ const f=$('#d2-st-no'); W._callSt=false;   // guided here by «حفظ»: the empty «العدد» glows once, the cursor waits in it
@@ -1170,7 +1173,7 @@
         // the name cell is a flex row: the input takes the width, the ⚑ sits at the cell's END — the same spot on every row
         if(c.k==='name') return `<td class="ist-ecell d2-namecell"><input${ph('name')} data-ri="${i}" data-rk="name" value="${E(r.name||'')}">${badge}</td>`;
         return `<td class="ist-ecell"><input${ph(c.k)} data-ri="${i}" data-rk="${c.k}" value="${E(r[c.k]||'')}"></td>`; };
-      return `<tr class="${bad?'d2-bad d2-review':''}${RO&&isMarked(r)?' d2-hl':''}">${COLS.map(cell).join('')}</tr>`;
+      return `<tr class="${bad?'d2-bad d2-review':''}${isMarked(r)?' d2-hl':''}">${COLS.map(cell).join('')}</tr>`;
     }).join('')+((K||RO)?'':`<tr class="ist-addrow"><td colspan="${N}" class="ist-drop slim" id="d2-drop">＋ ${E(T1('ist_add_more'))}</td></tr>`);
     tb.querySelectorAll('.ist-hin').forEach(inp=>inp.oninput=()=>{ const r=W.rows[+inp.dataset.ri]; if(!r) return; r.hand=r.hand||{}; r.hand[inp.dataset.rk]=inp.value; if(r._pre) delete r._pre[inp.dataset.rk]; inp.classList.remove('ist-pre'); W.dirty=true; });
     tb.querySelectorAll('.ist-ein').forEach(inp=>inp.oninput=()=>{ const r=W.rows[+inp.dataset.ri]; if(r){ r[inp.dataset.rk]=inp.value; W.dirty=true; } });
@@ -1464,7 +1467,7 @@
     window.addEventListener('message',e=>{ const m=e.data;
       if(e.origin!==location.origin||e.source!==window.parent||!m||!m.d2r) return;
       if(m.op==='open') roOpen(m.id,m.step);
-      else if(m.op==='step'){ RO_MARK=(m.mark&&W)?{id:W.id,pid:m.mark.pid||null,pass:m.mark.pass||null}:null;
+      else if(m.op==='step'){ MARK=(m.mark&&W)?{id:W.id,pid:m.mark.pid||null,pass:m.mark.pass||null,q:m.mark.q?String(m.mark.q).toLowerCase():null}:null;
         if(m.flash&&W) FLASH={id:W.id,q:String(m.flash).toLowerCase()}; roGo(m.step); } });
     document.addEventListener('click',e=>{ if(!W||!W.id) return; const id=W.id;
       if(e.target.closest('#d2-ro-pc')) pickDevice(false,fs=>roPost({op:'addpeople',id,src:'pc',files:fs}));

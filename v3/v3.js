@@ -752,7 +752,8 @@
   $('#v3lq').addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); e.target.blur(); } });
   document.querySelector('#v3legalv .v3-search').addEventListener('click',e=>{ if(e.target.id!=='v3lq') $('#v3lq').focus(); });
   $('#v3shelf').addEventListener('click',e=>{ const b=e.target.closest('.v3-shrow'); if(b){ BOOK.from=b.getBoundingClientRect();
-    viaSet(b.dataset.fid,LMODE.k==='emp'&&SHELF.q.trim()?SHELF.q.trim().toLowerCase():null,null);      // through «الموظف» → a short flash on ②
+    const q=LMODE.k==='emp'&&SHELF.q.trim()?SHELF.q.trim().toLowerCase():null;
+    viaSet(b.dataset.fid,q,q?{q}:null);      // through «الموظف» → a short pulse on ② + the steady yellow on ② ③ ④ (same as from his card)
     go('legal/'+encodeURIComponent(b.dataset.fid)); } });
   // the folder (V2's wizard): the steps, ‹ السابق / التالي ›, the cover opens step ② (a roster row → the card comes from V2's page)
   $('#v3steps').addEventListener('click',e=>{ const b=e.target.closest('[data-step]'); if(b) setStep(+b.dataset.step); });
