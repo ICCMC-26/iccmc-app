@@ -719,6 +719,8 @@
   }
   async function unpackOne(a){
     if(/\.zip$/i.test(a.name)){ try{ return await unzipLocal(a); }catch(e){ if(e&&e.arc) throw e; } }   // browser can't open it (encrypted/odd) → the server tries
+    if(has('ikaLocalArc')){ try{ return await ikaLocalArc(a,r=>t2('arc_'+r)); }       // every other kind in the browser too (app.js, the same rules)
+      catch(e){ if(e&&e.arc) throw e; console.warn('door2 archive: the browser could not open it — the server tries',a.name,e); } }
     return await unpackServer(a);
   }
   async function expandArchives(arcs){

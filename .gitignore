@@ -79,3 +79,11 @@
 !v3/index.html
 !v3/v3.css
 !v3/v3.js
+# libarchive.js 2.0.2 (MIT, npm, integrity sha512-JHb+P4su…) — opens 7z · rar · tar · gz · bz2 · xz IN THE BROWSER for every
+# drop box (2026-12-20: the server round trip cost ~28 s per archive). Its ES module + module worker + wasm + licence, verbatim
+# from the npm package. Self-contained: no external calls. Explicit entries only.
+!assets/libarchive-2.0.2/
+!assets/libarchive-2.0.2/libarchive.js
+!assets/libarchive-2.0.2/worker-bundle.js
+!assets/libarchive-2.0.2/libarchive.wasm
+!assets/libarchive-2.0.2/LICENSE

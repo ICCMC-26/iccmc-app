@@ -1559,6 +1559,47 @@ async function ikaZip(a){
   }
   return out;
 }
+/* EVERY archive kind in the browser (owner 2026-12-20: «it takes a lot of time to extract the compressed files»). Measured on
+   folder 69 (20 PDFs, 25.6 MB): the server route cost ~28 s — the archive up, the server cold, 20 members uploaded back one by
+   one, 20 downloaded again one by one. libarchive (the same engine as the server's bsdtar, MIT, vendored under
+   assets/libarchive-2.0.2/: ES module + module worker + wasm, loaded on the first archive only) opens 7z · rar · tar · gz · bz2 ·
+   xz here, with the SAME rules. What it cannot open (an odd format, a damaged file) goes on to the server as before; a
+   password-protected archive is refused at once («locked», = the server's answer). why(reason) → the door's own wording. */
+let _ikaLA=null;
+function ikaLib(){
+  if(!_ikaLA){ const base=new URL('assets/libarchive-2.0.2/',document.baseURI).href;
+    _ikaLA=import(base+'libarchive.js').then(m=>{ m.Archive.init({workerUrl:base+'worker-bundle.js'}); return m.Archive; })
+      .catch(e=>{ _ikaLA=null; throw e; }); }
+  return _ikaLA;
+}
+async function ikaLocalArc(a, why){
+  const Archive=await ikaLib();
+  const arc=await Archive.open(a);                                                  // throws on what it cannot read → the server tries next
+  try{
+    if(await arc.hasEncryptedData()===true) throw ikaErr(why('locked'));
+    const key=x=>(x.path||'')+x.file.name;
+    const ents=(await arc.getFilesArray()).filter(x=>x&&x.file&&!ikaJunk(key(x)));
+    if(!ents.length) throw new Error('nothing listed');                            // e.g. a RAR with locked headers → the server answers
+    if(ents.length>IKA_MAX_ENT) throw ikaErr(why('many'));
+    let tot=0; ents.forEach(x=>{ tot+=x.file.size||0; }); if(tot>IKA_MAX_UNC) throw ikaErr(why('huge'));
+    const out={files:[],refused:[]}, take=[];
+    for(const x of ents){
+      const nm=x.file.name, ext=(nm.match(/\.([A-Za-z0-9]+)$/)||[,''])[1].toLowerCase();
+      if(IKA_RE.test(nm)){ out.refused.push({name:nm,err:why('nested')}); continue; }
+      if(!IKA_MIME[ext]){ out.refused.push({name:nm,err:why('type')}); continue; }
+      if((x.file.size||0)>IKA_MEMBER_MAX){ out.refused.push({name:nm,err:why('big')}); continue; }
+      take.push([key(x),nm,IKA_MIME[ext]]);
+    }
+    if(take.length){
+      // ONE pass over the archive: a solid 7z / a .tar.bz2 re-reads from the start for every single-file extract (measured
+      // 28 s / 24 s for 20 files) — all at once it is one read (passwords that only the data carries fail here → the server)
+      await arc.extractFiles();
+      const got=new Map((await arc.getFilesArray()).filter(x=>x&&x.file instanceof File).map(x=>[key(x),x.file]));
+      for(const [k,nm,type] of take){ const f=got.get(k); if(!f) throw new Error('not extracted: '+k); out.files.push(new File([f],nm,{type})); }
+    }
+    return out;
+  } finally { arc.close().catch(()=>{}); }
+}
 async function ikaServer(a){
   if(a.size>IKA_SRV_MAX) throw ikaErr(ikaWhy('srv_big'));
   const {data:{session}}=await sb.auth.getSession(); if(!session) throw ikaErr(t('ik_auth'));
@@ -1580,6 +1621,7 @@ async function ikaServer(a){
 }
 async function ikUnpack(a){
   if(/\.zip$/i.test(a.name)){ try{ return await ikaZip(a); }catch(e){ if(e&&e.arc) throw e; } }
+  try{ return await ikaLocalArc(a,ikaWhy); }catch(e){ if(e&&e.arc) throw e; console.warn('archive: the browser could not open it — the server tries',a.name,e); }
   return await ikaServer(a);
 }
 /* list → {files: plain files + archive members, refused: [{name, err}]}. hold(a) shows the door's own «working» row
