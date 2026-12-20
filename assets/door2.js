@@ -1476,7 +1476,15 @@
   }
   /* V3 cover «طباعة» (owner 2026-12-20: «exactly as the Admin UI's Door 2 print»): the SAME job pRun sends — the copies this PC
      remembers in Door 2's drawer (استمارة · تعهد · تأييد · علاقات) + the members' passports — as the print page; V3 prints it. */
+  async function adFolderCounts(m){            // V3's drawer opens: Door 2's remembered copies + how many employees / passports (= pCounts)
+    const id=+m.id; pWarm(id);
+    const {data,error}=await sb.from('legal_dossier_members').select('passport_jpg').eq('dossier_id',id); if(error) throw error;
+    P.cnt[id]={n:(data||[]).length,np:(data||[]).filter(x=>x.passport_jpg).length};
+    return {ist:P.ist,taa:P.taa,sta:P.sta,pr:P.pr,pass:P.pass,n:P.cnt[id].n,np:P.cnt[id].np};
+  }
   async function adFolderPrint(m){
+    if(m.c&&typeof m.c==='object'){ const c=v=>Number.isInteger(v)?Math.max(0,Math.min(50,v)):null;   // the numbers chosen in V3's drawer → remembered like Door 2's own
+      ['ist','taa','sta','pr'].forEach(k=>{ if(c(m.c[k])!==null) P[k]=c(m.c[k]); }); if(typeof m.c.pass==='boolean') P.pass=m.c.pass; pSave(); }
     const {data:{session}}=await sb.auth.getSession(); if(!session) throw new Error('signin');
     const ac=new AbortController(), to=setTimeout(()=>ac.abort(),150000); let res;
     try{ res=await fetch(D2_PRINT+'/print',{method:'POST',signal:ac.signal,headers:{'Authorization':'Bearer '+session.access_token,'Content-Type':'application/json'},
@@ -1548,8 +1556,8 @@
       if(m.op==='people') adPeople();
       else if(m.op==='review') adReview();
       else if(m.op==='fwarm'){ pWarm(+m.id); }                                   // V3 cover of a ready folder: Door 2's own warm-up
-      else if(m.op==='file'||m.op==='print'||m.op==='prep'||m.op==='fprint'){ const rid=m.rid;
-        try{ adPost(Object.assign({op:'reply',rid,ok:true},await (m.op==='file'?adFile(m):m.op==='prep'?adPrep(m):m.op==='fprint'?adFolderPrint(m):adPrint(m)))); }
+      else if(m.op==='file'||m.op==='print'||m.op==='prep'||m.op==='fprint'||m.op==='fcounts'){ const rid=m.rid;
+        try{ adPost(Object.assign({op:'reply',rid,ok:true},await (m.op==='file'?adFile(m):m.op==='prep'?adPrep(m):m.op==='fprint'?adFolderPrint(m):m.op==='fcounts'?adFolderCounts(m):adPrint(m)))); }
         catch(err){ console.warn('v3 '+m.op,err); adPost({op:'reply',rid,ok:false,err:String(err&&err.message||err)}); } }
       else if(m.op==='folder'){ if(W) return adPost({op:'shown',what:'folder'});
         if(m.id){ await wizOpen(+m.id); if(W){ W.step=2; wizPaint(); } }        // V3: an existing draft, straight on ② «الموظفون»

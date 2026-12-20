@@ -425,7 +425,7 @@
           <div class="v3-cvmeta"><span>${esc(members(BOOK.n))}</span><span aria-hidden="true">·</span><bdi dir="ltr">${esc(fmtDay(d.created_at))}</bdi></div></div>
         ${d.status==='draft'?'<span class="v3-cvstamp">مسودة</span>':''}
         ${isBusy(d)?'<div class="v3-cvprep" role="status"><i class="v3-spin" aria-hidden="true"></i>يُجهَّز ملف التنزيل…</div>'
-          :`${justReady(d)?'<div class="v3-cvok" role="status">التنزيل جاهز</div>':''}${d.files&&d.files.zip?'<button class="v3-cvzip" type="button" data-zip><svg aria-hidden="true"><use href="#v-down"/></svg>تنزيل المجلد (ZIP)</button>':''}${isReady(d)?'<button class="v3-cvzip v3-cvprint" type="button" data-fprint><svg aria-hidden="true"><use href="#v-print"/></svg>طباعة</button>':''}`}
+          :`${justReady(d)?'<div class="v3-cvok" role="status">التنزيل جاهز</div>':''}${d.files&&d.files.zip?'<button class="v3-cvzip" type="button" data-zip><svg aria-hidden="true"><use href="#v-down"/></svg>تنزيل المجلد (ZIP)</button>':''}${isReady(d)?fpHtml():''}`}
         <span class="v3-cvopen">افتح <span aria-hidden="true">‹</span></span></div>`;
   }
   /* ②…⑥ = V2's own page (../index.html?d2read=<id>) under the tabs. ONE V2 page serves the whole visit: the next folder and
@@ -505,10 +505,50 @@
     }catch(e){ console.warn('v3 print',e); try{ if(tab) tab.close(); }catch(_){} note('تعذّرت الطباعة — حاول مرة أخرى'); }
     finally{ b.removeAttribute('aria-busy'); }
   }
-  async function printFolder(b){              // the cover's «طباعة» = Door 2's own folder print (door2.js adFolderPrint), printed here
-    if(!BOOK.d||b.getAttribute('aria-busy')==='true') return; b.setAttribute('aria-busy','true');
+  /* the cover's «طباعة» opens Door 2's print drawer (owner 2026-12-20: «the slider we know», = Door 2's «drop» drawer, its
+     classes from door2.css): copies of استمارة · تعهد · تأييد · علاقات + الجوازات, then «اطبع». The numbers are Door 2's own —
+     read from it (door2.js adFolderCounts) and handed back with the print (adFolderPrint remembers them, like Door 2). */
+  const FP={open:false, id:null, c:null, n:null, np:null};
+  const FP_F=[['ist','استمارة',''],['taa','تعهد',''],['sta','تأييد','كتاب تأييد المحطة — صفر = لا يدخل في الطباعة'],['pr','علاقات','كتاب العلاقات العامة — صفر = لا يدخل في الطباعة']];   // = door2.js t2 p_ist…p_pr_tip
+  function fpHtml(){
+    if(FP.id!==BOOK.id){ FP.open=false; FP.id=BOOK.id; FP.n=null; FP.np=null; }
+    return `<span class="d2-pu d2-pu-drop v3-cvpu${FP.open?' is-open':''}">
+      <button class="v3-cvzip v3-cvprint" type="button" data-fpk aria-expanded="${FP.open}" title="طباعة نسخ من الاستمارة والتعهد وجوازات الموظفين"><svg aria-hidden="true"><use href="#v-print"/></svg>طباعة</button>
+      <div class="d2-pdr d2-pdr-drop v3-fpdr${FP.open?' open':''}"><div class="d2-pdin"><div class="d2-prow">
+        ${FP_F.map(([k,l,t])=>`<label class="d2-pf"${t?` title="${t}"`:''}><span>${l}</span><input class="d2-pn" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" autocomplete="off" enterkeyhint="done" data-f="${k}" value="${FP.c?FP.c[k]:''}"></label>`).join('')}
+        <label class="d2-pf d2-pfp"><input type="checkbox" data-f="pass"${!FP.c||FP.c.pass?' checked':''}><span>الجوازات</span><b dir="ltr" data-f="n">· …</b></label>
+        <button class="d2-nav primary" type="button" data-f="go" title="جهّز الملف وافتح نافذة الطباعة">اطبع</button></div>
+        <div class="d2-pnote" data-f="note"></div></div></div></span>`;
+  }
+  const fpEl=s=>$('#v3pages .v3-fpdr '+s);
+  function fpSync(){                           // = door2.js pSync: the go button, the passports count, the quiet warning
+    const r=$('#v3pages .v3-fpdr'); if(!r) return; const c=FP.c;
+    const any=!!c&&(c.ist>0||c.taa>0||c.sta>0||c.pr>0||(c.pass&&FP.np!==0)), go=fpEl('[data-f="go"]');
+    go.disabled=!any; go.title=!c?'…':any?'جهّز الملف وافتح نافذة الطباعة':'اختر ما تريد طباعته';
+    const nn=fpEl('[data-f="n"]'); nn.textContent='· '+(FP.n==null?'…':FP.n); nn.classList.toggle('off',!!c&&!c.pass);
+    if(c) FP_F.forEach(([k])=>{ const el=fpEl(`[data-f="${k}"]`); if(document.activeElement!==el) el.value=c[k]; });
+    const miss=c&&c.pass&&FP.n!=null&&FP.np!=null&&FP.n>FP.np;
+    fpEl('[data-f="note"]').innerHTML=miss?`<span class="d2-pwarn">⚠ ${num(FP.n-FP.np)} بلا جواز</span>`:'';
+  }
+  function fpToggle(on){
+    FP.open=on==null?!FP.open:on; const u=$('#v3pages .v3-cvpu'); if(!u) return;
+    u.classList.toggle('is-open',FP.open); u.querySelector('.v3-fpdr').classList.toggle('open',FP.open); u.querySelector('[data-fpk]').setAttribute('aria-expanded',FP.open);
+    if(!FP.open) return;
+    { const cv=u.closest('.v3-cover'), b=u.getBoundingClientRect(), r=cv&&cv.getBoundingClientRect();   // room below inside the cover? else it opens up
+      u.querySelector('.v3-fpdr').classList.toggle('up',!!r&&r.bottom-b.bottom<u.querySelector('.d2-prow').scrollHeight+24); }
+    fpSync();
+    const id=BOOK.id; addAsk('fcounts',{id}).then(r=>{ if(BOOK.id!==id) return;
+      FP.c=FP.c||{ist:r.ist,taa:r.taa,sta:r.sta,pr:r.pr,pass:r.pass}; FP.n=r.n; FP.np=r.np; fpSync(); })
+      .catch(e=>{ console.warn('v3 print counts',e); });
+  }
+  function fpGo(){
+    if(!FP.c||fpEl('[data-f="go"]').disabled) return;
+    fpToggle(false); printFolder($('#v3pages [data-fpk]'),Object.assign({},FP.c));
+  }
+  async function printFolder(b,cnt){          // the drawer's «اطبع» = Door 2's own folder print (door2.js adFolderPrint), printed here
+    if(!BOOK.d||!b||b.getAttribute('aria-busy')==='true') return; b.setAttribute('aria-busy','true');
     let tab=null; if(isPhone()){ try{ tab=window.open('','_blank'); if(tab) tab.document.write('<meta name=viewport content="width=device-width"><body style="font:18px system-ui;text-align:center;padding:48px 16px;color:#444" dir="rtl">جارٍ تجهيز الطباعة…'); }catch(_){ tab=null; } }
-    try{ const r=await addAsk('fprint',{id:BOOK.d.dossier_id});
+    try{ const r=await addAsk('fprint',{id:BOOK.d.dossier_id,c:cnt});
       if(!r.html){ if(tab) tab.close(); note('لا توجد ملفات للطباعة'); return; }
       const url=URL.createObjectURL(new Blob([r.html],{type:'text/html'})); setTimeout(()=>URL.revokeObjectURL(url),600000);
       if(tab&&!tab.closed) tab.location.href=url; else printFrame(url);
@@ -647,10 +687,18 @@
   $('#v3wnext').onclick=()=>setStep(BOOK.step+1);
   $('#v3pages').addEventListener('click',e=>{
     if(e.target.closest('[data-zip]')){ saveAs(BOOK.d.files.zip,zipName(BOOK.d.name)); return; }
-    if(e.target.closest('[data-fprint]')){ printFolder(e.target.closest('[data-fprint]')); return; }
+    if(e.target.closest('[data-fpk]')){ fpToggle(); return; }
+    if(e.target.closest('.v3-fpdr')){ if(e.target.closest('[data-f="go"]')) fpGo(); return; }   // inside the drawer: never «open the folder»
     if(e.target.closest('.v3-cover')) setStep(2); });
+  $('#v3pages').addEventListener('input',e=>{ const el=e.target; if(!el.matches('.v3-fpdr input.d2-pn')||!FP.c) return;   // = door2.js wirePrint num()
+    el.value=el.value.replace(/\D/g,'').slice(0,2); const v=parseInt(el.value,10); FP.c[el.dataset.f]=isNaN(v)?0:Math.min(50,v); if(v>50) el.value='50'; fpSync(); });
+  $('#v3pages').addEventListener('change',e=>{ if(e.target.matches('.v3-fpdr [data-f="pass"]')&&FP.c){ FP.c.pass=e.target.checked; fpSync(); } });
+  $('#v3pages').addEventListener('focusin',e=>{ if(e.target.matches('.v3-fpdr input.d2-pn')) e.target.select(); });
+  $('#v3pages').addEventListener('focusout',e=>{ if(e.target.matches('.v3-fpdr input.d2-pn')&&FP.c) e.target.value=FP.c[e.target.dataset.f]; });
+  document.addEventListener('click',e=>{ if(FP.open&&!e.target.closest('.v3-cvpu')) fpToggle(false); });
   $('#v3pages').addEventListener('keydown',e=>{ if(e.key!=='Enter'&&e.key!==' ') return; const t=e.target;
-    if(t.classList&&t.classList.contains('v3-cover')){ e.preventDefault(); setStep(2); } });
+    if(t.classList&&t.classList.contains('v3-cover')){ e.preventDefault(); setStep(2); return; }
+    if(e.key==='Enter'&&t.matches&&t.matches('.v3-fpdr input.d2-pn')){ e.preventDefault(); t.blur(); } });
   document.addEventListener('keydown',e=>{   // ← → move between the steps (Arabic: ← = the next one)
     if($('#v3book').hidden||lbOn()||(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')) return;
     if(e.target&&/^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return;
@@ -659,6 +707,7 @@
     if(e.key!=='Escape'||!$('#v3').classList.contains('on')) return;
     if(ADD.el&&!ADD.el.hidden) return;                                  // the add is open: its own Escape (V2's) closes it
     if(lbOn()){ e.preventDefault(); lbClose(); return; }
+    if(FP.open){ e.preventDefault(); fpToggle(false); return; }              // the print drawer closes first
     if(location.hash.length<2) return;
     if(e.target&&(e.target.id==='v3q'||e.target.id==='v3lq')&&e.target.value) return;
     e.preventDefault(); back(); });
