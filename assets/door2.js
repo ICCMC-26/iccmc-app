@@ -145,8 +145,9 @@
     if(!years.includes(L.y)){ L.y=years[0]||new Date().getFullYear(); L.mo=0; }
     const months=[...new Set(rows.map(ymOf).filter(([y])=>y===L.y).map(([,m])=>m))].sort((a,b)=>a-b);
     if(L.mo&&!months.includes(L.mo)) L.mo=0;
-    box.innerHTML=`<div class="d2-fdrow"><span class="d2-fdl">${t2('f_year')}</span>${years.map(y=>`<button class="fchip${y===L.y?' on':''}" type="button" data-y="${y}">${y}</button>`).join('')}</div>
-      <div class="d2-fdrow"><span class="d2-fdl">${t2('f_month')}</span>${[[0,t2('f_all')],...months.map(m=>[m,moName(m)])].map(([m,t])=>`<button class="fchip${m===L.mo?' on':''}" type="button" data-mo="${m}">${E(t)}</button>`).join('')}</div>`; }
+    // two compact drop-downs (owner 2026-12-20: many years side by side is not effective) — the years / months that HAVE folders
+    box.innerHTML=`<label class="d2-fdl">${t2('f_year')}<select class="d2-fsel" id="d2-fy">${years.map(y=>`<option value="${y}"${y===L.y?' selected':''}>${y}</option>`).join('')}</select></label>
+      <label class="d2-fdl">${t2('f_month')}<select class="d2-fsel" id="d2-fm">${[[0,t2('f_all')],...months.map(m=>[m,moName(m)])].map(([m,t])=>`<option value="${m}"${m===L.mo?' selected':''}>${E(t)}</option>`).join('')}</select></label>`; }
   /* what the list's search box searches (owner, 2026-12-20) — ONE choice at a time, picking one turns the others off:
        nothing picked → the folder's NAME only (as always) · st → the station letter's number, EXACT («5» ≠ 55)
        pr → the relations letter's OWN number (= the station number + 1, prNo — exactly what its letter prints), EXACT; a
@@ -164,6 +165,22 @@
         if(!data||data.length<1000) break; from+=1000; }
       L.mem=mem; }catch(e){ console.warn('door2 members',e); L.mem=L.mem||new Map(); }
     paintList(); }
+  /* a SHORT-LIVED MARKER (owner 2026-12-20): a folder reached through «الموظف» flashes the matching employee(s) the first time its
+     employee list is shown — ~3.5 s, then it fades. FLASH = {id, q}, used once. */
+  let FLASH=null, FL_ON=null;                                       // FLASH = waiting · FL_ON = showing (survives repaints until it ends)
+  function flashApply(items,id){                                     // items = [[element, name, passport]]
+    if(FLASH&&String(FLASH.id)===String(id)){ FL_ON={id,q:FLASH.q,until:Date.now()+3500,first:true}; FLASH=null;
+      setTimeout(()=>document.querySelectorAll('.d2-flash').forEach(el=>el.classList.add('d2-flash-out')),3500);
+      setTimeout(()=>{ document.querySelectorAll('.d2-flash').forEach(el=>el.classList.remove('d2-flash','d2-flash-out')); FL_ON=null; },4500); }
+    if(!FL_ON||String(FL_ON.id)!==String(id)||Date.now()>FL_ON.until) return;
+    const on=items.filter(([el,nm,pp])=>el&&(String(nm||'')+' '+String(pp||'')).toLowerCase().includes(FL_ON.q)).map(x=>x[0]);
+    on.forEach(el=>el.classList.add('d2-flash'));
+    if(FL_ON.first&&on.length){ FL_ON.first=false; requestAnimationFrame(()=>on[0].scrollIntoView({block:'nearest'})); } }
+  /* HIS ROW in yellow (owner 2026-12-20): a folder opened from an employee's own card (V3) shows his row in the استمارة and the
+     تعهد with the print's yellow highlighter — RO_MARK = {id, pid, pass}, sent by V3 with every step; read mode only. */
+  let RO_MARK=null;
+  const passKey=s=>String(s||'').replace(/[\s-]/g,'').toUpperCase();
+  const isMarked=r=>!!(RO_MARK&&W&&String(RO_MARK.id)===String(W.id)&&r&&((RO_MARK.pid&&r.person_id===RO_MARK.pid)||(RO_MARK.pass&&passKey(r.passport_no)===passKey(RO_MARK.pass))));
   const empHit=(d,q)=>((L.mem&&L.mem.get(d.dossier_id))||[]).find(m=>(String(m.name||'')+' '+String(m.passport_no||'')).toLowerCase().includes(q));
   async function loadList(){
     if(!has('sb')) return;
@@ -349,7 +366,9 @@
     // leaves the list only by an admin at the database (dossier_archive stays an admin-side RPC)
     // a BUILT folder opens on its CONTENTS (read-only, no edit lock); a draft / unbuilt one opens the wizard as before
     box.querySelectorAll('[data-open]').forEach(el=>el.onclick=e=>{ if(e.target.closest('[data-zip],.d2-pu')) return;
-      const id=+el.dataset.open, d=L.rows.find(x=>x.dossier_id===id); if(isReady(d)) viewOpen(id); else wizOpen(id); });
+      const id=+el.dataset.open, d=L.rows.find(x=>x.dossier_id===id);
+      FLASH=(L.mode==='emp'&&L.q.trim())?{id,q:L.q.trim().toLowerCase()}:null;
+      if(isReady(d)) viewOpen(id); else wizOpen(id); });
     box.querySelectorAll('[data-zip]').forEach(b=>b.onclick=()=>{ const d=L.rows.find(x=>x.dossier_id===+b.dataset.zip); if(d) downloadZip(d.dossier_id,d.files,d.name); });
     wirePrintAll();
   }
@@ -429,7 +448,7 @@
       const tile=(i,p,fname,cls)=>!p?'':(V.urls[p]
         ?`<button class="d2-vfl ${cls}" data-img="${i}" type="button"><span class="d2-vthumb"><img src="${E(V.urls[p])}" alt="" loading="lazy" decoding="async"></span><bdi class="d2-vcap" dir="ltr">${fname}</bdi></button>`
         :`<span class="d2-vfl ${cls} empty"><span class="d2-vthumb"></span><bdi class="d2-vcap" dir="ltr">${fname}</bdi></span>`);
-      const head=`<button class="d2-vrow d2-vfolder" type="button" ${pics?`data-p="${m.i}" aria-expanded="${open}"`:'disabled'}>${chev(pics,open)}<span class="d2-vic">${ICON_FOLDER}</span><span class="d2-vtx"><span class="d2-vname"><bdi>${E(label)}</bdi></span></span>${chip}</button>`;
+      const head=`<button class="d2-vrow d2-vfolder" data-mi="${m.i}" type="button" ${pics?`data-p="${m.i}" aria-expanded="${open}"`:'disabled'}>${chev(pics,open)}<span class="d2-vic">${ICON_FOLDER}</span><span class="d2-vtx"><span class="d2-vname"><bdi>${E(label)}</bdi></span></span>${chip}</button>`;
       return `<div class="d2-ti">${head}${open?`<div class="d2-tc"><div class="d2-ti d2-tiles">${tile(ip,pp,'passport.jpg','wide')}${tile(ir,pt,'portrait.jpg','sq')}</div></div>`:''}</div>`;
     }).join('');
     const anyOpen=V.members.some(m=>(m.passport_jpg||m.portrait_jpg)&&V.openP.has(m.i));
@@ -467,6 +486,7 @@
     ov.querySelectorAll('[data-p]').forEach(x=>x.onclick=keep(()=>{ const i=+x.dataset.p; if(V.openP.has(i)) V.openP.delete(i); else V.openP.add(i); }));
     ov.querySelectorAll('[data-dl]').forEach(x=>x.onclick=()=>downloadFile(V.files[x.dataset.dl],x.dataset.fn));
     ov.querySelectorAll('[data-img]').forEach(x=>x.onclick=()=>lbOpen(+x.dataset.img));
+    if(FLASH||FL_ON) flashApply([...ov.querySelectorAll('[data-mi]')].map(el=>{ const m=V.members[+el.dataset.mi-1]; return [el,m&&m.name,m&&m.passport_no]; }),V.id);
   }
 
   /* ── the wizard: ① اسم المجلد → ② الموظفون → ③ الاستمارة → ④ التعهد → ⑤ حفظ ─────────── */
@@ -593,7 +613,9 @@
     ov.querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>wizGo(+b.dataset.step));
     if(W.step===1&&!K){ const inp=$('#d2-name'); inp.oninput=()=>{ W.name=inp.value; W.dirty=true; }; inp.onkeydown=e=>{ if(e.key==='Enter') wizGo(2); }; inp.focus(); }
     if(W.step===2) wireStep2();
+    if(W.step===2&&(FLASH||FL_ON)) flashApply([...document.querySelectorAll('#d2-roster .d2-rrow')].map((el,i)=>[el,W.rows[i]&&W.rows[i].name,W.rows[i]&&W.rows[i].passport_no]),W.id);
     if(W.step>=3&&W.step<5) wireSheet();
+    if(RO&&W.step>=3&&W.step<5){ const hl=document.querySelector('#d2-tbody tr.d2-hl'); if(hl) requestAnimationFrame(()=>hl.scrollIntoView({block:'center'})); }
     if(W.step===5||W.step===6) wireLetter();
     if(RO) roLock();
     if(W.step===5&&W._callSt&&!RO){ const f=$('#d2-st-no'); W._callSt=false;   // guided here by «حفظ»: the empty «العدد» glows once, the cursor waits in it
@@ -1134,7 +1156,7 @@
         // the name cell is a flex row: the input takes the width, the ⚑ sits at the cell's END — the same spot on every row
         if(c.k==='name') return `<td class="ist-ecell d2-namecell"><input${ph('name')} data-ri="${i}" data-rk="name" value="${E(r.name||'')}">${badge}</td>`;
         return `<td class="ist-ecell"><input${ph(c.k)} data-ri="${i}" data-rk="${c.k}" value="${E(r[c.k]||'')}"></td>`; };
-      return `<tr class="${bad?'d2-bad d2-review':''}">${COLS.map(cell).join('')}</tr>`;
+      return `<tr class="${bad?'d2-bad d2-review':''}${RO&&isMarked(r)?' d2-hl':''}">${COLS.map(cell).join('')}</tr>`;
     }).join('')+((K||RO)?'':`<tr class="ist-addrow"><td colspan="${N}" class="ist-drop slim" id="d2-drop">＋ ${E(T1('ist_add_more'))}</td></tr>`);
     tb.querySelectorAll('.ist-hin').forEach(inp=>inp.oninput=()=>{ const r=W.rows[+inp.dataset.ri]; if(!r) return; r.hand=r.hand||{}; r.hand[inp.dataset.rk]=inp.value; if(r._pre) delete r._pre[inp.dataset.rk]; inp.classList.remove('ist-pre'); W.dirty=true; });
     tb.querySelectorAll('.ist-ein').forEach(inp=>inp.oninput=()=>{ const r=W.rows[+inp.dataset.ri]; if(r){ r[inp.dataset.rk]=inp.value; W.dirty=true; } });
@@ -1281,8 +1303,8 @@
       L.mode=L.mode===b.dataset.m?'':b.dataset.m;                     // one at a time · tapping the lit one = back to the folder name
       if(L.mode==='date'){ $('#d2-q').value=''; L.q=''; L.y=0; L.mo=0; } else paintDate();   // no typing there: the box rests
       fOpen(false); paint(); if(L.mode==='emp'&&!L.mem) loadMembers(); if(L.mode!=='date') $('#d2-q').focus(); };
-    $('#d2-fdate').onclick=e=>{ const b=e.target.closest('button'); if(!b) return;
-      if(b.dataset.y){ L.y=+b.dataset.y; L.mo=0; } else if(b.dataset.mo!=null) L.mo=+b.dataset.mo;   // a new year starts on «الكل»
+    $('#d2-fdate').onchange=e=>{ const s=e.target;
+      if(s.id==='d2-fy'){ L.y=+s.value; L.mo=0; } else if(s.id==='d2-fm') L.mo=+s.value;   // a new year starts on «الكل»
       paintList(); };
     document.addEventListener('click',e=>{ const f=$('#d2-fchips'); if(f&&!f.hidden&&!e.target.closest('#d2-fchips,#d2-fbtn')) fOpen(false); });
     return true;
@@ -1397,7 +1419,7 @@
     ov.querySelectorAll('input,textarea').forEach(i=>{ i.readOnly=true; i.tabIndex=-1; });
     ov.querySelectorAll('[contenteditable]').forEach(el=>el.setAttribute('contenteditable','false'));
   }
-  function roGo(s){ if(!W) return; s=Math.max(2,Math.min(6,+s||2)); if(RO_PAPER[s]) W.paper=RO_PAPER[s]; W.step=s; wizPaint(); const ov=$('#d2-wiz'); if(ov) ov.scrollTop=0; }
+  function roGo(s){ if(!W) return; s=Math.max(2,Math.min(6,+s||2)); if(RO_PAPER[s]) W.paper=RO_PAPER[s]; W.step=s; const ov=$('#d2-wiz'); if(ov) ov.scrollTop=0; wizPaint(); }
   async function roOpen(id,step){
     const seq=++roSeq; id=(+id)||id;
     if(has('istLoadDefaults')){ try{ await istLoadDefaults(); }catch(_){} }
@@ -1420,7 +1442,9 @@
     document.documentElement.classList.add('d2-readmode');
     window.addEventListener('message',e=>{ const m=e.data;
       if(e.origin!==location.origin||e.source!==window.parent||!m||!m.d2r) return;
-      if(m.op==='open') roOpen(m.id,m.step); else if(m.op==='step') roGo(m.step); });
+      if(m.op==='open') roOpen(m.id,m.step);
+      else if(m.op==='step'){ RO_MARK=(m.mark&&W)?{id:W.id,pid:m.mark.pid||null,pass:m.mark.pass||null}:null;
+        if(m.flash&&W) FLASH={id:W.id,q:String(m.flash).toLowerCase()}; roGo(m.step); } });
     document.addEventListener('click',e=>{ if(!W||!W.id) return; const id=W.id;
       if(e.target.closest('#d2-ro-pc')) pickDevice(false,fs=>roPost({op:'addpeople',id,src:'pc',files:fs}));
       else if(e.target.closest('#d2-ro-reg')) roPost({op:'addpeople',id,src:'reg'}); });

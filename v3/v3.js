@@ -257,7 +257,7 @@
     $('#v3print').hidden=false;
     // «طباعة» is prepared while the card is read (door2.js adPrep: the print service warmed for his newest folder, his files rendered on a PC)
     (window.requestIdleCallback||setTimeout)(()=>{ if(CARD.pid===pid&&CARD.seq===seq) addAsk('prep',{pid}).catch(()=>{}); },{timeout:1500});
-    const name=p.name_latin||p.person_id, fs=EMP.folders.get(p.person_id)||[];
+    const name=p.name_latin||p.person_id, fs=EMP.folders.get(p.person_id)||[]; CARD.p=p;
     body.innerHTML=`
       <div class="v3-phead">
         <div class="ava v3-face" id="v3face" aria-hidden="true">${esc(initials(name))}</div>
@@ -355,8 +355,8 @@
     if(!years.includes(LMODE.y)){ LMODE.y=years[0]||new Date().getFullYear(); LMODE.mo=0; }
     const months=[...new Set(SHELF.rows.map(ymOf).filter(([y])=>y===LMODE.y).map(([,m])=>m))].sort((a,b)=>a-b);
     if(LMODE.mo&&!months.includes(LMODE.mo)) LMODE.mo=0;
-    $('#v3ly').innerHTML=years.map(y=>`<button type="button" role="radio" data-y="${y}" aria-checked="${y===LMODE.y}">${y}</button>`).join('');
-    $('#v3lm').innerHTML=[[0,'الكل'],...months.map(m=>[m,moName(m)])].map(([m,t])=>`<button type="button" role="radio" data-mo="${m}" aria-checked="${m===LMODE.mo}">${esc(t)}</button>`).join(''); }
+    $('#v3ly').innerHTML=years.map(y=>`<option value="${y}"${y===LMODE.y?' selected':''}>${y}</option>`).join('');
+    $('#v3lm').innerHTML=[[0,'الكل'],...months.map(m=>[m,moName(m)])].map(([m,t])=>`<option value="${m}"${m===LMODE.mo?' selected':''}>${esc(t)}</option>`).join(''); }
   const LM_PH={'':'ابحث باسم المعاملة…', st:'اكتب رقم التأييد…', pr:'اكتب رقم العلاقات العامة…', emp:'اكتب اسم الموظف أو رقم جوازه…', date:'اختر السنة والشهر بالأسفل'};
   const LM_NONE={'':'لا معاملة بهذا الاسم.', st:'لا معاملة برقم التأييد هذا.', pr:'لا معاملة برقم العلاقات العامة هذا.', emp:'لا معاملة فيها هذا الموظف.', date:'لا معاملة في هذه الفترة.'};
   const latinDigits=s=>String(s==null?'':s).replace(/[\u0660-\u0669]/g,ch=>String(ch.charCodeAt(0)-0x660)).replace(/[\u06F0-\u06F9]/g,ch=>String(ch.charCodeAt(0)-0x6F0));
@@ -474,9 +474,15 @@
       f.src='../index.html?d2read='+encodeURIComponent(id)+'&step=2'; $('#v3book .d2-wrap').appendChild(f); D2.el=f; return; }
     if(D2.ready) d2Post({op:'open',id,step:BOOK.step>1?BOOK.step:2});   // not ready yet → its first «opened» asks again
   }
+  /* how the folder was reached (owner 2026-12-20), sent with every step to V2's page:
+       · from «الموظف» on the shelf → `flash` = what was typed: the matching employee(s) on ② flash ~3.5 s, once
+       · from an employee's own card → `mark` = him: his row in the استمارة / تعهد carries the print's yellow highlighter */
+  const VIA={id:null, flash:null, mark:null};
+  function viaSet(id,flash,mark){ Object.assign(VIA,{id:String(id),flash:flash||null,mark:mark||null}); }
   function d2Step(i){
     if(String(D2.at)!==String(BOOK.id)){ frameShow(false); $('#v3pages').innerHTML='<div class="v3-note">…</div>'; return; }   // shows on «opened»
-    d2Post({op:'step',step:i}); frameShow(true);
+    const via=VIA.id===String(BOOK.id), flash=via&&i===2?VIA.flash:null; if(flash) VIA.flash=null;
+    d2Post({op:'step',step:i,mark:via?VIA.mark:null,flash}); frameShow(true);
   }
   function frameShow(on){ $('#v3book').classList.toggle('v3-onframe',on); if(D2.el) D2.el.hidden=!on; $('#v3pages').hidden=on; }
   function d2Drop(){ if(D2.el) D2.el.remove(); Object.assign(D2,{el:null, ready:false, at:null, want:null}); }
@@ -709,7 +715,9 @@
   $('#v3all').addEventListener('click',()=>{ EMP.showAll=true; applyFilter(); });
   $('#v3count').addEventListener('click',e=>{ if(e.target.closest('#v3clear')) clearAll(); });
   $('#v3list').addEventListener('click',e=>{ const b=e.target.closest('.v3-row'); if(b) go('people/'+encodeURIComponent(b.dataset.pid)); });
-  $('#v3pbody').addEventListener('click',e=>{ const f=e.target.closest('.v3-frow'); if(f){ BOOK.from=f.getBoundingClientRect(); go('legal/'+encodeURIComponent(f.dataset.fid)); } });
+  $('#v3pbody').addEventListener('click',e=>{ const f=e.target.closest('.v3-frow'); if(f){ BOOK.from=f.getBoundingClientRect();
+    const p=CARD.p; viaSet(f.dataset.fid,null,p?{pid:p.person_id,pass:p.passport_no||null}:null);   // from HIS card → his row in yellow
+    go('legal/'+encodeURIComponent(f.dataset.fid)); } });
   // المعاملات
   $('#v3lq').addEventListener('input',e=>{ SHELF.q=e.target.value; paintShelf(); window.scrollTo(0,0); });
   $('#v3lfbtn').addEventListener('click',e=>{ e.stopPropagation(); openLPanel($('#v3lfpanel').hidden); });
@@ -717,8 +725,8 @@
     LMODE.k=LMODE.k===b.dataset.m?'':b.dataset.m;                    // one at a time · tapping the lit one = back to the folder name
     if(LMODE.k==='date'){ $('#v3lq').value=''; SHELF.q=''; LMODE.y=0; LMODE.mo=0; }   // no typing here: the box rests
     paintLMode(); openLPanel(false); paintShelf(); window.scrollTo(0,0); if(LMODE.k!=='date') $('#v3lq').focus(); });
-  $('#v3ldate').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return;
-    if(b.dataset.y){ LMODE.y=+b.dataset.y; LMODE.mo=0; } else if(b.dataset.mo!=null) LMODE.mo=+b.dataset.mo;   // a new year starts on «الكل»
+  $('#v3ldate').addEventListener('change',e=>{ const s=e.target;
+    if(s.id==='v3ly'){ LMODE.y=+s.value; LMODE.mo=0; } else if(s.id==='v3lm') LMODE.mo=+s.value;   // a new year starts on «الكل»
     paintLDate(); paintShelf(); });
   document.addEventListener('click',e=>{ if(!$('#v3lfpanel').hidden&&!e.target.closest('#v3lfpanel,#v3lfbtn')) openLPanel(false); });
   document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&!$('#v3lfpanel').hidden) openLPanel(false); });
@@ -726,7 +734,9 @@
   $('#v3lcount').addEventListener('click',e=>{ if(e.target.closest('#v3lclear')) clearShelf(); });
   $('#v3lq').addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); e.target.blur(); } });
   document.querySelector('#v3legalv .v3-search').addEventListener('click',e=>{ if(e.target.id!=='v3lq') $('#v3lq').focus(); });
-  $('#v3shelf').addEventListener('click',e=>{ const b=e.target.closest('.v3-shrow'); if(b){ BOOK.from=b.getBoundingClientRect(); go('legal/'+encodeURIComponent(b.dataset.fid)); } });
+  $('#v3shelf').addEventListener('click',e=>{ const b=e.target.closest('.v3-shrow'); if(b){ BOOK.from=b.getBoundingClientRect();
+    viaSet(b.dataset.fid,LMODE.k==='emp'&&SHELF.q.trim()?SHELF.q.trim().toLowerCase():null,null);      // through «الموظف» → a short flash on ②
+    go('legal/'+encodeURIComponent(b.dataset.fid)); } });
   // the folder (V2's wizard): the steps, ‹ السابق / التالي ›, the cover opens step ② (a roster row → the card comes from V2's page)
   $('#v3steps').addEventListener('click',e=>{ const b=e.target.closest('[data-step]'); if(b) setStep(+b.dataset.step); });
   $('#v3wprev').onclick=()=>setStep(BOOK.step-1);

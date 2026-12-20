@@ -33,10 +33,26 @@ body.door2 #door2{display:block}
 .d2-sbox .d2-fbtn{margin-inline-end:-6px}
 .d2-fchips{display:flex;flex-wrap:wrap;gap:8px;margin:-4px 0 14px}
 .d2-fchips[hidden]{display:none}
-.d2-fdate{display:grid;gap:8px;margin:-4px 0 14px}
+.d2-fdate{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin:-4px 0 14px}
 .d2-fdate[hidden]{display:none}
-.d2-fdrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-.d2-fdl{min-width:56px;font-size:12.5px;color:var(--muted)}
+.d2-fdl{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted)}
+/* year / month = two compact drop-downs in V2's own field look */
+.d2-fsel{height:34px;min-width:96px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);font:inherit;font-size:13.5px;cursor:pointer}
+.d2-fsel:hover{border-color:var(--copper)}
+.d2-fsel:focus-visible{outline:2px solid var(--copper);outline-offset:1px}
+/* owner 2026-12-20 — a folder reached through «الموظف»: the matching employee(s) flash ~3.5 s, then fade (the print's yellow) */
+/* it PULSES (owner: «make it pulse a bit»): brighter ↔ softer three times (3 × 1.15 s), then fades. Drawn as an inset shadow over the
+   row's own background, so no row style has to give way. */
+.d2-flash{animation:d2pulse 1.15s ease-in-out 3 both}
+.d2-flash.d2-flash-out{animation:d2fade .9s ease forwards}
+@keyframes d2pulse{0%,100%{box-shadow:inset 0 0 0 999px rgba(255,231,0,.12),inset 0 0 0 1px rgba(214,150,30,.8)}
+  50%{box-shadow:inset 0 0 0 999px rgba(255,231,0,.46),inset 0 0 0 1px rgba(214,150,30,.8)}}
+@keyframes d2fade{from{box-shadow:inset 0 0 0 999px rgba(255,231,0,.12),inset 0 0 0 1px rgba(214,150,30,.8)}
+  to{box-shadow:inset 0 0 0 999px rgba(255,231,0,0),inset 0 0 0 1px rgba(214,150,30,0)}}
+@media (prefers-reduced-motion:reduce){.d2-flash{animation:none;box-shadow:inset 0 0 0 999px rgba(255,231,0,.3),inset 0 0 0 1px rgba(214,150,30,.8)}}
+/* owner 2026-12-20 — a folder opened from HIS card (V3): his row in the استمارة / تعهد carries the print's yellow highlighter */
+.ist-table tr.d2-hl td{background:rgba(255,231,0,.45)!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.ist-table tr.d2-hl td input{background:transparent!important}
 .d2-chip{min-height:48px;padding:0 14px;border-radius:14px;border:1px solid var(--line);background:var(--panel);color:var(--muted);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
 .d2-chip.on{color:var(--copper);border-color:var(--copper)}
 .d2-add{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 18px;border-radius:14px;cursor:pointer;
