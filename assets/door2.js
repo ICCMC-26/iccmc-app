@@ -34,7 +34,7 @@
         kd_dl:'تنزيل المجلد', kd_dl_done:'نُزِّل المجلد ✓', kd_edit:'تعديل الأوراق', kd_err:'تعذّر بناء المجلد', kd_retry:'أعد المحاولة',
         kd_review:'هذا الموظف يحتاج مراجعة — راجعه من رابط المراجعة في المحادثة', kd_locked:'الاسم والموظفون من المحادثة — للعرض فقط',
         word:'تصدير Word', word_wait:'يُجهَّز ملف Word…', word_fail:'تعذّر التصدير — حاول مجددًا', word_done:'نُزِّل الملف ✓',
-        gate:n=>`${n} صف يحتاج مراجعة أو إزالة قبل المتابعة`, gate_reading:n=>`${n} ملف ما زال قيد القراءة — انتظر اكتماله`,
+        gate:n=>`${n} صف يحتاج مراجعة أو إزالة قبل المتابعة`, gate_both:n=>`${n} صف يحتاج مراجعة أو إزالة، ورقم «العدد» في كتاب تأييد المحطة غير مكتوب`, gate_reading:n=>`${n} ملف ما زال قيد القراءة — انتظر اكتماله`,
         dup:'هذا الجواز موجود في المجلد', reading:'قيد القراءة', review:'تحتاج مراجعة', refused:'مرفوض', pre:'موجودة مسبقًا',
         fill_down:'نسخ إلى الصفوف تحتها', close_q:'تغييرات غير محفوظة — حفظ كمسودة؟',
         closed:'إغلاق', p_ist:'الاستمارة', p_taa:'التعهد',
@@ -64,7 +64,7 @@
         kd_dl:'Download folder', kd_dl_done:'Folder downloaded ✓', kd_edit:'Edit the papers', kd_err:'The folder could not be built', kd_retry:'Try again',
         kd_review:'This employee needs review — use the review link in the chat', kd_locked:'Name and employees come from the chat — view only',
         word:'Export Word', word_wait:'Preparing the Word file…', word_fail:'Export failed — try again', word_done:'Downloaded ✓',
-        gate:n=>`${n} row(s) need review or removal before continuing`, gate_reading:n=>`${n} file(s) still being read — wait for them`,
+        gate:n=>`${n} row(s) need review or removal before continuing`, gate_both:n=>`${n} row(s) need review or removal, and the station letter’s number (العدد) is not typed`, gate_reading:n=>`${n} file(s) still being read — wait for them`,
         dup:'This passport is already in the folder', reading:'Reading', review:'Needs review', refused:'Refused', pre:'Already in the system',
         fill_down:'Copy to the rows below', close_q:'Unsaved changes — save as draft?',
         closed:'Close', p_ist:'Istimara', p_taa:'Taahud',
@@ -517,8 +517,12 @@
     if(step>2 && !W.rows.length){ say(t2('need_rows')); W.step=2; wizPaint(); return; }
     if(step>=7){
       const nr=readingRows().length; if(nr){ say(t2('gate_reading',nr)); return; }
-      const n=badRows().length; if(n){ say(t2('gate',n)); W.step=W.paper==='taahud'?4:3; wizPaint(); wizScrollBad(); return; }
-      if(!String(W.header.st_no||'').trim()){ say(t2('st_no_need')); W.paper='station'; W.step=5; wizPaint(); const f=$('#d2-st-no'); if(f) f.focus(); return; }   // the letter's number is mandatory: no save without it
+      // owner 2026-12-20: «حفظ» GUIDES — rows first (to the استمارة, every unchecked row marked), and a missing «العدد» is named in the
+      // same message and waits, gently marked, on the تأييد page (a one-time call the first time that page opens)
+      const n=badRows().length, noSt=!String(W.header.st_no||'').trim();
+      if(noSt) W._callSt=true;
+      if(n){ say(t2(noSt?'gate_both':'gate',n)); W.paper='istimara'; W.step=3; wizPaint(); wizScrollBad(); return; }
+      if(noSt){ say(t2('st_no_need')); W.paper='station'; W.step=5; wizPaint(); return; }   // the letter's number is mandatory: no save without it
       wizSave('saved'); return; }
     if(step===3) W.paper='istimara'; if(step===4) W.paper='taahud'; if(step===5) W.paper='station'; if(step===6) W.paper='pr';
     W.step=Math.max(1,Math.min(6,step)); wizPaint();
@@ -527,7 +531,7 @@
   function wizPaint(){
     const ov=$('#d2-wiz'); if(!ov||!W) return;
     if(has('istPkClose') && ov.querySelector('#istpick')) istPkClose();   // never wipe an open picker without its close
-    const steps=[1,2,3,4,5,6,7].map(i=>`<button class="d2-step${W.step===i?' on':''}${i<W.step?' done':''}" data-step="${i}" type="button"><i>${i}</i><span>${t2('s'+i)}</span></button>`).join('');
+    const steps=[1,2,3,4,5,6,7].map(i=>`<button class="d2-step${W.step===i?' on':''}${i<W.step?' done':''}${i===5&&W._callSt&&!String(W.header.st_no||'').trim()?' d2-need':''}" data-step="${i}" type="button"><i>${i}</i><span>${t2('s'+i)}</span></button>`).join('');
     const body = W.step===1 ? wizStep1() : W.step===2 ? wizStep2() : (W.step===5||W.step===6) ? wizLetter(W.step===6?'pr':'st') : wizSheet();
     const prev = W.step>1 ? `<button class="d2-nav" id="d2-prev" type="button">${t2('back')}</button>` : '';
     const next = W.step<6 ? `<button class="d2-nav primary" id="d2-next" type="button">${t2('next')}</button>`
@@ -552,6 +556,8 @@
     if(W.step>=3&&W.step<5) wireSheet();
     if(W.step===5||W.step===6) wireLetter();
     if(RO) roLock();
+    if(W.step===5&&W._callSt&&!RO){ const f=$('#d2-st-no'); W._callSt=false;   // guided here by «حفظ»: the empty «العدد» glows once, the cursor waits in it
+      if(f){ f.classList.add('st-call'); f.scrollIntoView({block:'center'}); f.focus({preventScroll:true}); f.addEventListener('animationend',()=>f.classList.remove('st-call'),{once:true}); } }
   }
   /* ── the PAPERS on a phone move exactly like Door 1's manual استمارة/تعهد (Ibrahim 2026-12-10): the true-size paper, one finger pans,
      the phone's OWN pinch zooms. Door 2's own two-finger paper zoom (2026-12-08) and its touch lock are removed. ── */
