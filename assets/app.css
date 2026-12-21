@@ -1674,3 +1674,6 @@ html.cv-auto .row{content-visibility:auto;contain-intrinsic-size:auto 72px}
 :root[data-theme="light"] .ist-sec2{color:var(--ink);background:var(--panel);border-color:var(--line)}
 :root[data-theme="light"] .ist-sec2:hover{border-color:var(--copper);background:var(--card)}
 :root[data-theme="light"] .ist-fmenu{box-shadow:0 14px 34px rgba(90,75,40,.22)}
+
+  /* a stamped paper waiting in its «which one is stamped?» review (owner 2026-12-21) — the review colour */
+  .ik-row.spreview{border-color:rgba(197,149,107,.42)} .ik-row.spreview .ik-state{color:var(--copper)}

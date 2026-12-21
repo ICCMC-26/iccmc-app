@@ -76,7 +76,7 @@ const I18N={
     ik_processing:'قيد المعالجة…', ik_landed:'أودعت', ik_pre:'موجودة مسبقًا', ik_sent:'قيد المعالجة', ik_committed:'أودعت', ik_refused:'مرفوض', ik_split:n=>'قُسِّمت إلى '+n, ik_pk_skip:n=>n+' مُتجاهَل', ik_rm_fail:'تعذّر الحذف من الخادم — أُعيدت البطاقة، جرّب مجددًا', ik_v_compact:'مُوجز', ik_v_detailed:'تفصيلي', ik_tidy:'مسح القائمة', ik_tidy_tip:'يُخفي البطاقات المنتهية لترتيب المكان — لا يحذف أي موظف', ik_allclear:'أودِع الكل ✓', ik_lg_rev:'مراجعة',
     ik_cls_passport:'جواز', ik_cls_visa:'تأشيرة', ik_cls_legal:'قانوني',
     ik_next2:'المستندات قيد المسح — تظهر في صفحة البحث فور اعتمادها.',
-    ik_review:'مراجعة ›', ik_legal:'مراجعة قانونية', rv_ask:'بانتظار مراجعتك — تأكيد سريع', rv_asklink:'يحتاج ربطًا — راجِع للمتابعة',
+    ik_review:'مراجعة ›', ik_legal:'مراجعة قانونية', ik_spreview:'تحتاج مراجعة', ik_spdone:'تمت المراجعة', rv_ask:'بانتظار مراجعتك — تأكيد سريع', rv_asklink:'يحتاج ربطًا — راجِع للمتابعة',
     rv_h:'مراجعة سريعة', rv_scan:'المستند الأصلي', rv_noscan:'لا صورة متاحة', rv_loading:'…جارٍ التحميل',
     rv_check:'تأكّد مما يلي', rv_clean:'راجِع البيانات قبل الإضافة', rv_all:'عرض كل الحقول', rv_less:'إخفاء البقية',
     rv_missing:'مفقود', rv_face:'صورة الوجه', rv_add:'تأكيد وإضافة الموظف', rv_adding:'…جارٍ الإضافة',
@@ -246,7 +246,7 @@ const I18N={
     ik_processing:'Processing…', ik_landed:'Committed', ik_pre:'already in the system', ik_sent:'processing', ik_committed:'committed', ik_refused:'Refused', ik_split:n=>'Split into '+n, ik_pk_skip:n=>n+' skipped', ik_rm_fail:'Could not remove on the server — card restored, try again', ik_v_compact:'Compact', ik_v_detailed:'Detailed', ik_tidy:'Clear list', ik_tidy_tip:'Hides the finished cards to tidy up — no employee is deleted', ik_allclear:'All committed ✓', ik_lg_rev:'review',
     ik_cls_passport:'passport', ik_cls_visa:'visa', ik_cls_legal:'legal',
     ik_next2:'Being scanned — they appear on the search page once committed.',
-    ik_review:'Review ›', ik_legal:'legal review', rv_ask:'Waiting for your check — quick confirm', rv_asklink:'Needs linking — open to continue',
+    ik_review:'Review ›', ik_legal:'legal review', ik_spreview:'needs review', ik_spdone:'reviewed', rv_ask:'Waiting for your check — quick confirm', rv_asklink:'Needs linking — open to continue',
     rv_h:'Quick review', rv_scan:'Original document', rv_noscan:'No scan available', rv_loading:'…loading',
     rv_check:'Please check', rv_clean:'Review before adding', rv_all:'Show all fields', rv_less:'Show less',
     rv_missing:'missing', rv_face:'face photo', rv_add:'Confirm & add employee', rv_adding:'…adding',
@@ -2065,6 +2065,17 @@ async function ikReconcile(){
     const p=latest[r.image_hash];
     if(!p || new Date(r.created_at)>new Date(p.created_at)) latest[r.image_hash]=r;
   }
+  /* STAMPED PAPERS (owner 2026-12-21): the stamped line closes a legal paper's job as 'done' the moment it takes it —
+     even when the paper then waits in its «which one is stamped?» review. So ask the line for the paper's link state:
+     while it waits, the row says «تحتاج مراجعة» like the review button, and stays watched until the user decides. */
+  const _spSt={};
+  const _lgH=Object.keys(_ikPending).filter(h=>{ const r=latest[h];
+    return r&&(r.status==='done'||r.status==='committed')&&String(r.doc_type||'').startsWith('legal_'); });
+  if(_lgH.length){ try{
+    const {data:lp}=await sb.from('legal_papers').select('scan_hash,legal_dossier_papers(state)').in('scan_hash',_lgH);
+    for(const p of (lp||[])){ const ss=(p.legal_dossier_papers||[]).map(x=>x.state);
+      _spSt[p.scan_hash]= ss.includes('review')?'review':(ss.length?'decided':null); }
+  }catch(_){ } }                                   // unknown → behave exactly as before
   let changed=false;
   for(const h of Object.keys(_ikPending)){
     const r=latest[h]; if(!r)continue;
@@ -2073,7 +2084,12 @@ async function ikReconcile(){
     // Resolve EVERY card with this hash together (twins), or a duplicate freezes at 'processing' forever
     // while its (same) job is already committed — the "status never syncs" bug.
     const twins=IK.filter(x=>x.hash===h);
+    if((r.status==='committed'||r.status==='done') && _spSt[h]==='review'){   // waiting in the stamped review
+      twins.forEach(x=>{ if(x.state!=='spreview'){ x.state='spreview'; changed=true; } });
+      continue;                                    // stays in _ikPending → re-checked each poll until decided
+    }
     if(r.status==='committed'||r.status==='done'){          // landed in the registry → ✓
+      twins.forEach(x=>{ if(x.state==='spreview') x.spDone=true; });   // was waiting → now decided
       // Was this row ALREADY there before we declared? Then this file never travelled — it was a
       // duplicate of something already committed. It must come out of the declaration, or the law
       // reports a loss for a file that is safely in the registry.
@@ -2287,7 +2303,8 @@ function ikStateTxt(j){
   if(j.state==='unpacking')return t('ik_processing');
   if(j.state==='uploading')return j.pct+'%';
   if(j.state==='processing')return j.stage?ikStageTxt(j.stage):t('ik_processing');
-  if(j.state==='landed')return '✓ '+t(j.preexisting?'ik_pre':'ik_landed');
+  if(j.state==='spreview')return '⚖ '+t('ik_spreview');
+  if(j.state==='landed')return '✓ '+t(j.spDone?'ik_spdone':(j.preexisting?'ik_pre':'ik_landed'));
   if(j.state==='split')return '✓ '+t('ik_split',j.splitN||0);   // a packet: split into N documents (its children flow on their own)
   if(j.state==='refused')return '✕ '+t('ik_refused');
   if(j.state==='review')return '';                    // the Review button fills the slot instead
@@ -2353,6 +2370,7 @@ async function ikLedgerRow(job, path){
     if(seen&&seen.length){
       job._ledger=true;
       if(IK_SETTLED.has(seen[0].status)) job._pre=seen[0];        // a settled answer → say it, don't re-send
+      if(job._pre && String(seen[0].doc_type||'').startsWith('legal_')) job._preLegal=true;   // may still wait in the stamped review
       return true;                                               // else: mid-flight → upload as before
     }
     const {error}=await sb.from('scan_jobs').insert({
@@ -2385,6 +2403,11 @@ async function ikUpload(job){
     if(!await ikLedgerRow(job, path))
       throw new Error(job._quota ? job._ledgerErr : (t('ik_ledger')||('لم يُسجَّل الملف في السجل — '+(job._ledgerErr||''))));
     // already settled in the registry → answer now; the bytes are content-addressed and already stored
+    if(job._pre && job._preLegal && job._pre.status!=='refused'){   // a legal re-drop: let reconcile say review / already there
+      job.pct=100; job.preexisting=true; job._undeclared=true;   // the count is left exactly as the old «already there» path left it
+      job.state='processing'; job.sentAt=Date.now(); _ikPending[job.hash]=job;
+      ikRender(); ikEnsurePoll(); ikPump(); return;
+    }
     if(job._pre){
       job.pct=100; job.state= job._pre.status==='refused' ? 'refused' : 'landed';
       job.preexisting=true; ikRender(); ikPump(); return;
@@ -3095,11 +3118,11 @@ async function ikTidy(){
 }
 function ikRender(){
   // review/legal cards pin to the TOP (never buried); stable sort keeps upload order otherwise.
-  const rank=j=>(j.state==='review'||j.state==='legal')?0:1;
+  const rank=j=>(j.state==='review'||j.state==='legal'||j.state==='spreview')?0:1;
   const sorted=IK.map((j,i)=>[j,i]).sort((a,b)=>rank(a[0])-rank(b[0])||a[1]-b[1]).map(p=>p[0]);
   const compact=ikCompact();
   const landed=IK.filter(j=>j.state==='landed').length, split=IK.filter(j=>j.state==='split').length;
-  const review=IK.filter(j=>j.state==='review'||j.state==='legal').length;
+  const review=IK.filter(j=>j.state==='review'||j.state==='legal'||j.state==='spreview').length;
   const fail=IK.filter(j=>j.state==='failed'||j.state==='refused').length;
   const busy=IK.filter(j=>j.state==='uploading'||j.state==='queued'||j.state==='unpacking').length;
   const proc=IK.filter(j=>j.state==='processing').length;
@@ -3112,7 +3135,7 @@ function ikRender(){
   const settled=IK.filter(ikIsSettled).length;
   const tidy=(total&&!working&&settled)?`<button class="ik-tidy" data-iktidy title="${esc(t('ik_tidy_tip'))}">${t('ik_tidy')}</button>`:'';
   // COMPACT = only the cards a human must act on; committed ones collapse into the bar + legend.
-  const isExc=j=>j.state==='review'||j.state==='legal'||j.state==='refused'||j.state==='failed';
+  const isExc=j=>j.state==='review'||j.state==='legal'||j.state==='spreview'||j.state==='refused'||j.state==='failed';
   const cards=(compact?sorted.filter(isExc):sorted).map(ikRowHtml).join('');
   let header='';
   if(compact){
