@@ -65,6 +65,7 @@ const I18N={
     hx_title:'سِجل الوثائق', hx_retired:'سابقة', hx_open:'فتح المستند', vhx_title:'سِجل التأشيرات',
     t_est:'تقديري', t_novisa:'لا تأشيرة مسجّلة', t_tap:'اضغط الصورة لعرض المستند كاملاً',
     dz_t:'اسحب ملفات الموظف هنا',
+    dz_box:'انقر أو اسحب الملفات هنا',   // the drop box's one line (owner 2026-12-21: no sub-note under it)
     dz_s:'أو انقر للاختيار · صورة أو PDF أو Excel أو Word · ملفات كبيرة مدعومة · عدة ملفات وموظفين معًا',
     ik_queued:'بالانتظار', ik_done:'رُفع', ik_failed:'فشل', ik_retry:'إعادة',
     ik_nojob:'لم يصل الخادم — أعد الإسقاط',
@@ -233,6 +234,7 @@ const I18N={
     hx_title:'Document history', hx_retired:'past', hx_open:'Open document', vhx_title:'Visa history',
     t_est:'estimated', t_novisa:'No visa on record', t_tap:'Tap the photo to view the full document',
     dz_t:"Drop the employee's files here",
+    dz_box:'Click or drop files here',
     dz_s:'or click to browse · image, PDF, Excel or Word · large files OK · many files & employees at once',
     ik_queued:'Queued', ik_done:'Uploaded', ik_failed:'Failed', ik_retry:'Retry',
     ik_nojob:'never reached the server — drop it again',
@@ -374,7 +376,7 @@ function applyLang(){
     // the queue re-labels itself too, or it would keep the old language until reopened
     if($('#pend')&&$('#pend').classList.contains('on'))pqRender(); }
   $('#ik-h').textContent=t('add');
-  $('#dz-t').textContent=t('dz_t'); $('#dz-s').textContent=t('dz_s');
+  $('#dz-t').textContent=t('dz_box'); $('#dz-s').textContent=''; $('#dz-s').hidden=true;
   paintAgentLink();
   if($('#intake').classList.contains('on'))ikRender();   // re-label file rows
   paintSort();                                            // re-label the sort control for the new language

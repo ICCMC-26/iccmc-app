@@ -1689,7 +1689,7 @@
   function adPeople(){
     const ik=$('#intake'); if(!ik||!has('openIntake')) return adPost({op:'closed',what:'people'});
     const inp=$('#dz-input'); if(inp) inp.accept=AD_ACCEPT;
-    const s=$('#dz-s'); if(s) s.textContent=lang()==='ar'?'أو انقر للاختيار · صورة الجواز أو PDF أو ملف مضغوط · عدة ملفات وموظفين معًا':'or click to choose · passport picture, PDF or a compressed file · many files and people at once';
+    const s=$('#dz-s'); if(s){ s.textContent=''; s.hidden=true; }      // owner 2026-12-21: one line only — «انقر أو اسحب الملفات هنا»
     openIntake(); adPost({op:'shown',what:'people'});
   }
   /* «مراجعة» in V3 (owner 2026-12-20): the review opens STRAIGHT on the case and, once it is confirmed, the next one
