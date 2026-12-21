@@ -303,10 +303,17 @@
   const isReady=d=>!!(d&&d.files&&d.files.zip&&d.build&&d.build.state==='done');     // = door2.js isReady
   const zipName=n=>(String(n||'').replace(/[\\/:*?"<>|\u0000-\u001f]/g,' ').replace(/\s+/g,' ').trim()||'folder')+'.zip';   // = door2.js zipName
   const NM=n=>{ const s=String(n||''), m=s.match(/^(التسلسل)\s+(.+)$/); return m?`${m[1]} <bdi dir="ltr">${esc(m[2])}</bdi>`:esc(s); };   // = door2.js NM: «التسلسل 1 (A) – n (B)», the tail reads left-to-right
-  // the COVER (owner 2026-12-22): «التسلسل» on its own line, the range under it, smaller, left-to-right; each end «n (name)» is kept whole,
-  // so a narrow screen breaks only between the two ends. Any other name stays as it was.
+  // the COVER (owner 2026-12-22): «التسلسل» on its own line, and under it «1 (name) – n (name)» IN ONE LINE, left-to-right —
+  // never wrapped: fitRng() shrinks the font until the line fits the plate. Any other name stays as it was.
   const NMC=n=>{ const s=String(n||''), m=s.match(/^(التسلسل)\s+(.+)$/); if(!m) return `<bdi>${esc(s)}</bdi>`;
     return `<span class="v3-cvser">${m[1]}</span><span class="v3-cvrng" dir="ltr">${m[2].split(/\s+–\s+/).map((p,i,a)=>`<span>${esc(p)}${i<a.length-1?' –':''}</span>`).join(' ')}</span>`; };
+  function fitRng(){ const r=document.querySelector('.v3-cvplate .v3-cvrng'); if(!r) return;
+    r.style.fontSize=''; r.classList.remove('wrap'); if(!r.clientWidth) return;   // not on screen yet (book still opening) → the next call fits it
+    let fs=parseFloat(getComputedStyle(r).fontSize);
+    while(r.scrollWidth>r.clientWidth+1 && fs>11){ fs-=.5; r.style.fontSize=fs+'px'; }
+    if(r.scrollWidth>r.clientWidth+1) r.classList.add('wrap'); }           // names too long even at 11px → the two ends go one under the other
+  const fitSoon=()=>requestAnimationFrame(()=>{ fitRng(); if(document.fonts&&document.fonts.ready) document.fonts.ready.then(fitRng); });
+  addEventListener('resize',fitRng);
   const members=n=>`${num(n)} موظف`;                                  // = door2.js t2('members')
   /* the ZIP being prepared (owner 2026-12-20): Door 2's own build state, followed while it runs — a spinner on the folder's row and
      on its cover; when the ZIP is there, «التنزيل جاهز» shows once and fades out, and the cover gets «تنزيل المجلد (ZIP)» + «طباعة». */
@@ -496,13 +503,14 @@
     if(i>1){ d2Step(i); return; }
     frameShow(false);
     $('#v3pages').innerHTML=`<div class="v3-cover" role="button" tabindex="0" aria-label="افتح المعاملة">
-        <div class="v3-cvplate"><span class="v3-cvic" aria-hidden="true"><svg><use href="#v-folder"/></svg></span>
+        <div class="v3-cvplate${/^التسلسل\s/.test(d.name||'')?' ser':''}"><span class="v3-cvic" aria-hidden="true"><svg><use href="#v-folder"/></svg></span>
           <h2>${NMC(d.name||'—')}</h2>
           <div class="v3-cvmeta"><span>${esc(members(BOOK.n))}</span><span aria-hidden="true">·</span><bdi dir="ltr">${esc(fmtDay(d.created_at))}</bdi></div></div>
         ${d.status==='draft'?'<span class="v3-cvstamp">مسودة</span>':''}
         ${isBusy(d)?'<div class="v3-cvprep" role="status"><i class="v3-spin" aria-hidden="true"></i>يُجهَّز ملف التنزيل…</div>'
           :`${justReady(d)?'<div class="v3-cvok" role="status">التنزيل جاهز</div>':''}${d.files&&d.files.zip?'<button class="v3-cvzip" type="button" data-zip><svg aria-hidden="true"><use href="#v-down"/></svg>تنزيل المجلد (ZIP)</button>':''}${isReady(d)?fpHtml():''}`}
         <span class="v3-cvopen">افتح <span aria-hidden="true">‹</span></span></div>`;
+    fitSoon();
   }
   /* ②…⑥ = V2's own page (../index.html?d2read=<id>) under the tabs. ONE V2 page serves the whole visit: the next folder and
      every step change are sent to it by message (same origin only); it answers «opened», «person» (a roster row) and keys. */
