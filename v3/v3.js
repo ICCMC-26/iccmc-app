@@ -441,7 +441,7 @@
   // STAMPED PAPERS (owner 2026-12-21): a stamped استمارة / تعهد = a 2nd SUB-STEP of ③ / ④. Two dots unfold under the tab when the
   // step is reached, «التالي» walks original → stamped → next step, «السابق» walks back, the dots fold away on leaving.
   // Which papers are stamped comes from V2's page («opened»); the styles are door2.css's (.d2-subs) — V3 decides nothing.
-  const SUBT={3:'istimara',4:'taahud'};
+  const SUBT={3:'istimara',4:'taahud',5:'taiid',6:'alaqat'};   // 2026-12-22: ⑤ تأييد · ⑥ العلاقات get the same two dots (door2 read mode follows its SP_STEP)
   const hasSt=i=>!!(SUBT[i]&&BOOK.st.includes(SUBT[i]));
   const subsHtml=(cur,cls)=>`<span class="d2-subs${cls}" role="radiogroup" aria-label="الأصل / المختوم"><button class="d2-sub${cur==='orig'?' on':''}" data-sub="orig" type="button" role="radio" aria-checked="${cur==='orig'}" title="الأصل"></button><i class="d2-subln" aria-hidden="true"></i><button class="d2-sub st${cur==='stamp'?' on':''}" data-sub="stamp" type="button" role="radio" aria-checked="${cur==='stamp'}" title="المختوم"></button></span>`;
   function v3Next(){ if(hasSt(BOOK.step)&&BOOK.sub==='orig'){ setStep(BOOK.step,'stamp'); return; } setStep(BOOK.step+1,'orig'); }

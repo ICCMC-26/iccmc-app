@@ -621,7 +621,7 @@
     const SN=W.step==='m'?6.5:W.step;                                  // the منح page sits after ⑥ (STAMPED PAPERS)
     const steps=[1,2,3,4,5,6,7].map(i=>`<span class="d2-stw"><button class="d2-step${W.step===i?' on':''}${i<SN?' done':''}${i===5&&W._callSt&&!String(W.header.st_no||'').trim()?' d2-need':''}" data-step="${i}" type="button"><i>${i}</i><span>${t2('s'+i)}</span></button>${stpStepSubs(i)}</span>`+(i===6?stpManhStep():'')).join('');
     W._subAt=(SP_STEP[W.step]&&stpHas(SP_STEP[W.step])&&!stpOnly(SP_STEP[W.step]))?W.step:null;     // STAMPED PAPERS: the step whose dots are unfolded now
-    const body = W.step==='m' ? stpManhSheet() : W.step===1 ? wizStep1() : W.step===2 ? wizStep2() : (W.step===5||W.step===6) ? wizLetter(W.step===6?'pr':'st') : wizSheet();
+    const body = W.step==='m' ? stpManhSheet() : W.step===1 ? wizStep1() : W.step===2 ? wizStep2() : (W.step===5||W.step===6) ? (stpShow()?stpSheet():wizLetter(W.step===6?'pr':'st')) : wizSheet();
     const prev = (W.step==='m'||W.step>1) ? `<button class="d2-nav" id="d2-prev" type="button">${t2('back')}</button>` : '';
     const next = (W.step<6||(W.step===6&&stpHas('manh'))) ? `<button class="d2-nav primary" id="d2-next" type="button">${t2('next')}</button>`
                           : `<button class="d2-nav primary" id="d2-next" type="button">✓ ${t2('save')}</button>`;
@@ -648,9 +648,9 @@
     if(W.step===2&&MARK) document.querySelectorAll('#d2-roster .d2-rrow').forEach((el,i)=>el.classList.toggle('d2-hl',isMarked(W.rows[i])));
     if(W.step===2&&(FLASH||FL_ON)) flashApply([...document.querySelectorAll('#d2-roster .d2-rrow')].map((el,i)=>[el,W.rows[i]&&W.rows[i].name,W.rows[i]&&W.rows[i].passport_no]),W.id);
     if(W.step>=3&&W.step<5&&!stpShow()) wireSheet();
-    if(W.step===3||W.step===4||W.step==='m') stpWire();
+    if((W.step>=3&&W.step<=6)||W.step==='m') stpWire();
     if(RO&&W.step>=2&&W.step<5){ const hl=document.querySelector('#d2-tbody tr.d2-hl, #d2-roster .d2-rrow.d2-hl'); if(hl) requestAnimationFrame(()=>hl.scrollIntoView({block:'center'})); }
-    if(W.step===5||W.step===6) wireLetter();
+    if((W.step===5||W.step===6)&&!stpShow()) wireLetter();
     if(RO) roLock();
     if(W.step===5&&W._callSt&&!RO){ const f=$('#d2-st-no'); W._callSt=false;   // guided here by «حفظ»: the empty «العدد» glows once, the cursor waits in it
       if(f){ f.classList.add('st-call'); f.scrollIntoView({block:'center'}); f.focus({preventScroll:true}); f.addEventListener('animationend',()=>f.classList.remove('st-call'),{once:true}); } }
@@ -1462,7 +1462,7 @@
        · the review: one case at a time; the answer goes to dossier_paper_decide (the database decides, never this page)
      Everything here is OFF while app_settings.stamped_mode ≠ 'on' (the switch): nothing is read, nothing is drawn.
      Save · build · ZIP are not touched. */
-  const SPT={ar:{orig:'الأصل',stamp:'المختوم',mark:'مختوم',manh:'منح سمة الدخول',istimara:'الاستمارة',taahud:'التعهد',
+  const SPT={ar:{orig:'الأصل',stamp:'المختوم',mark:'مختوم',manh:'منح سمة الدخول',istimara:'الاستمارة',taahud:'التعهد',taiid:'كتاب تأييد المحطة',alaqat:'كتاب العلاقات العامة',
       loading:'… جاري فتح النسخة المختومة',nofile:'تعذّر فتح هذه النسخة',stamped_set:'الأوراق المختومة',view:'عرض',
       rv_chip:n=>`⚑ أوراق مختومة للمراجعة (${n})`,rv_t:'مراجعة ورقة مختومة',rv_of:(i,n)=>`${i} من ${n}`,
       rv_third:(t,f)=>`أُدخلت ${t} للمجلد «${f}» مرتين. أيّ النسختين هي المختومة؟`,
@@ -1471,8 +1471,11 @@
       rv_cur:'النسخة الأولى التي أُدخلت',rv_new:'النسخة الثانية (الآن)',rv_this:'هذه هي المختومة',rv_none:'ولا واحدة منها مختومة',
       rv_folder:'من هذا المجلد',rv_newf:'مجلد جديد لها',rv_notf:'ليست من هذه المجلدات',rv_done:'تمّت المراجعة',
       rv_ends:'الأول والأخير متطابقان',rv_end1:'طرف واحد متطابق',rv_cnt:(a,b)=>`العدد ${a} / ${b}`,rv_ov:p=>`${p}% من الجوازات`,
-      rv_close:'إغلاق',members:n=>`${n} موظف`,saved_new:'أُنشئ مجلد جديد لها',kept:'بقي كل شيء كما هو'},
-    en:{orig:'Original',stamp:'Stamped',mark:'STAMPED',manh:'Entry-visa grant',istimara:'the istimara',taahud:'the taahud',
+      rv_close:'إغلاق',members:n=>`${n} موظف`,saved_new:'أُنشئ مجلد جديد لها',kept:'بقي كل شيء كما هو',
+      rv_nomatch:t=>`لم يُعثر على مجلد لهذه النسخة من ${t}. إن حُفظ مجلدها بعد إدخالها فاضغط «أعد البحث»، وإلا ضعها جانبًا.`,
+      rv_retry:'أعد البحث',rv_aside:'ضعها جانبًا',rv_stillno:'ما زال لا يوجد مجلد مطابق — تبقى في المراجعة',rv_found:'وُجد مجلدها ✓',
+      rv_num_ok:'العدد والتاريخ مطابقان',rv_num_bad:'العدد أو التاريخ مختلف'},
+    en:{orig:'Original',stamp:'Stamped',mark:'STAMPED',manh:'Entry-visa grant',istimara:'the istimara',taahud:'the taahud',taiid:'the station letter',alaqat:'the relations letter',
       loading:'… opening the stamped copy',nofile:'This copy could not be opened',stamped_set:'Stamped papers',view:'View',
       rv_chip:n=>`⚑ Stamped papers to review (${n})`,rv_t:'Review a stamped paper',rv_of:(i,n)=>`${i} of ${n}`,
       rv_third:(t,f)=>`${t} was added to «${f}» twice. Which of the two copies is the stamped one?`,
@@ -1481,9 +1484,13 @@
       rv_cur:'First copy added',rv_new:'Second copy (now)',rv_this:'This is the stamped one',rv_none:'None of them is stamped',
       rv_folder:'From this folder',rv_newf:'A new folder for it',rv_notf:'Not from these folders',rv_done:'Review done',
       rv_ends:'first and last agree',rv_end1:'one end agrees',rv_cnt:(a,b)=>`count ${a} / ${b}`,rv_ov:p=>`${p}% of passports`,
-      rv_close:'Close',members:n=>`${n} employees`,saved_new:'A new folder was made for it',kept:'Nothing changed'}};
+      rv_close:'Close',members:n=>`${n} employees`,saved_new:'A new folder was made for it',kept:'Nothing changed',
+      rv_nomatch:t=>`No folder was found for this copy of ${t}. If its folder was saved after it came in, press «Look again»; otherwise set it aside.`,
+      rv_retry:'Look again',rv_aside:'Set it aside',rv_stillno:'Still no matching folder — it stays in the review',rv_found:'Its folder was found ✓',
+      rv_num_ok:'number and date agree',rv_num_bad:'number or date differs'}};
   const sp=(k,...a)=>{ const v=(SPT[lang()]||SPT.ar)[k]; return typeof v==='function'?v(...a):v; };
-  const SP_TYPE=t=>sp(t==='manh'?'manh':t==='taahud'?'taahud':'istimara');
+  const SP_LETTER=t=>t==='taiid'||t==='alaqat';                       // the company's two letters: matched to a folder, never open one
+  const SP_TYPE=t=>sp(['manh','taahud','taiid','alaqat'].includes(t)?t:'istimara');
   let STP={id:null,on:false,by:{}};                                    // the open folder's stamped copies {paper_type: link}
   let SP_ON=null;                                                      // the switch — re-read on EVERY folder open / list / review: a page
                                                                        // kept alive (V3's frames) must see it flip without a reload
@@ -1512,11 +1519,12 @@
      استمارة/تعهد that came in ARE the paper — one version, no second dot, no page drawn from their data as an «original». */
   const stpOnlyT=t=>!!(STP.born&&STP.by[t]&&(t==='istimara'||t==='taahud'));
   const stpOnly=t=>stpHas(t)&&stpOnlyT(t);
-  const stpShow=()=>!!(W&&(W.step===3||W.step===4)&&stpHas(W.paper)&&(stpOnly(W.paper)||((W._sv&&W._sv[W.paper])||'orig')==='stamp'));
+  const stpT=()=>W&&SP_STEP[W.step];                                    // the paper type of the step on screen (③ ④ ⑤ ⑥)
+  const stpShow=()=>{ const t=stpT(); return !!(t&&stpHas(t)&&(stpOnly(t)||((W._sv&&W._sv[t])||'orig')==='stamp')); };
   // owner 2026-12-21: the two copies are SUB-STEPS of ③ / ④ — two dots unfold under the step tab when it is reached, «التالي» walks
   // original → stamped → the next step, «السابق» walks back (landing on the stamped one), and the dots fold away on leaving.
   // The built paper comes first (today's page, his yellow row). The sheet only names which copy is shown.
-  const SP_STEP={3:'istimara',4:'taahud'};
+  const SP_STEP={3:'istimara',4:'taahud',5:'taiid',6:'alaqat'};       // 2026-12-22: ⑤ تأييد المحطة · ⑥ العلاقات العامة get the same two dots
   const stpDots=()=>'';                                                // owner 2026-12-21: no word on the sheet — the dots + the «مختوم» mark say it
   const stpSubsHtml=(cur,cls)=>`<span class="d2-subs${cls}" role="radiogroup" aria-label="${E(sp('orig'))} / ${E(sp('stamp'))}"><button class="d2-sub${cur==='orig'?' on':''}" data-sub="orig" type="button" role="radio" aria-checked="${cur==='orig'}" title="${E(sp('orig'))}"></button><i class="d2-subln" aria-hidden="true"></i><button class="d2-sub st${cur==='stamp'?' on':''}" data-sub="stamp" type="button" role="radio" aria-checked="${cur==='stamp'}" title="${E(sp('stamp'))}"></button></span>`;
   function stpStepSubs(i){                                              // the dots under step i: unfolding (just reached), still, or folding (just left)
@@ -1553,8 +1561,8 @@
   const stpManhSheet=()=>`<div class="ist-stage">${spPages('d2-scanbox')}</div>`;
   function stpWire(){                                                    // after wizPaint on ③ ④ ⑦(منح)
     const ov=$('#d2-wiz'); if(!ov||!W) return;
-    ov.querySelectorAll('[data-dot]').forEach(b=>b.onclick=()=>{ W._sv=W._sv||{}; W._sv[W.paper]=b.dataset.dot; wizPaint(); });
-    if(stpShow()) spFill('d2-scanbox',STP.by[W.paper].path);
+    ov.querySelectorAll('[data-dot]').forEach(b=>b.onclick=()=>{ const t=stpT(); if(!t) return; W._sv=W._sv||{}; W._sv[t]=b.dataset.dot; wizPaint(); });
+    if(stpShow()) spFill('d2-scanbox',STP.by[stpT()].path);
     else if(W.step==='m'&&stpHas('manh')) spFill('d2-scanbox',STP.by.manh.path);
   }
   const stpManhStep=()=>!stpHas('manh')?'':`<button class="d2-step d2-step-m${W.step==='m'?' on':''}" data-stepm="1" type="button"><i>✓</i><span>${E(sp('manh'))}</span></button>`;
@@ -1564,8 +1572,8 @@
     if(!await stpLoad(id)||!V||V.id!==id) return;
     const tree=ov.querySelector('.d2-tree'); if(!tree||ov.querySelector('#d2-stpline')) return;
     const line=document.createElement('div'); line.id='d2-stpline'; line.className='d2-stpline';
-    line.innerHTML=`<span class="d2-stpl">${E(sp('stamped_set'))}</span>`+['istimara','taahud','manh'].filter(t=>STP.by[t])
-      .map(t=>`<button class="d2-vmini" type="button" data-stpv="${t}">✓ ${E(t==='manh'?sp('manh'):t==='taahud'?T1('lg_taahud')||'تعهد':T1('lg_istimara')||'استمارة')}</button>`).join('');
+    line.innerHTML=`<span class="d2-stpl">${E(sp('stamped_set'))}</span>`+['istimara','taahud','taiid','alaqat','manh'].filter(t=>STP.by[t])
+      .map(t=>`<button class="d2-vmini" type="button" data-stpv="${t}">✓ ${E(t==='istimara'?(T1('lg_istimara')||'استمارة'):t==='taahud'?(T1('lg_taahud')||'تعهد'):sp(t))}</button>`).join('');
     tree.after(line);
     line.querySelectorAll('[data-stpv]').forEach(b=>b.onclick=()=>spLight(STP.by[b.dataset.stpv].path,b.textContent.replace('✓','').trim()));
   }
@@ -1628,24 +1636,30 @@
           ${copy(sp('rv_new'),'d2-spc1',`<button class="d2-nav" type="button" data-pick="${r.link_id}">${E(sp('rv_this'))}</button>`)}</div>
         <div class="d2-spfoot"><button class="d2-nav" type="button" data-none="1">${E(sp('rv_none'))}</button></div>`;
       if(cur&&cur.legal_papers) spFill('d2-spc0',cur.legal_papers.scan_path,true);
+    } else if(r.reason==='nomatch'){                                    // 2026-12-22: a letter / an unsure منح with no folder — never opens one by itself
+      body.innerHTML=`<p class="d2-spq">${E(sp('rv_nomatch',typ))}</p>
+        <div class="d2-spgrid">${copy(typ,'d2-spc1','')}</div>
+        <div class="d2-spfoot"><button class="d2-nav primary" type="button" data-retry="1">${E(sp('rv_retry'))}</button>${r.paper_type==='manh'?`<button class="d2-nav" type="button" data-new="1">${E(sp('rv_newf'))}</button>`:''}<button class="d2-nav" type="button" data-none="1">${E(sp('rv_aside'))}</button></div>`;
     } else {
-      const sc=s=>{ s=s||{}; const bits=[]; if(s.ends===2) bits.push(sp('rv_ends')); else if(s.ends===1) bits.push(sp('rv_end1'));
+      const sc=s=>{ s=s||{}; const bits=[]; if(s.num==='ok') bits.push(sp('rv_num_ok')); else if(s.num==='bad'||s.date==='bad') bits.push(sp('rv_num_bad')); if(s.ends===2) bits.push(sp('rv_ends')); else if(s.ends===1) bits.push(sp('rv_end1'));
         if(s.paper_n!=null&&s.folder_n!=null) bits.push(sp('rv_cnt',s.paper_n,s.folder_n)); if(s.overlap!=null) bits.push(sp('rv_ov',Math.round(s.overlap*100))); return bits.join(' · '); };
       body.innerHTML=`<p class="d2-spq">${E(sp(r.reason==='which'?'rv_which':'rv_check',typ))}</p>
         <div class="d2-spgrid">${copy(sp('rv_new'),'d2-spc1','')}
           <div class="d2-spfolders">${cands.map(c=>`<div class="d2-spf"><div class="d2-spfn">${ICON_FOLDER}<bdi>${NM(c.name)}</bdi></div><small>${E(sc(c.score))}</small>
             <button class="d2-nav primary" type="button" data-folder="${c.dossier_id}">${E(sp('rv_folder'))}</button></div>`).join('')}</div></div>
-        <div class="d2-spfoot"><button class="d2-nav" type="button" data-new="1">${E(sp('rv_newf'))}</button><button class="d2-nav" type="button" data-none="1">${E(sp('rv_notf'))}</button></div>`;
+        <div class="d2-spfoot">${SP_LETTER(r.paper_type)?'':`<button class="d2-nav" type="button" data-new="1">${E(sp('rv_newf'))}</button>`}<button class="d2-nav" type="button" data-none="1">${E(sp('rv_notf'))}</button></div>`;
     }
     spFill('d2-spc1',lp.scan_path,true);
     const go=async(args,b)=>{ if(b) busyBtn(b,true);
       try{ const {data,error}=await sb.rpc('dossier_paper_decide',Object.assign({p_link:r.link_id},args)); if(error) throw error;
-        say(data==='born'?sp('saved_new'):data==='none'||data==='kept'?sp('kept'):sp('rv_done')); SPR.n++; SPR.i++; spRevPaint(); }
+        const d=String(data||''); say(d==='born'?sp('saved_new'):d==='none'||d==='kept'?sp('kept'):d.startsWith('retry:review')?sp('rv_stillno'):d.startsWith('retry:')?sp('rv_found'):sp('rv_done'));
+        if(!d.startsWith('retry:review')) SPR.n++; SPR.i++; spRevPaint(); }
       catch(e){ if(b) busyBtn(b,false); say((e&&e.message)||String(e)); } };
     body.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>go({p_pick:+b.dataset.pick},b));
     body.querySelectorAll('[data-folder]').forEach(b=>b.onclick=()=>go({p_folder:+b.dataset.folder},b));
     body.querySelectorAll('[data-none]').forEach(b=>b.onclick=()=>go({p_choice:'none'},b));
     body.querySelectorAll('[data-new]').forEach(b=>b.onclick=()=>go({p_choice:'new'},b));
+    body.querySelectorAll('[data-retry]').forEach(b=>b.onclick=()=>go({p_choice:'retry'},b));
     body.querySelectorAll('.d2-scan').forEach(s=>s.addEventListener('click',()=>{ const id=s.id, p=id==='d2-spc1'?lp.scan_path:null; if(p) spLight(p,sp('rv_new')); }));
   }
   function spRevClose(){

@@ -101,7 +101,7 @@ const I18N={
     lg_savefail:'تعذّر الحفظ: ',
     lg_file:'الملف القانوني', lg_none:'لا أوراق قانونية مسجّلة', lg_batch:'دفعة',
     lg_passport:'رقم الجواز',
-    lg_serial:'التسلسل', lg_taahud:'التعهد', lg_istimara:'الاستمارة', lg_manh:'المنح',
+    lg_serial:'التسلسل', lg_taahud:'التعهد', lg_istimara:'الاستمارة', lg_manh:'المنح', lg_taiid:'كتاب تأييد المحطة', lg_alaqat:'كتاب العلاقات العامة',
     lg_present:'موجود', lg_missing:'ناقص', lg_nostamp:'بلا ختم', lg_covered:'مشمول ضمن',
     lg_pending:'أوراق ممسوحة بانتظار المطابقة', lg_no_pending:'لا أوراق بانتظار المطابقة — أدخِل دفعة يدويًا أدناه',
     lg_proposal:'دفعة مقترحة', lg_provisional:'مؤقتة — بانتظار المنح', lg_ambiguous:'غامضة — راجِع يدويًا',
@@ -271,7 +271,7 @@ const I18N={
     lg_savefail:'Could not save: ',
     lg_file:'Legal file', lg_none:'No legal papers on record', lg_batch:'Batch',
     lg_passport:'Passport no.',
-    lg_serial:'Serial', lg_taahud:'Undertaking', lg_istimara:'Entry form', lg_manh:'Grant',
+    lg_serial:'Serial', lg_taahud:'Undertaking', lg_istimara:'Entry form', lg_manh:'Grant', lg_taiid:'Station letter', lg_alaqat:'Relations letter',
     lg_present:'present', lg_missing:'missing', lg_nostamp:'no stamp', lg_covered:'covered in',
     lg_pending:'Scanned papers awaiting matching', lg_no_pending:'None awaiting — enter a batch manually below',
     lg_proposal:'Proposed batch', lg_provisional:'provisional — awaiting grant', lg_ambiguous:'ambiguous — review manually',
@@ -3042,7 +3042,8 @@ function kidName(k){ const f=k.fields||{}, cls=(k.split_class||'').toLowerCase()
 function kidRow(k){
   const cls=(k.split_class||'').toLowerCase(), s=k.status;
   let st, body;
-  if(s==='committed'||s==='done'){            st='landed';     body=`<span class="ik-state">✓ ${esc(t('ik_committed'))}</span>`; }
+  if((s==='committed'||s==='done')&&k._spPaper){ st='legal'; body=`<button class="ik-review-btn lglaw" data-spreview="${esc(String(k._spPaper))}"><span class="lgmark">⚖</span> ${t('ik_spreview')} ›</button>`; }
+  else if(s==='committed'||s==='done'){       st='landed';     body=`<span class="ik-state">✓ ${esc(t('ik_committed'))}</span>`; }
   else if(s==='failed'){                       st='refused';    body=`<span class="ik-state">✕ ${esc(t('ik_refused'))}</span>`; }
   else if(s==='pending-review'||s==='needs-linking'){ st='review'; body=`<button class="ik-review-btn" data-kidreview="${esc(String(k.job_id))}">${t('ik_review')}</button>`; }
   else if(s==='legal-review'){                 st='legal';      body=`<button class="ik-review-btn lglaw" data-legalreview="${esc(k.image_hash||(k.fields&&k.fields.scan_hash)||'')}"><span class="lgmark">⚖</span> ${t('ik_legal')} ›</button>`; }
@@ -3071,13 +3072,19 @@ async function ikRefreshFamilies(){
         .select('job_id,image_hash,split_class,status,doc_type,fields,field_conf,flagged,error_msg,person_id,image_path')
         .eq('parent_packet',j.hash).order('created_at');
       j.kids=data||[];
+      const lgK=j.kids.filter(k=>(k.split_class||'').toLowerCase()==='legal'&&(k.status==='done'||k.status==='committed')&&k.image_hash);
+      if(lgK.length){ try{                       // STAMPED PAPERS (2026-12-22): same check as a top-level row (see _spSt in ikReconcile)
+        const {data:lp}=await sb.from('legal_papers').select('paper_id,scan_hash,legal_dossier_papers(state)').in('scan_hash',lgK.map(k=>k.image_hash));
+        const rv={}; for(const p of (lp||[])){ const L=p.legal_dossier_papers, ss=(Array.isArray(L)?L:(L?[L]:[])).map(x=>x&&x.state); if(ss.includes('review')) rv[p.scan_hash]=p.paper_id; }
+        for(const k of lgK) k._spPaper=rv[k.image_hash]||null;
+      }catch(_){ } }
       for(const k of j.kids){ _ikKids[k.job_id]={id:'k'+k.job_id,job:k,hash:null,state:'review',_kid:true,
         file:{name:kidName(k)}}; }   // the review drawer reads jk.file.name — a child has no upload, so use its person name
       if(j.kids.some(k=>k.status==='staged'))staged=true;
       // Keep WATCHING until every child is truly terminal. A legal-review child flips to ✓ once the
       // § assembler commits its batch (an external event); a pending-review one when it's reviewed.
       const _term=st=>st==='committed'||st==='done'||st==='failed';
-      const allDone=j.kids.length>0 && (!j.splitN||j.kids.length>=j.splitN) && j.kids.every(k=>_term(k.status));
+      const allDone=j.kids.length>0 && (!j.splitN||j.kids.length>=j.splitN) && j.kids.every(k=>_term(k.status)&&!k._spPaper);
       if(allDone) j.kidsSettled=true; else pending=true;
     }catch(_){ pending=true; }
   }
@@ -5125,6 +5132,7 @@ async function loadLegalPending(){
   try{
     const {data,error}=await sb.from('legal_papers').select('*')
       .is('batch_id',null).neq('match_status','committed')
+      .in('paper_type',ptKeys())                          // 2026-12-22: Door 1's own three papers only — the company letters (تأييد/العلاقات) belong to Door 2's folders
       .order('created_at',{ascending:true});             // v273: oldest first — the inbox's own order
     if(error) return [];
     let rows=data||[];
