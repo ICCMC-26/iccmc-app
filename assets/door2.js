@@ -620,7 +620,7 @@
     if(has('istPkClose') && ov.querySelector('#istpick')) istPkClose();   // never wipe an open picker without its close
     const SN=W.step==='m'?6.5:W.step;                                  // the منح page sits after ⑥ (STAMPED PAPERS)
     const steps=[1,2,3,4,5,6,7].map(i=>`<span class="d2-stw"><button class="d2-step${W.step===i?' on':''}${i<SN?' done':''}${i===5&&W._callSt&&!String(W.header.st_no||'').trim()?' d2-need':''}" data-step="${i}" type="button"><i>${i}</i><span>${t2('s'+i)}</span></button>${stpStepSubs(i)}</span>`+(i===6?stpManhStep():'')).join('');
-    W._subAt=(SP_STEP[W.step]&&stpHas(SP_STEP[W.step]))?W.step:null;      // STAMPED PAPERS: the step whose dots are unfolded now
+    W._subAt=(SP_STEP[W.step]&&stpHas(SP_STEP[W.step])&&!stpOnly(SP_STEP[W.step]))?W.step:null;     // STAMPED PAPERS: the step whose dots are unfolded now
     const body = W.step==='m' ? stpManhSheet() : W.step===1 ? wizStep1() : W.step===2 ? wizStep2() : (W.step===5||W.step===6) ? wizLetter(W.step===6?'pr':'st') : wizSheet();
     const prev = (W.step==='m'||W.step>1) ? `<button class="d2-nav" id="d2-prev" type="button">${t2('back')}</button>` : '';
     const next = (W.step<6||(W.step===6&&stpHas('manh'))) ? `<button class="d2-nav primary" id="d2-next" type="button">${t2('next')}</button>`
@@ -1493,20 +1493,26 @@
     return SP_ON;
   }
   async function stpLoad(id){                                           // → true when the folder has something stamped
-    STP={id,on:false,by:{}};
+    STP={id,on:false,by:{},born:false};
     if(!id||!has('sb')) return false;
     if(!await spSwitch()) return false;
     try{
-      const {data,error}=await sb.from('legal_dossier_papers').select('link_id,paper_type,created_at,legal_papers(scan_path,created_at)')
-        .eq('dossier_id',id).eq('state','stamped');
+      const [{data,error},bq]=await Promise.all([
+        sb.from('legal_dossier_papers').select('link_id,paper_type,created_at,legal_papers(scan_path,created_at)').eq('dossier_id',id).eq('state','stamped'),
+        sb.from('legal_dossiers').select('born:header->>born').eq('dossier_id',id).maybeSingle()]);
       if(error) throw error;
       if(STP.id!==id) return false;
+      STP.born=!!(bq&&bq.data&&bq.data.born==='stamped');                 // SCENARIO 2: the folder was OPENED by a dropped paper
       (data||[]).forEach(r=>{ if(r.legal_papers&&r.legal_papers.scan_path) STP.by[r.paper_type]={link_id:r.link_id,path:r.legal_papers.scan_path,at:r.created_at}; });
       STP.on=Object.keys(STP.by).length>0; return STP.on;
     }catch(e){ console.warn('stamped load',e); return false; }
   }
   const stpHas=t=>!!(W&&STP.on&&STP.id===W.id&&STP.by[t]);
-  const stpShow=()=>!!(W&&(W.step===3||W.step===4)&&stpHas(W.paper)&&((W._sv&&W._sv[W.paper])||'orig')==='stamp');
+  /* SCENARIO 2 = STAMPED ONLY (plan, owner 2026-12-20; fixed 2026-12-22): in a folder the system opened from dropped papers, the
+     استمارة/تعهد that came in ARE the paper — one version, no second dot, no page drawn from their data as an «original». */
+  const stpOnlyT=t=>!!(STP.born&&STP.by[t]&&(t==='istimara'||t==='taahud'));
+  const stpOnly=t=>stpHas(t)&&stpOnlyT(t);
+  const stpShow=()=>!!(W&&(W.step===3||W.step===4)&&stpHas(W.paper)&&(stpOnly(W.paper)||((W._sv&&W._sv[W.paper])||'orig')==='stamp'));
   // owner 2026-12-21: the two copies are SUB-STEPS of ③ / ④ — two dots unfold under the step tab when it is reached, «التالي» walks
   // original → stamped → the next step, «السابق» walks back (landing on the stamped one), and the dots fold away on leaving.
   // The built paper comes first (today's page, his yellow row). The sheet only names which copy is shown.
@@ -1514,7 +1520,7 @@
   const stpDots=()=>'';                                                // owner 2026-12-21: no word on the sheet — the dots + the «مختوم» mark say it
   const stpSubsHtml=(cur,cls)=>`<span class="d2-subs${cls}" role="radiogroup" aria-label="${E(sp('orig'))} / ${E(sp('stamp'))}"><button class="d2-sub${cur==='orig'?' on':''}" data-sub="orig" type="button" role="radio" aria-checked="${cur==='orig'}" title="${E(sp('orig'))}"></button><i class="d2-subln" aria-hidden="true"></i><button class="d2-sub st${cur==='stamp'?' on':''}" data-sub="stamp" type="button" role="radio" aria-checked="${cur==='stamp'}" title="${E(sp('stamp'))}"></button></span>`;
   function stpStepSubs(i){                                              // the dots under step i: unfolding (just reached), still, or folding (just left)
-    const t=SP_STEP[i]; if(!t||!W||!stpHas(t)) return '';
+    const t=SP_STEP[i]; if(!t||!W||!stpHas(t)||stpOnly(t)) return '';   // one version → no dots
     const cur=(W._sv&&W._sv[t])||'orig';
     if(W.step===i) return stpSubsHtml(cur,W._subAt===i?'':' in');
     if(W._subAt===i) return stpSubsHtml(cur,' out');
@@ -1522,14 +1528,14 @@
   }
   function wizNext(){
     if(!W) return; const t=SP_STEP[W.step];
-    if(t&&stpHas(t)&&((W._sv&&W._sv[t])||'orig')==='orig'){ W._sv=W._sv||{}; W._sv[t]='stamp'; wizPaint(); return; }   // → the 2nd dot, same step
+    if(t&&stpHas(t)&&!stpOnly(t)&&((W._sv&&W._sv[t])||'orig')==='orig'){ W._sv=W._sv||{}; W._sv[t]='stamp'; wizPaint(); return; }   // → the 2nd dot, same step
     if(W.step===6&&stpHas('manh')){ W.step='m'; const o=$('#d2-wiz'); if(o) o.scrollTop=0; wizPaint(); return; }       // ⑥ → منح → ✓ حفظ
     const n=W.step==='m'?7:W.step+1; if(SP_STEP[n]&&W._sv) delete W._sv[SP_STEP[n]];                                   // a new step starts on its original
     wizGo(n);
   }
   function wizPrev(){
     if(!W) return; const t=SP_STEP[W.step];
-    if(t&&stpHas(t)&&W._sv&&W._sv[t]==='stamp'){ W._sv[t]='orig'; wizPaint(); return; }                                  // ← the 1st dot, same step
+    if(t&&stpHas(t)&&!stpOnly(t)&&W._sv&&W._sv[t]==='stamp'){ W._sv[t]='orig'; wizPaint(); return; }                     // ← the 1st dot, same step
     const n=W.step==='m'?6:W.step-1, tn=SP_STEP[n]; if(tn&&stpHas(tn)){ W._sv=W._sv||{}; W._sv[tn]='stamp'; }          // back lands on the step's last dot
     wizGo(n);
   }
@@ -1676,7 +1682,7 @@
     let ov=$('#d2-wiz'); if(!ov){ ov=document.createElement('div'); ov.id='d2-wiz'; document.body.appendChild(ov); }
     ov.classList.add('on','d2-ro','d2-bare'); document.body.style.overflow='hidden';
     await stpLoad(W.id); if(seq!==roSeq) return;
-    roGo(step); roPost({op:'opened',id,ok:true,stamped:Object.keys(STP.by)});
+    roGo(step); roPost({op:'opened',id,ok:true,stamped:Object.keys(STP.by).filter(t=>!stpOnlyT(t))});   // V3 draws dots from this: a stamped-only paper (scenario 2) gets none
   }
   function roInit(){
     document.documentElement.classList.add('d2-readmode');
