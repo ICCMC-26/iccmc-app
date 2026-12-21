@@ -579,3 +579,20 @@ html.v3-addmode,html.v3-addmode body{overflow:hidden;background:transparent}
 .d2-spf small{color:var(--muted)}
 .d2-spfoot{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;margin-top:14px}
 .d2-sprev{display:block;margin:0 0 10px;padding:8px 14px;border-radius:10px;border:1px dashed var(--copper);background:rgba(197,149,107,.08);color:var(--ink);font:inherit;font-size:13.5px;font-weight:700;cursor:pointer}
+
+/* STAMPED PAPERS — the two copies as sub-steps (owner 2026-12-21): two dots unfold under ③ / ④ when the step is reached
+   and fold away when it is left; the step row grows and shrinks with them, gently. Shared by the Admin wizard and V3. */
+.d2-steps{align-items:flex-start}
+.d2-stw{display:inline-flex;flex-direction:column;align-items:center}
+.d2-subs{display:flex;align-items:center;justify-content:center;height:22px;padding-top:4px;overflow:hidden}
+.d2-subs.in{animation:d2SubIn .34s cubic-bezier(.2,.8,.2,1) both}
+.d2-subs.out{animation:d2SubOut .3s ease both;pointer-events:none}
+@keyframes d2SubIn{from{height:0;padding-top:0;opacity:0;transform:translateY(-6px) scale(.5)}to{height:22px;padding-top:4px;opacity:1;transform:none}}
+@keyframes d2SubOut{from{height:22px;padding-top:4px;opacity:1;transform:none}to{height:0;padding-top:0;opacity:0;transform:translateY(-6px) scale(.5)}}
+.d2-sub{display:grid;place-items:center;width:18px;height:18px;padding:0;border:0;background:none;cursor:pointer}
+.d2-sub::before{content:'';box-sizing:border-box;width:10px;height:10px;border-radius:50%;border:2px solid var(--muted);transition:background .22s,border-color .22s,transform .22s,box-shadow .22s}
+.d2-sub.on::before{border-color:var(--copper);background:var(--copper);transform:scale(1.2)}
+.d2-sub.st.on::before{box-shadow:0 0 0 3px rgba(197,149,107,.25)}
+.d2-sub:focus-visible{outline:2px solid var(--copper);outline-offset:1px;border-radius:50%}
+.d2-subln{display:block;width:12px;height:2px;border-radius:2px;background:var(--line)}
+@media (prefers-reduced-motion:reduce){.d2-subs.in{animation:none}.d2-subs.out{display:none}}

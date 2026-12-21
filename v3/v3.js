@@ -425,7 +425,15 @@
 
   /* ── the folder = V2's wizard: V3's tabs + ① the cover; ②…⑥ = V2's Door 2 pages in read mode ── */
   const STEPS=['الغلاف','الموظفون','الاستمارة','التعهد','تأييد المحطة','العلاقات العامة'];   // ① V3's cover · ②…⑥ = door2.js t2 s2…s6
-  const BOOK={id:null, d:null, n:0, seq:0, step:1, from:null, manh:false};
+  const BOOK={id:null, d:null, n:0, seq:0, step:1, from:null, manh:false, st:[], sub:'orig', subAt:null};
+  // STAMPED PAPERS (owner 2026-12-21): a stamped استمارة / تعهد = a 2nd SUB-STEP of ③ / ④. Two dots unfold under the tab when the
+  // step is reached, «التالي» walks original → stamped → next step, «السابق» walks back, the dots fold away on leaving.
+  // Which papers are stamped comes from V2's page («opened»); the styles are door2.css's (.d2-subs) — V3 decides nothing.
+  const SUBT={3:'istimara',4:'taahud'};
+  const hasSt=i=>!!(SUBT[i]&&BOOK.st.includes(SUBT[i]));
+  const subsHtml=(cur,cls)=>`<span class="d2-subs${cls}" role="radiogroup" aria-label="الأصل / المختوم"><button class="d2-sub${cur==='orig'?' on':''}" data-sub="orig" type="button" role="radio" aria-checked="${cur==='orig'}" title="الأصل"></button><i class="d2-subln" aria-hidden="true"></i><button class="d2-sub st${cur==='stamp'?' on':''}" data-sub="stamp" type="button" role="radio" aria-checked="${cur==='stamp'}" title="المختوم"></button></span>`;
+  function v3Next(){ if(hasSt(BOOK.step)&&BOOK.sub==='orig'){ setStep(BOOK.step,'stamp'); return; } setStep(BOOK.step+1,'orig'); }
+  function v3Prev(){ if(hasSt(BOOK.step)&&BOOK.sub==='stamp'){ setStep(BOOK.step,'orig'); return; } setStep(BOOK.step-1,'stamp'); }
   // STAMPED PAPERS (owner 2026-12-20): a folder whose stamped منح came back gets a 7th tab = V2's own منح page (door2.js 'm'),
   // known from V2's page itself (its «opened» says what the folder holds stamped) — V3 decides nothing
   const steps=()=>BOOK.manh?STEPS.concat(['منح سمة الدخول']):STEPS;
@@ -439,7 +447,7 @@
   }
   async function openBook(id,reuse){
     if(reuse&&BOOK.id===id&&BOOK.d){ wizPaint(); return; }                   // back from an employee's card → the same step
-    const seq=++BOOK.seq; Object.assign(BOOK,{id, d:null, n:0, step:1, manh:false});
+    const seq=++BOOK.seq; Object.assign(BOOK,{id, d:null, n:0, step:1, manh:false, st:[], sub:'orig', subAt:null});
     $('#v3bkt').textContent=''; $('#v3steps').innerHTML=''; $('#v3wprev').hidden=true; $('#v3wnext').hidden=true;
     frameShow(false); $('#v3pages').innerHTML='<div class="v3-note">…</div>';
     growIn();
@@ -469,13 +477,17 @@
     }catch(e){ console.warn('v3 book refresh',e); return; }
     d2Want(id); wizPaint(); buildWatch();
   }
-  function setStep(n){ if(!BOOK.d) return; n=Math.max(1,Math.min(steps().length,n)); if(n===BOOK.step) return; BOOK.step=n; wizPaint(); $('#v3book').scrollTop=0; }
+  function setStep(n,sub){ if(!BOOK.d) return; n=Math.max(1,Math.min(steps().length,n)); const sb2=hasSt(n)&&sub==='stamp'?'stamp':'orig';
+    if(n===BOOK.step&&sb2===BOOK.sub) return; BOOK.step=n; BOOK.sub=sb2; wizPaint(); $('#v3book').scrollTop=0; }
   function wizPaint(){
     const d=BOOK.d; if(!d) return;
     const i=BOOK.step;
-    $('#v3steps').innerHTML=steps().map((t,n)=>`<button class="d2-step${n+1===i?' on':''}${n+1<i?' done':''}" data-step="${n+1}" type="button"><i>${n===6?'✓':n+1}</i><span>${esc(t)}</span></button>`).join('');
+    const subs=k=>!hasSt(k)?'':k===i?subsHtml(BOOK.sub,BOOK.subAt===k?'':' in'):BOOK.subAt===k?subsHtml(BOOK.subWas||'orig',' out'):'';
+    $('#v3steps').innerHTML=steps().map((t,n)=>`<span class="d2-stw"><button class="d2-step${n+1===i?' on':''}${n+1<i?' done':''}" data-step="${n+1}" type="button"><i>${n===6?'✓':n+1}</i><span>${esc(t)}</span></button>${subs(n+1)}</span>`).join('');
+    BOOK.subAt=hasSt(i)?i:null; BOOK.subWas=BOOK.sub;
+    document.querySelectorAll('#v3steps .d2-subs.out').forEach(x=>x.addEventListener('animationend',()=>x.remove(),{once:true}));   // fold, then go
     const on=$('#v3steps .d2-step.on'); if(on&&on.scrollIntoView) on.scrollIntoView({block:'nearest',inline:'nearest'});
-    $('#v3wprev').hidden=i<=1; $('#v3wnext').hidden=i>=steps().length;
+    $('#v3wprev').hidden=i<=1; $('#v3wnext').hidden=i>=steps().length&&!(hasSt(i)&&BOOK.sub==='orig');
     if(i>1){ d2Step(i); return; }
     frameShow(false);
     $('#v3pages').innerHTML=`<div class="v3-cover" role="button" tabindex="0" aria-label="افتح المعاملة">
@@ -505,7 +517,7 @@
   function d2Step(i){
     if(String(D2.at)!==String(BOOK.id)){ frameShow(false); $('#v3pages').innerHTML='<div class="v3-note">…</div>'; return; }   // shows on «opened»
     const via=VIA.id===String(BOOK.id), flash=via&&i===2?VIA.flash:null; if(flash) VIA.flash=null;
-    d2Post({op:'step',step:i===7?'m':i,mark:via?VIA.mark:null,flash}); frameShow(true);
+    d2Post({op:'step',step:i===7?'m':i,show:BOOK.sub,mark:via?VIA.mark:null,flash}); frameShow(true);
   }
   function frameShow(on){ $('#v3book').classList.toggle('v3-onframe',on); if(D2.el) D2.el.hidden=!on; $('#v3pages').hidden=on; }
   function d2Drop(){ if(D2.el) D2.el.remove(); Object.assign(D2,{el:null, ready:false, at:null, want:null}); }
@@ -643,12 +655,13 @@
       if(String(m.id)!==String(D2.want)){ d2Post({op:'open',id:D2.want,step:BOOK.step>1?BOOK.step:2}); return; }
       if(!m.ok){ if(BOOK.step>1&&!$('#v3book').hidden) $('#v3pages').innerHTML='<div class="v3-note">تعذّر فتح صفحات المعاملة — حاول مرة أخرى.</div>'; return; }
       D2.at=D2.want;
-      if(String(BOOK.id)===String(D2.at)){ const mh=Array.isArray(m.stamped)&&m.stamped.includes('manh');      // STAMPED PAPERS: the منح tab
-        if(mh!==BOOK.manh){ BOOK.manh=mh; if(BOOK.step>steps().length) BOOK.step=1; if(BOOK.d&&!$('#v3book').hidden){ wizPaint(); return; } } }
+      if(String(BOOK.id)===String(D2.at)){ const st=Array.isArray(m.stamped)?m.stamped.slice().sort():[], mh=st.includes('manh');   // STAMPED PAPERS: the منح tab + the sub-dots
+        if(mh!==BOOK.manh||st.join()!==BOOK.st.join()){ BOOK.manh=mh; BOOK.st=st; if(BOOK.step>steps().length) BOOK.step=1; if(!hasSt(BOOK.step)) BOOK.sub='orig';
+          if(BOOK.d&&!$('#v3book').hidden){ wizPaint(); return; } } }
       if(!$('#v3book').hidden&&BOOK.step>1&&String(BOOK.id)===String(D2.at)) d2Step(BOOK.step); return; }
     if(m.op==='person'&&m.pid){ go('people/'+encodeURIComponent(m.pid)); return; }
     if(m.op==='addpeople'&&m.id){ addOpen('folder',null,m.id,{src:m.src,files:m.files}); return; }   // an empty draft's «من الجهاز» / «من السجل» (V2's page ②)
-    if(m.op==='key'){ if(m.key==='Escape') back(); else setStep(BOOK.step+(m.key==='ArrowLeft'?1:-1)); } });
+    if(m.op==='key'){ if(m.key==='Escape') back(); else if(m.key==='ArrowLeft') v3Next(); else v3Prev(); } });
   /* downloads under the ZIP's own names: fetch → blob → a.download (= door2.js saveAs: a signed link is cross-origin
      and would otherwise be saved under the storage name) */
   async function saveAs(key,fname){
@@ -772,9 +785,10 @@
     viaSet(b.dataset.fid,q,q?{q}:null);      // through «الموظف» → a short pulse on ② + the steady yellow on ② ③ ④ (same as from his card)
     go('legal/'+encodeURIComponent(b.dataset.fid)); } });
   // the folder (V2's wizard): the steps, ‹ السابق / التالي ›, the cover opens step ② (a roster row → the card comes from V2's page)
-  $('#v3steps').addEventListener('click',e=>{ const b=e.target.closest('[data-step]'); if(b) setStep(+b.dataset.step); });
-  $('#v3wprev').onclick=()=>setStep(BOOK.step-1);
-  $('#v3wnext').onclick=()=>setStep(BOOK.step+1);
+  $('#v3steps').addEventListener('click',e=>{ const d=e.target.closest('[data-sub]'); if(d){ setStep(BOOK.step,d.dataset.sub); return; }
+    const b=e.target.closest('[data-step]'); if(b&&+b.dataset.step!==BOOK.step) setStep(+b.dataset.step); });
+  $('#v3wprev').onclick=v3Prev;
+  $('#v3wnext').onclick=v3Next;
   $('#v3pages').addEventListener('click',e=>{
     if(e.target.closest('[data-zip]')){ saveAs(BOOK.d.files.zip,zipName(BOOK.d.name)); return; }
     if(e.target.closest('[data-fpk]')){ fpToggle(); return; }
@@ -792,7 +806,7 @@
   document.addEventListener('keydown',e=>{   // ← → move between the steps (Arabic: ← = the next one)
     if($('#v3book').hidden||lbOn()||(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')) return;
     if(e.target&&/^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return;
-    e.preventDefault(); setStep(BOOK.step+(e.key==='ArrowLeft'?1:-1)); });
+    e.preventDefault(); if(e.key==='ArrowLeft') v3Next(); else v3Prev(); });
   document.addEventListener('keydown',e=>{   // Escape = one step back (a picture closes first; a search box with text clears itself first)
     if(e.key!=='Escape'||!$('#v3').classList.contains('on')) return;
     if(ADD.el&&!ADD.el.hidden) return;                                  // the add is open: its own Escape (V2's) closes it

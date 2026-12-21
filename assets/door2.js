@@ -612,10 +612,11 @@
     const ov=$('#d2-wiz'); if(!ov||!W) return;
     if(has('istPkClose') && ov.querySelector('#istpick')) istPkClose();   // never wipe an open picker without its close
     const SN=W.step==='m'?6.5:W.step;                                  // the منح page sits after ⑥ (STAMPED PAPERS)
-    const steps=[1,2,3,4,5,6,7].map(i=>`<button class="d2-step${W.step===i?' on':''}${i<SN?' done':''}${i===5&&W._callSt&&!String(W.header.st_no||'').trim()?' d2-need':''}" data-step="${i}" type="button"><i>${i}</i><span>${t2('s'+i)}</span></button>`+(i===6?stpManhStep():'')).join('');
+    const steps=[1,2,3,4,5,6,7].map(i=>`<span class="d2-stw"><button class="d2-step${W.step===i?' on':''}${i<SN?' done':''}${i===5&&W._callSt&&!String(W.header.st_no||'').trim()?' d2-need':''}" data-step="${i}" type="button"><i>${i}</i><span>${t2('s'+i)}</span></button>${stpStepSubs(i)}</span>`+(i===6?stpManhStep():'')).join('');
+    W._subAt=(SP_STEP[W.step]&&stpHas(SP_STEP[W.step]))?W.step:null;      // STAMPED PAPERS: the step whose dots are unfolded now
     const body = W.step==='m' ? stpManhSheet() : W.step===1 ? wizStep1() : W.step===2 ? wizStep2() : (W.step===5||W.step===6) ? wizLetter(W.step===6?'pr':'st') : wizSheet();
     const prev = (W.step==='m'||W.step>1) ? `<button class="d2-nav" id="d2-prev" type="button">${t2('back')}</button>` : '';
-    const next = W.step<6 ? `<button class="d2-nav primary" id="d2-next" type="button">${t2('next')}</button>`
+    const next = (W.step<6||(W.step===6&&stpHas('manh'))) ? `<button class="d2-nav primary" id="d2-next" type="button">${t2('next')}</button>`
                           : `<button class="d2-nav primary" id="d2-next" type="button">✓ ${t2('save')}</button>`;
     ov.innerHTML=`<div class="ist-wrap d2-wrap">
       <div class="ist-bar d2-bar">
@@ -629,9 +630,11 @@
       <div class="d2-body">${body}</div></div>`;
     const cl=$('#d2-close'); if(cl) cl.onclick=wizClose;
     const tv=$('#d2-toview'); if(tv) tv.onclick=()=>{ if(tv.disabled) return; busyBtn(tv,true); W._toView=true; wizClose(); };
-    const nx=$('#d2-next'); if(nx) nx.onclick=()=>wizGo(W.step==='m'?7:W.step+1);
-    const pv=$('#d2-prev'); if(pv) pv.onclick=()=>wizGo(W.step==='m'?6:W.step-1);
-    ov.querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>wizGo(+b.dataset.step));
+    const nx=$('#d2-next'); if(nx) nx.onclick=wizNext;
+    const pv=$('#d2-prev'); if(pv) pv.onclick=wizPrev;
+    ov.querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>{ const n=+b.dataset.step; if(n!==W.step&&SP_STEP[n]&&W._sv) delete W._sv[SP_STEP[n]]; wizGo(n); });
+    ov.querySelectorAll('[data-sub]').forEach(b=>b.onclick=()=>{ const t=SP_STEP[W.step]; if(!t) return; W._sv=W._sv||{}; W._sv[t]=b.dataset.sub; wizPaint(); });
+    ov.querySelectorAll('.d2-subs.out').forEach(x=>x.addEventListener('animationend',()=>x.remove(),{once:true}));   // the left step's dots fold, then go
     ov.querySelectorAll('[data-stepm]').forEach(b=>b.onclick=()=>{ W.step='m'; ov.scrollTop=0; wizPaint(); });
     if(W.step===1&&!K){ const inp=$('#d2-name'); inp.oninput=()=>{ W.name=inp.value; W.dirty=true; }; inp.onkeydown=e=>{ if(e.key==='Enter') wizGo(2); }; inp.focus(); }
     if(W.step===2) wireStep2();
@@ -1497,12 +1500,33 @@
   }
   const stpHas=t=>!!(W&&STP.on&&STP.id===W.id&&STP.by[t]);
   const stpShow=()=>!!(W&&(W.step===3||W.step===4)&&stpHas(W.paper)&&((W._sv&&W._sv[W.paper])||'orig')==='stamp');
-  const stpDots=()=>!(W&&(W.step===3||W.step===4)&&stpHas(W.paper))?'':(()=>{
-    const cur=(W._sv&&W._sv[W.paper])||'orig';   // the built paper first (today's page, his yellow row) — the stamped one is one tap away
-    return `<div class="d2-dots" role="radiogroup" aria-label="${E(sp('orig'))} / ${E(sp('stamp'))}">
-      <button class="d2-dot${cur==='orig'?' on':''}" data-dot="orig" type="button" role="radio" aria-checked="${cur==='orig'}" title="${E(sp('orig'))}"></button>
-      <button class="d2-dot st${cur==='stamp'?' on':''}" data-dot="stamp" type="button" role="radio" aria-checked="${cur==='stamp'}" title="${E(sp('stamp'))}"></button>
-      <span class="d2-dotl">${E(sp(cur==='stamp'?'stamp':'orig'))}</span></div>`; })();
+  // owner 2026-12-21: the two copies are SUB-STEPS of ③ / ④ — two dots unfold under the step tab when it is reached, «التالي» walks
+  // original → stamped → the next step, «السابق» walks back (landing on the stamped one), and the dots fold away on leaving.
+  // The built paper comes first (today's page, his yellow row). The sheet only names which copy is shown.
+  const SP_STEP={3:'istimara',4:'taahud'};
+  const stpDots=()=>!(W&&(W.step===3||W.step===4)&&stpHas(W.paper))?'':
+    `<span class="d2-dotl">${E(sp(((W._sv&&W._sv[W.paper])||'orig')==='stamp'?'stamp':'orig'))}</span>`;
+  const stpSubsHtml=(cur,cls)=>`<span class="d2-subs${cls}" role="radiogroup" aria-label="${E(sp('orig'))} / ${E(sp('stamp'))}"><button class="d2-sub${cur==='orig'?' on':''}" data-sub="orig" type="button" role="radio" aria-checked="${cur==='orig'}" title="${E(sp('orig'))}"></button><i class="d2-subln" aria-hidden="true"></i><button class="d2-sub st${cur==='stamp'?' on':''}" data-sub="stamp" type="button" role="radio" aria-checked="${cur==='stamp'}" title="${E(sp('stamp'))}"></button></span>`;
+  function stpStepSubs(i){                                              // the dots under step i: unfolding (just reached), still, or folding (just left)
+    const t=SP_STEP[i]; if(!t||!W||!stpHas(t)) return '';
+    const cur=(W._sv&&W._sv[t])||'orig';
+    if(W.step===i) return stpSubsHtml(cur,W._subAt===i?'':' in');
+    if(W._subAt===i) return stpSubsHtml(cur,' out');
+    return '';
+  }
+  function wizNext(){
+    if(!W) return; const t=SP_STEP[W.step];
+    if(t&&stpHas(t)&&((W._sv&&W._sv[t])||'orig')==='orig'){ W._sv=W._sv||{}; W._sv[t]='stamp'; wizPaint(); return; }   // → the 2nd dot, same step
+    if(W.step===6&&stpHas('manh')){ W.step='m'; const o=$('#d2-wiz'); if(o) o.scrollTop=0; wizPaint(); return; }       // ⑥ → منح → ✓ حفظ
+    const n=W.step==='m'?7:W.step+1; if(SP_STEP[n]&&W._sv) delete W._sv[SP_STEP[n]];                                   // a new step starts on its original
+    wizGo(n);
+  }
+  function wizPrev(){
+    if(!W) return; const t=SP_STEP[W.step];
+    if(t&&stpHas(t)&&W._sv&&W._sv[t]==='stamp'){ W._sv[t]='orig'; wizPaint(); return; }                                  // ← the 1st dot, same step
+    const n=W.step==='m'?6:W.step-1, tn=SP_STEP[n]; if(tn&&stpHas(tn)){ W._sv=W._sv||{}; W._sv[tn]='stamp'; }          // back lands on the step's last dot
+    wizGo(n);
+  }
   // the scan pages of one stamped copy (Door 1's own renderer: a PDF → its pages, a picture → itself), «مختوم» on the first
   // (not in the review: there the question IS which copy is stamped)
   const spPages=(id)=>`<div class="d2-scan" id="${id}"><div class="d2-empty">${E(sp('loading'))}</div></div>`;
@@ -1624,7 +1648,7 @@
     ov.querySelectorAll('input,textarea').forEach(i=>{ i.readOnly=true; i.tabIndex=-1; });
     ov.querySelectorAll('[contenteditable]').forEach(el=>el.setAttribute('contenteditable','false'));
   }
-  function roGo(s){ if(!W) return; if(s==='m'){ W.step='m'; const o=$('#d2-wiz'); if(o) o.scrollTop=0; wizPaint(); return; } s=Math.max(2,Math.min(6,+s||2)); if(RO_PAPER[s]) W.paper=RO_PAPER[s]; W.step=s; const ov=$('#d2-wiz'); if(ov) ov.scrollTop=0; wizPaint(); }
+  function roGo(s,show){ if(!W) return; if(SP_STEP[+s]){ W._sv=W._sv||{}; W._sv[SP_STEP[+s]]=show==='stamp'?'stamp':'orig'; } if(s==='m'){ W.step='m'; const o=$('#d2-wiz'); if(o) o.scrollTop=0; wizPaint(); return; } s=Math.max(2,Math.min(6,+s||2)); if(RO_PAPER[s]) W.paper=RO_PAPER[s]; W.step=s; const ov=$('#d2-wiz'); if(ov) ov.scrollTop=0; wizPaint(); }
   async function roOpen(id,step){
     const seq=++roSeq; id=(+id)||id;
     if(has('istLoadDefaults')){ try{ await istLoadDefaults(); }catch(_){} }
@@ -1650,7 +1674,7 @@
       if(e.origin!==location.origin||e.source!==window.parent||!m||!m.d2r) return;
       if(m.op==='open') roOpen(m.id,m.step);
       else if(m.op==='step'){ MARK=(m.mark&&W)?{id:W.id,pid:m.mark.pid||null,pass:m.mark.pass||null,q:m.mark.q?String(m.mark.q).toLowerCase():null}:null;
-        if(m.flash&&W) FLASH={id:W.id,q:String(m.flash).toLowerCase()}; roGo(m.step); } });
+        if(m.flash&&W) FLASH={id:W.id,q:String(m.flash).toLowerCase()}; roGo(m.step,m.show); } });
     document.addEventListener('click',e=>{ if(!W||!W.id) return; const id=W.id;
       if(e.target.closest('#d2-ro-pc')) pickDevice(false,fs=>roPost({op:'addpeople',id,src:'pc',files:fs}));
       else if(e.target.closest('#d2-ro-reg')) roPost({op:'addpeople',id,src:'reg'}); });
