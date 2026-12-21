@@ -277,7 +277,7 @@
       ${vs.length?vs.map(v=>docBlock('v-visa','التأشيرة',v,V_FIELDS,`data-view="visa" data-key="${esc(v.visa_no||'')}"`)).join(''):'<div class="doc empty2">لا تأشيرة مسجّلة</div>'}
       ${fs.length?`<div class="doc v3-docb v3-folders">
         <div class="doc-h"><span class="v3-dic v-folder" aria-hidden="true"><svg><use href="#v-folder"/></svg></span><span class="doc-t">المعاملات</span></div>
-        ${fs.map(d=>`<button class="v3-frow" type="button" data-fid="${esc(d.dossier_id)}"><span class="v3-fn"><bdi>${esc(d.name||'—')}</bdi></span>${d.status==='draft'?'<span class="v3-draft">مسودة</span>':''}<span class="v3-go" aria-hidden="true">‹</span></button>`).join('')}
+        ${fs.map(d=>`<button class="v3-frow" type="button" data-fid="${esc(d.dossier_id)}"><span class="v3-fn"><bdi>${NM(d.name||'—')}</bdi></span>${d.status==='draft'?'<span class="v3-draft">مسودة</span>':''}<span class="v3-go" aria-hidden="true">‹</span></button>`).join('')}
       </div>`:''}`;
     if(p.photo){   // the big face = the sharp crop, the small thumb as its fallback (V2's card does the same)
       await signFaces([fullFace(p.photo),p.photo]);
@@ -302,6 +302,7 @@
   const monthOf=s=>{ try{ return new Date(s).toLocaleDateString('ar-IQ-u-nu-latn',{month:'long',year:'numeric'}); }catch(_){ return ''; } };
   const isReady=d=>!!(d&&d.files&&d.files.zip&&d.build&&d.build.state==='done');     // = door2.js isReady
   const zipName=n=>(String(n||'').replace(/[\\/:*?"<>|\u0000-\u001f]/g,' ').replace(/\s+/g,' ').trim()||'folder')+'.zip';   // = door2.js zipName
+  const NM=n=>{ const s=String(n||''), m=s.match(/^(التسلسل)\s+(.+)$/); return m?`${m[1]} <bdi dir="ltr">${esc(m[2])}</bdi>`:esc(s); };   // = door2.js NM: «التسلسل 1 (A) – n (B)», the tail reads left-to-right
   const members=n=>`${num(n)} موظف`;                                  // = door2.js t2('members')
   /* the ZIP being prepared (owner 2026-12-20): Door 2's own build state, followed while it runs — a spinner on the folder's row and
      on its cover; when the ZIP is there, «التنزيل جاهز» shows once and fades out, and the cover gets «تنزيل المجلد (ZIP)» + «طباعة». */
@@ -413,7 +414,7 @@
       const mo=monthOf(d.created_at); if(mo!==month){ html+=`<h2 class="v3-month">${esc(mo)}</h2>`; month=mo; }
       html+=`<button class="v3-row v3-shrow" type="button" data-fid="${esc(d.dossier_id)}">
         <span class="v3-shic" aria-hidden="true"><svg><use href="#v-folder"/></svg></span>
-        <span class="v3-nm"><span class="v3-n1"><bdi>${esc(d.name||'—')}</bdi></span>
+        <span class="v3-nm"><span class="v3-n1"><bdi>${NM(d.name||'—')}</bdi></span>
           <small>${m?`<bdi>${esc(m.name||m.passport_no)}</bdi>`:tag?`<bdi>${esc(tag)}</bdi> · ${members(d.members.length)}`:`${members(d.members.length)} · <bdi dir="ltr" class="v3-date">${esc(fmtDay(d.created_at))}</bdi>`}</small></span>
         ${d.status==='draft'?'<span class="v3-draft">مسودة</span>':''}${isBusy(d)?'<span class="v3-zipst" title="يُجهَّز ملف التنزيل (ZIP)"><i class="v3-spin" aria-hidden="true"></i>يُجهَّز…</span>':justReady(d)?'<span class="v3-zipok">التنزيل جاهز</span>':''}<span class="v3-go" aria-hidden="true">‹</span>
       </button>`; });
@@ -463,7 +464,7 @@
     if(seq!==BOOK.seq) return;
     if(!d){ $('#v3pages').innerHTML='<div class="v3-note">لم يُعثر على هذه المعاملة.</div>'; return; }
     BOOK.d=d; BOOK.n=n;
-    $('#v3bkt').innerHTML=`<bdi>${esc(d.name||'—')}</bdi>`;
+    $('#v3bkt').innerHTML=`<bdi>${NM(d.name||'—')}</bdi>`;
     wizPaint(); buildWatch();
     if(isReady(d)) addAsk('fwarm',{id:d.dossier_id}).catch(()=>{});   // Door 2's own warm-up → «طباعة» skips the paper conversion
   }
@@ -473,7 +474,7 @@
         sb.from('legal_dossiers').select('dossier_id,name,status,created_at,files,build').eq('dossier_id',id).is('archived_at',null).maybeSingle(),
         sb.from('legal_dossier_members').select('serial').eq('dossier_id',id)]);
       if(seq!==BOOK.seq||!a.data) return; BOOK.d=a.data; BOOK.n=(b.data||[]).length;
-      $('#v3bkt').innerHTML=`<bdi>${esc(a.data.name||'—')}</bdi>`;
+      $('#v3bkt').innerHTML=`<bdi>${NM(a.data.name||'—')}</bdi>`;
     }catch(e){ console.warn('v3 book refresh',e); return; }
     d2Want(id); wizPaint(); buildWatch();
   }
@@ -492,7 +493,7 @@
     frameShow(false);
     $('#v3pages').innerHTML=`<div class="v3-cover" role="button" tabindex="0" aria-label="افتح المعاملة">
         <div class="v3-cvplate"><span class="v3-cvic" aria-hidden="true"><svg><use href="#v-folder"/></svg></span>
-          <h2><bdi>${esc(d.name||'—')}</bdi></h2>
+          <h2><bdi>${NM(d.name||'—')}</bdi></h2>
           <div class="v3-cvmeta"><span>${esc(members(BOOK.n))}</span><span aria-hidden="true">·</span><bdi dir="ltr">${esc(fmtDay(d.created_at))}</bdi></div></div>
         ${d.status==='draft'?'<span class="v3-cvstamp">مسودة</span>':''}
         ${isBusy(d)?'<div class="v3-cvprep" role="status"><i class="v3-spin" aria-hidden="true"></i>يُجهَّز ملف التنزيل…</div>'

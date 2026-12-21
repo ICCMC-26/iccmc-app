@@ -339,6 +339,13 @@
     if(blobUrl) setTimeout(()=>URL.revokeObjectURL(blobUrl),4000);
   }
   const zipName=n=>(String(n||'').replace(/[\\/:*?"<>|\u0000-\u001f]/g,' ').replace(/\s+/g,' ').trim()||'folder')+'.zip';   // the OneDrive twin is named the same way
+  /* a folder born from a dropped paper is named «التسلسل 1 (A) – n (B)» (DB _dossier_born). In the RTL page the latin names
+     and numbers scramble, so the tail after «التسلسل» is isolated LEFT-TO-RIGHT (owner 2026-12-22). Display only: the stored
+     name is untouched (ZIP / OneDrive names stay clean). NM → html · NMI → an <input> value (isolate marks, stripped on input). */
+  const NM_RE=/^(التسلسل)\s+(.+)$/;
+  const NM=n=>{ const s=String(n||''), m=s.match(NM_RE); return m?`${m[1]} <bdi dir="ltr">${E(m[2])}</bdi>`:E(s); };
+  const NMI=n=>{ const s=String(n||''), m=s.match(NM_RE); return m?`${m[1]} \u2066${m[2]}\u2069`:s; };
+  const NMX=s=>String(s||'').replace(/[\u2066-\u2069]/g,'');
   async function downloadZip(id, files, name){
     if(!files||!files.zip) return;
     try{ await saveAs(files.zip,zipName(name)); }
@@ -375,7 +382,7 @@
       const canP=!busy&&d.status==='saved'&&d.files&&d.files.istimara&&d.files.taahud&&d.build&&d.build.state==='done';
       return `<div class="row d2-row${busy?' busy':''}${canP?' d2-hasp':''}" ${busy?'':`data-open="${d.dossier_id}"`}>
         <div class="ava d2-ava">${ICON_FOLDER}</div>
-        <div class="who"><div class="nm">${E(d.name)} ${st==='draft'?`<span class="d2-st draft">${t2('st_draft')}</span>`:''}${lock?` <span class="d2-lock" title="${E(t2('locked',d.editing_by))}">✎ ${E(d.editing_by||'')}</span>`:''}</div>
+        <div class="who"><div class="nm">${NM(d.name)} ${st==='draft'?`<span class="d2-st draft">${t2('st_draft')}</span>`:''}${lock?` <span class="d2-lock" title="${E(t2('locked',d.editing_by))}">✎ ${E(d.editing_by||'')}</span>`:''}</div>
           <div class="sub">${fmtDay(d.created_at)} · ${t2('members',d.n)}${why(d)}</div></div>
         <div class="d2-slot">${buildMark(d.build,d.dossier_id)}${canP?pUnit('side',d.dossier_id):''}${(d.files&&d.files.zip&&d.build&&d.build.state==='done')?`<button class="d2-zipbtn" data-zip="${d.dossier_id}" title="${E(t2('b_zip'))}">⤓ ZIP</button>`:''}</div>
       </div>`; }).join('');
@@ -473,13 +480,13 @@
     ov.innerHTML=`<div class="ist-wrap d2-wrap">
       <div class="ist-bar d2-bar">
         <button class="icon" id="d2v-close" title="${E(t2('closed'))}">✕</button>
-        <div class="ist-t">${ICON_FOLDER}<span class="ist-tnm">${E(V.name||'')}</span></div>
+        <div class="ist-t">${ICON_FOLDER}<span class="ist-tnm">${NM(V.name||'')}</span></div>
         <span class="spacer"></span>
         <div class="d2-seg"><button class="on" type="button" aria-current="true">${t2('v_contents')}</button><button id="d2v-edit" type="button">${t2('v_edit')}</button></div>
         ${(V.files&&V.files.istimara&&V.files.taahud)?pUnit('drop',V.id):''}<button class="d2-nav primary" id="d2v-zip" type="button">${t2('b_zip')}</button>
       </div>
       <div class="d2-vbody"><div class="d2-tree">
-        <div class="d2-vrow d2-vroot"><span class="d2-vic big">${ICON_FOLDER}</span><span class="d2-vtx"><span class="d2-vname big"><bdi>${E(V.name||'')}</bdi></span></span>${odWarn}</div>
+        <div class="d2-vrow d2-vroot"><span class="d2-vic big">${ICON_FOLDER}</span><span class="d2-vtx"><span class="d2-vname big"><bdi>${NM(V.name||'')}</bdi></span></span>${odWarn}</div>
         <div class="d2-tc">
           ${fileRow('istimara','استمارة.docx')}${fileRow('taahud','تعهد.docx')}${fileRow('station','كتاب تأييد المحطة.docx')}${fileRow('pr','كتاب العلاقات العامة.docx')}
           <div class="d2-ti">
@@ -621,7 +628,7 @@
     ov.innerHTML=`<div class="ist-wrap d2-wrap">
       <div class="ist-bar d2-bar">
         ${(K||RO)?'':`<button class="icon" id="d2-close" title="${E(t2('closed'))}">✕</button>`}
-        <div class="ist-t">${ICON_FOLDER}<span class="ist-tnm">${E(W.name||t2('s1'))}</span></div>
+        <div class="ist-t">${ICON_FOLDER}<span class="ist-tnm">${W.name?NM(W.name):E(t2('s1'))}</span></div>
         <span class="spacer"></span>
         ${(!K&&!RO&&W.id&&W.status==='saved'&&isReady(W))?`<div class="d2-seg"><button id="d2-toview" type="button">${t2('v_contents')}</button><button class="on" type="button" aria-current="true">${t2('v_edit')}</button></div>`:''}
         <div class="d2-navs">${prev}${next}</div>
@@ -636,7 +643,7 @@
     ov.querySelectorAll('[data-sub]').forEach(b=>b.onclick=()=>{ const t=SP_STEP[W.step]; if(!t) return; W._sv=W._sv||{}; W._sv[t]=b.dataset.sub; wizPaint(); });
     ov.querySelectorAll('.d2-subs.out').forEach(x=>x.addEventListener('animationend',()=>x.remove(),{once:true}));   // the left step's dots fold, then go
     ov.querySelectorAll('[data-stepm]').forEach(b=>b.onclick=()=>{ W.step='m'; ov.scrollTop=0; wizPaint(); });
-    if(W.step===1&&!K){ const inp=$('#d2-name'); inp.oninput=()=>{ W.name=inp.value; W.dirty=true; }; inp.onkeydown=e=>{ if(e.key==='Enter') wizGo(2); }; inp.focus(); }
+    if(W.step===1&&!K){ const inp=$('#d2-name'); inp.oninput=()=>{ W.name=NMX(inp.value); W.dirty=true; }; inp.onkeydown=e=>{ if(e.key==='Enter') wizGo(2); }; inp.focus(); }
     if(W.step===2) wireStep2();
     if(W.step===2&&MARK) document.querySelectorAll('#d2-roster .d2-rrow').forEach((el,i)=>el.classList.toggle('d2-hl',isMarked(W.rows[i])));
     if(W.step===2&&(FLASH||FL_ON)) flashApply([...document.querySelectorAll('#d2-roster .d2-rrow')].map((el,i)=>[el,W.rows[i]&&W.rows[i].name,W.rows[i]&&W.rows[i].passport_no]),W.id);
@@ -651,7 +658,7 @@
   /* ── the PAPERS on a phone move exactly like Door 1's manual استمارة/تعهد (Ibrahim 2026-12-10): the true-size paper, one finger pans,
      the phone's OWN pinch zooms. Door 2's own two-finger paper zoom (2026-12-08) and its touch lock are removed. ── */
   function wizStep1(){ return `<div class="d2-q"><label class="d2-lbl" for="d2-name">${t2('s1')}</label>
-    <input class="d2-in" id="d2-name" value="${E(W.name)}" placeholder="${E(t2('name_ph'))}" autocomplete="off"${K?' readonly':''}>${K?`<div class="d2-klock">${t2('kd_locked')}</div>`:''}</div>`; }
+    <input class="d2-in" id="d2-name" value="${E(NMI(W.name))}" placeholder="${E(t2('name_ph'))}" autocomplete="off"${K?' readonly':''}>${K?`<div class="d2-klock">${t2('kd_locked')}</div>`:''}</div>`; }
   // the step-② chip for a parked row is PRESSABLE: review here (same pane) or later in the sheet — either way
   const stateChip=(r,i)=>r.row_state==='reading'?`<span class="d2-chipst reading">${E(has('istRowStatusTxt')?(istRowStatusTxt(r)||t2('reading')):t2('reading'))}</span>`
     : r.row_state==='review'?`<button class="d2-chipst review d2-rvchip" data-rv="${i}" type="button" title="${E(T1('rv_ask'))}">⚑ ${t2('review')}</button>`
@@ -1424,7 +1431,7 @@
     if(sheet.querySelector('.d2-efcard')||!PC.rows.length) return;
     const el=document.createElement('div'); el.className='doc d2-efcard';
     el.innerHTML=`<div class="doc-h"><span class="doc-t">${ICON_FOLDER}<span>${E(t2('door2'))}</span></span></div>`
-      +PC.rows.map(d=>`<button type="button" class="d2-efrow" data-pc="${d.dossier_id}" title="${E(t2('open'))}"><span class="d2-efnm">${E(d.name||'—')}</span>${d.status==='draft'?`<span class="d2-efdr">${E(t2('st_draft'))}</span>`:''}<span class="d2-efgo" aria-hidden="true">›</span></button>`).join('');
+      +PC.rows.map(d=>`<button type="button" class="d2-efrow" data-pc="${d.dossier_id}" title="${E(t2('open'))}"><span class="d2-efnm">${NM(d.name||'—')}</span>${d.status==='draft'?`<span class="d2-efdr">${E(t2('st_draft'))}</span>`:''}<span class="d2-efgo" aria-hidden="true">›</span></button>`).join('');
     sheet.insertBefore(el, sheet.querySelector('.hx-card'));      // after the legal card, before the history cards
     el.querySelectorAll('[data-pc]').forEach(b=>b.onclick=()=>{ const d=PC.rows.find(x=>x.dossier_id===+b.dataset.pc); if(!d) return;
       if(isReady(d)) viewOpen(d.dossier_id); else wizOpen(d.dossier_id); });
@@ -1620,7 +1627,7 @@
         if(s.paper_n!=null&&s.folder_n!=null) bits.push(sp('rv_cnt',s.paper_n,s.folder_n)); if(s.overlap!=null) bits.push(sp('rv_ov',Math.round(s.overlap*100))); return bits.join(' · '); };
       body.innerHTML=`<p class="d2-spq">${E(sp(r.reason==='which'?'rv_which':'rv_check',typ))}</p>
         <div class="d2-spgrid">${copy(sp('rv_new'),'d2-spc1','')}
-          <div class="d2-spfolders">${cands.map(c=>`<div class="d2-spf"><div class="d2-spfn">${ICON_FOLDER}<bdi>${E(c.name)}</bdi></div><small>${E(sc(c.score))}</small>
+          <div class="d2-spfolders">${cands.map(c=>`<div class="d2-spf"><div class="d2-spfn">${ICON_FOLDER}<bdi>${NM(c.name)}</bdi></div><small>${E(sc(c.score))}</small>
             <button class="d2-nav primary" type="button" data-folder="${c.dossier_id}">${E(sp('rv_folder'))}</button></div>`).join('')}</div></div>
         <div class="d2-spfoot"><button class="d2-nav" type="button" data-new="1">${E(sp('rv_newf'))}</button><button class="d2-nav" type="button" data-none="1">${E(sp('rv_notf'))}</button></div>`;
     }
