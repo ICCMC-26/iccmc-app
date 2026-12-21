@@ -1504,8 +1504,7 @@
   // original → stamped → the next step, «السابق» walks back (landing on the stamped one), and the dots fold away on leaving.
   // The built paper comes first (today's page, his yellow row). The sheet only names which copy is shown.
   const SP_STEP={3:'istimara',4:'taahud'};
-  const stpDots=()=>!(W&&(W.step===3||W.step===4)&&stpHas(W.paper))?'':
-    `<span class="d2-dotl">${E(sp(((W._sv&&W._sv[W.paper])||'orig')==='stamp'?'stamp':'orig'))}</span>`;
+  const stpDots=()=>'';                                                // owner 2026-12-21: no word on the sheet — the dots + the «مختوم» mark say it
   const stpSubsHtml=(cur,cls)=>`<span class="d2-subs${cls}" role="radiogroup" aria-label="${E(sp('orig'))} / ${E(sp('stamp'))}"><button class="d2-sub${cur==='orig'?' on':''}" data-sub="orig" type="button" role="radio" aria-checked="${cur==='orig'}" title="${E(sp('orig'))}"></button><i class="d2-subln" aria-hidden="true"></i><button class="d2-sub st${cur==='stamp'?' on':''}" data-sub="stamp" type="button" role="radio" aria-checked="${cur==='stamp'}" title="${E(sp('stamp'))}"></button></span>`;
   function stpStepSubs(i){                                              // the dots under step i: unfolding (just reached), still, or folding (just left)
     const t=SP_STEP[i]; if(!t||!W||!stpHas(t)) return '';
@@ -1537,8 +1536,8 @@
     el.innerHTML=urls.length?urls.map((u,i)=>`<div class="d2-scanpg">${i===0&&!thumb?`<span class="d2-stampmk">${E(sp('mark'))}</span>`:''}<img src="${E(u)}" alt="" decoding="async"></div>`).join('')
       :`<div class="d2-empty">${E(sp('nofile'))}</div>`;
   }
-  const stpSheet=()=>`<div class="d2-papers">${stpDots()}<span class="spacer"></span></div><div class="ist-stage">${spPages('d2-scanbox')}</div>`;
-  const stpManhSheet=()=>`<div class="d2-papers"><span class="d2-dotl">${E(sp('manh'))} · ${E(sp('stamp'))}</span><span class="spacer"></span></div><div class="ist-stage">${spPages('d2-scanbox')}</div>`;
+  const stpSheet=()=>`<div class="ist-stage">${spPages('d2-scanbox')}</div>`;
+  const stpManhSheet=()=>`<div class="ist-stage">${spPages('d2-scanbox')}</div>`;
   function stpWire(){                                                    // after wizPaint on ③ ④ ⑦(منح)
     const ov=$('#d2-wiz'); if(!ov||!W) return;
     ov.querySelectorAll('[data-dot]').forEach(b=>b.onclick=()=>{ W._sv=W._sv||{}; W._sv[W.paper]=b.dataset.dot; wizPaint(); });
