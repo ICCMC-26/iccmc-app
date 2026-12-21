@@ -2072,9 +2072,11 @@ async function ikReconcile(){
   const _lgH=Object.keys(_ikPending).filter(h=>{ const r=latest[h];
     return r&&(r.status==='done'||r.status==='committed')&&String(r.doc_type||'').startsWith('legal_'); });
   if(_lgH.length){ try{
-    const {data:lp}=await sb.from('legal_papers').select('scan_hash,legal_dossier_papers(state)').in('scan_hash',_lgH);
-    for(const p of (lp||[])){ const ss=(p.legal_dossier_papers||[]).map(x=>x.state);
-      _spSt[p.scan_hash]= ss.includes('review')?'review':(ss.length?'decided':null); }
+    const {data:lp}=await sb.from('legal_papers').select('paper_id,scan_hash,legal_dossier_papers(state)').in('scan_hash',_lgH);
+    for(const p of (lp||[])){ const L=p.legal_dossier_papers;      // paper_id is UNIQUE there → PostgREST sends ONE object (or null), not a list
+      const ss=(Array.isArray(L)?L:(L?[L]:[])).map(x=>x&&x.state);
+      _spSt[p.scan_hash]= ss.includes('review')?'review':(ss.length?'decided':null);
+      if(ss.includes('review')) IK.forEach(x=>{ if(x.hash===p.scan_hash) x.spPaper=p.paper_id; }); }
   }catch(_){ } }                                   // unknown → behave exactly as before
   let changed=false;
   for(const h of Object.keys(_ikPending)){
@@ -2094,7 +2096,7 @@ async function ikReconcile(){
       // duplicate of something already committed. It must come out of the declaration, or the law
       // reports a loss for a file that is safely in the registry.
       const dAt=_ikBatchAt[j&&j.batch];
-      if(dAt && r.created_at && new Date(r.created_at) < dAt){
+      if(dAt && r.created_at && new Date(r.created_at) < dAt && !twins.some(x=>x._mine)){   // _mine: this page wrote the ledger row itself → it travelled (the server clock may read a hair behind ours)
         twins.forEach(x=>{ if(x.batch && !x._undeclared){ x._undeclared=true; ikUndeclare(x.batch,1); } });
         twins.forEach(x=>{ x.preexisting=true; });
       }
@@ -2303,7 +2305,7 @@ function ikStateTxt(j){
   if(j.state==='unpacking')return t('ik_processing');
   if(j.state==='uploading')return j.pct+'%';
   if(j.state==='processing')return j.stage?ikStageTxt(j.stage):t('ik_processing');
-  if(j.state==='spreview')return '⚖ '+t('ik_spreview');
+  if(j.state==='spreview')return '';                  // the «⚖ تحتاج مراجعة ›» button fills the slot (opens the same review as the button)
   if(j.state==='landed')return '✓ '+t(j.spDone?'ik_spdone':(j.preexisting?'ik_pre':'ik_landed'));
   if(j.state==='split')return '✓ '+t('ik_split',j.splitN||0);   // a packet: split into N documents (its children flow on their own)
   if(j.state==='refused')return '✕ '+t('ik_refused');
@@ -2378,7 +2380,7 @@ async function ikLedgerRow(job, path){
       image_hash:job.hash, image_path:path,
       fields:{_original_filename:job.file.name}});
     if(error) throw error;
-    job._ledger=true; return true;
+    job._ledger=true; job._mine=true; return true;
   }catch(e){ job._ledgerErr=_ikQuotaErr(e)||(e&&e.message)||'ledger'; job._quota=!!_ikQuotaErr(e); return false; }
 }
 async function ikUpload(job){
@@ -3106,6 +3108,7 @@ function ikRowHtml(j){ return `<div class="ik-row ${j.state}" data-id="${j.id}">
     <span class="ik-state">${ikStateTxt(j)}</span>
     ${j.state==='split'?`<button class="ik-pk-toggle" data-pktoggle="${j.id}">${j.pkOpen===false?'▸':'▾'}</button>`:''}
     ${j.state==='review'?`<button class="ik-review-btn" data-review="${j.id}">${t('ik_review')}</button>`:''}
+    ${j.state==='spreview'?`<button class="ik-review-btn lglaw" data-spreview="${esc(j.spPaper||'')}"><span class="lgmark">⚖</span> ${t('ik_spreview')} ›</button>`:''}
     ${j.state==='legal'?`<button class="ik-review-btn lglaw" data-legalreview="${esc(j.hash||'')}"><span class="lgmark">⚖</span> ${t('ik_legal')} ›</button>`:''}
     ${j.state==='failed'&&!j.arc?`<button class="ik-retry" data-retry="${j.id}">${t('ik_retry')}</button>`:''}
     <button class="ik-x" data-rm="${j.id}" title="${t('t_close')}">✕</button>
@@ -6079,6 +6082,9 @@ $('#ik-list').addEventListener('click',e=>{
   const vt=e.target.closest('[data-ikview]'); if(vt){ ikSetView(vt.dataset.ikview); ikRender(); return }   // compact ⇄ detailed, remembered
   const td=e.target.closest('[data-iktidy]'); if(td){ ikTidy(); return }                                  // v271: sweep the settled cards
   const lr=e.target.closest('[data-legalreview]'); if(lr){openLegalReview(lr.getAttribute('data-legalreview'));return}
+  const spr=e.target.closest('[data-spreview]'); if(spr){                   // a stamped paper waiting → Door 2's OWN «which one is stamped?» review, on this paper
+    if(typeof window.d2SpReviewAt==='function') window.d2SpReviewAt(spr.getAttribute('data-spreview'),()=>ikReconcile());
+    return }
   const kr=e.target.closest('[data-kidreview]'); if(kr){openKidReview(kr.getAttribute('data-kidreview'));return}   // a packet child's review
   const pt=e.target.closest('[data-pktoggle]'); if(pt){ const jj=IK.find(x=>x.id===+pt.dataset.pktoggle);          // collapse/expand a family
     if(jj){ jj.pkOpen=(jj.pkOpen===false); ikRender(); } return }

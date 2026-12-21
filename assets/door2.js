@@ -1586,11 +1586,15 @@
     c.textContent=sp('rv_chip',n);
   }
   let SPR=null;                                                          // {rows,i,mine,onDone,names}
-  async function spReviewOpen(mine,onDone){
-    const rows=await spQueue(mine);
+  async function spReviewOpen(mine,onDone,firstPaper){
+    let rows=await spQueue(mine);
     if(!rows.length){ say(lang()==='ar'?'لا شيء بانتظار مراجعتك':'Nothing waiting for your review'); if(onDone) onDone(0); return 0; }
+    const i0=firstPaper?rows.findIndex(r=>String(r.paper_id)===String(firstPaper)):-1;   // opened from a row in the add box → start on THAT paper
+    if(i0>0) rows=rows.slice(i0).concat(rows.slice(0,i0));
     SPR={rows,i:0,mine,onDone,n:0}; await spRevPaint(); return rows.length;
   }
+  /* the add box's «⚖ تحتاج مراجعة ›» row (owner 2026-12-21): the SAME review as the button — V3 (add mode) = the person's own, Admin UI = all */
+  window.d2SpReviewAt=(paperId,onDone)=>spReviewOpen(document.documentElement.classList.contains('v3-addmode'),onDone,paperId);
   async function spRevPaint(){
     let w=$('#d2-sprv'); if(!w){ w=document.createElement('div'); w.id='d2-sprv'; document.body.appendChild(w); }
     if(!SPR||SPR.i>=SPR.rows.length){ spRevClose(); return; }
