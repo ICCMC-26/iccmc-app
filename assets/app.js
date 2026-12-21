@@ -115,6 +115,7 @@ const I18N={
     big_files:'ملف — دفعة كبيرة', big_why:'المتصفح يفقد الطابور عند التحديث أو الإغلاق. أداة الرفع تجعل الطابور مجلدًا على قرصك، فيصمد أمام التحديث وانقطاع النت وإعادة التشغيل.',
     dz_agent:'أكثر من 12 ملفًا؟ حمِّل أداة الرفع — الطابور يصير مجلدًا على قرصك',
     dz_agent_open:'دفعة كبيرة؟ افتح أداة الرفع على جهازك',
+    dz_agent_short:'أداة الرفع',   // the drop box's link, text only (owner 2026-12-21) — the long line stays as its tooltip
     dz_agent_nope:'لم تُفتح؟ اضغط زر ابدأ واكتب ICCMC — أو افتح اختصار «ICCMC Uploader» من مجلد التنزيلات',
     dz_agent_new:'يوجد تحديث لأداة الرفع — حمِّل النسخة الأحدث', dz_agent_upd:'تحديث متاح',
     big_open:'افتح أداة الرفع', big_update:'حمِّل التحديث',
@@ -284,6 +285,7 @@ const I18N={
     big_files:'files — that is a big batch', big_why:'The browser loses the queue on refresh or close. The uploader makes the queue a folder on your disk, so it survives refresh, connection drops and restarts.',
     dz_agent:'More than 12 files? Get the uploader — the queue becomes a folder on your disk',
     dz_agent_open:'Big batch? Open the uploader on your machine',
+    dz_agent_short:'Uploader',
     dz_agent_nope:'Did not open? Press Start and type ICCMC — or use the «ICCMC Uploader» shortcut in Downloads',
     dz_agent_new:'A newer uploader is available — download the update', dz_agent_upd:'update available',
     big_open:'Open the uploader', big_update:'Download the update',
@@ -2848,7 +2850,7 @@ function paintAgentLink(){
   const a=document.querySelector('.dz-agent'); if(!a) return;
   const ic=a.querySelector('.dz-agent-i'), lb=a.querySelector('#dz-agent-t');
   const o=agentOffer(), st=o.st;
-  if(ic)ic.textContent=o.ic; if(lb)lb.textContent=t(o.key);
+  if(ic)ic.textContent=o.ic; if(lb)lb.textContent=t('dz_agent_short'); a.title=t(o.key);   // same arrow per state, one word; the sentence on hover
   const download=()=>{ a.setAttribute('download','افتح أداة الرفع.pyw');
                        a.setAttribute('href','ICCMC-uploader.pyw'); };
   // THREE states, THREE actions. One line that both offered to open and mentioned an update was
