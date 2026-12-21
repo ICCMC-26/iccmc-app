@@ -1475,7 +1475,8 @@
   const sp=(k,...a)=>{ const v=(SPT[lang()]||SPT.ar)[k]; return typeof v==='function'?v(...a):v; };
   const SP_TYPE=t=>sp(t==='manh'?'manh':t==='taahud'?'taahud':'istimara');
   let STP={id:null,on:false,by:{}};                                    // the open folder's stamped copies {paper_type: link}
-  let SP_ON=null;                                                      // the switch (read once per page, re-read on each list load)
+  let SP_ON=null;                                                      // the switch — re-read on EVERY folder open / list / review: a page
+                                                                       // kept alive (V3's frames) must see it flip without a reload
   async function spSwitch(){
     try{ const {data}=await sb.from('app_settings').select('value').eq('key','stamped_mode').maybeSingle(); SP_ON=!!(data&&data.value==='on'); }
     catch(_){ SP_ON=false; }
@@ -1484,8 +1485,7 @@
   async function stpLoad(id){                                           // → true when the folder has something stamped
     STP={id,on:false,by:{}};
     if(!id||!has('sb')) return false;
-    if(SP_ON===null) await spSwitch();
-    if(!SP_ON) return false;
+    if(!await spSwitch()) return false;
     try{
       const {data,error}=await sb.from('legal_dossier_papers').select('link_id,paper_type,created_at,legal_papers(scan_path,created_at)')
         .eq('dossier_id',id).eq('state','stamped');
@@ -1546,8 +1546,7 @@
   /* the REVIEW — Admin UI: a chip above the folder list (all waiting cases) · V3: «مراجعة» in add mode (the person's own) */
   async function spQueue(mine){
     if(!has('sb')) return [];
-    if(SP_ON===null) await spSwitch();
-    if(!SP_ON) return [];
+    if(!await spSwitch()) return [];
     try{
       let q=sb.from('legal_dossier_papers').select('link_id,paper_id,paper_type,dossier_id,reason,candidates,score,created_by,created_at,legal_papers(scan_path,row_count,first_name,last_name)')
         .eq('state','review');

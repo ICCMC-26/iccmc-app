@@ -3121,15 +3121,9 @@ function ikRender(){
     </div>${(!cards&&!working&&total)?`<div class="ik-allclear">${t('ik_allclear')}</div>`:''}`;
   } else if(toggle){ header=`<div class="ik-viewbar">${tidy}${toggle}</div>`; }
   $('#ik-list').innerHTML=header+cards;
-  // DETAILED keeps the honest text footer; in COMPACT the ring IS the summary, so the footer clears.
-  let f='';
-  if(!compact && total){ const sent=proc+landed;
-    f=`<b>${sent}</b> ${t('ik_sent')}`;
-    if(landed)f+=` · <b>${landed}</b> ${t('ik_committed')}`;
-    if(busy)f+=` · ${busy} ${t('ik_busy')}`;
-    if(fail)f+=` · <b>${fail}</b> ${t('ik_fail')}`;
-    if(sent&&!busy)f+=`<br>${t('ik_next2')}`; }
-  $('#ik-foot').innerHTML=f;
+  // the text footer («n قيد المعالجة · n أودعت» + «المستندات قيد المسح…») is gone (owner 2026-12-21): the legend above already
+  // counts every state, and the sentence told nothing new
+  $('#ik-foot').innerHTML='';
 }
 
 /* ── wiring ──────────────────────────────────────────────────────────────── */
