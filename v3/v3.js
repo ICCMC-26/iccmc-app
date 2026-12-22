@@ -430,7 +430,7 @@
         <span class="v3-shic" aria-hidden="true"><svg><use href="#v-folder"/></svg></span>
         <span class="v3-nm"><span class="v3-n1"><bdi>${NM(String(d.name||'—').replace(/\s+رقم كتاب .+$/,''))}</bdi></span>
           ${refOf(d.name)?`<small class="v3-ref">${esc(refOf(d.name))}</small>`:''}<small>${m?`<bdi>${esc(m.name||m.passport_no)}</bdi>`:tag?`<bdi>${esc(tag)}</bdi> · ${members(d.members.length)}`:`${!d.members.length&&+d.sig_n?waitN(d.sig_n):members(d.members.length)} · <bdi dir="ltr" class="v3-date">${esc(fmtDay(d.created_at))}</bdi>`}</small></span>
-        ${d.status==='draft'?'<span class="v3-draft">مسودة</span>':''}${isBusy(d)?'<span class="v3-zipst" title="يُجهَّز ملف التنزيل (ZIP)"><i class="v3-spin" aria-hidden="true"></i>يُجهَّز…</span>':justReady(d)?'<span class="v3-zipok">التنزيل جاهز</span>':''}<span class="v3-go" aria-hidden="true">‹</span>
+        ${d.status==='draft'?'<span class="v3-draft">مسودة</span>':''}${justReady(d)?'<span class="v3-zipok">التنزيل جاهز</span>':''}<span class="v3-go" aria-hidden="true">‹</span>
       </button>`; });
     $('#v3shelf').innerHTML=html;
   }
