@@ -15,5 +15,9 @@
 name = "iccmc-app"
 compatibility_date = "2026-07-26"
 
+# worker.js answers ONLY /file/… (named passport/visa previews, 2026-12-22). A static file always wins; everything else is the site as before.
+main = "worker.js"
+
 [assets]
 directory = "."
+binding = "ASSETS"

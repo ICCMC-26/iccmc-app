@@ -1506,10 +1506,11 @@ function renderDetail(p,vs,legal,hist){
       ${passportCard}${visaCards}${legalCard(legal)}${histCard(hist)}${visaHistCard(histVisas)}${legalHistCard(legal)}
     </div></div>`;
   // عرض buttons (passport/visa cards) + retired-doc history rows → open the original scan in a new tab
-  $('#detail').querySelectorAll('[data-scan]').forEach(el=>el.onclick=()=>openDocScan(el.getAttribute('data-scan')));
+  const _fn=docNames(p,vs,hist); if(Object.keys(_fn).length) namedReady();
+  $('#detail').querySelectorAll('[data-scan]').forEach(el=>el.onclick=()=>openDocScan(el.getAttribute('data-scan'),_fn[el.getAttribute('data-scan')]));
 }
 function docViewBtn(scan){ return scan?`<button class="doc-view" data-scan="${esc(scan)}" title="${LANG==='ar'?'عرض المستند الأصلي':'View the original document'}">${t('lg_view')} ›</button>`:''; }
-async function openDocScan(path){ try{ if(!path)return; const u=await docUrl(path); if(u)window.open(u,'_blank','noopener'); }catch(_){} }
+async function openDocScan(path,name){ try{ if(!path)return; const u=await docUrlNamed(path,name); if(u)window.open(u,'_blank','noopener'); }catch(_){} }
 
 /* ── print dossier: cover → contents → details report (w/ photo) → raw passport → raw visa ──
    The raw scans live in the private `documents` bucket and are often PDFs, so a PDF is
@@ -1518,6 +1519,20 @@ async function openDocScan(path){ try{ if(!path)return; const u=await docUrl(pat
 async function docUrl(path){ if(!path)return null;
   try{ const {data}=await sb.storage.from('documents').createSignedUrl(path,600);
     return (data&&data.signedUrl)||null; }catch(_){ return null; } }
+/* A previewed scan carries the PERSON's name (owner 2026-12-22): "ABDUL DEMO visa.pdf", so a save needs no renaming. A retired document, or one of
+   several current visas, adds its own number. The name rides on the site's own /file/ door (worker.js); where that door
+   is missing, or on any doubt → the plain signed link, exactly as before. */
+function docNames(p,vs,hist){ const out={}, sv=splitVisas(vs||[]), nm=String((p&&p.name_latin)||'').replace(/[\\/:*?"<>|%#\x00-\x1f]+/g,' ').replace(/\s+/g,' ').trim().slice(0,90); if(!nm)return out;
+  const put=(path,kind,no)=>{ if(path&&!out[path]) out[path]=nm+' '+kind+(no?' '+String(no).replace(/[^\w-]+/g,''):''); };
+  put(p.passport_scan,'passport'); put(p.id_scan,'ID');
+  sv.cur.forEach(v=>put(v.visa_scan,'visa',sv.cur.length>1?v.visa_no:''));
+  (hist||[]).forEach(h=>put(h.scan_path,h.doc_type==='visa'?'visa':'passport',h.doc_no));
+  sv.hist.forEach(v=>put(v.visa_scan,'visa',v.visa_no)); return out; }
+let _namedP=null;
+function namedReady(){ return _namedP||(_namedP=(async()=>{ try{ return (await fetch('/file/ok',{cache:'no-store'})).status===204; }catch(_){ _namedP=null; return false; } })()); }
+async function docUrlNamed(path,name){ const u=await docUrl(path); if(!u||!name) return u;
+  try{ const ext=(/\.(pdf|jpe?g|png|webp)$/i.exec(path)||[])[1], s=new URL(u); if(!ext||!(await namedReady())) return u;
+    return location.origin+'/file/'+encodeURIComponent(name+'.'+ext.toLowerCase())+'?f='+encodeURIComponent(s.pathname+s.search); }catch(_){ return u; } }
 // ── Word/Excel rendered IN-APP (docx-preview vendored + SheetJS), lazy-loaded on first use so the app
 //    stays light. Used by the legal review viewer AND the print dossier — the browser then prints it. ──
 const _libP={};

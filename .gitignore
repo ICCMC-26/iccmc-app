@@ -87,3 +87,6 @@
 !assets/libarchive-2.0.2/worker-bundle.js
 !assets/libarchive-2.0.2/libarchive.wasm
 !assets/libarchive-2.0.2/LICENSE
+# The site's one small route, /file/… (2026-12-22): shows a passport / visa scan under the person's name. No key, no secret, no data:
+# it passes on the short-lived signed link the app already uses. (NOT the OCR worker, that never comes here.) Explicit entry only.
+!worker.js

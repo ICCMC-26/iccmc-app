@@ -1917,7 +1917,7 @@
   async function adPages(paths){ const out=[]; for(const ph of paths){ try{ (await scanImagesAll(ph,0,adScale)).filter(Boolean).forEach(s=>out.push(s)); }catch(e){ console.warn('v3 file',e); } } return out; }
   async function adFile(m){   // «عرض» = the ORIGINAL file, as the live UI's «عرض» opens it (openDocScan → docUrl: a signed link, opened as-is)
     const d=await fetchEmployee(m.pid); if(!d) throw new Error('nf');
-    const urls=[]; for(const ph of adPaths(d,m.kind,m.key)){ const u=await docUrl(ph); if(u) urls.push(u); }
+    const urls=[], fn=docNames(d.p,d.vs); for(const ph of adPaths(d,m.kind,m.key)){ const u=await docUrlNamed(ph,fn[ph]); if(u) urls.push(u); }
     return {urls};
   }
   async function adNewest(pid){                 // his live Door 2 folders, newest first → the newest that HAS papers + the newer unfinished ones' names
