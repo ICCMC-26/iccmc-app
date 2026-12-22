@@ -555,7 +555,7 @@ html.v3-addmode,html.v3-addmode body{overflow:hidden;background:transparent}
 .d2-dotl{font-size:12.5px;font-weight:700;color:var(--ink)}
 .d2-step-m{border-style:dashed;border-color:var(--line)}
 .d2-scan{display:flex;flex-direction:column;align-items:center;gap:14px;margin:0 auto;max-width:1123px}
-.d2-scanpg{position:relative;max-width:100%;background:#fff;border:1px solid var(--line);border-radius:6px;overflow:hidden;box-shadow:0 2px 14px rgba(0,0,0,.18)}
+.d2-scanpg{position:relative;flex:none;max-width:100%;background:#fff;border:1px solid var(--line);border-radius:6px;overflow:hidden;box-shadow:0 2px 14px rgba(0,0,0,.18)}
 .d2-scanpg img{display:block;max-width:100%;height:auto}
 .d2-stampmk{position:absolute;top:5%;inset-inline-start:6%;z-index:1;padding:4px 14px;border:2px solid var(--copper);border-radius:7px;color:var(--copper);
   background:rgba(255,255,255,.82);font-size:18px;font-weight:800;transform:rotate(-9deg);pointer-events:none}

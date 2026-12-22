@@ -1469,7 +1469,7 @@
       rv_which:t=>`هذه النسخة من ${t} تطابق أكثر من مجلد — من أيّ مجلد هي؟`,
       rv_check:t=>`هذه النسخة من ${t} تطابق مجلدًا تطابقًا جزئيًا — تأكّد من مجلدها:`,
       rv_cur:'النسخة الأولى التي أُدخلت',rv_new:'النسخة الثانية (الآن)',rv_this:'هذه هي المختومة',rv_none:'ولا واحدة منها مختومة',
-      rv_folder:'من هذا المجلد',rv_newf:'مجلد جديد لها',rv_notf:'ليست من هذه المجلدات',rv_done:'تمّت المراجعة',
+      rv_folder:'من هذا المجلد',rv_newf:'مجلد جديد لها',rv_done:'تمّت المراجعة',
       rv_ends:'الأول والأخير متطابقان',rv_end1:'طرف واحد متطابق',rv_cnt:(a,b)=>`العدد ${a} / ${b}`,rv_ov:p=>`${p}% من الجوازات`,
       rv_close:'إغلاق',members:n=>`${n} موظف`,saved_new:'أُنشئ مجلد جديد لها',kept:'بقي كل شيء كما هو',
       rv_nomatch:t=>`لم يُعثر على مجلد لهذه النسخة من ${t}. إن حُفظ مجلدها بعد إدخالها فاضغط «أعد البحث»، وإلا ضعها جانبًا.`,
@@ -1482,7 +1482,7 @@
       rv_which:t=>`This copy of ${t} matches more than one folder — which folder is it from?`,
       rv_check:t=>`This copy of ${t} only partly matches a folder — confirm its folder:`,
       rv_cur:'First copy added',rv_new:'Second copy (now)',rv_this:'This is the stamped one',rv_none:'None of them is stamped',
-      rv_folder:'From this folder',rv_newf:'A new folder for it',rv_notf:'Not from these folders',rv_done:'Review done',
+      rv_folder:'From this folder',rv_newf:'A new folder for it',rv_done:'Review done',
       rv_ends:'first and last agree',rv_end1:'one end agrees',rv_cnt:(a,b)=>`count ${a} / ${b}`,rv_ov:p=>`${p}% of passports`,
       rv_close:'Close',members:n=>`${n} employees`,saved_new:'A new folder was made for it',kept:'Nothing changed',
       rv_nomatch:t=>`No folder was found for this copy of ${t}. If its folder was saved after it came in, press «Look again»; otherwise set it aside.`,
@@ -1647,7 +1647,7 @@
         <div class="d2-spgrid">${copy(sp('rv_new'),'d2-spc1','')}
           <div class="d2-spfolders">${cands.map(c=>`<div class="d2-spf"><div class="d2-spfn">${ICON_FOLDER}<bdi>${NM(c.name)}</bdi></div><small>${E(sc(c.score))}</small>
             <button class="d2-nav primary" type="button" data-folder="${c.dossier_id}">${E(sp('rv_folder'))}</button></div>`).join('')}</div></div>
-        <div class="d2-spfoot">${SP_LETTER(r.paper_type)?'':`<button class="d2-nav" type="button" data-new="1">${E(sp('rv_newf'))}</button>`}<button class="d2-nav" type="button" data-none="1">${E(sp('rv_notf'))}</button></div>`;
+        <div class="d2-spfoot">${SP_LETTER(r.paper_type)?`<button class="d2-nav" type="button" data-none="1">${E(sp('rv_aside'))}</button>`:`<button class="d2-nav" type="button" data-new="1">${E(sp('rv_newf'))}</button>`}</div>`;   // owner 2026-12-22: an existing folder OR a new one — one button; a letter never opens a folder → set aside
     }
     spFill('d2-spc1',lp.scan_path,true);
     const go=async(args,b)=>{ if(b) busyBtn(b,true);
