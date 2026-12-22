@@ -650,7 +650,7 @@
     if(W.step>=3&&W.step<5&&!stpShow()) wireSheet();
     if((W.step>=3&&W.step<=6)||W.step==='m') stpWire();
     if(RO&&W.step>=2&&W.step<5){ const hl=document.querySelector('#d2-tbody tr.d2-hl, #d2-roster .d2-rrow.d2-hl'); if(hl) requestAnimationFrame(()=>hl.scrollIntoView({block:'center'})); }
-    if((W.step===5||W.step===6)&&!stpShow()) wireLetter();
+    if((W.step===5||W.step===6)&&(!stpShow()||stpMeta())) wireLetter();
     if(RO) roLock();
     if(W.step===5&&W._callSt&&!RO){ const f=$('#d2-st-no'); W._callSt=false;   // guided here by «حفظ»: the empty «العدد» glows once, the cursor waits in it
       if(f){ f.classList.add('st-call'); f.scrollIntoView({block:'center'}); f.focus({preventScroll:true}); f.addEventListener('animationend',()=>f.classList.remove('st-call'),{once:true}); } }
@@ -1092,7 +1092,7 @@
   function stChips(){ const f=stFacts(); document.querySelectorAll('#d2-wiz .st-chip[data-tok]').forEach(c=>{ const b=c.querySelector('bdi'); if(b) b.textContent=String(f[c.dataset.tok]); }); }
   function wizLetter(kind){
     const H=W.header, pr=kind==='pr';
-    if(!String(H.st_date||'').trim()) H.st_date=stToday();           // «today», filled once; the user may change it
+    if(!String(H.st_date||'').trim()&&!H.st_auto) H.st_date=stToday();           // «today», filled once; the user may change it (never over a number that came from a stamped letter)
     Object.keys(LOCK_KEYS).forEach(k=>{ if(H[k]!=null&&String(H[k]).trim()!==''&&String(H[k]).indexOf(LOCK_AT)>=0){ const v=String(H[k]), i=v.indexOf(LOCK_AT); H[k]=v.slice(0,i).replace(/\s+$/,'')+' '+lockSuffix(k); } });   // the locked part always = the original wording
     delete H.pr_att3;                                                  // fixed line: always the original wording
     if('pr_date' in H) delete H.pr_date;                               // ONE date for both letters (old folders' separate relations date is dropped)
@@ -1516,8 +1516,8 @@
   }
   const stpHas=t=>!!(W&&STP.on&&STP.id===W.id&&STP.by[t]);
   /* SCENARIO 2 = STAMPED ONLY (plan, owner 2026-12-20; fixed 2026-12-22): in a folder the system opened from dropped papers, the
-     استمارة/تعهد that came in ARE the paper — one version, no second dot, no page drawn from their data as an «original». */
-  const stpOnlyT=t=>!!(STP.born&&STP.by[t]&&(t==='istimara'||t==='taahud'));
+     papers that came in ARE the paper — one version, no second dot, no page drawn from their data as an «original». */
+  const stpOnlyT=t=>!!(STP.born&&STP.by[t]&&t!=='manh');               // 2026-12-22: the letters too — تأييد/العلاقات that joined such a folder were never made here
   const stpOnly=t=>stpHas(t)&&stpOnlyT(t);
   const stpT=()=>W&&SP_STEP[W.step];                                    // the paper type of the step on screen (③ ④ ⑤ ⑥)
   const stpShow=()=>{ const t=stpT(); return !!(t&&stpHas(t)&&(stpOnly(t)||((W._sv&&W._sv[t])||'orig')==='stamp')); };
@@ -1557,7 +1557,12 @@
     el.innerHTML=urls.length?urls.map((u,i)=>`<div class="d2-scanpg">${i===0&&!thumb?`<span class="d2-stampmk">${E(sp('mark'))}</span>`:''}<img src="${E(u)}" alt="" decoding="async"></div>`).join('')
       :`<div class="d2-empty">${E(sp('nofile'))}</div>`;
   }
-  const stpSheet=()=>`<div class="ist-stage">${spPages('d2-scanbox')}</div>`;
+  /* a stamped-only تأييد has no built page to type on, yet «حفظ» needs the folder's «العدد» (and the العلاقات = it + 1): the same two fields sit
+     over the scan, filled by the DB from the letter itself; empty (unread number) → typed here. Not in V3's read mode: there the scan says it. */
+  const stpMeta=()=>(RO||!W||W.step!==5||!stpOnly('taiid'))?'':`<div class="d2-stpmeta">
+      <label class="st-m"><span>العدد</span><input class="ist-in st-in${String(W.header.st_no||'').trim()?'':' st-need'}" id="d2-st-no" data-sth="st_no" value="${E(W.header.st_no||'')}" placeholder="${E(t2('st_need_ph'))}" autocomplete="off" inputmode="text" maxlength="40"></label>
+      <label class="st-m st-dm"><span>التاريخ</span><input class="ist-in st-in st-date" id="d2-st-date" data-sth="st_date" value="${E(W.header.st_date||'')}" placeholder="${E(t2('date_fmt_ph'))}" autocomplete="off" inputmode="text" dir="ltr" maxlength="30"></label></div>`;
+  const stpSheet=()=>`${stpMeta()}<div class="ist-stage">${spPages('d2-scanbox')}</div>`;
   const stpManhSheet=()=>`<div class="ist-stage">${spPages('d2-scanbox')}</div>`;
   function stpWire(){                                                    // after wizPaint on ③ ④ ⑦(منح)
     const ov=$('#d2-wiz'); if(!ov||!W) return;
