@@ -328,3 +328,7 @@ body.v3-adding{overflow:hidden}
 .v3-printbtn[aria-busy="true"]::before,.v3-cvprint[aria-busy="true"]::before{content:"";flex:none;width:14px;height:14px;margin:2px;border-radius:50%;
   border:2px solid color-mix(in srgb,currentColor 28%,transparent);border-top-color:currentColor;animation:v3spin .8s linear infinite}
 @media(max-width:520px){ .v3-printbtn span{display:none} }
+.v3-cvplate h2 .v3-cvref{display:block;margin-top:.35em;font-size:.5em;font-weight:600;line-height:1.5}      /* « رقم كتاب … 43» under the range (2026-12-22) */
+.v3-ref{display:block}
+.v3-shrow.ser .v3-n1,.v3-shrow.ser small{white-space:normal;overflow:visible;overflow-wrap:anywhere;line-height:1.4}   /* a serial name is the folder's identity: whole, never cut */
+@media(max-width:520px){ .v3-shrow.ser .v3-n1{font-size:15px} .v3-shrow.ser .v3-n1 bdi bdi{font-size:.88em} }

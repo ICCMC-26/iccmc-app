@@ -202,7 +202,7 @@
     if(!has('sb')) return;
     try{
       const {data,error}=await sb.from('legal_dossiers')
-        .select('dossier_id,name,status,created_at,saved_at,updated_at,editing_by,editing_at,build,files,st_no:header->>st_no,legal_dossier_members(count)')
+        .select('dossier_id,name,status,created_at,saved_at,updated_at,editing_by,editing_at,build,files,st_no:header->>st_no,sig_n:header->sig->>n,legal_dossier_members(count)')
         .order('updated_at',{ascending:false}).limit(500);     // last edited/saved on top — the universal order
       if(error) throw error;
       // a build that just finished while the list was watching says «جاهز ✓» once, then the mark disappears:
@@ -342,9 +342,10 @@
   /* a folder born from a dropped paper is named «التسلسل 1 (A) – n (B)» (DB _dossier_born). In the RTL page the latin names
      and numbers scramble, so the tail after «التسلسل» is isolated LEFT-TO-RIGHT (owner 2026-12-22). Display only: the stored
      name is untouched (ZIP / OneDrive names stay clean). NM → html · NMI → an <input> value (isolate marks, stripped on input). */
-  const NM_RE=/^(التسلسل)\s+(.+)$/;
-  const NM=n=>{ const s=String(n||''), m=s.match(NM_RE); return m?`${m[1]} <bdi dir="ltr">${E(m[2])}</bdi>`:E(s); };
-  const NMI=n=>{ const s=String(n||''), m=s.match(NM_RE); return m?`${m[1]} \u2066${m[2]}\u2069`:s; };
+  const NM_RE=/^(التسلسل)\s+(.+?)(\s+رقم كتاب .+)?$/;           // 2026-12-22: « رقم كتاب … 43» after the serial is Arabic → outside the LTR part
+  const NM=n=>{ const s=String(n||''), m=s.match(NM_RE); return m?`${m[1]} <bdi dir="ltr">${E(m[2])}</bdi>${E(m[3]||'')}`:E(s); };
+  const NMI=n=>{ const s=String(n||''), m=s.match(NM_RE); return m?`${m[1]} \u2066${m[2]}\u2069${m[3]||''}`:s; };
+  const waitN=n=>{ n=+n||0; return lang()==='ar'?`${n===1?'موظف واحد':n===2?'موظفان':n<=10?n+' موظفين':n<=99?n+' موظفًا':n+' موظف'}، بانتظار الاستمارة أو التعهد`:`${n} employees, waiting for the istimara or the taahud`; };
   const NMX=s=>String(s||'').replace(/[\u2066-\u2069]/g,'');
   async function downloadZip(id, files, name){
     if(!files||!files.zip) return;
@@ -383,7 +384,7 @@
       return `<div class="row d2-row${busy?' busy':''}${canP?' d2-hasp':''}" ${busy?'':`data-open="${d.dossier_id}"`}>
         <div class="ava d2-ava">${ICON_FOLDER}</div>
         <div class="who"><div class="nm">${NM(d.name)} ${st==='draft'?`<span class="d2-st draft">${t2('st_draft')}</span>`:''}${lock?` <span class="d2-lock" title="${E(t2('locked',d.editing_by))}">✎ ${E(d.editing_by||'')}</span>`:''}</div>
-          <div class="sub">${fmtDay(d.created_at)} · ${t2('members',d.n)}${why(d)}</div></div>
+          <div class="sub">${fmtDay(d.created_at)} · ${!d.n&&+d.sig_n?waitN(d.sig_n):t2('members',d.n)}${why(d)}</div></div>
         <div class="d2-slot">${buildMark(d.build,d.dossier_id)}${canP?pUnit('side',d.dossier_id):''}${(d.files&&d.files.zip&&d.build&&d.build.state==='done')?`<button class="d2-zipbtn" data-zip="${d.dossier_id}" title="${E(t2('b_zip'))}">⤓ ZIP</button>`:''}</div>
       </div>`; }).join('');
     // no archive / remove control here on purpose: the app's UI never deletes or hides a record — a folder
@@ -677,7 +678,7 @@
   }
   function wizStep2(){
     const roster=W.rows.length? `<div class="d2-roster" id="d2-roster">${W.rows.map((r,i)=>`<div class="d2-rrow${r.row_state!=='ok'?' '+r.row_state:''}"><b>${i+1}</b><span class="d2-rnm">${E(r.name||(r._file&&r._file.name)||'…')}</span><small>${E(r.passport_no||'')}${r.passport_no?' · ':''}${E(TV(r.nationality||''))}</small>${stateChip(r,i)}${(K||RO)?'':`<button class="ist-rowx sm" data-rm="${i}" title="${E(t2('rm'))}">✕</button>`}</div>`).join('')}</div>`
-      : `<div class="d2-empty slim">${t2('roster_empty')}</div>`;
+      : `<div class="d2-empty slim">${W.header&&W.header.sig&&+W.header.sig.n?waitN(W.header.sig.n):t2('roster_empty')}</div>`;
     // V3 read mode (owner 2026-12-20): an EMPTY DRAFT shows the wizard's own «من أين نضيف الموظفين؟» at once — a choice opens this
     // same draft in the live wizard (add mode) at ② and carries on there: «من الجهاز» picks the files HERE (the tap is here), «من السجل» opens its search
     if(RO&&!W.rows.length&&W.status==='draft') return `<div class="d2-q" id="d2-step2"><div class="d2-lbl">${t2('src_q')}</div>
@@ -1472,9 +1473,17 @@
       rv_folder:'من هذا المجلد',rv_newf:'مجلد جديد لها',rv_done:'تمّت المراجعة',
       rv_ends:'الأول والأخير متطابقان',rv_end1:'طرف واحد متطابق',rv_cnt:(a,b)=>`العدد ${a} / ${b}`,rv_ov:p=>`${p}% من الجوازات`,
       rv_close:'إغلاق',members:n=>`${n} موظف`,saved_new:'أُنشئ مجلد جديد لها',kept:'بقي كل شيء كما هو',
-      rv_nomatch:t=>`لم يُعثر على مجلد لهذه النسخة من ${t}. إن حُفظ مجلدها بعد إدخالها فاضغط «أعد البحث»، وإلا ضعها جانبًا.`,
+      rv_nomatch:t=>`لم يُعثر على مجلد لهذه النسخة من ${t}. إن حُفظ مجلدها بعد إدخالها فاضغط «أعد البحث»، وإلا افتح لها مجلدًا جديدًا أو ضعها جانبًا.`,
       rv_retry:'أعد البحث',rv_aside:'ضعها جانبًا',rv_stillno:'ما زال لا يوجد مجلد مطابق — تبقى في المراجعة',rv_found:'وُجد مجلدها ✓',
-      rv_num_ok:'العدد والتاريخ مطابقان',rv_num_bad:'العدد أو التاريخ مختلف'},
+      rv_num_ok:'العدد والتاريخ مطابقان',rv_num_bad:'العدد أو التاريخ مختلف',
+      unknown:'ورقة غير معروفة',passport:'جواز سفر',visa:'سمة دخول (فيزا)',uncl:'التسلسل غير واضح',m_no:'رقم المنح',m_dt:'تاريخ المنح',l_no:'العدد',l_dt:'التاريخ',
+      ty_q:'لم نتمكن من معرفة نوع الورقة. ما هي؟',ty_ask:'ما نوع هذه الورقة؟',ty_guess:t=>`نظنّها ${t}. هل هذا صحيح؟`,ty_two:(a,b)=>`هل هي ${a} أم ${b}؟`,ty_yes:'نعم، صحيح',ty_other:'أو اختر نوعها:',ty_none:'ليست من هذه',ty_fix:'النوع غير صحيح؟',ty_back:'رجوع',
+      ty_wait:'… تُقرأ الورقة من جديد',ty_fail:'تعذّرت القراءة، حاول مرة أخرى',ty_people:t=>`قُرئت كـ${t}، وستجدها مع الجوازات والسمات`,
+      fi_q:'التسلسل غير واضح، يرجى كتابته',fi_no:'العدد غير واضح، يرجى كتابته',fi_both:'التسلسل والعدد غير واضحين، يرجى كتابتهما',fi_empty:t=>`لم نجد في هذه الصورة بيانات ${t}. اكتب التسلسل، أو غيّر النوع.`,fi_go:'متابعة',
+      ser:'التسلسل',first:'الأول',last:'الأخير',s_no:'الرقم',s_nm:'الاسم',also:v=>`قُرئ أيضًا: ${v}`,
+      un_link:'لا يمكن قراءة التسلسل؟ اختر المجلد',un_back:'سأكتب التسلسل',un_q:'اختر مجلدها:',un_find:'ابحث باسم المجلد',un_no:'لا يوجد مجلد بهذا الاسم',
+      mh_q:'اكتب رقم المنح وتاريخه',mh_f:'مجلدها',mh_go:'تأكيد',mh_dph:'يوم/شهر/سنة',mh_dbad:'اكتب التاريخ هكذا: 25/12/2026',mh_need:'اكتب التسلسل كاملًا لفتح مجلد جديد',
+      rv_draft:(t,f)=>`لم يُعثر على مجلد محفوظ لهذه النسخة من ${t}، لكن المجلد غير المحفوظ «${f}» يشبهها. احفظه ثم اضغط «أعد البحث»، أو افتح لها مجلدًا جديدًا.`,rv_want:(a,b)=>`العدد ${a} والمتوقع ${b}`,rv_dbad:'التاريخ مختلف'},
     en:{orig:'Original',stamp:'Stamped',mark:'STAMPED',manh:'Entry-visa grant',istimara:'the istimara',taahud:'the taahud',taiid:'the station letter',alaqat:'the relations letter',
       loading:'… opening the stamped copy',nofile:'This copy could not be opened',stamped_set:'Stamped papers',view:'View',
       rv_chip:n=>`⚑ Stamped papers to review (${n})`,rv_t:'Review a stamped paper',rv_of:(i,n)=>`${i} of ${n}`,
@@ -1485,12 +1494,20 @@
       rv_folder:'From this folder',rv_newf:'A new folder for it',rv_done:'Review done',
       rv_ends:'first and last agree',rv_end1:'one end agrees',rv_cnt:(a,b)=>`count ${a} / ${b}`,rv_ov:p=>`${p}% of passports`,
       rv_close:'Close',members:n=>`${n} employees`,saved_new:'A new folder was made for it',kept:'Nothing changed',
-      rv_nomatch:t=>`No folder was found for this copy of ${t}. If its folder was saved after it came in, press «Look again»; otherwise set it aside.`,
+      rv_nomatch:t=>`No folder was found for this copy of ${t}. If its folder was saved after it came in, press «Look again»; otherwise open a new folder for it or set it aside.`,
       rv_retry:'Look again',rv_aside:'Set it aside',rv_stillno:'Still no matching folder — it stays in the review',rv_found:'Its folder was found ✓',
-      rv_num_ok:'number and date agree',rv_num_bad:'number or date differs'}};
+      rv_num_ok:'number and date agree',rv_num_bad:'number or date differs',
+      unknown:'Unknown paper',passport:'Passport',visa:'Visa',uncl:'The serial is not clear',m_no:'Grant number',m_dt:'Grant date',l_no:'Number',l_dt:'Date',
+      ty_q:'We could not tell what this paper is. What is it?',ty_ask:'What is this paper?',ty_guess:t=>`We think it is ${t}. Is that right?`,ty_two:(a,b)=>`Is it ${a} or ${b}?`,ty_yes:'Yes, correct',ty_other:'Or choose its type:',ty_none:'None of these',ty_fix:'Wrong type?',ty_back:'Back',
+      ty_wait:'… reading the paper again',ty_fail:'It could not be read, please try again',ty_people:t=>`Read as: ${t}. You will find it with the passports and visas`,
+      fi_q:'The serial is not clear, please type it',fi_no:'The number is not clear, please type it',fi_both:'The serial and the number are not clear, please type them',fi_empty:t=>`We found no data of ${t} in this picture. Type the serial, or change the type.`,fi_go:'Continue',
+      ser:'Serial',first:'First',last:'Last',s_no:'No.',s_nm:'Name',also:v=>`also read as: ${v}`,
+      un_link:'Can’t read the serial? Choose the folder',un_back:'I will type the serial',un_q:'Choose its folder:',un_find:'Search by folder name',un_no:'No folder with this name',
+      mh_q:'Type the grant’s number and date',mh_f:'Its folder',mh_go:'Confirm',mh_dph:'day/month/year',mh_dbad:'Type the date like this: 25/12/2026',mh_need:'Type the whole serial to open a new folder',
+      rv_draft:(t,f)=>`No saved folder was found for this copy of ${t}, but the unsaved folder «${f}» looks like it. Save it then press «Look again», or open a new folder for it.`,rv_want:(a,b)=>`number ${a}, expected ${b}`,rv_dbad:'date differs'}};
   const sp=(k,...a)=>{ const v=(SPT[lang()]||SPT.ar)[k]; return typeof v==='function'?v(...a):v; };
-  const SP_LETTER=t=>t==='taiid'||t==='alaqat';                       // the company's two letters: matched to a folder, never open one
-  const SP_TYPE=t=>sp(['manh','taahud','taiid','alaqat'].includes(t)?t:'istimara');
+  const SP_LETTER=t=>t==='taiid'||t==='alaqat';                       // the company's two letters
+  const SP_TYPE=t=>sp(['manh','taahud','taiid','alaqat','unknown','passport','visa'].includes(t)?t:'istimara');
   let STP={id:null,on:false,by:{}};                                    // the open folder's stamped copies {paper_type: link}
   let SP_ON=null;                                                      // the switch — re-read on EVERY folder open / list / review: a page
                                                                        // kept alive (V3's frames) must see it flip without a reload
@@ -1505,12 +1522,12 @@
     if(!await spSwitch()) return false;
     try{
       const [{data,error},bq]=await Promise.all([
-        sb.from('legal_dossier_papers').select('link_id,paper_type,created_at,legal_papers(scan_path,created_at)').eq('dossier_id',id).eq('state','stamped'),
+        sb.from('legal_dossier_papers').select('link_id,paper_type,score,created_at,legal_papers(scan_path,created_at,manh_number,manh_date)').eq('dossier_id',id).eq('state','stamped'),
         sb.from('legal_dossiers').select('born:header->>born').eq('dossier_id',id).maybeSingle()]);
       if(error) throw error;
       if(STP.id!==id) return false;
       STP.born=!!(bq&&bq.data&&bq.data.born==='stamped');                 // SCENARIO 2: the folder was OPENED by a dropped paper
-      (data||[]).forEach(r=>{ if(r.legal_papers&&r.legal_papers.scan_path) STP.by[r.paper_type]={link_id:r.link_id,path:r.legal_papers.scan_path,at:r.created_at}; });
+      (data||[]).forEach(r=>{ if(r.legal_papers&&r.legal_papers.scan_path) STP.by[r.paper_type]={link_id:r.link_id,path:r.legal_papers.scan_path,at:r.created_at,no:r.legal_papers.manh_number,dt:r.legal_papers.manh_date,unclear:!!(r.score&&r.score.unclear)}; });
       STP.on=Object.keys(STP.by).length>0; return STP.on;
     }catch(e){ console.warn('stamped load',e); return false; }
   }
@@ -1562,8 +1579,11 @@
   const stpMeta=()=>(RO||!W||W.step!==5||!stpOnly('taiid'))?'':`<div class="d2-stpmeta">
       <label class="st-m"><span>العدد</span><input class="ist-in st-in${String(W.header.st_no||'').trim()?'':' st-need'}" id="d2-st-no" data-sth="st_no" value="${E(W.header.st_no||'')}" placeholder="${E(t2('st_need_ph'))}" autocomplete="off" inputmode="text" maxlength="40"></label>
       <label class="st-m st-dm"><span>التاريخ</span><input class="ist-in st-in st-date" id="d2-st-date" data-sth="st_date" value="${E(W.header.st_date||'')}" placeholder="${E(t2('date_fmt_ph'))}" autocomplete="off" inputmode="text" dir="ltr" maxlength="30"></label></div>`;
-  const stpSheet=()=>`${stpMeta()}<div class="ist-stage">${spPages('d2-scanbox')}</div>`;
-  const stpManhSheet=()=>`<div class="ist-stage">${spPages('d2-scanbox')}</div>`;
+  const spDay=d=>d?String(d).slice(0,10).split('-').reverse().map(x=>+x).join('/'):'';
+  const stpUncl=t=>STP.by[t]&&STP.by[t].unclear?`<div class="d2-spuncl">${E(sp('uncl'))}</div>`:'';
+  const stpManhMeta=()=>{ const m=STP.by.manh||{}; return (m.no||m.dt)?`<div class="d2-stpmeta d2-stpro"><span class="st-m"><span>${E(sp('m_no'))}</span><b dir="ltr">${E(m.no||'—')}</b></span><span class="st-m"><span>${E(sp('m_dt'))}</span><b dir="ltr">${E(spDay(m.dt)||'—')}</b></span></div>`:''; };
+  const stpSheet=()=>`${stpMeta()}${stpUncl(stpT())}<div class="ist-stage">${spPages('d2-scanbox')}</div>`;
+  const stpManhSheet=()=>`${stpManhMeta()}${stpUncl('manh')}<div class="ist-stage">${spPages('d2-scanbox')}</div>`;
   function stpWire(){                                                    // after wizPaint on ③ ④ ⑦(منح)
     const ov=$('#d2-wiz'); if(!ov||!W) return;
     ov.querySelectorAll('[data-dot]').forEach(b=>b.onclick=()=>{ const t=stpT(); if(!t) return; W._sv=W._sv||{}; W._sv[t]=b.dataset.dot; wizPaint(); });
@@ -1593,11 +1613,12 @@
   }
 
   /* the REVIEW — Admin UI: a chip above the folder list (all waiting cases) · V3: «مراجعة» in add mode (the person's own) */
+  const SPQ_COLS='link_id,paper_id,paper_type,dossier_id,state,reason,candidates,score,created_by,created_at,legal_papers(scan_path,row_count,first_name,last_name,interval_from,interval_to,letter_no,letter_date,manh_number,manh_date,alt_read,type_by,unsure)';
   async function spQueue(mine){
     if(!has('sb')) return [];
     if(!await spSwitch()) return [];
     try{
-      let q=sb.from('legal_dossier_papers').select('link_id,paper_id,paper_type,dossier_id,reason,candidates,score,created_by,created_at,legal_papers(scan_path,row_count,first_name,last_name)')
+      let q=sb.from('legal_dossier_papers').select(SPQ_COLS)
         .eq('state','review');
       if(mine){ const {data:s}=await sb.auth.getSession(), me=s&&s.session&&s.session.user&&s.session.user.email; if(!me) return []; q=q.eq('created_by',String(me).toLowerCase()); }
       const {data,error}=await q.order('created_at',{ascending:true}).limit(100); if(error) throw error; return data||[];
@@ -1628,12 +1649,124 @@
     w.className='d2-sprv on'; w.innerHTML=`<div class="d2-sprv-card"><div class="d2-splb-bar"><b>${E(sp('rv_t'))}</b><span class="d2-sprv-of">${E(sp('rv_of',SPR.i+1,SPR.rows.length))}</span><span class="spacer"></span><button class="icon" type="button" data-x="1" title="${E(sp('rv_close'))}">✕</button></div><div class="d2-sprv-body"><div class="d2-empty">…</div></div></div>`;
     w.querySelector('[data-x]').onclick=spRevClose;
     const body=w.querySelector('.d2-sprv-body');
-    let cands=[];
-    try{ const {data}=await sb.rpc('dossier_paper_candidates',{p_paper:r.paper_id}); cands=(data||[]).filter(c=>(r.candidates||[]).map(Number).includes(Number(c.dossier_id))); }catch(e){ console.warn('stamped cands',e); }
+    let all=[], cands=[];
+    if(r.paper_type!=='unknown') try{ const {data}=await sb.rpc('dossier_paper_candidates',{p_paper:r.paper_id}); all=data||[]; cands=all.filter(c=>(r.candidates||[]).map(Number).includes(Number(c.dossier_id))); }catch(e){ console.warn('stamped cands',e); }
     if(!SPR||SPR.rows[SPR.i]!==r) return;
-    const fname=id=>{ const c=cands.find(x=>Number(x.dossier_id)===Number(id)); return c?c.name:('#'+id); };
+    const fname=id=>{ const c=all.find(x=>Number(x.dossier_id)===Number(id)); return c?c.name:('#'+id); };
     const copy=(title,id,btn)=>`<div class="d2-spcopy"><div class="d2-spct">${E(title)}</div>${spPages(id)}${btn||''}</div>`;
-    if(r.reason==='third'){
+    const side=(q,html,foot)=>{ body.innerHTML=`<p class="d2-spq">${E(q)}</p><div class="d2-spgrid d2-spside">${copy(r.paper_type==='unknown'?sp('unknown'):typ,'d2-spc1','')}<div class="d2-spform">${html}${foot?`<div class="d2-spfoot">${foot}</div>`:''}</div></div>`; };
+    const btn=(k,attr,prim)=>`<button class="d2-nav${prim?' primary':''}" type="button" ${attr}>${E(sp(k))}</button>`;
+    const fixT=`<button class="d2-splnk" type="button" data-fixtype="1">${E(sp('ty_fix'))}</button>`;          // quiet: the type itself was read wrong
+    const sc=s=>{ s=s||{}; const bits=[]; if(s.num==='ok') bits.push(sp('rv_num_ok')); else if(s.num==='bad'&&s.want_no!=null&&lp.letter_no!=null) bits.push(sp('rv_want',lp.letter_no,s.want_no)); else if(s.num==='bad') bits.push(sp('rv_num_bad')); if(s.date==='bad') bits.push(sp('rv_dbad'));
+      if(s.ends===2) bits.push(sp('rv_ends')); else if(s.ends===1) bits.push(sp('rv_end1'));
+      if(s.paper_n!=null&&s.folder_n!=null) bits.push(sp('rv_cnt',s.paper_n,s.folder_n)); if(s.overlap!=null) bits.push(sp('rv_ov',Math.round(s.overlap*100))); return bits.join(' · '); };
+    const mode=r._type||r.reason==='type'?'type':r.reason;
+    /* what happened to THIS paper: still in the review with another question → stay on it; settled → the next one */
+    async function after(d,quiet){
+      let row=null; try{ const {data,error}=await sb.from('legal_dossier_papers').select(SPQ_COLS).eq('paper_id',r.paper_id).maybeSingle(); if(error) throw error; row=data; }catch(e){ console.warn('stamped re-read',e); }
+      if(!SPR||SPR.rows[SPR.i]!==r) return;
+      if(row&&row.state==='review'&&!quiet){ SPR.rows[SPR.i]=row; return spRevPaint(); }
+      if(!row||row.state!=='review') SPR.n++;
+      SPR.i++; spRevPaint();
+    }
+    async function go(args,b){ const old=b?b.innerHTML:''; if(b) busyBtn(b,true);
+      try{ const {data,error}=await sb.rpc('dossier_paper_decide',Object.assign({p_link:r.link_id},args)); if(error) throw error;
+        const d=String(data||''), same=args.p_choice==='retry'&&d==='retry:review:'+r.reason, open=/review:/.test(d);   // «أعد البحث» and still nothing → it stays, on to the next
+        if(!open||same) say(d==='born'||d==='retry:born'?sp('saved_new'):d==='none'||d==='kept'?sp('kept'):same?sp('rv_stillno'):d.startsWith('retry:')?sp('rv_found'):sp('rv_done'));
+        await after(d,same); }
+      catch(e){ if(b) busyBtn(b,false,old); say((e&&e.message)||String(e)); } }
+    async function asType(t,b){                                          // the type is named → the same file is read again AS that type
+      if(t===r.paper_type) return go({p_choice:'type_ok'},b);
+      const f=body.querySelector('.d2-spform'); f.innerHTML=`<div class="d2-spwait"><span class="ist-spin d2-spin"></span>${E(sp('ty_wait'))}</div>`;
+      let ok=false;
+      try{ const q=await sb.rpc('dossier_reread_begin',{p_link:r.link_id}); if(q.error) throw q.error;
+        const {data:s}=await sb.auth.getSession(), tk=s&&s.session&&s.session.access_token;
+        const res=await fetch(IST_WORKER,{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+(tk||'')},body:JSON.stringify({action:'reread_as',id:r.link_id,as:t})});
+        ok=res.ok; if(!ok) await sb.rpc('dossier_reread_fail',{p_link:r.link_id});
+      }catch(e){ console.warn('reread',e); }
+      if(!SPR||SPR.rows[SPR.i]!==r) return;
+      if(!ok){ say(sp('ty_fail')); return after('',false); }
+      if(t==='passport'||t==='visa') say(sp('ty_people',sp(t)));
+      else say(sp('rv_done'));
+      after('',false);
+    }
+    function spRevType(){
+      const two=/^type:(\w+)/.exec(lp.unsure||''), unk=r.paper_type==='unknown'||r._type, tn=t=>SP_TYPE(t);
+      const other=two&&two[1]!==r.paper_type?two[1]:null;
+      const T=['istimara','taahud','taiid','alaqat','manh','passport','visa'];
+      side(r.paper_type==='unknown'?sp('ty_q'):r._type?sp('ty_ask'):other?sp('ty_two',tn(r.paper_type),tn(other)):sp('ty_guess',tn(r.paper_type)),
+        `${unk||other?'':`<button class="d2-nav primary d2-spyes" type="button" data-type="${E(r.paper_type)}">${E(sp('ty_yes'))}</button><div class="d2-spct">${E(sp('ty_other'))}</div>`}
+         <div class="d2-sptypes">${T.filter(t=>unk||other||t!==r.paper_type).map(t=>`<button class="d2-chip${other&&(t===other||t===r.paper_type)?' on':''}" type="button" data-type="${t}">${E(tn(t))}</button>`).join('')}</div>`,
+        btn('ty_none','data-none="1"')+(r._type?`<button class="d2-splnk" type="button" data-untype="1">${E(sp('ty_back'))}</button>`:''));
+      body.querySelectorAll('[data-type]').forEach(b=>b.onclick=()=>asType(b.dataset.type,b));
+      const u=body.querySelector('[data-untype]'); if(u) u.onclick=()=>{ r._type=false; spRevPaint(); };
+    }
+    // ── the typed fields ──
+    function D(){ if(!r._d) r._d={fs:lp.interval_from??'',fn:lp.first_name||'',ls:lp.interval_to??'',ln:lp.last_name||'',no:(r.paper_type==='manh'?lp.manh_number:lp.letter_no)??'',dt:spDay(r.paper_type==='manh'?lp.manh_date:lp.letter_date)}; return r._d; }
+    function serHtml(marks){ const d=D(), a=lp.alt_read||{}, alt={fs:a.interval_from,fn:a.first_name,ls:a.interval_to,ln:a.last_name};
+      const f=(k,cls,ph)=>`<input class="d2-in ${cls}${!String(d[k]).trim()||marks.includes(k)?' need':''}" data-sf="${k}" value="${E(d[k])}" placeholder="${E(sp(ph))}" autocomplete="off" ${cls==='n'?'inputmode="numeric" dir="ltr" maxlength="4"':'dir="auto" maxlength="120"'}>`;
+      const hint=ks=>{ const h=ks.filter(k=>marks.includes(k)&&alt[k]!=null).map(k=>alt[k]); return h.length?`<small dir="auto">${E(sp('also',h.join(' · ')))}</small>`:''; };
+      return `<div class="d2-spser"><div class="d2-spct">${E(sp('ser'))}</div>
+        <div class="d2-spsr"><span>${E(sp('first'))}</span>${f('fs','n','s_no')}${f('fn','t','s_nm')}</div>${hint(['fs','fn'])}
+        <div class="d2-spsr"><span>${E(sp('last'))}</span>${f('ls','n','s_no')}${f('ln','t','s_nm')}</div>${hint(['ls','ln'])}</div>`; }
+    function numHtml(){ const d=D(), m=r.paper_type==='manh', need=k=>String(d[k]).trim()?'':' need';
+      return `<div class="d2-spnum"><label><span>${E(sp(m?'m_no':'l_no'))}</span><input class="d2-in big${need('no')}" data-sf="no" value="${E(d.no)}" autocomplete="off" inputmode="numeric" dir="ltr" maxlength="20"></label>
+        <label><span>${E(sp(m?'m_dt':'l_dt'))}</span><input class="d2-in big${m?need('dt'):''}" data-sf="dt" value="${E(d.dt)}" placeholder="${E(sp('mh_dph'))}" autocomplete="off" inputmode="text" dir="ltr" maxlength="12"><small id="d2-spdt"></small></label></div>`; }
+    const dig=v=>String(v||'').replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/[۰-۹]/g,c=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(c)).trim();
+    function iso(v){ const s=dig(v); let m=s.match(/^(\d{1,2})\D(\d{1,2})\D(\d{4})$/), y,mo,da; if(m){ da=+m[1]; mo=+m[2]; y=+m[3]; } else if((m=s.match(/^(\d{4})\D(\d{1,2})\D(\d{1,2})$/))){ y=+m[1]; mo=+m[2]; da=+m[3]; } else return null;
+      const t=new Date(Date.UTC(y,mo-1,da)); if(t.getUTCMonth()!==mo-1||t.getUTCDate()!==da||y<2015||t>Date.now()+864e5) return null; return t.toISOString().slice(0,10); }
+    const serOk=()=>{ const d=D(), a=+dig(d.fs), b=+dig(d.ls); return a>0&&b>=a&&b<=9999&&!!String(d.fn).trim()&&!!String(d.ln).trim(); };
+    const noOk=()=>r.paper_type==='manh'?/^[0-9][0-9/\- ]*$/.test(dig(D().no)):/^\d{1,6}$/.test(dig(D().no));
+    const dtOk=()=>!!iso(D().dt);
+    const serData=()=>{ const d=D(); return {fs:dig(d.fs),fn:d.fn,ls:dig(d.ls),ln:d.ln}; };
+    function dtHint(){ const el=$('#d2-spdt'); if(!el) return; const v=String(D().dt).trim(), i=iso(v); el.classList.toggle('bad',!!v&&!i&&dig(v).length>=8);
+      el.textContent=i?new Date(i+'T12:00:00').toLocaleDateString(lang()==='ar'?'ar-IQ-u-nu-latn':'en-GB',{day:'numeric',month:'long',year:'numeric'}):(v&&dig(v).length>=8?sp('mh_dbad'):''); }   // the month in words → a swapped day/month is seen at once
+    function wireFields(on){ body.querySelectorAll('[data-sf]').forEach(i=>i.oninput=()=>{ D()[i.dataset.sf]=i.value; i.classList.toggle('need',!i.value.trim()&&!(i.dataset.sf==='dt'&&r.paper_type!=='manh')); if(i.dataset.sf==='dt') dtHint(); on(i.dataset.sf); }); dtHint(); }
+    // the folder list as one-choice cards · «find» = every folder, when a person cannot read the serial either
+    function optHtml(list,withNew){ return list.map(c=>`<button class="d2-spopt${String(r._pick)===String(c.dossier_id)?' on':''}" type="button" role="radio" aria-checked="${String(r._pick)===String(c.dossier_id)}" data-opt="${c.dossier_id}"><i></i><span><bdi>${NM(c.name)}</bdi>${c.score&&!r._unclear?`<small>${E(sc(c.score))}</small>`:''}</span></button>`).join('')
+        +(withNew?`<button class="d2-spopt${r._pick==='new'?' on':''}" type="button" role="radio" aria-checked="${r._pick==='new'}" data-opt="new"><i></i><span>${E(sp('rv_newf'))}</span></button>`:''); }
+    function wireOpts(box,on){ box.querySelectorAll('[data-opt]').forEach(b=>b.onclick=()=>{ r._pick=b.dataset.opt; r._picked=true; box.querySelectorAll('[data-opt]').forEach(x=>{ x.classList.toggle('on',x===b); x.setAttribute('aria-checked',x===b); }); on(); }); }
+    function findHtml(){ return `<div class="d2-spct">${E(sp('un_q'))}</div><input class="d2-in" id="d2-spfind" placeholder="${E(sp('un_find'))}" autocomplete="off"><div class="d2-spopts" id="d2-spopts" role="radiogroup"></div>`; }
+    function wireFind(on){ const inp=$('#d2-spfind'), box=$('#d2-spopts'); const p=()=>{ const q=inp.value.trim().toLowerCase(), l=all.filter(c=>!q||String(c.name||'').toLowerCase().includes(q)).sort((a,b)=>b.dossier_id-a.dossier_id).slice(0,30);
+        box.innerHTML=l.length?optHtml(l,false):`<div class="d2-empty slim">${E(sp('un_no'))}</div>`; wireOpts(box,on); }; inp.oninput=p; p(); }
+    const unLink=()=>`<button class="d2-splnk" type="button" data-un="1">${E(sp(r._unclear?'un_back':'un_link'))}</button>`;
+    function wireUn(){ const u=body.querySelector('[data-un]'); if(u) u.onclick=()=>{ r._unclear=!r._unclear; r._pick=null; r._picked=false; spRevPaint(); }; }
+    function spRevFill(){
+      const s=r.score||{}, need=s.need||[], diff=s.differs||[], ask=need.concat(diff), ser=ask.some(k=>k!=='no'), no=ask.includes('no');
+      const empty=['fs','fn','ls','ln'].every(k=>need.includes(k))&&!SP_LETTER(r.paper_type);
+      side(r._unclear?sp('uncl'):empty?sp('fi_empty',typ):sp(ser&&no?'fi_both':no?'fi_no':'fi_q'),
+        (r._unclear?findHtml():ser?serHtml(diff):'')+(no?numHtml():''),
+        btn(r._unclear?'rv_folder':'fi_go','id="d2-spok"',1)+btn('rv_aside','data-none="1"')+(ser?unLink():'')+fixT);
+      const ok=$('#d2-spok'), chk=()=>{ ok.disabled=r._unclear?!r._pick:!((!ser||serOk())&&(!no||noOk())&&(!String(D().dt).trim()||dtOk()||!no)); };
+      wireFields(chk); if(r._unclear) wireFind(chk); wireUn(); chk();
+      ok.onclick=()=>{ const x=no?{no:noOk()?dig(D().no):'',dt:iso(D().dt)||''}:{};
+        if(r._unclear) return go({p_folder:+r._pick,p_data:Object.assign(x,{unclear:true})},ok);
+        go({p_choice:'fill',p_data:Object.assign(serData(),x)},ok); };
+    }
+    function spRevManh(){                                                 // every منح: a person types its number and date; the serial and the folder are ready
+      side(sp('mh_q')+(r._unclear||serOk()?'':' · '+sp('fi_q')),
+        numHtml()+(r._unclear?findHtml():`${serHtml([])}<div class="d2-spct">${E(sp('mh_f'))}</div><div class="d2-spopts" id="d2-spopts" role="radiogroup"></div>`),
+        btn('mh_go','id="d2-spok"',1)+btn('rv_aside','data-none="1"')+unLink()+fixT);
+      const ok=$('#d2-spok'), box=$('#d2-spopts');
+      const chk=()=>{ ok.disabled=!(noOk()&&dtOk()&&r._pick&&(r._unclear||r._pick!=='new'||serOk())); };
+      const list=(src)=>{ const l=src.filter(c=>c.score&&(c.score.strong||c.score.partial)).sort((a,b)=>(b.score.strong?1:0)-(a.score.strong?1:0)||b.dossier_id-a.dossier_id), st=l.filter(c=>c.score.strong);
+        if(!r._picked||(r._pick!=='new'&&!l.some(c=>String(c.dossier_id)===String(r._pick)))){ r._picked=false; r._pick=st.length===1?st[0].dossier_id:!st.length&&l.length===1?l[0].dossier_id:!l.length&&serOk()?'new':null; }
+        box.innerHTML=optHtml(l,true); wireOpts(box,chk); chk(); };
+      let tm=null, seq=0;
+      const live=()=>{ clearTimeout(tm); ok.disabled=true; const me=++seq; tm=setTimeout(async()=>{ let l=[];
+          if(serOk()) try{ const {data,error}=await sb.rpc('dossier_paper_candidates',{p_paper:r.paper_id,p_data:serData()}); if(error) throw error; l=data||[]; }catch(e){ console.warn('stamped live',e); }
+          if(me===seq&&SPR&&SPR.rows[SPR.i]===r&&box.isConnected) list(l); },450); };
+      wireFields(k=>k==='no'||k==='dt'?chk():live());
+      if(r._unclear){ wireFind(chk); chk(); } else if(r._typed) live(); else list(all);
+      wireUn();
+      body.querySelectorAll('[data-sf]').forEach(i=>i.addEventListener('input',()=>{ if(i.dataset.sf!=='no'&&i.dataset.sf!=='dt') r._typed=true; }));
+      ok.onclick=()=>{ const x=Object.assign(r._unclear?{unclear:true}:serData(),{no:dig(D().no),dt:iso(D().dt)}); go(r._pick==='new'?{p_choice:'new',p_data:x}:{p_folder:+r._pick,p_data:x},ok); };
+      const f=body.querySelector('[data-sf="no"]'); if(f&&!f.value&&matchMedia('(pointer:fine)').matches) f.focus({preventScroll:true});
+    }
+    /* 2026-12-22 THE FLEXIBLE REVIEW (owner): one paper, one side its scan, the other side ONLY the question still open — the type,
+       then the serial (and a letter's number), then the folder. What was read is prefilled; nothing is guessed. */
+    if(mode==='type') spRevType(); else if(mode==='fill') spRevFill(); else if(mode==='manh') spRevManh();
+    else if(mode==='third'){
       let cur=null;
       try{ const {data}=await sb.from('legal_dossier_papers').select('link_id,legal_papers(scan_path)').eq('dossier_id',r.dossier_id).eq('paper_type',r.paper_type).eq('state','stamped').maybeSingle(); cur=data; }catch(_){}
       body.innerHTML=`<p class="d2-spq">${E(sp('rv_third',typ,fname(r.dossier_id)))}</p>
@@ -1641,31 +1774,24 @@
           ${copy(sp('rv_new'),'d2-spc1',`<button class="d2-nav" type="button" data-pick="${r.link_id}">${E(sp('rv_this'))}</button>`)}</div>
         <div class="d2-spfoot"><button class="d2-nav" type="button" data-none="1">${E(sp('rv_none'))}</button></div>`;
       if(cur&&cur.legal_papers) spFill('d2-spc0',cur.legal_papers.scan_path,true);
-    } else if(r.reason==='nomatch'){                                    // 2026-12-22: a letter / an unsure منح with no folder — never opens one by itself
-      body.innerHTML=`<p class="d2-spq">${E(sp('rv_nomatch',typ))}</p>
-        <div class="d2-spgrid">${copy(typ,'d2-spc1','')}</div>
-        <div class="d2-spfoot"><button class="d2-nav primary" type="button" data-retry="1">${E(sp('rv_retry'))}</button>${r.paper_type==='manh'?`<button class="d2-nav" type="button" data-new="1">${E(sp('rv_newf'))}</button>`:''}<button class="d2-nav" type="button" data-none="1">${E(sp('rv_aside'))}</button></div>`;
+    } else if(mode==='nomatch'){
+      const dr=r.score&&r.score.draft;                                  // a wizard's unsaved draft looks like its folder
+      side(dr?sp('rv_draft',typ,dr):sp('rv_nomatch',typ),'',btn('rv_retry','data-retry="1"',1)+btn('rv_newf','data-new="1"')+btn('rv_aside','data-none="1"')+fixT);
     } else {
-      const sc=s=>{ s=s||{}; const bits=[]; if(s.num==='ok') bits.push(sp('rv_num_ok')); else if(s.num==='bad'||s.date==='bad') bits.push(sp('rv_num_bad')); if(s.ends===2) bits.push(sp('rv_ends')); else if(s.ends===1) bits.push(sp('rv_end1'));
-        if(s.paper_n!=null&&s.folder_n!=null) bits.push(sp('rv_cnt',s.paper_n,s.folder_n)); if(s.overlap!=null) bits.push(sp('rv_ov',Math.round(s.overlap*100))); return bits.join(' · '); };
-      body.innerHTML=`<p class="d2-spq">${E(sp(r.reason==='which'?'rv_which':'rv_check',typ))}</p>
-        <div class="d2-spgrid">${copy(sp('rv_new'),'d2-spc1','')}
-          <div class="d2-spfolders">${cands.map(c=>`<div class="d2-spf"><div class="d2-spfn">${ICON_FOLDER}<bdi>${NM(c.name)}</bdi></div><small>${E(sc(c.score))}</small>
-            <button class="d2-nav primary" type="button" data-folder="${c.dossier_id}">${E(sp('rv_folder'))}</button></div>`).join('')}</div></div>
-        <div class="d2-spfoot">${SP_LETTER(r.paper_type)?`<button class="d2-nav" type="button" data-none="1">${E(sp('rv_aside'))}</button>`:`<button class="d2-nav" type="button" data-new="1">${E(sp('rv_newf'))}</button>`}</div>`;   // owner 2026-12-22: an existing folder OR a new one — one button; a letter never opens a folder → set aside
+      side(sp(r.reason==='which'?'rv_which':'rv_check',typ),
+        `<div class="d2-spfolders">${cands.map(c=>`<div class="d2-spf"><div class="d2-spfn">${ICON_FOLDER}<bdi>${NM(c.name)}</bdi></div><small>${E(sc(c.score))}</small>
+            <button class="d2-nav primary" type="button" data-folder="${c.dossier_id}">${E(sp('rv_folder'))}</button></div>`).join('')}</div>`,
+        btn('rv_newf','data-new="1"')+(SP_LETTER(r.paper_type)?btn('rv_aside','data-none="1"'):'')+fixT);   // owner 2026-12-22: an existing folder OR a new one — one button
     }
+    if(!SPR||SPR.rows[SPR.i]!==r) return;
     spFill('d2-spc1',lp.scan_path,true);
-    const go=async(args,b)=>{ if(b) busyBtn(b,true);
-      try{ const {data,error}=await sb.rpc('dossier_paper_decide',Object.assign({p_link:r.link_id},args)); if(error) throw error;
-        const d=String(data||''); say(d==='born'?sp('saved_new'):d==='none'||d==='kept'?sp('kept'):d.startsWith('retry:review')?sp('rv_stillno'):d.startsWith('retry:')?sp('rv_found'):sp('rv_done'));
-        if(!d.startsWith('retry:review')) SPR.n++; SPR.i++; spRevPaint(); }
-      catch(e){ if(b) busyBtn(b,false); say((e&&e.message)||String(e)); } };
     body.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>go({p_pick:+b.dataset.pick},b));
     body.querySelectorAll('[data-folder]').forEach(b=>b.onclick=()=>go({p_folder:+b.dataset.folder},b));
     body.querySelectorAll('[data-none]').forEach(b=>b.onclick=()=>go({p_choice:'none'},b));
     body.querySelectorAll('[data-new]').forEach(b=>b.onclick=()=>go({p_choice:'new'},b));
     body.querySelectorAll('[data-retry]').forEach(b=>b.onclick=()=>go({p_choice:'retry'},b));
-    body.querySelectorAll('.d2-scan').forEach(s=>s.addEventListener('click',()=>{ const id=s.id, p=id==='d2-spc1'?lp.scan_path:null; if(p) spLight(p,sp('rv_new')); }));
+    body.querySelectorAll('[data-fixtype]').forEach(b=>b.onclick=()=>{ r._type=true; spRevPaint(); });
+    body.querySelectorAll('.d2-scan').forEach(s=>s.addEventListener('click',()=>{ const id=s.id, p=id==='d2-spc1'?lp.scan_path:null; if(p) spLight(p,typ); }));
   }
   function spRevClose(){
     const w=$('#d2-sprv'); if(w){ w.classList.remove('on'); w.innerHTML=''; }

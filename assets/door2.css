@@ -597,3 +597,33 @@ html.v3-addmode,html.v3-addmode body{overflow:hidden;background:transparent}
 .d2-sub:focus-visible{outline:2px solid var(--copper);outline-offset:1px;border-radius:50%}
 .d2-subln{display:block;width:12px;height:2px;border-radius:2px;background:var(--line)}
 @media (prefers-reduced-motion:reduce){.d2-subs.in{animation:none}.d2-subs.out{display:none}}
+/* ── the flexible review (2026-12-22): the scan on one side, only the open question on the other ── */
+.d2-spside{grid-template-columns:minmax(0,1.25fr) minmax(320px,1fr)}
+.d2-spform{display:flex;flex-direction:column;gap:14px;min-width:0}
+.d2-spform .d2-spfoot{justify-content:flex-start;align-items:center;margin-top:4px}
+.d2-spform .d2-nav[disabled]{opacity:.45;cursor:default}
+.d2-spform .d2-in{min-height:46px;font-size:15.5px;width:100%;min-width:0;box-sizing:border-box}
+.d2-spform .d2-in.need{border-color:#d6961e;background:rgba(214,150,30,.10)}
+.d2-spform small{color:var(--muted);font-size:12.5px}
+.d2-spform small.bad{color:#d6961e}
+.d2-spnum{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.d2-spnum label{display:flex;flex-direction:column;gap:6px;font-size:13.5px;font-weight:700}
+.d2-spform .d2-in.big{min-height:58px;font-size:22px;font-weight:700;text-align:center}
+.d2-spform .d2-in.big::placeholder{font-size:15px;font-weight:400}
+.d2-spser{display:flex;flex-direction:column;gap:8px}
+.d2-spsr{display:grid;grid-template-columns:48px 72px minmax(0,1fr);gap:8px;align-items:center;font-size:13.5px}
+.d2-spsr .n{text-align:center;padding:0 6px}
+.d2-spopts{display:flex;flex-direction:column;gap:8px;max-height:44vh;overflow:auto}
+.d2-spopt{display:flex;align-items:center;gap:10px;min-height:48px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;font-size:14px;text-align:start;cursor:pointer}
+.d2-spopt i{flex:none;width:16px;height:16px;border-radius:50%;border:2px solid var(--muted);box-sizing:border-box}
+.d2-spopt.on{border-color:var(--copper)} .d2-spopt.on i{border:5px solid var(--copper)}
+.d2-spopt span{display:flex;flex-direction:column;gap:3px;min-width:0}
+.d2-sptypes{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.d2-sptypes .d2-chip{color:var(--ink);font-size:14px;width:100%} .d2-sptypes .d2-chip.on{color:var(--copper)}
+.d2-spyes{align-self:flex-start;min-height:46px}
+.d2-splnk{background:none;border:0;padding:8px 4px;color:var(--muted);font:inherit;font-size:13px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.d2-splnk:hover{color:var(--ink)}
+.d2-spwait{display:flex;align-items:center;gap:10px;min-height:120px;font-size:14.5px}
+.d2-spuncl{max-width:794px;margin:0 auto 10px;font-size:13px;color:#d6961e;text-align:center}
+.d2-stpro{color:#000} .d2-stpro b{font-size:15pt}
+@media (max-width:760px){ .d2-spside{grid-template-columns:minmax(0,1fr)} .d2-spside .d2-scan{max-height:46vh} .d2-splb,.d2-sprv{padding:12px 8px} }
