@@ -450,6 +450,8 @@ async function signIn(){
   try{
     const {error}=await sb.auth.signInWithPassword({email,password:pass});
     if(error){gerr(/invalid|credential/i.test(error.message)?t('bad'):error.message);return}
+    let q; try{ q=await Step2.need(sb); }catch(e){ gerr(await Step2.fail(sb,e)); return; }   // step 2: only for a person whose «code_required» is on
+    if(q){ $('#pass').value=''; if(!await Step2.ask(sb,q)) return; }
     enterApp();
   }catch(e){gerr((e&&e.message)||e)}
   finally{b.disabled=false;b.textContent=t('signin')}
@@ -6215,7 +6217,10 @@ document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;
   else if($('#intake').classList.contains('on'))closeIntake()});
 applyLang();
 /* resume a remembered session */
-(async()=>{try{const {data:{session}}=await sb.auth.getSession();if(session&&session.user)enterApp()}catch(_){}})();
+(async()=>{try{const {data:{session}}=await sb.auth.getSession();if(!(session&&session.user))return;
+  let q=null; try{ q=await Step2.need(sb); }catch(_){}      // cannot find out → enter as before; the database still guards
+  if(q&&!await Step2.ask(sb,q)) return;
+  enterApp()}catch(_){}})();
 /* ═══ THE BRIEF (v280) ═══════════════════════════════════════════════════════════════════════
    After sign-in the roster paints as usual and stands still; then, once per tab session, a sheet
    slides down from under the search box and greets the user: who they are, the numbers that need

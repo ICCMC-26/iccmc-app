@@ -419,12 +419,14 @@ async function signIn(email,pass){
 }
 async function loadAfterAuth(email){
   MY_EMAIL=email;
-  const { data:urow, error }=await sb.from('users').select('role').ilike('email',email).maybeSingle();
+  const { data:urow, error }=await sb.from('users').select('*').ilike('email',email).maybeSingle();
   if(error){ gateErr(t('g_norole')); return false; }
   MY_ROLE=urow?String(urow.role||'').trim().toLowerCase():null;
   // ADMIN ONLY. A non-admin (editor/viewer) is signed straight back out — but RLS
   // is the real wall: even with a token, scan_jobs refuses a non-admin.
   if(!isAdmin()){ gateErr(t('g_denied')); await sb.auth.signOut(); return false; }
+  // step 2 (2026-12-23): this old board has no code screen, and the database would show it empty → say so instead
+  if(urow.code_required){ gateErr('هذه اللوحة القديمة لا تطلب رمز التحقق — استخدم واجهة الإدارة · This old board has no verification step: use the Admin UI'); await sb.auth.signOut({scope:'local'}); return false; }
   startApp(); return true;
 }
 async function doSignIn(){ try{ localStorage.setItem('iccmc_remember',($('#g-remember')&&$('#g-remember').checked)?'1':'0'); }catch(_){} await signIn($('#g-email').value,$('#g-pass').value); }

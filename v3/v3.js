@@ -731,14 +731,17 @@
   function showGate(){ clearInterval(revTimer); $('#v3').classList.remove('on'); $('#v3rev').hidden=true;
     depth=0; lastView=''; EMP.loaded=false; EMP.folders=null; SHELF.loaded=false; BOOK.id=null; BOOK.d=null; BOOK.seq++; lbClose(); d2Drop(); addDrop();
     if(location.hash) history.replaceState(null,'',location.pathname+location.search);
-    $('#gate').style.display=''; const e=$('#email'); if(e) e.focus(); }
+    Step2.drop(); $('#gate').style.display=''; const e=$('#email'); if(e) e.focus(); }
   async function signIn(){
     const email=$('#email').value.trim(), pass=$('#pass').value, err=$('#gerr'), btn=$('#signin');
     err.style.display='none';
     if(!email||!pass){ err.textContent='اكتب البريد الإلكتروني وكلمة المرور'; err.style.display='block'; return; }
     btn.disabled=true;
     try{ const {error}=await sb.auth.signInWithPassword({email,password:pass}); if(error) throw error;
-      $('#pass').value=''; showHome(); }
+      $('#pass').value='';
+      let q; try{ q=await Step2.need(sb); }catch(e){ err.textContent=await Step2.fail(sb,e); err.style.display='block'; return; }   // step 2 = V2's own (assets/step2.js)
+      if(q&&!await Step2.ask(sb,q)) return;
+      showHome(); }
     catch(e){ err.textContent='تعذّر الدخول — تحقّق من البريد الإلكتروني وكلمة المرور'; err.style.display='block'; }
     finally{ btn.disabled=false; }
   }
@@ -835,7 +838,10 @@
 
   /* ── boot: a session in this tab → home; otherwise the sign-in card ── */
   (async()=>{
-    try{ const {data:{session}}=await sb.auth.getSession(); if(session&&session.user){ showHome(); return; } }catch(_){}
+    try{ const {data:{session}}=await sb.auth.getSession(); if(session&&session.user){
+      let q=null; try{ q=await Step2.need(sb); }catch(_){}                          // cannot find out → enter as before; the database still guards
+      if(q){ showGate(); if(!await Step2.ask(sb,q)) return; }
+      showHome(); return; } }catch(_){}
     showGate();
   })();
 })();
