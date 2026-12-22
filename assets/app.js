@@ -73,7 +73,7 @@ const I18N={
     arc_type:'نوع غير مدعوم داخل الأرشيف', arc_big:'الملف أكبر من 20 ميغابايت', arc_nested:'أرشيف داخل أرشيف — فُكّه أولًا', arc_many:'الأرشيف يحوي أكثر من 150 ملفًا', arc_huge:'حجم الأرشيف بعد الفك كبير جدًا', arc_locked:'تعذّر فتح الأرشيف — محمي بكلمة مرور أو تالف', arc_fail:'تعذّر فكّ الأرشيف', arc_srv_big:'الأرشيف أكبر من 50 ميغابايت',
     ik_up:'رُفع', ik_busy:'قيد الرفع', ik_fail:'فشل',
     ik_next:'الملفات في طابور المسح — تظهر فور اعتمادها.',
-    ik_processing:'قيد المعالجة…', ik_landed:'أودعت', ik_pre:'موجودة مسبقًا', ik_sent:'قيد المعالجة', ik_committed:'أودعت', ik_refused:'مرفوض', ik_split:n=>'قُسِّمت إلى '+n, ik_pk_skip:n=>n+' مُتجاهَل', ik_rm_fail:'تعذّر الحذف من الخادم — أُعيدت البطاقة، جرّب مجددًا', ik_v_compact:'مُوجز', ik_v_detailed:'تفصيلي', ik_tidy:'مسح القائمة', ik_tidy_tip:'يُخفي البطاقات المنتهية لترتيب المكان — لا يحذف أي موظف', ik_allclear:'أودِع الكل ✓', ik_lg_rev:'مراجعة',
+    ik_processing:'قيد المعالجة…', ik_landed:'أودعت', ik_pre:'موجودة مسبقًا', ik_sent:'قيد المعالجة', ik_committed:'أودعت', ik_refused:'مرفوض', ik_split:n=>'قُسِّمت إلى '+n, ik_pk_skip:n=>n+' مُتجاهَل', ik_cancel:'إلغاء', ik_cx_saved:'أُودع الملف قبل الإلغاء — لم يتغيّر شيء', ik_rm_fail:'تعذّر الحذف من الخادم — أُعيدت البطاقة، جرّب مجددًا', ik_v_compact:'مُوجز', ik_v_detailed:'تفصيلي', ik_tidy:'مسح القائمة', ik_tidy_tip:'يُخفي البطاقات المنتهية لترتيب المكان — لا يحذف أي موظف', ik_allclear:'أودِع الكل ✓', ik_lg_rev:'مراجعة',
     ik_cls_passport:'جواز', ik_cls_visa:'تأشيرة', ik_cls_legal:'قانوني',
     ik_next2:'المستندات قيد المسح — تظهر في صفحة البحث فور اعتمادها.',
     ik_review:'مراجعة ›', ik_legal:'مراجعة قانونية', ik_spreview:'تحتاج مراجعة', ik_spdone:'تمت المراجعة', rv_ask:'بانتظار مراجعتك — تأكيد سريع', rv_asklink:'يحتاج ربطًا — راجِع للمتابعة',
@@ -243,7 +243,7 @@ const I18N={
     arc_type:'Unsupported type inside the archive', arc_big:'File is larger than 20 MB', arc_nested:'An archive inside an archive — unpack it first', arc_many:'The archive holds more than 150 files', arc_huge:'The archive is too large once unpacked', arc_locked:'Could not open the archive — password-protected or damaged', arc_fail:'Could not unpack the archive', arc_srv_big:'The archive is larger than 50 MB',
     ik_up:'uploaded', ik_busy:'in progress', ik_fail:'failed',
     ik_next:'Files are queued for scanning — they appear once committed.',
-    ik_processing:'Processing…', ik_landed:'Committed', ik_pre:'already in the system', ik_sent:'processing', ik_committed:'committed', ik_refused:'Refused', ik_split:n=>'Split into '+n, ik_pk_skip:n=>n+' skipped', ik_rm_fail:'Could not remove on the server — card restored, try again', ik_v_compact:'Compact', ik_v_detailed:'Detailed', ik_tidy:'Clear list', ik_tidy_tip:'Hides the finished cards to tidy up — no employee is deleted', ik_allclear:'All committed ✓', ik_lg_rev:'review',
+    ik_processing:'Processing…', ik_landed:'Committed', ik_pre:'already in the system', ik_sent:'processing', ik_committed:'committed', ik_refused:'Refused', ik_split:n=>'Split into '+n, ik_pk_skip:n=>n+' skipped', ik_cancel:'Cancel', ik_cx_saved:'It was saved before the cancel — nothing changed', ik_rm_fail:'Could not remove on the server — card restored, try again', ik_v_compact:'Compact', ik_v_detailed:'Detailed', ik_tidy:'Clear list', ik_tidy_tip:'Hides the finished cards to tidy up — no employee is deleted', ik_allclear:'All committed ✓', ik_lg_rev:'review',
     ik_cls_passport:'passport', ik_cls_visa:'visa', ik_cls_legal:'legal',
     ik_next2:'Being scanned — they appear on the search page once committed.',
     ik_review:'Review ›', ik_legal:'legal review', ik_spreview:'needs review', ik_spdone:'reviewed', rv_ask:'Waiting for your check — quick confirm', rv_asklink:'Needs linking — open to continue',
@@ -1636,6 +1636,7 @@ async function ikExpand(list, hold, drop){
     const ph=hold?hold(a):null;
     let res; try{ res=await ikUnpack(a); }catch(e){ res={err:(e&&e.arc&&e.message)||ikaWhy('fail')}; console.warn('archive',a.name,e); }
     if(drop) drop(ph);
+    if(ph&&ph._cancel) continue;                       // ✕ while it was opening → nothing inside goes in
     if(res.err){ out.refused.push({name:a.name,err:res.err}); continue; }
     out.files.push(...res.files); out.refused.push(...res.refused);
   }
@@ -2372,6 +2373,7 @@ async function ikLedgerRow(job, path){
     if(seen&&seen.length){
       job._ledger=true;
       if(IK_SETTLED.has(seen[0].status)) job._pre=seen[0];        // a settled answer → say it, don't re-send
+      if(seen[0].status==='failed') job._mine=true;               // the reader re-uses a refused row for this very upload → ✕ may clear it
       if(job._pre && String(seen[0].doc_type||'').startsWith('legal_')) job._preLegal=true;   // may still wait in the stamped review
       return true;                                               // else: mid-flight → upload as before
     }
@@ -2385,10 +2387,12 @@ async function ikLedgerRow(job, path){
 }
 async function ikUpload(job){
   job.state='uploading'; job.pct=0; ikSyncRow(job);
+  const stop=()=>{ if(job._cancel) throw new Error('cancelled'); };   // ✕ pressed meanwhile (ikCancel)
   try{
     if(job.hash===undefined) job.hash=await sha256(job.file);   // = the worker's image_hash
     const {data:{session}}=await sb.auth.getSession();
     if(!session)throw new Error(t('ik_auth'));
+    stop();
     const safe=job.file.name.replace(/[^\w.\-]+/g,'_');   // \w is ASCII → Arabic is stripped to '_'
     // …so a legal roster's TYPE (تعهد/استمارة) would be lost. Carry it as an ASCII marker the worker
     // reads back (its filename check looks for taahud/istimara). Empty for passports/visas → no effect.
@@ -2402,8 +2406,11 @@ async function ikUpload(job){
     // row before ours lands, giving TWO rows for one file. Writing it first means the worker's
     // find_by_hash always finds this row and reuses it (status 'received' is ranked below any real
     // read, so it neither blocks a fresh file nor lets a re-drop of a committed one look new).
+    job.path=path;                                     // this upload's own name → what ✕ cancels
     if(!await ikLedgerRow(job, path))
       throw new Error(job._quota ? job._ledgerErr : (t('ik_ledger')||('لم يُسجَّل الملف في السجل — '+(job._ledgerErr||''))));
+    stop();
+    if(job._pre) job.path=null;                        // nothing is sent → nothing to cancel
     // already settled in the registry → answer now; the bytes are content-addressed and already stored
     if(job._pre && job._preLegal && job._pre.status!=='refused'){   // a legal re-drop: let reconcile say review / already there
       job.pct=100; job.preexisting=true; job._undeclared=true;   // the count is left exactly as the old «already there» path left it
@@ -2416,7 +2423,7 @@ async function ikUpload(job){
     }
     if(job.file.size>=IK_RESUMABLE) await ikResumable(job,path,session);   // big → chunked
     else await new Promise((res,rej)=>{                                    // small → one-shot POST
-      const xhr=new XMLHttpRequest();
+      const xhr=job._xhr=new XMLHttpRequest(); xhr.onabort=()=>rej(new Error('cancelled'));
       xhr.open('POST',`${SUPA_URL}/storage/v1/object/${IK_BUCKET}/${path}`);
       xhr.setRequestHeader('apikey',SUPA_KEY);                 // Supabase gateway requires this
       xhr.setRequestHeader('Authorization',`Bearer ${session.access_token}`);
@@ -2427,9 +2434,12 @@ async function ikUpload(job){
       xhr.onerror=()=>rej(new Error('network'));
       xhr.send(job.file);
     });
+    stop();
     job.pct=100; job.state='processing'; job.sentAt=Date.now();   // uploaded → in the worker pipeline
     if(job.hash){ _ikPending[job.hash]=job; ikWatch(); ikEnsurePoll(); ikReconcile(); }
-  }catch(e){ job.state='failed'; job.err=(e&&e.message)||'error'; }
+  }catch(e){
+    if(job._cancel){ await ikCancelServer(job); ikPump(); return; }      // only now: nothing of it is still on its way
+    job.state='failed'; job.err=(e&&e.message)||'error'; }
   ikRender(); ikPump();                             // free a slot → start the next queued file
 }
 /* Chunked resumable upload (Supabase TUS) — the pro way for a BIG file: sent in 6MB chunks so a
@@ -2448,6 +2458,7 @@ async function ikResumable(job,path,session){
   if(loc.startsWith('/')) loc=SUPA_URL+loc;
   let offset=0;
   while(offset<size){
+    if(job._cancel) throw new Error('cancelled');
     const chunk=file.slice(offset, Math.min(offset+CH,size));
     const pr=await fetch(loc,{method:'PATCH',
       headers:{...auth,'Tus-Resumable':'1.0.0','Upload-Offset':String(offset),'Content-Type':'application/offset+octet-stream'},
@@ -3005,8 +3016,44 @@ async function ikAdd(files){
   for(const r of arcOut) IK.push({id:++_ikSeq, file:new File([],r.name), state:'failed', pct:0, err:r.err, arc:true});   // left out of an archive → a card that says why
   ikRender(); ikPump();                              // queue drains IK_CONC at a time
 }
+/* ═══ ✕ = A REAL CANCEL (owner 2026-12-22) ═══ While a file is still moving, ✕ used to hide the card only: the reader read it anyway.
+   Now: waiting here → never sent · uploading → the upload stops · uploaded → its name is marked in the database (intake_cancel), so the
+   reader throws the file away unread, or throws the result away if it was already reading. The mark is this UPLOAD's own name, so the
+   same file dropped again — or arriving by WhatsApp / email — is read as new. Saved before the ✕ → untouched, and the card says so. */
+const IK_LIVE=new Set(['queued','uploading','processing']);
+async function ikCancel(j){
+  j._was=j.state; j._cancel=true;
+  const twin=j.hash?IK.find(x=>x!==j&&x.hash===j.hash&&IK_LIVE.has(x.state)):null;      // the same file dropped twice: the other card keeps the row
+  if(twin&&j._mine){ twin._mine=true; j._mine=false; }
+  IK=IK.filter(x=>x!==j);
+  if(j.hash&&_ikPending[j.hash]===j){ if(twin&&twin.state==='processing') _ikPending[j.hash]=twin; else delete _ikPending[j.hash]; }
+  ikRender();
+  if(j._was==='uploading'){ try{ if(j._xhr) j._xhr.abort(); }catch(_){} return; }       // ikUpload stops at its next step and finishes the cancel
+  await ikCancelServer(j);
+  ikPump();                                                                            // its place is free → the next file
+}
+async function ikCancelServer(j){
+  const free=()=>{ if(j.batch&&!j._undeclared){ j._undeclared=true; ikUndeclare(j.batch,1); } };   // the day's count expects one file less
+  if(!j.path||!sb) return free();                                                      // it never left this computer
+  const back=()=>{ if(!IK.includes(j)) IK.push(j); j._cancel=false; j.state='processing'; _ikPending[j.hash]=j; ikRender(); ikEnsurePoll(); };
+  try{
+    let res=null;
+    if(j._mine&&_ikCommitting.size){                                                   // this page is saving it at this very second
+      const {data}=await sb.from('scan_jobs').select('job_id').eq('image_hash',j.hash).order('created_at',{ascending:false}).limit(1);
+      if(data&&data[0]&&_ikCommitting.has(data[0].job_id)) res='saved'; }
+    if(!res){ const {data,error}=await sb.rpc('intake_cancel',{p_name:j.path,p_hash:j.hash||null,p_mine:!!j._mine}); if(error) throw error; res=data; }
+    if(res==='saved'){ back(); toast(t('ik_cx_saved')); ikReconcile(); return; }
+    free();
+  }catch(_){
+    if(j._was==='processing') back();
+    else{ j._cancel=false; j.state='failed'; j.err=t('ik_failed'); if(!IK.includes(j)) IK.push(j); ikRender(); }
+    toast(t('ik_rm_fail'));
+  }
+}
 async function ikRemove(id){
   const j=IK.find(x=>x.id===id); if(!j) return;
+  if(IK_LIVE.has(j.state)) return ikCancel(j);
+  if(j.state==='unpacking') j._cancel=true;            // ikExpand then leaves its files out
   IK=IK.filter(x=>x.id!==id); if(j.hash) delete _ikPending[j.hash]; ikRender();   // dismiss the card now (responsive)
   // A LANDED card is a committed employee — dismissing just HIDES it; NEVER delete the person.
   // A NON-terminal card (processing / review / legal / split / refused) still has a scan_jobs row on
@@ -3118,7 +3165,7 @@ function ikRowHtml(j){ return `<div class="ik-row ${j.state}" data-id="${j.id}">
     ${j.state==='spreview'?`<button class="ik-review-btn lglaw" data-spreview="${esc(j.spPaper||'')}"><span class="lgmark">⚖</span> ${t('ik_spreview')} ›</button>`:''}
     ${j.state==='legal'?`<button class="ik-review-btn lglaw" data-legalreview="${esc(j.hash||'')}"><span class="lgmark">⚖</span> ${t('ik_legal')} ›</button>`:''}
     ${j.state==='failed'&&!j.arc?`<button class="ik-retry" data-retry="${j.id}">${t('ik_retry')}</button>`:''}
-    <button class="ik-x" data-rm="${j.id}" title="${t('t_close')}">✕</button>
+    <button class="ik-x" data-rm="${j.id}" title="${t(IK_LIVE.has(j.state)||j.state==='unpacking'?'ik_cancel':'t_close')}">✕</button>
   </div>${ikKidsHtml(j)}`; }
 const ikIsSettled=j=>j.state==='landed'||j.state==='split'||j.state==='refused'||j.state==='failed';
 async function ikTidy(){
