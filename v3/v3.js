@@ -304,6 +304,7 @@
   const zipName=n=>(String(n||'').replace(/[\\/:*?"<>|\u0000-\u001f]/g,' ').replace(/\s+/g,' ').trim()||'folder')+'.zip';   // = door2.js zipName
   const NM_RE=/^(التسلسل)\s+(.+?)(\s+رقم كتاب .+)?$/;               // = door2.js NM_RE: « رقم كتاب … 43» after the serial is Arabic
   const refOf=n=>{ const m=String(n||'').match(NM_RE); return m&&m[3]?m[3].trim():''; };
+  const shortN=(n,of)=>`<span class="d2-short">⚑ ${num(n)} من ${num(+of)} موظفًا</span>`;   // = door2.js: the paper says 35, 34 rows were read (door2.css colours it)
   const waitN=n=>{ n=+n||0; return `${n===1?'موظف واحد':n===2?'موظفان':n<=10?num(n)+' موظفين':n<=99?num(n)+' موظفًا':num(n)+' موظف'}، بانتظار الاستمارة أو التعهد`; };   // = door2.js waitN: opened by a letter / a منح, its list not here yet
   const NM=n=>{ const s=String(n||''), m=s.match(NM_RE); return m?`${m[1]} <bdi dir="ltr">${esc(m[2])}</bdi>${esc(m[3]||'')}`:esc(s); };   // = door2.js NM: «التسلسل 1 (A) – n (B)», the tail reads left-to-right
   // the COVER (owner 2026-12-22): «التسلسل» on its own line, and under it «1 (name) – n (name)» IN ONE LINE, left-to-right —
@@ -346,7 +347,7 @@
     const seq=++SHELF.seq; SHELF.loaded=false;
     paintShelf();                                                  // calm stays calm; a list shows «…» until the read lands
     try{
-      const ds=await allRows(()=>sb.from('legal_dossiers').select('dossier_id,name,status,created_at,saved_at,updated_at,build,files,st_no:header->>st_no,sig_n:header->sig->>n')
+      const ds=await allRows(()=>sb.from('legal_dossiers').select('dossier_id,name,status,created_at,saved_at,updated_at,build,files,st_no:header->>st_no,sig_n:header->sig->>n,short_of:header->short->>of')
         .is('archived_at',null).order('created_at',{ascending:false}));
       const by=new Map(ds.map(d=>[d.dossier_id,Object.assign({},d,{members:[]})]));
       if(by.size){
@@ -429,7 +430,7 @@
       html+=`<button class="v3-row v3-shrow${NM_RE.test(d.name||'')?' ser':''}" type="button" data-fid="${esc(d.dossier_id)}">
         <span class="v3-shic" aria-hidden="true"><svg><use href="#v-folder"/></svg></span>
         <span class="v3-nm"><span class="v3-n1"><bdi>${NM(String(d.name||'—').replace(/\s+رقم كتاب .+$/,''))}</bdi></span>
-          ${refOf(d.name)?`<small class="v3-ref">${esc(refOf(d.name))}</small>`:''}<small>${m?`<bdi>${esc(m.name||m.passport_no)}</bdi>`:tag?`<bdi>${esc(tag)}</bdi> · ${members(d.members.length)}`:`${!d.members.length&&+d.sig_n?waitN(d.sig_n):members(d.members.length)} · <bdi dir="ltr" class="v3-date">${esc(fmtDay(d.created_at))}</bdi>`}</small></span>
+          ${refOf(d.name)?`<small class="v3-ref">${esc(refOf(d.name))}</small>`:''}<small>${m?`<bdi>${esc(m.name||m.passport_no)}</bdi>`:tag?`<bdi>${esc(tag)}</bdi> · ${members(d.members.length)}`:`${!d.members.length&&+d.sig_n?waitN(d.sig_n):+d.short_of?shortN(d.members.length,d.short_of):members(d.members.length)} · <bdi dir="ltr" class="v3-date">${esc(fmtDay(d.created_at))}</bdi>`}</small></span>
         ${d.status==='draft'?'<span class="v3-draft">مسودة</span>':''}${justReady(d)?'<span class="v3-zipok">التنزيل جاهز</span>':''}<span class="v3-go" aria-hidden="true">‹</span>
       </button>`; });
     $('#v3shelf').innerHTML=html;
@@ -470,7 +471,7 @@
     let d=null, n=0;
     try{
       const [a,b]=await Promise.all([
-        sb.from('legal_dossiers').select('dossier_id,name,status,created_at,files,build,sig_n:header->sig->>n').eq('dossier_id',id).is('archived_at',null).maybeSingle(),
+        sb.from('legal_dossiers').select('dossier_id,name,status,created_at,files,build,sig_n:header->sig->>n,short_of:header->short->>of').eq('dossier_id',id).is('archived_at',null).maybeSingle(),
         sb.from('legal_dossier_members').select('serial').eq('dossier_id',id)]);
       if(a.error) throw a.error; if(b.error) throw b.error;
       d=a.data; n=(b.data||[]).length;
@@ -485,7 +486,7 @@
   async function bookRefresh(){                // after the live wizard closes on this folder: its new state + employees, V2's pages re-read
     const id=BOOK.id, seq=BOOK.seq;
     try{ const [a,b]=await Promise.all([
-        sb.from('legal_dossiers').select('dossier_id,name,status,created_at,files,build,sig_n:header->sig->>n').eq('dossier_id',id).is('archived_at',null).maybeSingle(),
+        sb.from('legal_dossiers').select('dossier_id,name,status,created_at,files,build,sig_n:header->sig->>n,short_of:header->short->>of').eq('dossier_id',id).is('archived_at',null).maybeSingle(),
         sb.from('legal_dossier_members').select('serial').eq('dossier_id',id)]);
       if(seq!==BOOK.seq||!a.data) return; BOOK.d=a.data; BOOK.n=(b.data||[]).length;
       $('#v3bkt').innerHTML=`<bdi>${NM(a.data.name||'—')}</bdi>`;
@@ -508,7 +509,7 @@
     $('#v3pages').innerHTML=`<div class="v3-cover" role="button" tabindex="0" aria-label="افتح المعاملة">
         <div class="v3-cvplate${/^التسلسل\s/.test(d.name||'')?' ser':''}"><span class="v3-cvic" aria-hidden="true"><svg><use href="#v-folder"/></svg></span>
           <h2>${NMC(d.name||'—')}</h2>
-          <div class="v3-cvmeta"><span>${esc(!BOOK.n&&+d.sig_n?waitN(d.sig_n):members(BOOK.n))}</span><span aria-hidden="true">·</span><bdi dir="ltr">${esc(fmtDay(d.created_at))}</bdi></div></div>
+          <div class="v3-cvmeta"><span>${!BOOK.n&&+d.sig_n?esc(waitN(d.sig_n)):+d.short_of?shortN(BOOK.n,d.short_of):esc(members(BOOK.n))}</span><span aria-hidden="true">·</span><bdi dir="ltr">${esc(fmtDay(d.created_at))}</bdi></div></div>
         ${d.status==='draft'?'<span class="v3-cvstamp">مسودة</span>':''}
         ${isBusy(d)?'<div class="v3-cvprep" role="status"><i class="v3-spin" aria-hidden="true"></i>يُجهَّز ملف التنزيل…</div>'
           :`${justReady(d)?'<div class="v3-cvok" role="status">التنزيل جاهز</div>':''}${d.files&&d.files.zip?'<button class="v3-cvzip" type="button" data-zip><svg aria-hidden="true"><use href="#v-down"/></svg>تنزيل المجلد (ZIP)</button>':''}${isReady(d)?fpHtml():''}`}

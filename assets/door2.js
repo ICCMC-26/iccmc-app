@@ -30,7 +30,7 @@
         name_ph:'مثال: دفعة شنغهاي — تشرين الثاني', name_need:'اكتب اسم المجلد أولًا',
         src_q:'من أين نضيف الموظفين؟', src_reg:'من السجل', src_reg_s:'ابحث واختر موظفين مسجّلين', src_pc:'من الجهاز',
         src_pc_s:'ملفات جوازات PDF أو صور — أو مجلد كامل', pc_folder:'اختر مجلدًا كاملًا', pc_drop:'أو اسحب الملفات أو المجلدات إلى هنا',
-        roster_h:n=>`القائمة — ${n} موظف`, roster_empty:'لم يُضَف أحد بعد', need_rows:'أضِف موظفًا واحدًا على الأقل',
+        roster_h:n=>`القائمة — ${n} موظف`, roster_empty:'لم يُضَف أحد بعد', need_rows:'أضِف موظفًا واحدًا على الأقل', need_paper:'بانتظار الاستمارة أو التعهد', sh_of:(n,o)=>`${n} من ${o} موظفًا`, sh_row:'لم يُقرأ من الورقة', sh_do:'أكمل', sh_pass:'رقم الجواز', sh_name:'الاسم كما في الورقة', sh_put:'إضافة', sh_full:'القائمة كاملة، لا أحد ناقص', sh_see:'عرض الورقة', sh_ask:'أكمل الناقص من الورقة، أو أكّد أن القائمة كاملة', sh_dup:'هذا الجواز موجود في القائمة', sh_needp:'اكتب رقم الجواز', sh_needn:'الجواز غير موجود في السجل، اكتب الاسم', sh_gone:'تغيّر المجلد، افتحه من جديد',
         rm:'إزالة', back:'‹ السابق', next:'التالي ›', save:'حفظ المجلد', saved:'حُفظ المجلد ✓', draft_saved:'حُفظت المسودة', no_change:'لا تغيير — المجلد كما هو',
         kd_building:'يُبنى المجلد…', kd_building_s:'الصور وملفات Word — دقيقة تقريبًا', kd_done:'المجلد جاهز', kd_done_s:'نزّله أو اطبعه من هنا',
         kd_dl:'تنزيل المجلد', kd_dl_done:'نُزِّل المجلد ✓', kd_edit:'تعديل الأوراق', kd_err:'تعذّر بناء المجلد', kd_retry:'أعد المحاولة',
@@ -62,7 +62,7 @@
         name_ph:'e.g. Shanghai batch — November', name_need:'Type the folder name first',
         src_q:'Where do the employees come from?', src_reg:'From the registry', src_reg_s:'Search and pick registered employees', src_pc:'From this device',
         src_pc_s:'Passport PDFs or images — or a whole folder', pc_folder:'Pick a whole folder', pc_drop:'or drop files or folders here',
-        roster_h:n=>`Roster — ${n} employees`, roster_empty:'Nobody added yet', need_rows:'Add at least one employee',
+        roster_h:n=>`Roster — ${n} employees`, roster_empty:'Nobody added yet', need_rows:'Add at least one employee', need_paper:'Waiting for the istimara or the taahud', sh_of:(n,o)=>`${n} of ${o} employees`, sh_row:'Not read from the paper', sh_do:'Complete', sh_pass:'Passport number', sh_name:'Name as on the paper', sh_put:'Add', sh_full:'The list is complete, nobody is missing', sh_see:'Show the paper', sh_ask:'Complete the missing row from the paper, or confirm the list is complete', sh_dup:'This passport is already in the list', sh_needp:'Type the passport number', sh_needn:'The passport is not in the registry, type the name', sh_gone:'The folder changed, open it again',
         rm:'Remove', back:'‹ Back', next:'Next ›', save:'Save folder', saved:'Folder saved ✓', draft_saved:'Draft saved', no_change:'No changes — the folder is as it was',
         kd_building:'Building the folder…', kd_building_s:'Pictures and Word files — about a minute', kd_done:'The folder is ready', kd_done_s:'Download or print it here',
         kd_dl:'Download folder', kd_dl_done:'Folder downloaded ✓', kd_edit:'Edit the papers', kd_err:'The folder could not be built', kd_retry:'Try again',
@@ -237,7 +237,7 @@
     if(!has('sb')) return;
     try{
       const {data,error}=await sb.from('legal_dossiers')
-        .select('dossier_id,name,status,created_at,saved_at,updated_at,editing_by,editing_at,build,files,st_no:header->>st_no,sig_n:header->sig->>n,legal_dossier_members(count)')
+        .select('dossier_id,name,status,created_at,saved_at,updated_at,editing_by,editing_at,build,files,st_no:header->>st_no,sig_n:header->sig->>n,short_of:header->short->>of,legal_dossier_members(count)')
         .order('updated_at',{ascending:false}).limit(500);     // last edited/saved on top — the universal order
       if(error) throw error;
       // a build that just finished while the list was watching says «جاهز ✓» once, then the mark disappears:
@@ -415,7 +415,7 @@
       return `<div class="row d2-row${busy?' busy':''}${canP?' d2-hasp':''}" ${busy?'':`data-open="${d.dossier_id}"`}>
         <div class="ava d2-ava">${ICON_FOLDER}</div>
         <div class="who"><div class="nm">${NM(d.name)} ${st==='draft'?`<span class="d2-st draft">${t2('st_draft')}</span>`:''}${lock?` <span class="d2-lock" title="${E(t2('locked',d.editing_by))}">✎ ${E(d.editing_by||'')}</span>`:''}</div>
-          <div class="sub">${fmtDay(d.created_at)} · ${!d.n&&+d.sig_n?waitN(d.sig_n):t2('members',d.n)}${why(d)}</div></div>
+          <div class="sub">${fmtDay(d.created_at)} · ${!d.n&&+d.sig_n?waitN(d.sig_n):+d.short_of?`<span class="d2-short">⚑ ${t2('sh_of',d.n,+d.short_of)}</span>`:t2('members',d.n)}${why(d)}</div></div>
         <div class="d2-slot">${buildMark(d.build,d.dossier_id)}${canP?pUnit('side',d.dossier_id):''}${(d.files&&d.files.zip&&d.build&&d.build.state==='done')?`<button class="d2-zipbtn" data-zip="${d.dossier_id}" title="${E(t2('b_zip'))}">⤓ ZIP</button>`:''}</div>
       </div>`; }).join('');
     // no archive / remove control here on purpose: the app's UI never deletes or hides a record — a folder
@@ -590,7 +590,7 @@
         // a NEW folder opens with the two hand columns the owner fills the same way every time, as REAL
         // values (editable, menu still offers the alternatives) — Door 2's own defaults, Door 1's untouched
         header:Object.assign(fh.H, (d&&d.header)||{}), _pre:d?{}:fh.pre, hand:(d&&d.hand)||{profession:'مهندس', border:'مطار بغداد'},
-        rows:members.map(rowFromMember), step:d?3:1, paper:'istimara', photo:null, dirty:false,
+        rows:members.map(rowFromMember), step:d?(d.header&&d.header.short?2:3):1, paper:'istimara', photo:null, dirty:false,
         files:(d&&d.files)||null, build:(d&&d.build)||null };
   }
   function wizKey(e){ if(e.key==='Escape'&&!document.querySelector('#istpick.on')&&!document.querySelector('#ikreview.on')){ e.stopPropagation(); wizClose(); } }
@@ -633,8 +633,9 @@
   function wizGo(step){
     if(!W) return;
     if(step>1 && !W.name.trim()){ say(t2('name_need')); W.step=1; wizPaint(); return; }
-    if(step>2 && !W.rows.length){ say(t2('need_rows')); W.step=2; wizPaint(); return; }
+    if(step>2 && !W.rows.length && !(bornW()&&SP_STEP[step]&&stpHas(SP_STEP[step]))){ say(needRowsT()); W.step=2; wizPaint(); return; }
     if(step>=7){
+      if(shortW()){ say(t2('sh_ask')); W.step=2; wizPaint(); return; }            // scenario 2: a missed row is answered before the folder is finished
       const nr=readingRows().length; if(nr){ say(t2('gate_reading',nr)); return; }
       // owner 2026-12-20: «حفظ» GUIDES — rows first (to the استمارة, every unchecked row marked), and a missing «العدد» is named in the
       // same message and waits, gently marked, on the تأييد page (a one-time call the first time that page opens)
@@ -677,8 +678,8 @@
     ov.querySelectorAll('[data-stepm]').forEach(b=>b.onclick=()=>{ W.step='m'; ov.scrollTop=0; wizPaint(); });
     if(W.step===1&&!K){ const inp=$('#d2-name'); inp.oninput=()=>{ W.name=NMX(inp.value); W.dirty=true; }; inp.onkeydown=e=>{ if(e.key==='Enter') wizGo(2); }; inp.focus(); }
     if(W.step===2) wireStep2();
-    if(W.step===2&&MARK) document.querySelectorAll('#d2-roster .d2-rrow').forEach((el,i)=>el.classList.toggle('d2-hl',isMarked(W.rows[i])));
-    if(W.step===2&&(FLASH||FL_ON)) flashApply([...document.querySelectorAll('#d2-roster .d2-rrow')].map((el,i)=>[el,W.rows[i]&&W.rows[i].name,W.rows[i]&&W.rows[i].passport_no]),W.id);
+    if(W.step===2&&MARK) document.querySelectorAll('#d2-roster .d2-rrow:not(.d2-miss)').forEach((el,i)=>el.classList.toggle('d2-hl',isMarked(W.rows[i])));
+    if(W.step===2&&(FLASH||FL_ON)) flashApply([...document.querySelectorAll('#d2-roster .d2-rrow:not(.d2-miss)')].map((el,i)=>[el,W.rows[i]&&W.rows[i].name,W.rows[i]&&W.rows[i].passport_no]),W.id);
     if(W.step>=3&&W.step<5&&!stpShow()) wireSheet();
     if((W.step>=3&&W.step<=6)||W.step==='m') stpWire();
     if(RO&&W.step>=2&&W.step<5){ const hl=document.querySelector('#d2-tbody tr.d2-hl, #d2-roster .d2-rrow.d2-hl'); if(hl) requestAnimationFrame(()=>hl.scrollIntoView({block:'center'})); }
@@ -699,7 +700,7 @@
   /* read mode (V3): a row opens that employee's card ONLY if he is in the registry now (owner 2026-12-20). A row never registered, or whose
      employee was removed, is faded, says so, and opens nothing — one read of persons for the whole roster. */
   async function roRows(){
-    const els=[...document.querySelectorAll('#d2-roster .d2-rrow')], rows=W.rows.slice();
+    const els=[...document.querySelectorAll('#d2-roster .d2-rrow:not(.d2-miss)')], rows=W.rows.slice();
     const ids=[...new Set(rows.map(r=>r&&r.person_id).filter(Boolean))]; let have=new Set(ids);
     try{ if(ids.length){ const {data,error}=await sb.from('persons').select('person_id').in('person_id',ids); if(!error) have=new Set((data||[]).map(x=>x.person_id)); } }catch(_){}
     if(W.rows!==rows&&W.rows.length!==rows.length) return;
@@ -707,9 +708,44 @@
       if(r&&r.person_id&&have.has(r.person_id)){ el.classList.remove('d2-nreg'); el.style.cursor='pointer'; el.removeAttribute('title'); el.onclick=()=>roPost({op:'person',pid:r.person_id}); }
       else{ el.classList.add('d2-nreg'); el.style.cursor=''; el.onclick=null; el.title=lang()==='ar'?'غير موجود في السجل بعد':'Not in the registry yet'; } });
   }
+  /* SCENARIO 2 (owner 2026-12-23): a folder OPENED by a stamped paper gets its employees from the stamped استمارة / تعهد only — nobody is
+     added or removed by hand. One hand-added person would stop the paper from filling the list (DB _dossier_fill) and change how the folder is recognised. */
+  const bornW=()=>!!(W&&W.header&&W.header.born==='stamped');
+  const needRowsT=()=>{ const n=W&&W.header&&W.header.sig&&+W.header.sig.n; return !bornW()?t2('need_rows'):n?waitN(n):t2('need_paper'); };
+  /* A MISSED ROW IS NEVER SILENT (2026-12-23): the paper's own numbers say 35 and 34 rows were read → header.short {of, miss:[17]} (DB _dossier_fill).
+     The gap stands in the list at its printed serial; the other roster paper fills it by itself, or a person types that one row from the paper. */
+  const shortW=()=>bornW()&&W.rows.length&&W.header.short&&+W.header.short.of>W.rows.length?W.header.short:null;
+  function shortHtml(){
+    const h=shortW(), miss=(h.miss||[]).map(Number), can=!K&&!RO, F=W._fix; let ri=0; const out=[];
+    const gap=s=>{ const k=s||0, open=can&&F&&F.s===k;
+      return `<div class="d2-rrow d2-miss${open?' open':''}"><b>${s||'؟'}</b>${open
+        ?`<input class="d2-in" id="d2-fx-p" dir="ltr" autocomplete="off" placeholder="${E(t2('sh_pass'))}" value="${E(F.p||'')}"><input class="d2-in" id="d2-fx-n" dir="auto" autocomplete="off" placeholder="${E(t2('sh_name'))}" value="${E(F.n||'')}"><button class="d2-nav primary" id="d2-fx-go" type="button">${t2('sh_put')}</button>`
+        :`<span class="d2-rnm">${t2('sh_row')}</span>${K?'':`<button class="d2-nav" ${RO?'id="d2-ro-fix"':`data-fix="${k}"`} type="button">${t2('sh_do')}</button>`}`}</div>`; };
+    const row=(r,no)=>`<div class="d2-rrow"><b>${no}</b><span class="d2-rnm">${E(r.name||'…')}</span><small>${E(r.passport_no||'')}${r.passport_no?' · ':''}${E(TV(r.nationality||''))}</small></div>`;
+    if(miss.length) for(let s=1;s<=+h.of;s++){ if(miss.includes(s)) out.push(gap(s)); else if(W.rows[ri]) out.push(row(W.rows[ri++],s)); }
+    while(ri<W.rows.length) out.push(row(W.rows[ri++],ri));
+    if(!miss.length) out.unshift(gap(0));
+    const see=[3,4].find(i=>stpHas(SP_STEP[i]));
+    return `<div class="d2-lbl d2-short">⚑ ${t2('sh_of',W.rows.length,+h.of)}</div><div class="d2-roster" id="d2-roster">${out.join('')}</div>${can?`<div class="d2-shorts">${see?`<button type="button" data-shsee="${see}">${t2('sh_see')}</button>`:''}<button type="button" id="d2-shfull">${t2('sh_full')}</button></div>`:''}`;
+  }
+  function wireShort(){
+    const p=$('#d2-fx-p'), n=$('#d2-fx-n'), keep=()=>{ if(W._fix&&p){ W._fix.p=p.value; W._fix.n=n.value; } };
+    const send=async(a,b)=>{ if(b.disabled) return; b.disabled=true; const me=W;
+      try{ const {data,error}=await sb.rpc('dossier_short',{p_id:W.id,...a}); if(error) throw error; if(W!==me) return;
+        if(data.row) W.rows.splice(data.pos-1,0,rowFromMember(data.row));
+        if(data.short) W.header.short=data.short; else delete W.header.short;
+        if(data.name) W.name=data.name; if(W.status==='saved') W.dirty=true;            // a finished folder: its files are rebuilt when it is saved
+        W._fix=null; wizPaint(); }
+      catch(e){ b.disabled=false; const m=(e&&e.message)||String(e), k={short_dup:'sh_dup',short_pass:'sh_needp',short_name:'sh_needn',short_gone:'sh_gone'}[m]; say(k?t2(k):m); if(k==='sh_needn'&&n) n.focus(); else if(p) p.focus(); } };
+    document.querySelectorAll('#d2-wiz [data-fix]').forEach(b=>b.onclick=()=>{ W._fix={s:+b.dataset.fix,p:'',n:''}; wizPaint(); const i=$('#d2-fx-p'); if(i) i.focus(); });
+    const go=$('#d2-fx-go'); if(go){ p.oninput=n.oninput=keep; go.onclick=()=>send({p_serial:W._fix.s||null,p_passport:p.value.trim(),p_name:n.value.trim()},go); p.onkeydown=n.onkeydown=e=>{ if(e.key==='Enter') go.onclick(); }; }
+    const f=$('#d2-shfull'); if(f) f.onclick=()=>send({p_full:true},f);
+    const s=$('#d2-wiz [data-shsee]'); if(s) s.onclick=()=>wizGo(+s.dataset.shsee);
+  }
   function wizStep2(){
-    const roster=W.rows.length? `<div class="d2-roster" id="d2-roster">${W.rows.map((r,i)=>`<div class="d2-rrow${r.row_state!=='ok'?' '+r.row_state:''}"><b>${i+1}</b><span class="d2-rnm">${E(r.name||(r._file&&r._file.name)||'…')}</span><small>${E(r.passport_no||'')}${r.passport_no?' · ':''}${E(TV(r.nationality||''))}</small>${stateChip(r,i)}${(K||RO)?'':`<button class="ist-rowx sm" data-rm="${i}" title="${E(t2('rm'))}">✕</button>`}</div>`).join('')}</div>`
-      : `<div class="d2-empty slim">${W.header&&W.header.sig&&+W.header.sig.n?waitN(W.header.sig.n):t2('roster_empty')}</div>`;
+    const roster=W.rows.length? `<div class="d2-roster" id="d2-roster">${W.rows.map((r,i)=>`<div class="d2-rrow${r.row_state!=='ok'?' '+r.row_state:''}"><b>${i+1}</b><span class="d2-rnm">${E(r.name||(r._file&&r._file.name)||'…')}</span><small>${E(r.passport_no||'')}${r.passport_no?' · ':''}${E(TV(r.nationality||''))}</small>${stateChip(r,i)}${(K||RO||bornW())?'':`<button class="ist-rowx sm" data-rm="${i}" title="${E(t2('rm'))}">✕</button>`}</div>`).join('')}</div>`
+      : `<div class="d2-empty slim">${bornW()?needRowsT():t2('roster_empty')}</div>`;
+    if(bornW()) return `<div class="d2-q" id="d2-step2">${shortW()?shortHtml():(W.rows.length?`<div class="d2-lbl">${t2('roster_h',W.rows.length)}</div>`:'')+roster}</div>`;   // scenario 2: the list, or what it waits for
     // V3 read mode (owner 2026-12-20): an EMPTY DRAFT shows the wizard's own «من أين نضيف الموظفين؟» at once — a choice opens this
     // same draft in the live wizard (add mode) at ② and carries on there: «من الجهاز» picks the files HERE (the tap is here), «من السجل» opens its search
     if(RO&&!W.rows.length&&W.status==='draft') return `<div class="d2-q" id="d2-step2"><div class="d2-lbl">${t2('src_q')}</div>
@@ -731,6 +767,8 @@
   function wireStep2(){
     if(RO){ roRows(); return; }   // a row → that employee's card in V3
     if(K){ document.querySelectorAll('#d2-wiz [data-rv]').forEach(b=>b.onclick=()=>openReview(+b.dataset.rv)); return; }
+    if(shortW()){ wireShort(); return; }
+    if(bornW()){ document.querySelectorAll('#d2-wiz [data-rv]').forEach(b=>b.onclick=()=>openReview(+b.dataset.rv)); return; }
     $('#d2-src-reg').onclick=pickRegistry;
     $('#d2-src-pc').onclick=()=>pickDevice(false);
     const sf=$('#d2-src-folder'); if(sf) sf.onclick=()=>pickDevice(true);
@@ -743,6 +781,7 @@
   const inRoster=r=>{ const no=String((r&&r.passport_no)||'').trim(), pid=r&&r.person_id;
     return W.rows.some(x=>(pid&&x.person_id===pid)||(no&&String(x.passport_no||'').trim()===no)); };
   function pickRegistry(){
+    if(bornW()) return;
     if(!has('openPicker')){ say('picker'); return; }
     openPicker({host:$('#d2-wiz'), title:t2('src_reg'), isIn:inRoster, addLabel:n=>t2('pick_add',n),
                 onConfirm:async rows=>{ await addFromRegistry(rows);
@@ -865,6 +904,7 @@
     return out;
   }
   async function addFromDevice(files){
+    if(bornW()) return;
     if(!W) return;
     files=files.filter(f=>f && !/^\./.test(f.name) && !/^(thumbs\.db|desktop\.ini)$/i.test(f.name));
     if(!files.length) return;
@@ -1179,7 +1219,7 @@
     ov.scrollTop=0;
   }
   async function exportLetter(kind){
-    if(!W||!W.rows.length){ say(t2('need_rows')); return; }
+    if(!W||!W.rows.length){ say(needRowsT()); return; }
     const ov=$('#d2-wiz'), wait=document.createElement('div'); wait.className='ist-wait';
     wait.innerHTML=`<div class="ist-wait-box"><div class="ist-spin"></div><div class="ist-wait-t">${E(t2('word_wait'))}</div></div>`; ov.appendChild(wait);
     try{
@@ -1199,7 +1239,7 @@
     if(!W) return; const tb=$('#d2-tbody'); if(!tb){ if(W.step===5||W.step===6) stChips(); return; }
     const P=PAPERS()[W.paper], COLS=P.cols, N=COLS.length;
     tb.innerHTML=W.rows.map((r,i)=>{
-      const x=(K||RO)?'':`<button class="d2-x" data-rm="${i}" type="button" title="${E(t2('rm'))}">✕</button>`;
+      const x=(K||RO||bornW())?'':`<button class="d2-x" data-rm="${i}" type="button" title="${E(t2('rm'))}">✕</button>`;
       // a row still travelling the line: the same stage text the drop box shows
       if(r._status==='uploading'||r._status==='processing'||r._status==='committing')
         return `<tr class="ist-row-busy d2-bad"><td class="d2-ser"><span>${i+1}</span>${x}</td><td colspan="${N-1}">${E(has('istRowStatusTxt')?istRowStatusTxt(r):'…')} <small class="d2-fn">${E((r._file&&r._file.name)||'')}</small></td></tr>`;
@@ -1224,7 +1264,7 @@
         if(c.k==='name') return `<td class="ist-ecell d2-namecell"><input${ph('name')} data-ri="${i}" data-rk="name" value="${E(r.name||'')}">${badge}</td>`;
         return `<td class="ist-ecell"><input${ph(c.k)} data-ri="${i}" data-rk="${c.k}" value="${E(r[c.k]||'')}"></td>`; };
       return `<tr class="${bad?'d2-bad d2-review':''}${isMarked(r)?' d2-hl':''}">${COLS.map(cell).join('')}</tr>`;
-    }).join('')+((K||RO)?'':`<tr class="ist-addrow"><td colspan="${N}" class="ist-drop slim" id="d2-drop">＋ ${E(T1('ist_add_more'))}</td></tr>`);
+    }).join('')+((K||RO||bornW())?'':`<tr class="ist-addrow"><td colspan="${N}" class="ist-drop slim" id="d2-drop">＋ ${E(T1('ist_add_more'))}</td></tr>`);
     tb.querySelectorAll('.ist-hin').forEach(inp=>inp.oninput=()=>{ const r=W.rows[+inp.dataset.ri]; if(!r) return; r.hand=r.hand||{}; r.hand[inp.dataset.rk]=inp.value; if(r._pre) delete r._pre[inp.dataset.rk]; inp.classList.remove('ist-pre'); W.dirty=true; });
     tb.querySelectorAll('.ist-ein').forEach(inp=>inp.oninput=()=>{ const r=W.rows[+inp.dataset.ri]; if(r){ r[inp.dataset.rk]=inp.value; W.dirty=true; } });
     tb.querySelectorAll('.ist-handle').forEach(b=>b.onclick=e=>{ e.stopPropagation(); cellMenu(b); });
@@ -1303,7 +1343,7 @@
 
   /* ── Word: the existing render line, used as a SERVICE (same row shape as Door 1's export) ── */
   async function exportWord(){
-    if(!W||!W.rows.length){ say(t2('need_rows')); return; }
+    if(!W||!W.rows.length){ say(needRowsT()); return; }
     const H=W.header, ov=$('#d2-wiz'), wait=document.createElement('div'); wait.className='ist-wait';
     wait.innerHTML=`<div class="ist-wait-box"><div class="ist-spin"></div><div class="ist-wait-t">${E(t2('word_wait'))}</div></div>`; ov.appendChild(wait);
     try{
@@ -1989,7 +2029,8 @@
         if(m.flash&&W) FLASH={id:W.id,q:String(m.flash).toLowerCase()}; roGo(m.step,m.show); } });
     document.addEventListener('click',e=>{ if(!W||!W.id) return; const id=W.id;
       if(e.target.closest('#d2-ro-pc')) pickDevice(false,fs=>roPost({op:'addpeople',id,src:'pc',files:fs}));
-      else if(e.target.closest('#d2-ro-reg')) roPost({op:'addpeople',id,src:'reg'}); });
+      else if(e.target.closest('#d2-ro-reg')) roPost({op:'addpeople',id,src:'reg'});
+      else if(e.target.closest('#d2-ro-fix')) roPost({op:'addpeople',id,src:'fix'}); });   // scenario 2: the missed row is typed in the live wizard, on ②
     document.addEventListener('keydown',e=>{ if(e.key==='Escape'||e.key==='ArrowLeft'||e.key==='ArrowRight'){ e.preventDefault(); roPost({op:'key',key:e.key}); } });   // V3's keys work here too
     (async()=>{ for(let i=0;i<400&&!has('sb');i++) await new Promise(r=>setTimeout(r,50));
       if(!has('sb')){ roPost({op:'opened',id:RO,ok:false}); return; }
