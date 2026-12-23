@@ -645,6 +645,8 @@ html.v3-addmode,html.v3-addmode body{overflow:hidden;background:transparent}
 .d2-spaside .d2-splnk{font-size:12px;padding:6px 2px}
 .d2-sppk{position:fixed;inset:0;z-index:5;display:grid;place-items:center;padding:20px;background:rgba(0,0,0,.5)}
 .d2-sppk .pk-box{color:var(--ink)}
+.d2-spbar{padding:12px 16px 8px}
+.d2-spbar .d2-fchips,.d2-spbar .d2-fdate{margin:10px 0 2px}
 .d2-sppr{width:100%;grid-template-columns:20px minmax(0,1fr);background:none;font:inherit;color:var(--ink);text-align:start;padding:10px 8px}
 .d2-sppr .ic{width:18px;height:18px;color:var(--copper)}
 .d2-sppr .pk-who b{white-space:normal;overflow-wrap:anywhere;line-height:1.55}

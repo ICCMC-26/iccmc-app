@@ -122,9 +122,7 @@
     d1.classList.toggle('on',door==='door1'); d2.classList.toggle('on',door==='door2');
     d1.setAttribute('aria-selected',door==='door1'); d2.setAttribute('aria-selected',door==='door2');
     const nav=$('#law-doors'); if(nav) nav.setAttribute('aria-label',t2('hall'));
-    const q=$('#d2-q'); if(q){ q.placeholder=t2(L.mode?'q_'+L.mode:'q'); q.disabled=L.mode==='date'; }
-    const fb=$('#d2-fbtn'); if(fb){ fb.querySelector('span').textContent=t2('f_btn'); fb.classList.toggle('on',!!L.mode); }
-    document.querySelectorAll('#d2-fchips [data-m]').forEach(b=>{ b.textContent=t2('f_'+b.dataset.m); b.classList.toggle('on',b.dataset.m===L.mode); b.setAttribute('aria-pressed',b.dataset.m===L.mode?'true':'false'); });
+    barPaint();
     const a=$('#d2-add'); if(a) a.textContent=t2('add');
     const ar=$('#d2-arch-t'); if(ar) ar.textContent=t2('show_arch');
     paintList();
@@ -139,21 +137,58 @@
   // «السنة / الشهر»: no typing — a year (newest first) + a month or «الكل» (= the whole year), by the folder's created date
   const ymOf=d=>{ const t=new Date(d.created_at); return isNaN(t)?[0,0]:[t.getFullYear(),t.getMonth()+1]; };
   const moName=m=>{ try{ return new Date(2000,m-1,15).toLocaleDateString(lang()==='ar'?'ar-IQ-u-nu-latn':'en-GB',{month:'long'}); }catch(_){ return String(m); } };
-  function paintDate(){ const box=$('#d2-fdate'); if(!box) return; const on=L.mode==='date'; box.hidden=!on; if(!on) return;
-    const rows=L.rows.filter(d=>L.arch?d.status==='archived':d.status!=='archived');
+  /* THE FOLDERS' SEARCH BAR — one bar, two homes (owner 2026-12-23: the review's folder window searches JUST like this list).
+     S = what is typed / picked + the rows it works on (the list's own = L) · p = the ids' prefix ('d2-' = the list, 'd2w-' = the window) */
+  const barHtml=(p='d2-')=>`<label class="d2-sbox"><svg class="ic"><use href="#i-search"/></svg><input id="${p}q" autocomplete="off" spellcheck="false">
+          <button class="fbtn d2-fbtn" id="${p}fbtn" type="button" aria-expanded="false" aria-controls="${p}fchips"><svg class="ic"><use href="#i-filter"/></svg><span></span></button></label>`;
+  const barMore=(p='d2-')=>`<div class="d2-fchips" id="${p}fchips" role="group" hidden><button class="fchip" type="button" data-m="st"></button><button class="fchip" type="button" data-m="pr"></button><button class="fchip" type="button" data-m="emp"></button><button class="fchip" type="button" data-m="date"></button></div>
+      <div class="d2-fdate" id="${p}fdate" hidden></div>`;
+  function barPaint(S=L,p='d2-'){
+    const q=$('#'+p+'q'); if(q){ q.placeholder=t2(S.mode?'q_'+S.mode:'q'); q.disabled=S.mode==='date'; }
+    const fb=$('#'+p+'fbtn'); if(fb){ fb.querySelector('span').textContent=t2('f_btn'); fb.classList.toggle('on',!!S.mode); }
+    document.querySelectorAll('#'+p+'fchips [data-m]').forEach(b=>{ b.textContent=t2('f_'+b.dataset.m); b.classList.toggle('on',b.dataset.m===S.mode); b.setAttribute('aria-pressed',b.dataset.m===S.mode?'true':'false'); }); }
+  function barWire(S,p,list,all,root){                                  // list() = repaint the rows · all() = the bar + the rows · root = where a press outside closes the choices
+    $('#'+p+'q').oninput=e=>{ S.q=e.target.value; list(); };
+    const fOpen=o=>{ $('#'+p+'fchips').hidden=!o; $('#'+p+'fbtn').setAttribute('aria-expanded',o?'true':'false'); };
+    $('#'+p+'fbtn').onclick=e=>{ e.preventDefault(); e.stopPropagation(); fOpen($('#'+p+'fchips').hidden); };
+    $('#'+p+'fchips').onclick=e=>{ const b=e.target.closest('[data-m]'); if(!b) return;
+      S.mode=S.mode===b.dataset.m?'':b.dataset.m;                     // one at a time · tapping the lit one = back to the folder name
+      if(S.mode==='date'){ $('#'+p+'q').value=''; S.q=''; S.y=0; S.mo=0; } else paintDate(S,p);   // no typing there: the box rests
+      fOpen(false); all(); if(S.mode==='emp'&&!S.mem) loadMembers(S,list); if(S.mode!=='date') $('#'+p+'q').focus(); };
+    const fd=$('#'+p+'fdate');
+    if(fd&&!fd.dataset.wired){ fd.dataset.wired='1';
+      fd.addEventListener('input',e=>{ const s=e.target;                                // typed OR picked from the list
+        if(s.id===p+'fy'){ const y=parseYear(s.value); if(y&&y!==S.y){ S.y=y; S.mo=0; list(); } }   // a new year starts on «الكل»
+        else if(s.id===p+'fm'){ const m=parseMonth(s.value); if(m!=null&&m!==S.mo){ S.mo=m; list(); } } });
+      fd.addEventListener('focusin',e=>{ const s=e.target; if(s.tagName!=='INPUT') return; s.placeholder=s.value; s.value=''; });   // empty → the whole list shows
+      fd.addEventListener('focusout',e=>{ const s=e.target; if(s.tagName!=='INPUT') return;
+        if(s.id.endsWith('m')){ const m=parseMonth(s.value,true); if(m!=null&&m!==S.mo){ S.mo=m; list(); } }   // leaving / Enter settles it (a lone «1» = كانون الثاني)
+        setTimeout(()=>paintDate(S,p),0); });                       // back to what is applied
+      fd.addEventListener('keydown',e=>{ if(e.key==='Enter'&&e.target.tagName==='INPUT'){ e.preventDefault(); e.target.blur(); } }); }
+    root.addEventListener('click',e=>{ const f=$('#'+p+'fchips'); if(f&&!f.hidden&&!e.target.closest('#'+p+'fchips,#'+p+'fbtn')) fOpen(false); }); }
+  // does a folder answer what is typed / picked — and what to say beside it
+  const stOf=d=>String((d.st_no!=null?d.st_no:(d.header&&d.header.st_no))||'').trim();
+  function barHit(S=L){ const q=S.q.trim().toLowerCase(), k=S.mode;
+    return d=>k==='date' ? (([y,m])=>y===S.y&&(!S.mo||m===S.mo))(ymOf(d)) : !q ? true : k==='st' ? noHit(stOf(d),q) : k==='pr' ? noHit(prNo(stOf(d)),q) : k==='emp' ? !!empHit(d,q,S) : String(d.name||'').toLowerCase().includes(q); }
+  function barWhy(S=L){ const q=S.q.trim().toLowerCase(), k=S.mode;
+    return d=>{ if(!q||!k) return ''; if(k==='st') return ' · '+E(t2('f_st'))+' '+E(stOf(d)); if(k==='pr') return ' · '+E(t2('f_pr'))+' '+E(prNo(stOf(d)));
+      const m=empHit(d,q,S); return m?` · <bdi>${E(m.name||m.passport_no||'')}</bdi>`:''; }; }
+  const barNone=(S=L)=>S.mode==='emp'&&S.q.trim()&&!S.mem?'…':t2(S.mode?'none_'+S.mode:'none');
+  function paintDate(S=L,p='d2-'){ const box=$('#'+p+'fdate'); if(!box) return; const on=S.mode==='date'; box.hidden=!on; if(!on) return;
+    const rows=S.rows.filter(d=>S.arch?d.status==='archived':d.status!=='archived');
     const years=[...new Set(rows.map(d=>ymOf(d)[0]).filter(Boolean))].sort((a,b)=>b-a);
-    if(!L.y){ L.y=years[0]||new Date().getFullYear(); L.mo=0; }                         // a TYPED year stays, even one with no folders
-    const months=[...new Set(rows.map(ymOf).filter(([y])=>y===L.y).map(([,m])=>m))].sort((a,b)=>a-b);
+    if(!S.y){ S.y=years[0]||new Date().getFullYear(); S.mo=0; }                         // a TYPED year stays, even one with no folders
+    const months=[...new Set(rows.map(ymOf).filter(([y])=>y===S.y).map(([,m])=>m))].sort((a,b)=>a-b);
     /* two compact fields (owner 2026-12-20: many years side by side is not effective) — TYPABLE, with a list to pick from that
        offers the years / months that HAVE folders. Built once; later paints only refresh the lists and the field not being typed in. */
-    if(!$('#d2-fy')||box.dataset.lang!==lang()){ box.dataset.lang=lang();
-      box.innerHTML=`<label class="d2-fdl">${t2('f_year')}<input class="d2-fsel" id="d2-fy" list="d2-fyl" inputmode="numeric" autocomplete="off"><datalist id="d2-fyl"></datalist></label>
-      <label class="d2-fdl">${t2('f_month')}<input class="d2-fsel d2-fselm" id="d2-fm" list="d2-fml" autocomplete="off"><datalist id="d2-fml"></datalist></label>`; }
-    $('#d2-fyl').innerHTML=years.map(y=>`<option value="${y}"></option>`).join('');
-    $('#d2-fml').innerHTML=[t2('f_all'),...months.map(moName)].map(t=>`<option value="${E(t)}"></option>`).join('');
-    const fy=$('#d2-fy'), fm=$('#d2-fm');
-    if(document.activeElement!==fy){ fy.value=L.y||''; fy.placeholder=''; }
-    if(document.activeElement!==fm){ fm.value=L.mo?moName(L.mo):t2('f_all'); fm.placeholder=''; } }
+    if(!$('#'+p+'fy')||box.dataset.lang!==lang()){ box.dataset.lang=lang();
+      box.innerHTML=`<label class="d2-fdl">${t2('f_year')}<input class="d2-fsel" id="${p}fy" list="${p}fyl" inputmode="numeric" autocomplete="off"><datalist id="${p}fyl"></datalist></label>
+      <label class="d2-fdl">${t2('f_month')}<input class="d2-fsel d2-fselm" id="${p}fm" list="${p}fml" autocomplete="off"><datalist id="${p}fml"></datalist></label>`; }
+    $('#'+p+'fyl').innerHTML=years.map(y=>`<option value="${y}"></option>`).join('');
+    $('#'+p+'fml').innerHTML=[t2('f_all'),...months.map(moName)].map(t=>`<option value="${E(t)}"></option>`).join('');
+    const fy=$('#'+p+'fy'), fm=$('#'+p+'fm');
+    if(document.activeElement!==fy){ fy.value=S.y||''; fy.placeholder=''; }
+    if(document.activeElement!==fm){ fm.value=S.mo?moName(S.mo):t2('f_all'); fm.placeholder=''; } }
   /* what was typed → a year (4 digits) / a month (1–12, its name, «اب» = «آب», the start of ONE name, «الكل»/All or empty = whole year);
      null = not (yet) a clear answer → nothing changes */
   const normMo=s=>latinDigits(s).toLowerCase().replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/\s+/g,' ').trim();
@@ -170,15 +205,15 @@
   const noKey=s=>latinDigits(s).replace(/\s+/g,'').toLowerCase();
   function noHit(no,q){ const a=noKey(no), b=noKey(q); if(!a||!b) return false; if(a===b) return true;
     const m=/\d+/.exec(a); return /^\d+$/.test(b)&&!!m&&parseInt(m[0],10)===parseInt(b,10); }          // «55» finds «55» and «ش/55», never «555»
-  async function loadMembers(){                                       // only while «الموظف» is picked: names + passports of every listed folder
-    const ids=L.rows.map(d=>d.dossier_id); if(!ids.length||!has('sb')){ L.mem=new Map(); return; }
+  async function loadMembers(S=L,done=paintList){                                       // only while «الموظف» is picked: names + passports of every listed folder
+    const ids=S.rows.map(d=>d.dossier_id); if(!ids.length||!has('sb')){ S.mem=new Map(); return; }
     const mem=new Map(); let from=0;
     try{ for(;;){ const {data,error}=await sb.from('legal_dossier_members').select('dossier_id,serial,name,passport_no').in('dossier_id',ids)
           .order('dossier_id',{ascending:true}).order('serial',{ascending:true}).range(from,from+999); if(error) throw error;
         (data||[]).forEach(m=>{ if(!mem.has(m.dossier_id)) mem.set(m.dossier_id,[]); mem.get(m.dossier_id).push(m); });
         if(!data||data.length<1000) break; from+=1000; }
-      L.mem=mem; }catch(e){ console.warn('door2 members',e); L.mem=L.mem||new Map(); }
-    paintList(); }
+      S.mem=mem; }catch(e){ console.warn('door2 members',e); S.mem=S.mem||new Map(); }
+    done(); }
   /* a SHORT-LIVED MARKER (owner 2026-12-20): a folder reached through «الموظف» flashes the matching employee(s) the first time its
      employee list is shown — ~3.5 s, then it fades. FLASH = {id, q}, used once. */
   let FLASH=null, FL_ON=null;                                       // FLASH = waiting · FL_ON = showing (survives repaints until it ends)
@@ -197,7 +232,7 @@
   const passKey=s=>String(s||'').replace(/[\s-]/g,'').toUpperCase();
   const isMarked=r=>!!(MARK&&W&&String(MARK.id)===String(W.id)&&r&&((MARK.pid&&r.person_id===MARK.pid)||(MARK.pass&&passKey(r.passport_no)===passKey(MARK.pass))
     ||(MARK.q&&(String(r.name||'')+' '+String(r.passport_no||'')).toLowerCase().includes(MARK.q))));
-  const empHit=(d,q)=>((L.mem&&L.mem.get(d.dossier_id))||[]).find(m=>(String(m.name||'')+' '+String(m.passport_no||'')).toLowerCase().includes(q));
+  const empHit=(d,q,S=L)=>((S.mem&&S.mem.get(d.dossier_id))||[]).find(m=>(String(m.name||'')+' '+String(m.passport_no||'')).toLowerCase().includes(q));
   async function loadList(){
     if(!has('sb')) return;
     try{
@@ -367,15 +402,11 @@
   const fmtDay=s=>{ try{ return new Date(s).toLocaleDateString(lang()==='ar'?'ar-IQ-u-nu-latn':'en-GB',{day:'2-digit',month:'2-digit',year:'numeric'}); }catch(_){ return String(s||'').slice(0,10); } };
   function paintList(){
     const box=$('#d2-list'); if(!box) return;
-    const q=L.q.trim().toLowerCase(), k=L.mode;
-    const stOf=d=>String((d.st_no!=null?d.st_no:(d.header&&d.header.st_no))||'').trim();
-    if(k==='date') paintDate();
-    const hit=d=>k==='date' ? (([y,m])=>y===L.y&&(!L.mo||m===L.mo))(ymOf(d)) : !q ? true : k==='st' ? noHit(stOf(d),q) : k==='pr' ? noHit(prNo(stOf(d)),q) : k==='emp' ? !!empHit(d,q) : String(d.name||'').toLowerCase().includes(q);
+    if(L.mode==='date') paintDate();
+    const hit=barHit(), why=barWhy();
     const rows=L.rows.filter(d=>(L.arch?d.status==='archived':d.status!=='archived') && hit(d));
-    const why=d=>{ if(!q||!k) return ''; if(k==='st') return ' · '+E(t2('f_st'))+' '+E(stOf(d)); if(k==='pr') return ' · '+E(t2('f_pr'))+' '+E(prNo(stOf(d)));
-      const m=empHit(d,q); return m?` · <bdi>${E(m.name||m.passport_no||'')}</bdi>`:''; };
     if(!L.rows.length){ box.innerHTML=`<div class="d2-empty" id="d2-empty"><b>${t2('empty_h')}</b>${t2('empty')}</div>`; return; }
-    if(!rows.length){ box.innerHTML=`<div class="d2-empty"><b>${L.arch?t2('st_arch'):k==='emp'&&q&&!L.mem?'…':t2(k?'none_'+k:'none')}</b></div>`; return; }
+    if(!rows.length){ box.innerHTML=`<div class="d2-empty"><b>${L.arch?t2('st_arch'):barNone()}</b></div>`; return; }
     box.innerHTML=rows.map(d=>{
       const st=d.status==='saved'?'saved':d.status==='archived'?'arch':'draft';
       const lock=d.editing_by && d.editing_at && (Date.now()-new Date(d.editing_at).getTime()<15*60e3);
@@ -1324,32 +1355,13 @@
     nav.setAttribute('role','tablist');
     nav.innerHTML=`<button class="door on" id="door-1" role="tab" type="button"></button><button class="door" id="door-2" role="tab" type="button"></button>`;
     room.innerHTML=`<div class="d2-head">
-        <label class="d2-sbox"><svg class="ic"><use href="#i-search"/></svg><input id="d2-q" autocomplete="off" spellcheck="false">
-          <button class="fbtn d2-fbtn" id="d2-fbtn" type="button" aria-expanded="false" aria-controls="d2-fchips"><svg class="ic"><use href="#i-filter"/></svg><span></span></button></label>
+        ${barHtml()}
         <button class="d2-add" id="d2-add" type="button"></button></div>
-      <div class="d2-fchips" id="d2-fchips" role="group" hidden><button class="fchip" type="button" data-m="st"></button><button class="fchip" type="button" data-m="pr"></button><button class="fchip" type="button" data-m="emp"></button><button class="fchip" type="button" data-m="date"></button></div>
-      <div class="d2-fdate" id="d2-fdate" hidden></div>
+      ${barMore()}
       <div id="d2-list"></div>`;
     $('#door-1').onclick=()=>select('door1'); $('#door-2').onclick=()=>select('door2');
     $('#d2-add').onclick=()=>wizOpen(null);
-    $('#d2-q').oninput=e=>{ L.q=e.target.value; paintList(); };
-    const fOpen=o=>{ $('#d2-fchips').hidden=!o; $('#d2-fbtn').setAttribute('aria-expanded',o?'true':'false'); };
-    $('#d2-fbtn').onclick=e=>{ e.preventDefault(); e.stopPropagation(); fOpen($('#d2-fchips').hidden); };
-    $('#d2-fchips').onclick=e=>{ const b=e.target.closest('[data-m]'); if(!b) return;
-      L.mode=L.mode===b.dataset.m?'':b.dataset.m;                     // one at a time · tapping the lit one = back to the folder name
-      if(L.mode==='date'){ $('#d2-q').value=''; L.q=''; L.y=0; L.mo=0; } else paintDate();   // no typing there: the box rests
-      fOpen(false); paint(); if(L.mode==='emp'&&!L.mem) loadMembers(); if(L.mode!=='date') $('#d2-q').focus(); };
-    const fd=$('#d2-fdate');
-    if(fd&&!fd.dataset.wired){ fd.dataset.wired='1';
-      fd.addEventListener('input',e=>{ const s=e.target;                                // typed OR picked from the list
-        if(s.id==='d2-fy'){ const y=parseYear(s.value); if(y&&y!==L.y){ L.y=y; L.mo=0; paintList(); } }   // a new year starts on «الكل»
-        else if(s.id==='d2-fm'){ const m=parseMonth(s.value); if(m!=null&&m!==L.mo){ L.mo=m; paintList(); } } });
-      fd.addEventListener('focusin',e=>{ const s=e.target; if(s.tagName!=='INPUT') return; s.placeholder=s.value; s.value=''; });   // empty → the whole list shows
-      fd.addEventListener('focusout',e=>{ const s=e.target; if(s.tagName!=='INPUT') return;
-        if(s.id.endsWith('m')){ const m=parseMonth(s.value,true); if(m!=null&&m!==L.mo){ L.mo=m; paintList(); } }   // leaving / Enter settles it (a lone «1» = كانون الثاني)
-        setTimeout(paintDate,0); });                              // back to what is applied
-      fd.addEventListener('keydown',e=>{ if(e.key==='Enter'&&e.target.tagName==='INPUT'){ e.preventDefault(); e.target.blur(); } }); }
-    document.addEventListener('click',e=>{ const f=$('#d2-fchips'); if(f&&!f.hidden&&!e.target.closest('#d2-fchips,#d2-fbtn')) fOpen(false); });
+    barWire(L,'d2-',paintList,paint,document);
     return true;
   }
   /* SEAMLESS SPINNERS — while a folder builds, the list / wizard strip / print button repaint every few seconds and every repaint
@@ -1479,12 +1491,12 @@
       unknown:'ورقة غير معروفة',passport:'جواز سفر',visa:'سمة دخول (فيزا)',uncl:'التسلسل غير واضح',m_no:'رقم المنح',m_dt:'تاريخ المنح',l_no:'العدد',l_dt:'التاريخ',
       ty_q:'لم نتمكن من معرفة نوع الورقة. ما هي؟',ty_ask:'ما نوع هذه الورقة؟',ty_guess:t=>`نظنّها ${t}. هل هذا صحيح؟`,ty_two:(a,b)=>`هل هي ${a} أم ${b}؟`,ty_yes:'نعم، صحيح',ty_no:'لا، نوع آخر',ty_else:'نوع آخر',ty_none:'ليست من هذه',ty_back:'رجوع',
       more:'عرض المزيد',less:'إخفاء',ed_link:'القراءة غير صحيحة؟',ed_q:'صحّح ما يلزم ثم أكّد',g_type:'النوع',unread:'غير واضح',f_fail:'تعذّر البحث عن مجلدها، حاول مرة أخرى',f_now:'وُجد مجلد يشبهها الآن، يرجى اختياره',to_new:(a,b)=>`فُتح مجلد جديد: التسلسل ${a} – ${b}`,to_old:n=>`أُضيفت إلى المجلد: ${n}`,s_bad:(b,a)=>`الرقم الأخير (${b}) أصغر من الأول (${a})`,
-      rt_old:'مجلد موجود',rt_pick:'اختر المجلد',rt_chg:'تغيير',rt_more:'الخيار الآخر',pk_t:'اختر المجلد القانوني',pk_ph:'ابحث بالاسم أو التسلسل أو رقم الكتاب…',pk_near:'الأقرب إلى هذه الورقة',pk_all:'كل المجلدات',pk_none:'لا مجلدات بعد',as_q:'ورقة لا تخصّ أيّ مجلد؟',
+      rt_old:'مجلد موجود',rt_pick:'اختر المجلد',rt_chg:'تغيير',rt_more:'الخيار الآخر',pk_t:'اختر المجلد القانوني',pk_near:'الأقرب إلى هذه الورقة',pk_all:'كل المجلدات',pk_none:'لا مجلدات بعد',as_q:'ورقة لا تخصّ أيّ مجلد؟',
       w_fit:x=>`لا تطابق هذا المجلد تمامًا: ${x}`,w_ends0:'الأول والأخير مختلفان',w_ends1:'أحد الاسمين (الأول أو الأخير) مختلف',w_cnt:(a,b)=>`العدد في الورقة ${a} وفي المجلد ${b}`,w_unread:'التسلسل غير مكتمل، تأكّد أنه المجلد الصحيح',w_new:'يوجد مجلد يشبهها، تأكّد قبل فتح مجلد جديد',w_like:n=>n===1?'يوجد مجلد يشبهها، تأكّد منه':'يوجد أكثر من مجلد يشبهها',
       ty_wait:'… تُقرأ الورقة من جديد',ty_fail:'تعذّرت القراءة، حاول مرة أخرى',ty_people:t=>`قُرئت كـ${t}، وستجدها مع الجوازات والسمات`,
       fi_q:'التسلسل غير واضح، يرجى كتابته',fi_no:'العدد غير واضح، يرجى كتابته',fi_both:'التسلسل والعدد غير واضحين، يرجى كتابتهما',fi_empty:t=>`لم نجد في هذه الصورة بيانات ${t}. يرجى كتابة التسلسل.`,
       ser:'التسلسل',first:'الأول',last:'الأخير',s_no:'الرقم',s_nm:'الاسم',also:v=>`قُرئ أيضًا: ${v}`,
-      un_no:'لا يوجد مجلد بهذا الاسم',
+      
       mh_q:'اكتب رقم المنح وتاريخه',mh_f:'مجلدها',mh_go:'تأكيد',mh_dph:'يوم/شهر/سنة',mh_dbad:'اكتب التاريخ هكذا: 25/12/2026',mh_need:'اكتب التسلسل كاملًا لفتح مجلد جديد',
       rv_draft:(t,f)=>`لم يُعثر على مجلد محفوظ لهذه النسخة من ${t}، لكن المجلد غير المحفوظ «${f}» يشبهها. احفظه ثم اضغط «أعد البحث»، أو افتح لها مجلدًا جديدًا.`,rv_want:(a,b)=>`العدد ${a} والمتوقع ${b}`,rv_dbad:'التاريخ مختلف'},
     en:{orig:'Original',stamp:'Stamped',mark:'STAMPED',manh:'Entry-visa grant',istimara:'the istimara',taahud:'the taahud',taiid:'the station letter',alaqat:'the relations letter',
@@ -1503,12 +1515,12 @@
       unknown:'Unknown paper',passport:'Passport',visa:'Visa',uncl:'The serial is not clear',m_no:'Grant number',m_dt:'Grant date',l_no:'Number',l_dt:'Date',
       ty_q:'We could not tell what this paper is. What is it?',ty_ask:'What is this paper?',ty_guess:t=>`We think it is ${t}. Is that right?`,ty_two:(a,b)=>`Is it ${a} or ${b}?`,ty_yes:'Yes, correct',ty_no:'No, another type',ty_else:'Another type',ty_none:'None of these',ty_back:'Back',
       more:'Show more',less:'Show less',ed_link:'Incorrect read?',ed_q:'Correct what is wrong, then confirm',g_type:'Type',unread:'not clear',f_fail:'Its folder could not be looked up, please try again',f_now:'A folder that looks like it was just found, please choose',to_new:(a,b)=>`A new folder was opened: serial ${a} – ${b}`,to_old:n=>`Added to the folder: ${n}`,s_bad:(b,a)=>`The last number (${b}) is smaller than the first (${a})`,
-      rt_old:'An existing folder',rt_pick:'Choose the folder',rt_chg:'Change',rt_more:'The other option',pk_t:'Choose the legal folder',pk_ph:'Search by name, serial or letter number…',pk_near:'Closest to this paper',pk_all:'All folders',pk_none:'No folders yet',as_q:'A paper that belongs to no folder?',
+      rt_old:'An existing folder',rt_pick:'Choose the folder',rt_chg:'Change',rt_more:'The other option',pk_t:'Choose the legal folder',pk_near:'Closest to this paper',pk_all:'All folders',pk_none:'No folders yet',as_q:'A paper that belongs to no folder?',
       w_fit:x=>`It does not fully match this folder: ${x}`,w_ends0:'first and last differ',w_ends1:'one of the two names (first or last) differs',w_cnt:(a,b)=>`${a} on the paper, ${b} in the folder`,w_unread:'The serial is not complete, make sure this is the right folder',w_new:'A folder that looks like it exists, check before opening a new one',w_like:n=>n===1?'A folder looks like it, please check it':'More than one folder looks like it',
       ty_wait:'… reading the paper again',ty_fail:'It could not be read, please try again',ty_people:t=>`Read as: ${t}. You will find it with the passports and visas`,
       fi_q:'The serial is not clear, please type it',fi_no:'The number is not clear, please type it',fi_both:'The serial and the number are not clear, please type them',fi_empty:t=>`We found no data of ${t} in this picture. Please type the serial.`,
       ser:'Serial',first:'First',last:'Last',s_no:'No.',s_nm:'Name',also:v=>`also read as: ${v}`,
-      un_no:'No folder with this name',
+      
       mh_q:'Type the grant’s number and date',mh_f:'Its folder',mh_go:'Confirm',mh_dph:'day/month/year',mh_dbad:'Type the date like this: 25/12/2026',mh_need:'Type the whole serial to open a new folder',
       rv_draft:(t,f)=>`No saved folder was found for this copy of ${t}, but the unsaved folder «${f}» looks like it. Save it then press «Look again», or open a new folder for it.`,rv_want:(a,b)=>`number ${a}, expected ${b}`,rv_dbad:'date differs'}};
   const sp=(k,...a)=>{ const v=(SPT[lang()]||SPT.ar)[k]; return typeof v==='function'?v(...a):v; };
@@ -1821,23 +1833,30 @@
         wrap.hidden=!!quiet&&!failed&&!had&&!(n.length>0&&st.length!==1); draw(); };
       const live=wait=>{ clearTimeout(tm); ok.disabled=true; const me=++seq; tm=setTimeout(async()=>{ const l=r._typed&&!byRows&&!serOk()?[]:await search(data());
           if(me===seq&&here()&&box.isConnected) list(l); },wait); };
-      /* the window: search + the folders that look like this paper first, then all, the newest first. One press chooses and closes; «تأكيد» stays the person's */
+      /* the window: the folder list's OWN search bar + «تصفية» (barHtml …), the folders that look like this paper first, then all in the list's order.
+         One press chooses and closes; «تأكيد» stays the person's */
       function windowOpen(){
         const m=document.createElement('div'); m.className='d2-sppk'; $('#d2-sprv').appendChild(m);
         m.innerHTML=`<div class="pk-box" role="dialog" aria-modal="true" aria-label="${E(sp('pk_t'))}"><div class="pk-hd"><b>${E(sp('pk_t'))}</b><span class="spacer"></span><button class="icon" type="button" data-px="1" title="${E(sp('rv_close'))}">✕</button></div>
-          <div class="pk-search"><span class="mag"><svg class="ic"><use href="#i-search"/></svg></span><input placeholder="${E(sp('pk_ph'))}" autocomplete="off" spellcheck="false"></div><div class="pk-list"></div></div>`;
-        const q=m.querySelector('input'), box2=m.querySelector('.pk-list'); let info=null, rows2=src&&src.length?src:all;
+          <div class="d2-spbar">${barHtml('d2w-')}${barMore('d2w-')}</div><div class="pk-list"></div></div>`;
+        const box2=m.querySelector('.pk-list'), S={rows:[],q:'',mode:'',mem:null,y:0,mo:0}; let info=null, cand=src&&src.length?src:all;
+        const fill=()=>{ const by=new Map(cand.map(c=>[Number(c.dossier_id),c]));
+          S.rows=!info?cand.slice().sort((a,b)=>b.dossier_id-a.dossier_id):info.filter(d=>by.has(Number(d.dossier_id))).map(d=>({...d,score:by.get(Number(d.dossier_id)).score})); };
         const close=()=>{ m.remove(); document.removeEventListener('keydown',key,true); }, key=e=>{ if(!m.isConnected) return close(); if(e.key==='Escape'){ e.preventDefault(); e.stopPropagation(); close(); } };
-        const paint=()=>{ const w=dig(q.value).toLowerCase().split(/\s+/).filter(Boolean), hit=c=>{ const t=dig(c.name).toLowerCase(); return w.every(x=>t.includes(x)); };
-          const open=rows2.filter(c=>(!info||info.has(Number(c.dossier_id)))&&hit(c)), top=near(open), rest=open.filter(c=>!top.includes(c)).sort((a,b)=>b.dossier_id-a.dossier_id);
-          const row=(c,n)=>{ const s=c.score||{}, d=info&&info.get(Number(c.dossier_id)); return `<button type="button" class="pk-row d2-sppr${String(c.dossier_id)===String(r._pick)?' on':''}" data-fid="${c.dossier_id}">${ICON_FOLDER}<span class="pk-who"><b><bdi>${NM(c.name)}</bdi></b><small>${E(n?sc(s):[s.folder_n?sp('members',s.folder_n):'',d?spDay(d):''].filter(Boolean).join(' · '))}</small></span></button>`; };
-          box2.innerHTML=top.length||rest.length?(top.length?`<div class="d2-spph">${E(sp('pk_near'))}</div>${top.map(c=>row(c,1)).join('')}`:'')+(rest.length?`${top.length?`<div class="d2-spph">${E(sp('pk_all'))}</div>`:''}${rest.slice(0,200).map(c=>row(c)).join('')}`:'')
-            :`<div class="pk-empty">${E(sp(w.length?'un_no':'pk_none'))}</div>`; };
-        box2.onclick=e=>{ const b=e.target.closest('[data-fid]'); if(!b) return; const id=+b.dataset.fid; known(rows2); close(); if(here()&&box.isConnected) choose(id); };
-        q.oninput=paint; m.querySelector('[data-px]').onclick=close; m.onclick=e=>{ if(e.target===m) close(); }; document.addEventListener('keydown',key,true); paint(); if(matchMedia('(pointer:fine)').matches) q.focus();
-        // a folder saved a minute ago is here too, and a deleted one is not
-        Promise.all([search(r._typed&&!byRows&&!serOk()?null:data()),sb.from('legal_dossiers').select('dossier_id,created_at').is('archived_at',null).then(x=>x.error?null:x.data,()=>null)]).then(([l,d])=>{ if(!m.isConnected) return;
-          if(l) rows2=l; if(Array.isArray(d)&&d.length) info=new Map(d.map(x=>[Number(x.dossier_id),x.created_at])); paint(); }); }
+        const paint=()=>{ if(!m.isConnected) return; if(S.mode==='date') paintDate(S,'d2w-');
+          const open=S.rows.filter(barHit(S)), why=barWhy(S), top=near(open), rest=open.filter(c=>!top.includes(c));
+          const row=(d,n)=>`<button type="button" class="pk-row d2-sppr${String(d.dossier_id)===String(r._pick)?' on':''}" data-fid="${d.dossier_id}">${ICON_FOLDER}<span class="pk-who"><b><bdi>${NM(d.name)}</bdi></b><small>${n?E(sc(d.score)):d.created_at?`${fmtDay(d.created_at)} · ${!d.n&&+d.sig_n?waitN(d.sig_n):t2('members',d.n)}`:''}${why(d)}</small></span></button>`;
+          box2.innerHTML=open.length?(top.length?`<div class="d2-spph">${E(sp('pk_near'))}</div>${top.map(d=>row(d,1)).join('')}`:'')+(rest.length?`${top.length?`<div class="d2-spph">${E(sp('pk_all'))}</div>`:''}${rest.slice(0,200).map(d=>row(d)).join('')}`:'')
+            :`<div class="pk-empty">${E(!info&&S.mode?'…':S.rows.length?barNone(S):sp('pk_none'))}</div>`; };
+        const allp=()=>{ barPaint(S,'d2w-'); paint(); };
+        box2.onclick=e=>{ const b=e.target.closest('[data-fid]'); if(!b) return; const id=+b.dataset.fid; known(cand); close(); if(here()&&box.isConnected) choose(id); };
+        barWire(S,'d2w-',paint,allp,m); fill(); allp();
+        m.querySelector('[data-px]').onclick=close; m.addEventListener('click',e=>{ if(e.target===m) close(); }); document.addEventListener('keydown',key,true); if(matchMedia('(pointer:fine)').matches) $('#d2w-q').focus();
+        // a folder saved a minute ago is here too, and a deleted one is not (the same facts and order as the list)
+        Promise.all([search(r._typed&&!byRows&&!serOk()?null:data()),sb.from('legal_dossiers').select('dossier_id,name,status,created_at,st_no:header->>st_no,sig_n:header->sig->>n,legal_dossier_members(count)')
+            .is('archived_at',null).neq('status','archived').order('updated_at',{ascending:false}).limit(1000).then(x=>x.error?null:x.data,()=>null)]).then(([l,d])=>{ if(!m.isConnected) return;
+          if(l) cand=l; if(Array.isArray(d)&&d.length) info=d.map(x=>({...x,n:(x.legal_dossier_members&&x.legal_dossier_members[0]&&x.legal_dossier_members[0].count)||0}));
+          fill(); if(S.mode==='emp') loadMembers(S,paint); allp(); }); }
       if(r._typed) live(0); else list(r._all);
       return {chk,live:()=>live(450),
         async confirm(send){                                             // the system's own «new folder» → one more look: its folder may have been saved while this page was open
