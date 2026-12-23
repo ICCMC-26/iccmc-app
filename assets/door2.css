@@ -626,6 +626,18 @@ html.v3-addmode,html.v3-addmode body{overflow:hidden;background:transparent}
 .d2-spgot i{font-style:normal;color:#d6961e}
 .d2-spgot .d2-splnk{font-size:12px;margin-top:4px}
 #d2-spwhich{display:flex;flex-direction:column;gap:8px}
+/* «this folder, or a new one?»: each folder with its own button, then a new one */
+.d2-spch{display:flex;flex-direction:column;gap:12px}
+.d2-spch[hidden],.d2-spform .d2-spfoot[hidden]{display:none}
+.d2-spcc{display:flex;flex-direction:column;gap:14px;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.d2-spcn{display:flex;align-items:flex-start;gap:10px}
+.d2-spcn .ic{flex:none;width:18px;height:18px;margin-top:4px;color:var(--copper)}
+.d2-spcn span{flex:1;min-width:0}
+.d2-spcn b{display:block;font-size:14.5px;font-weight:600;line-height:1.6;overflow-wrap:anywhere}
+.d2-spcn small{display:block;margin-top:4px;font-size:13px;line-height:1.6;color:var(--muted)}
+.d2-spch .d2-nav{width:100%;min-height:46px;display:flex;align-items:center;justify-content:center}
+.d2-spch>.d2-splnk{align-self:flex-start}
+.d2-spch>.bad:empty{display:none}
 .d2-sprt{position:relative}
 .d2-sprt-b{display:flex;min-height:50px;border:1px solid var(--line);border-radius:10px;background:var(--card);overflow:hidden}
 .d2-sprt-b.need{border-color:#d6961e;background:rgba(214,150,30,.10)}
