@@ -620,9 +620,23 @@ html.v3-addmode,html.v3-addmode body{overflow:hidden;background:transparent}
 .d2-spopt span{display:flex;flex-direction:column;gap:3px;min-width:0}
 .d2-sptypes{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
 .d2-sptypes .d2-chip{color:var(--ink);font-size:14px;width:100%} .d2-sptypes .d2-chip.on{color:var(--copper)}
-.d2-spyes{align-self:flex-start;min-height:46px}
 .d2-splnk{background:none;border:0;padding:8px 4px;color:var(--muted);font:inherit;font-size:13px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .d2-splnk:hover{color:var(--ink)}
+.d2-spsr.solo{grid-template-columns:48px minmax(0,1fr)}
+/* the review's three levels (owner 2026-12-23): what is asked · «عرض المزيد» = what was read · «القراءة غير صحيحة؟» = correct it */
+.d2-spmore{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+.d2-spmore .d2-splnk{min-height:36px}
+.d2-spmore>[data-more]{color:var(--copper);text-decoration:none}
+.d2-spgot{width:100%;box-sizing:border-box;padding:12px 14px 6px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.d2-spgot[hidden],#d2-spwhich[hidden]{display:none}
+.d2-spgot dl{margin:0;display:flex;flex-direction:column;gap:9px;font-size:14.5px}
+.d2-spgot dl div{display:grid;grid-template-columns:64px minmax(0,1fr);gap:10px}
+.d2-spgot dt{color:var(--muted);font-size:13px}
+.d2-spgot dd{margin:0;overflow-wrap:anywhere}
+.d2-spgot i{font-style:normal;color:#d6961e}
+.d2-spgot .d2-splnk{font-size:12px;margin-top:4px}
+#d2-spwhich{display:flex;flex-direction:column;gap:8px}
+.d2-spfail{display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-size:14px}
 .d2-spwait{display:flex;align-items:center;gap:10px;min-height:120px;font-size:14.5px}
 .d2-spuncl{max-width:794px;margin:0 auto 10px;font-size:13px;color:#d6961e;text-align:center}
 .d2-stpro{color:#000} .d2-stpro b{font-size:15pt}
