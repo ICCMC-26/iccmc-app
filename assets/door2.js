@@ -737,7 +737,9 @@
         if(data.name) W.name=data.name; if(W.status==='saved') W.dirty=true;            // a finished folder: its files are rebuilt when it is saved
         W._fix=null; wizPaint(); }
       catch(e){ b.disabled=false; const m=(e&&e.message)||String(e), k={short_dup:'sh_dup',short_pass:'sh_needp',short_name:'sh_needn',short_gone:'sh_gone'}[m]; say(k?t2(k):m); if(k==='sh_needn'&&n) n.focus(); else if(p) p.focus(); } };
-    document.querySelectorAll('#d2-wiz [data-fix]').forEach(b=>b.onclick=()=>{ W._fix={s:+b.dataset.fix,p:'',n:''}; wizPaint(); const i=$('#d2-fx-p'); if(i) i.focus(); });
+    document.querySelectorAll('#d2-wiz [data-fix]').forEach(b=>b.onclick=()=>{ const F=W._fix={s:+b.dataset.fix,p:'',n:''}, me=W; wizPaint(); const i=$('#d2-fx-p'); if(i) i.focus();
+      if(F.s) sb.rpc('dossier_missing',{p_folder:W.id}).then(({data,error})=>{ if(error) throw error; const m=(data||[]).find(x=>+x.serial===F.s);   // the منح names the first and the last one → what is known of him is already written
+        if(!m||W!==me||W._fix!==F||F.p||F.n) return; F.p=m.passport||''; F.n=m.name||''; wizPaint(); const j=$(F.p?'#d2-fx-go':'#d2-fx-p'); if(j) j.focus(); }).catch(e=>console.warn('missing',e)); });
     const go=$('#d2-fx-go'); if(go){ p.oninput=n.oninput=keep; go.onclick=()=>send({p_serial:W._fix.s||null,p_passport:p.value.trim(),p_name:n.value.trim()},go); p.onkeydown=n.onkeydown=e=>{ if(e.key==='Enter') go.onclick(); }; }
     const f=$('#d2-shfull'); if(f) f.onclick=()=>send({p_full:true},f);
     const s=$('#d2-wiz [data-shsee]'); if(s) s.onclick=()=>wizGo(+s.dataset.shsee);
@@ -1520,7 +1522,7 @@
       rv_chip:n=>`⚑ أوراق مختومة للمراجعة (${n})`,rv_t:'مراجعة ورقة مختومة',rv_of:(i,n)=>`${i} من ${n}`,
       rv_third:(t,f)=>`أُدخلت ${t} للمجلد «${f}» مرتين. أيّ النسختين هي المختومة؟`,
       ch_one:t=>`هذه النسخة من ${t} تشبه هذا المجلد، هل هي له؟`,ch_many:t=>`هذه النسخة من ${t} تشبه أكثر من مجلد، لأيّها هي؟`,ch_h1:'تشبه هذا المجلد، هل هي له؟',ch_hn:'تشبه أكثر من مجلد، لأيّها هي؟',
-      ch_add:'إضافة إلى هذا المجلد',ch_new:'فتح مجلد جديد',ch_rest:n=>`مجلدات أخرى تشبهها (${n})`,
+      ch_add:'إضافة إلى هذا المجلد',ch_new:'فتح مجلد جديد',ms_no:n=>`الناقص رقم ${n}`,ms_p:'رقم الجواز',ms_registry:'من السجل',ms_paper:'من ورقة أخرى لهم',ms_ask:'اكتب رقم الجواز، أو اتركه لتكمله لاحقًا',ms_dup:'هذا الجواز موجود في الورقة',ms_bad:'رقم الجواز غير مكتمل',ms_in:n=>`✓ في السجل: ${n}`,ms_left:n=>`لم يُضَف رقم ${n}، أكمله من المجلد`,ch_rest:n=>`مجلدات أخرى تشبهها (${n})`,
       rv_cur:'النسخة الأولى التي أُدخلت',rv_new:'النسخة الثانية (الآن)',rv_this:'هذه هي المختومة',rv_none:'ولا واحدة منها مختومة',
       rv_newf:'مجلد جديد لها',rv_done:'تمّت المراجعة',
       rv_ends:'الأول والأخير متطابقان',rv_end1:'طرف واحد متطابق',rv_cnt:(a,b)=>`العدد ${a} / ${b}`,rv_ov:p=>`${p}% من الجوازات`,
@@ -1544,7 +1546,7 @@
       rv_chip:n=>`⚑ Stamped papers to review (${n})`,rv_t:'Review a stamped paper',rv_of:(i,n)=>`${i} of ${n}`,
       rv_third:(t,f)=>`${t} was added to «${f}» twice. Which of the two copies is the stamped one?`,
       ch_one:t=>`This copy of ${t} looks like this folder. Does it belong to it?`,ch_many:t=>`This copy of ${t} looks like more than one folder. Which one is it?`,ch_h1:'It looks like this folder. Does it belong to it?',ch_hn:'It looks like more than one folder. Which one is it?',
-      ch_add:'Add to this folder',ch_new:'Open a new folder',ch_rest:n=>`Other folders that look like it (${n})`,
+      ch_add:'Add to this folder',ch_new:'Open a new folder',ms_no:n=>`Missing: number ${n}`,ms_p:'Passport number',ms_registry:'from the registry',ms_paper:'from another paper of theirs',ms_ask:'Type the passport number, or leave it for later',ms_dup:'This passport is already on the paper',ms_bad:'The passport number is not complete',ms_in:n=>`✓ In the registry: ${n}`,ms_left:n=>`Number ${n} was not added, complete it in the folder`,ch_rest:n=>`Other folders that look like it (${n})`,
       rv_cur:'First copy added',rv_new:'Second copy (now)',rv_this:'This is the stamped one',rv_none:'None of them is stamped',
       rv_newf:'A new folder for it',rv_done:'Review done',
       rv_ends:'first and last agree',rv_end1:'one end agrees',rv_cnt:(a,b)=>`count ${a} / ${b}`,rv_ov:p=>`${p}% of passports`,
@@ -1718,11 +1720,14 @@
     }
     const body=w.querySelector('.d2-sprv-body');
     const manh=r.paper_type==='manh', letter=SP_LETTER(r.paper_type), roster=['istimara','taahud'].includes(r.paper_type);
+    const CH_MAX=4, near=l=>(l||[]).filter(c=>c.score&&(c.score.strong||c.score.partial)).sort((a,b)=>(b.score.strong?1:0)-(a.score.strong?1:0)||b.dossier_id-a.dossier_id);
     // the folders this paper may belong to · a failed search is remembered as failed, never as «no folder»
     const search=async(data)=>{ try{ const {data:l,error}=await sb.rpc('dossier_paper_candidates',data?{p_paper:r.paper_id,p_data:data}:{p_paper:r.paper_id}); if(error) throw error; return l||[]; }catch(e){ console.warn('stamped cands',e); return null; } };
     if(r.paper_type!=='unknown'&&!r._all){                              // once per question; a repaint of the same one is instant
       const [l,ro]=await Promise.all([search(),roster&&!r._ros?sb.from('legal_papers').select('roster').eq('paper_id',r.paper_id).maybeSingle().then(x=>x.data&&x.data.roster,()=>null):null]);
       r._all=l; if(roster&&!r._ros) r._ros=Array.isArray(ro)?ro:[];
+      r._miss={}; if(['check','which','manh'].includes(r.reason)) await Promise.all(near(l).slice(0,CH_MAX).filter(c=>c.score.paper_n!=null&&c.score.folder_n!=null&&+c.score.paper_n!==+c.score.folder_n).map(async c=>{      // one of the two has fewer people → the last/first person's name may be known (DB dossier_missing)
+        try{ const {data,error}=await sb.rpc('dossier_missing',{p_folder:c.dossier_id,p_paper:r.paper_id}); if(error) throw error; r._miss[c.dossier_id]=data||[]; }catch(e){ console.warn('stamped missing',e); } }));   // not known → «أكمل» in the folder, as before
     }
     if(!live1()) return;
     const all=(r._all||[]).slice(), known=l=>{ (l||[]).forEach(c=>{ if(!all.some(x=>Number(x.dossier_id)===Number(c.dossier_id))) all.push(c); }); };
@@ -1750,10 +1755,10 @@
       if(d==='born'||d==='retry:born'){ const p=(row&&row.legal_papers)||{}, a=p.interval_from??D().fs, b=p.interval_to??D().ls; return a&&b?sp('to_new',a,b):sp('saved_new'); }
       if(d==='stamped'||d==='retry:stamped'){ const c=row&&all.find(x=>Number(x.dossier_id)===Number(row.dossier_id)); return c?sp('to_old',c.name):sp('rv_found'); }
       return d==='none'||d==='kept'?sp('kept'):sp('rv_done'); };
-    async function go(args,b){ const old=b?b.innerHTML:''; if(b) busyBtn(b,true);
+    async function go(args,b,then){ const old=b?b.innerHTML:''; if(b) busyBtn(b,true);
       try{ const {data,error}=await sb.rpc('dossier_paper_decide',Object.assign({p_link:r.link_id},args)); if(error) throw error;
-        const d=String(data||''), same=args.p_choice==='retry'&&d==='retry:review:'+r.reason, open=/review:/.test(d);   // «أعد البحث» and still nothing → it stays, on to the next
-        await after(d,same,open&&!same?null:row=>same?sp('rv_stillno'):went(d,row)); }
+        const d=String(data||''), same=args.p_choice==='retry'&&d==='retry:review:'+r.reason, open=/review:/.test(d), more=then&&d==='stamped'?await then():'';   // «أعد البحث» and still nothing → it stays, on to the next
+        await after(d,same,open&&!same?null:row=>same?sp('rv_stillno'):went(d,row)+(more?' · '+more:'')); }
       catch(e){ if(b) busyBtn(b,false,old); say((e&&e.message)||String(e)); } }
     async function asType(t,b){                                          // the type is named → the same file is read again AS that type
       if(t===r.paper_type) return go({p_choice:'type_ok'},b);
@@ -1833,20 +1838,34 @@
        `quiet` = ① of a منح: the box stays hidden, ② says what the system chose; a real doubt shows the choices instead (choicesHtml).
        A person's own choice is never changed by the system. Returns {chk,live,confirm}. */
     const whichHtml=()=>`<div id="d2-spwhich"><div class="d2-spct">${E(sp('mh_f'))}</div><div class="d2-sprt" id="d2-sprt"></div><small id="d2-spwarn"></small></div>`;
-    const near=l=>(l||[]).filter(c=>c.score&&(c.score.strong||c.score.partial)).sort((a,b)=>(b.score.strong?1:0)-(a.score.strong?1:0)||b.dossier_id-a.dossier_id);
     const diffs=s=>{ const b=[]; s=s||{};
       if(byRows||(!blank('fn')&&!blank('ln'))){ if(s.ends===0) b.push(sp('w_ends0')); else if(s.ends===1) b.push(sp('w_ends1')); } if(s.count_ok===false&&s.paper_n!=null&&s.folder_n!=null&&+s.paper_n!==+s.folder_n) b.push(sp('w_cnt',s.paper_n,s.folder_n));
       if(s.num==='bad') b.push(s.want_no!=null&&!blank('no')?sp('rv_want',dig(D().no),s.want_no):sp('rv_num_bad')); if(s.date==='bad') b.push(sp('rv_dbad')); if(s.overlap!=null&&s.overlap<.6) b.push(sp('rv_ov',Math.round(s.overlap*100)));
       return b; };
     /* ① «this folder, or a new one?» (owner 2026-12-23): the folders that look like the paper, each with its own button, and «فتح مجلد جديد» once below.
        One press settles it. The box with the arrow + the search window is only in ③, where a person corrects. */
-    const CH_MAX=4;
     const choicesHtml=(l,head)=>`${head?`<div class="d2-spct">${E(sp(l.length>1?'ch_hn':'ch_h1'))}</div>`:''}${l.slice(0,CH_MAX).map(c=>{ const s=c.score||{}, why=s.strong?sc(s):diffs(s).join(' · ')||(!byRows&&!serOk()?sp('w_unread'):'');
-        return `<div class="d2-spcc"><div class="d2-spcn">${ICON_FOLDER}<span><b><bdi>${NM(c.name)}</bdi></b>${why?`<small>${E(why)}</small>`:''}</span></div><button class="d2-nav${l.length===1?' primary':''}" type="button" data-fold="${c.dossier_id}">${E(sp('ch_add'))}</button></div>`; }).join('')}
+        return `<div class="d2-spcc"><div class="d2-spcn">${ICON_FOLDER}<span><b><bdi>${NM(c.name)}</bdi></b>${why?`<small>${E(why)}</small>`:''}</span></div>${missHtml(c)}<button class="d2-nav${l.length===1?' primary':''}" type="button" data-fold="${c.dossier_id}">${E(sp('ch_add'))}</button></div>`; }).join('')}
       ${l.length>CH_MAX?`<button class="d2-splnk" type="button" data-rest="1">${E(sp('ch_rest',l.length-CH_MAX))}</button>`:''}<button class="d2-nav" type="button" data-fold="new">${E(sp('ch_new'))}</button><small class="bad" data-newwhy="1"></small>`;
+    /* the one missing person the منح names: his number, name and passport number — found (another paper of theirs, or the registry) or typed. The box
+       stays a box, because in the folder a person added by mistake cannot be taken out. Left empty → «أكمل» in the folder. */
+    const missHtml=c=>(r._typed?[]:(r._miss||{})[c.dossier_id]||[]).map((m,i)=>`<div class="d2-spms"><small>${E(sp('ms_no',m.serial))}</small><b><bdi>${NM(m.name)}</bdi></b>
+        <input class="d2-in" dir="ltr" autocomplete="off" maxlength="20" placeholder="${E(sp('ms_p'))}" aria-label="${E(sp('ms_p'))}" value="${E(m.passport||'')}" data-ms="${i}"><small data-msw="${i}">${E(m.passport?'✓ '+sp('ms_'+m.src):sp('ms_ask'))}</small></div>`).join('');
+    function missRead(card,id){                                          // → [{serial, passport, name}] · null = something typed is wrong
+      const l=(r._miss||{})[id]||[], up=t=>String(t||'').replace(/[^A-Za-z0-9]/g,'').toUpperCase(), out=[]; let bad=null;
+      card.querySelectorAll('[data-ms]').forEach(i=>{ const m=l[+i.dataset.ms], v=up(i.value), w=card.querySelector(`[data-msw="${i.dataset.ms}"]`); if(!v) return;
+        const e=v.length<6||!/\d/.test(v)?'ms_bad':(r._ros||[]).some(x=>up(x.passport)===v)||out.some(o=>o.passport===v)?'ms_dup':''; if(e){ w.textContent=sp(e); w.className='bad'; bad=bad||i; return; }
+        out.push({serial:m.serial,passport:v,name:v===up(m.passport)?m.name:m.said}); });
+      if(bad){ bad.focus(); return null; } return out; }
+    const missAdd=(id,l)=>async()=>{ const left=[]; for(const m of l){ try{ const {error}=await sb.rpc('dossier_short',{p_id:+id,p_serial:m.serial,p_passport:m.passport,p_name:m.name}); if(error) throw error; }catch(e){ console.warn('stamped missing add',e); left.push(m.serial); } }
+      return left.length?sp('ms_left',left.join(' · ')):''; };                                                                                        // the same step as «أكمل» in the folder
     function wireChoices(host,args){                                      // while one is being saved the others wait
-      host.querySelectorAll('[data-fold]').forEach(b=>b.onclick=async()=>{ const x=args(b.dataset.fold), oth=[...host.querySelectorAll('button')].filter(o=>o!==b&&!o.disabled); host._busy=true; oth.forEach(o=>o.disabled=true);
-        try{ await go(x,b); } finally{ host._busy=false; oth.forEach(o=>o.disabled=false); } });
+      host.querySelectorAll('[data-fold]').forEach(b=>b.onclick=async()=>{ const id=b.dataset.fold, card=b.closest('.d2-spcc'), ms=card?missRead(card,id):[]; if(!ms) return;
+        const x=args(id), oth=[...host.querySelectorAll('button,input')].filter(o=>o!==b&&!o.disabled); host._busy=true; oth.forEach(o=>o.disabled=true);
+        try{ await go(x,b,ms.length?missAdd(id,ms):null); } finally{ host._busy=false; oth.forEach(o=>o.disabled=false); } });
+      host.querySelectorAll('[data-ms]').forEach(i=>i.oninput=()=>{ const w=i.parentElement.querySelector('[data-msw]'); w.className=''; w.textContent=i.value.trim()?'':sp('ms_ask');
+        const v=i.value.replace(/[^A-Za-z0-9]/g,'').toUpperCase(); clearTimeout(i._t); if(v.length<6) return;                                       // whose passport is it? — a slip of one digit may be somebody else
+        i._t=setTimeout(()=>sb.from('persons').select('name_latin').eq('passport_no',v).limit(1).then(({data})=>{ if(i.isConnected&&i.value.replace(/[^A-Za-z0-9]/g,'').toUpperCase()===v&&data&&data[0]&&!w.className) w.textContent=sp('ms_in',data[0].name_latin||v); },()=>{}),350); });
       const m=host.querySelector('[data-rest]'); if(m) m.onclick=()=>{ r._edit=true; spRevPaint(); }; }
     function folder(ok,valid,{quiet,args}={}){
       const box=$('#d2-sprt'), wrap=$('#d2-spwhich'), warn=$('#d2-spwarn'), ch=$('#d2-spch');
