@@ -1470,7 +1470,7 @@
       rv_which:t=>`هذه النسخة من ${t} تطابق أكثر من مجلد — من أيّ مجلد هي؟`,
       rv_check:t=>`هذه النسخة من ${t} تطابق مجلدًا تطابقًا جزئيًا — تأكّد من مجلدها:`,
       rv_cur:'النسخة الأولى التي أُدخلت',rv_new:'النسخة الثانية (الآن)',rv_this:'هذه هي المختومة',rv_none:'ولا واحدة منها مختومة',
-      rv_folder:'من هذا المجلد',rv_newf:'مجلد جديد لها',rv_done:'تمّت المراجعة',
+      rv_newf:'مجلد جديد لها',rv_done:'تمّت المراجعة',
       rv_ends:'الأول والأخير متطابقان',rv_end1:'طرف واحد متطابق',rv_cnt:(a,b)=>`العدد ${a} / ${b}`,rv_ov:p=>`${p}% من الجوازات`,
       rv_close:'إغلاق',members:n=>`${n} موظف`,saved_new:'أُنشئ مجلد جديد لها',kept:'بقي كل شيء كما هو',
       rv_nomatch:t=>`لم يُعثر على مجلد لهذه النسخة من ${t}. إن حُفظ مجلدها بعد إدخالها فاضغط «أعد البحث»، وإلا افتح لها مجلدًا جديدًا.`,
@@ -1478,11 +1478,13 @@
       rv_num_ok:'العدد والتاريخ مطابقان',rv_num_bad:'العدد أو التاريخ مختلف',
       unknown:'ورقة غير معروفة',passport:'جواز سفر',visa:'سمة دخول (فيزا)',uncl:'التسلسل غير واضح',m_no:'رقم المنح',m_dt:'تاريخ المنح',l_no:'العدد',l_dt:'التاريخ',
       ty_q:'لم نتمكن من معرفة نوع الورقة. ما هي؟',ty_ask:'ما نوع هذه الورقة؟',ty_guess:t=>`نظنّها ${t}. هل هذا صحيح؟`,ty_two:(a,b)=>`هل هي ${a} أم ${b}؟`,ty_yes:'نعم، صحيح',ty_no:'لا، نوع آخر',ty_else:'نوع آخر',ty_none:'ليست من هذه',ty_back:'رجوع',
-      more:'عرض المزيد',less:'إخفاء',ed_link:'القراءة غير صحيحة؟',ed_q:'صحّح ما يلزم ثم أكّد',g_type:'النوع',unread:'غير واضح',f_which:'من أيّ مجلد هي؟',f_fail:'تعذّر البحث عن مجلدها، حاول مرة أخرى',f_now:'وُجد مجلد يشبهها الآن، يرجى اختياره',to_new:(a,b)=>`فُتح مجلد جديد: التسلسل ${a} – ${b}`,to_old:n=>`أُضيفت إلى المجلد: ${n}`,s_bad:(b,a)=>`الرقم الأخير (${b}) أصغر من الأول (${a})`,un_other:'اختر مجلدًا آخر',
+      more:'عرض المزيد',less:'إخفاء',ed_link:'القراءة غير صحيحة؟',ed_q:'صحّح ما يلزم ثم أكّد',g_type:'النوع',unread:'غير واضح',f_fail:'تعذّر البحث عن مجلدها، حاول مرة أخرى',f_now:'وُجد مجلد يشبهها الآن، يرجى اختياره',to_new:(a,b)=>`فُتح مجلد جديد: التسلسل ${a} – ${b}`,to_old:n=>`أُضيفت إلى المجلد: ${n}`,s_bad:(b,a)=>`الرقم الأخير (${b}) أصغر من الأول (${a})`,
+      rt_old:'مجلد موجود',rt_pick:'اختر المجلد',rt_chg:'تغيير',rt_more:'الخيار الآخر',pk_t:'اختر المجلد القانوني',pk_ph:'ابحث بالاسم أو التسلسل أو رقم الكتاب…',pk_near:'الأقرب إلى هذه الورقة',pk_all:'كل المجلدات',pk_none:'لا مجلدات بعد',as_q:'ورقة لا تخصّ أيّ مجلد؟',
+      w_fit:x=>`لا تطابق هذا المجلد تمامًا: ${x}`,w_ends0:'الأول والأخير مختلفان',w_ends1:'أحد الاسمين (الأول أو الأخير) مختلف',w_cnt:(a,b)=>`العدد في الورقة ${a} وفي المجلد ${b}`,w_unread:'التسلسل غير مكتمل، تأكّد أنه المجلد الصحيح',w_new:'يوجد مجلد يشبهها، تأكّد قبل فتح مجلد جديد',w_like:n=>n===1?'يوجد مجلد يشبهها، تأكّد منه':'يوجد أكثر من مجلد يشبهها',
       ty_wait:'… تُقرأ الورقة من جديد',ty_fail:'تعذّرت القراءة، حاول مرة أخرى',ty_people:t=>`قُرئت كـ${t}، وستجدها مع الجوازات والسمات`,
       fi_q:'التسلسل غير واضح، يرجى كتابته',fi_no:'العدد غير واضح، يرجى كتابته',fi_both:'التسلسل والعدد غير واضحين، يرجى كتابتهما',fi_empty:t=>`لم نجد في هذه الصورة بيانات ${t}. يرجى كتابة التسلسل.`,
       ser:'التسلسل',first:'الأول',last:'الأخير',s_no:'الرقم',s_nm:'الاسم',also:v=>`قُرئ أيضًا: ${v}`,
-      un_link:'لا يمكن قراءة التسلسل؟ اختر المجلد',un_back:'سأكتب التسلسل',un_q:'اختر مجلدها:',un_find:'ابحث باسم المجلد',un_no:'لا يوجد مجلد بهذا الاسم',
+      un_no:'لا يوجد مجلد بهذا الاسم',
       mh_q:'اكتب رقم المنح وتاريخه',mh_f:'مجلدها',mh_go:'تأكيد',mh_dph:'يوم/شهر/سنة',mh_dbad:'اكتب التاريخ هكذا: 25/12/2026',mh_need:'اكتب التسلسل كاملًا لفتح مجلد جديد',
       rv_draft:(t,f)=>`لم يُعثر على مجلد محفوظ لهذه النسخة من ${t}، لكن المجلد غير المحفوظ «${f}» يشبهها. احفظه ثم اضغط «أعد البحث»، أو افتح لها مجلدًا جديدًا.`,rv_want:(a,b)=>`العدد ${a} والمتوقع ${b}`,rv_dbad:'التاريخ مختلف'},
     en:{orig:'Original',stamp:'Stamped',mark:'STAMPED',manh:'Entry-visa grant',istimara:'the istimara',taahud:'the taahud',taiid:'the station letter',alaqat:'the relations letter',
@@ -1492,7 +1494,7 @@
       rv_which:t=>`This copy of ${t} matches more than one folder — which folder is it from?`,
       rv_check:t=>`This copy of ${t} only partly matches a folder — confirm its folder:`,
       rv_cur:'First copy added',rv_new:'Second copy (now)',rv_this:'This is the stamped one',rv_none:'None of them is stamped',
-      rv_folder:'From this folder',rv_newf:'A new folder for it',rv_done:'Review done',
+      rv_newf:'A new folder for it',rv_done:'Review done',
       rv_ends:'first and last agree',rv_end1:'one end agrees',rv_cnt:(a,b)=>`count ${a} / ${b}`,rv_ov:p=>`${p}% of passports`,
       rv_close:'Close',members:n=>`${n} employees`,saved_new:'A new folder was made for it',kept:'Nothing changed',
       rv_nomatch:t=>`No folder was found for this copy of ${t}. If its folder was saved after it came in, press «Look again»; otherwise open a new folder for it.`,
@@ -1500,11 +1502,13 @@
       rv_num_ok:'number and date agree',rv_num_bad:'number or date differs',
       unknown:'Unknown paper',passport:'Passport',visa:'Visa',uncl:'The serial is not clear',m_no:'Grant number',m_dt:'Grant date',l_no:'Number',l_dt:'Date',
       ty_q:'We could not tell what this paper is. What is it?',ty_ask:'What is this paper?',ty_guess:t=>`We think it is ${t}. Is that right?`,ty_two:(a,b)=>`Is it ${a} or ${b}?`,ty_yes:'Yes, correct',ty_no:'No, another type',ty_else:'Another type',ty_none:'None of these',ty_back:'Back',
-      more:'Show more',less:'Show less',ed_link:'Incorrect read?',ed_q:'Correct what is wrong, then confirm',g_type:'Type',unread:'not clear',f_which:'Which folder is it from?',f_fail:'Its folder could not be looked up, please try again',f_now:'A folder that looks like it was just found, please choose',to_new:(a,b)=>`A new folder was opened: serial ${a} – ${b}`,to_old:n=>`Added to the folder: ${n}`,s_bad:(b,a)=>`The last number (${b}) is smaller than the first (${a})`,un_other:'Choose another folder',
+      more:'Show more',less:'Show less',ed_link:'Incorrect read?',ed_q:'Correct what is wrong, then confirm',g_type:'Type',unread:'not clear',f_fail:'Its folder could not be looked up, please try again',f_now:'A folder that looks like it was just found, please choose',to_new:(a,b)=>`A new folder was opened: serial ${a} – ${b}`,to_old:n=>`Added to the folder: ${n}`,s_bad:(b,a)=>`The last number (${b}) is smaller than the first (${a})`,
+      rt_old:'An existing folder',rt_pick:'Choose the folder',rt_chg:'Change',rt_more:'The other option',pk_t:'Choose the legal folder',pk_ph:'Search by name, serial or letter number…',pk_near:'Closest to this paper',pk_all:'All folders',pk_none:'No folders yet',as_q:'A paper that belongs to no folder?',
+      w_fit:x=>`It does not fully match this folder: ${x}`,w_ends0:'first and last differ',w_ends1:'one of the two names (first or last) differs',w_cnt:(a,b)=>`${a} on the paper, ${b} in the folder`,w_unread:'The serial is not complete, make sure this is the right folder',w_new:'A folder that looks like it exists, check before opening a new one',w_like:n=>n===1?'A folder looks like it, please check it':'More than one folder looks like it',
       ty_wait:'… reading the paper again',ty_fail:'It could not be read, please try again',ty_people:t=>`Read as: ${t}. You will find it with the passports and visas`,
       fi_q:'The serial is not clear, please type it',fi_no:'The number is not clear, please type it',fi_both:'The serial and the number are not clear, please type them',fi_empty:t=>`We found no data of ${t} in this picture. Please type the serial.`,
       ser:'Serial',first:'First',last:'Last',s_no:'No.',s_nm:'Name',also:v=>`also read as: ${v}`,
-      un_link:'Can’t read the serial? Choose the folder',un_back:'I will type the serial',un_q:'Choose its folder:',un_find:'Search by folder name',un_no:'No folder with this name',
+      un_no:'No folder with this name',
       mh_q:'Type the grant’s number and date',mh_f:'Its folder',mh_go:'Confirm',mh_dph:'day/month/year',mh_dbad:'Type the date like this: 25/12/2026',mh_need:'Type the whole serial to open a new folder',
       rv_draft:(t,f)=>`No saved folder was found for this copy of ${t}, but the unsaved folder «${f}» looks like it. Save it then press «Look again», or open a new folder for it.`,rv_want:(a,b)=>`number ${a}, expected ${b}`,rv_dbad:'date differs'}};
   const sp=(k,...a)=>{ const v=(SPT[lang()]||SPT.ar)[k]; return typeof v==='function'?v(...a):v; };
@@ -1669,7 +1673,7 @@
       r._all=l; if(roster&&!r._ros) r._ros=Array.isArray(ro)?ro:[];
     }
     if(!live1()) return;
-    const all=r._all||[], cands=all.filter(c=>(r.candidates||[]).map(Number).includes(Number(c.dossier_id)));
+    const all=(r._all||[]).slice(), known=l=>{ (l||[]).forEach(c=>{ if(!all.some(x=>Number(x.dossier_id)===Number(c.dossier_id))) all.push(c); }); };
     const fname=id=>{ const c=all.find(x=>Number(x.dossier_id)===Number(id)); return c?c.name:('#'+id); };
     const copy=(title,id,btn)=>`<div class="d2-spcopy"><div class="d2-spct">${E(title)}</div>${spPages(id)}${btn||''}</div>`;
     const side=(q,html,foot,tail)=>{ const t=r.paper_type==='unknown'?sp('unknown'):typ, form=`${html}${foot?`<div class="d2-spfoot">${foot}</div>`:''}${tail||''}`;
@@ -1771,38 +1775,77 @@
       if(r._more===undefined) r._more=mode!=='type'&&(oneEye||!!lp.unsure);                                                    // read once only → shown without a click
       return `<div class="d2-spmore"><button class="d2-splnk" type="button" data-more="1" aria-expanded="${!!r._more}">${E(sp(r._more?'less':'more'))}</button>
         <div class="d2-spgot"${r._more?'':' hidden'}><dl>${L.map(([a,b])=>`<div><dt>${E(a)}</dt><dd>${b}</dd></div>`).join('')}</dl>${noEdit?'':lnk('ed_link','data-edit="1"')}</div></div>`; }
-    // the folder list as one-choice cards · «find» = every folder, when a person cannot read the serial either
-    function optHtml(list,withNew){ return list.map(c=>`<button class="d2-spopt${String(r._pick)===String(c.dossier_id)?' on':''}" type="button" role="radio" aria-checked="${String(r._pick)===String(c.dossier_id)}" data-opt="${c.dossier_id}"><i></i><span><bdi>${NM(c.name)}</bdi>${c.score&&!r._unclear?`<small>${E(sc(c.score))}</small>`:''}</span></button>`).join('')
-        +(withNew?`<button class="d2-spopt${r._pick==='new'?' on':''}" type="button" role="radio" aria-checked="${r._pick==='new'}" data-opt="new"><i></i><span>${E(sp('rv_newf'))}</span></button>`:''); }
-    function wireOpts(box,on){ box.querySelectorAll('[data-opt]').forEach(b=>b.onclick=()=>{ r._pick=b.dataset.opt; r._picked=true; box.querySelectorAll('[data-opt]').forEach(x=>{ x.classList.toggle('on',x===b); x.setAttribute('aria-checked',x===b); }); on(); }); }
-    function findHtml(){ return `<div class="d2-spct">${E(sp('un_q'))}</div><input class="d2-in" id="d2-spfind" placeholder="${E(sp('un_find'))}" autocomplete="off"><div class="d2-spopts" id="d2-spopts" role="radiogroup"></div>`; }
-    function wireFind(on){ const inp=$('#d2-spfind'), box=$('#d2-spopts'); const p=()=>{ const q=inp.value.trim().toLowerCase(), l=all.filter(c=>!q||String(c.name||'').toLowerCase().includes(q)).sort((a,b)=>b.dossier_id-a.dossier_id).slice(0,30);
-        box.innerHTML=l.length?optHtml(l,false):`<div class="d2-empty slim">${E(sp('un_no'))}</div>`; wireOpts(box,on); }; inp.oninput=p; p(); }
-    /* the folder: chosen by the system when there is no doubt (exactly one real match · or none at all → a new one), asked when there is.
-       `quiet` = ①: the question stays hidden while the system is sure, and ② says what it chose. Returns {live,confirm}. */
-    function folder(ok,valid,quiet){
-      const box=$('#d2-spopts'), wrap=$('#d2-spwhich');
-      const chk=()=>{ ok.disabled=!(valid()&&r._pick); };
-      const list=src=>{ const fold=$('#d2-spfold');
-        if(!src){ r._pick=null; r._picked=false; if(wrap) wrap.hidden=false; if(fold) fold.textContent='—';
-          box.innerHTML=`<div class="d2-spfail"><span>${E(sp('f_fail'))}</span>${btn('rv_retry','data-again="1"')}</div>`; box.querySelector('[data-again]').onclick=()=>live(0); return chk(); }
-        const l=src.filter(c=>c.score&&(c.score.strong||c.score.partial)).sort((a,b)=>(b.score.strong?1:0)-(a.score.strong?1:0)||b.dossier_id-a.dossier_id), st=l.filter(c=>c.score.strong);
-        if(!r._picked||(r._pick!=='new'&&!l.some(c=>String(c.dossier_id)===String(r._pick)))){ r._picked=false; r._pick=st.length===1?st[0].dossier_id:!l.length&&(byRows||serOk())?'new':null; }
-        const doubt=l.length>0&&st.length!==1;
-        if(wrap) wrap.hidden=quiet&&!doubt;
-        if(fold) fold.innerHTML=r._pick==='new'?E(sp('rv_newf')):r._pick&&!doubt?`<bdi>${NM(fname(r._pick))}</bdi>`:'—';
-        box.innerHTML=optHtml(l,true); wireOpts(box,chk); chk(); };
-      let tm=null, seq=0;
+    /* «مجلدها» — ONE box (owner 2026-12-23). A legal paper has two routes only: an existing folder or a new one. The box says the route the
+       system chose; the arrow opens the other one; «مجلد موجود» opens a small window to search the legal folders (the look of the wizard's «اختر من السجل»).
+       The system chooses when there is no doubt (exactly one real match · or none at all → a new one), and leaves the box open when there is.
+       `quiet` = ①: the box stays hidden while the system is sure, and ② says what it chose. `one` = the folder IS the question → its single weak match is
+       proposed (with what differs). A person's own choice is never changed by the system. Returns {chk,live,confirm}. */
+    const whichHtml=()=>`<div id="d2-spwhich"><div class="d2-spct">${E(sp('mh_f'))}</div><div class="d2-sprt" id="d2-sprt"></div><small id="d2-spwarn"></small></div>`;
+    const near=l=>(l||[]).filter(c=>c.score&&(c.score.strong||c.score.partial)).sort((a,b)=>(b.score.strong?1:0)-(a.score.strong?1:0)||b.dossier_id-a.dossier_id);
+    function folder(ok,valid,{quiet,one}={}){
+      const box=$('#d2-sprt'), wrap=$('#d2-spwhich'), warn=$('#d2-spwarn');
+      let src=r._all, failed=false, tm=null, seq=0;
       const data=()=>r._typed&&!byRows?Object.assign(serData(),letter?numData():{}):null;
+      const chk=()=>{ ok.disabled=!(!failed&&valid()&&r._pick); tell(); };
+      const cur=()=>(src||[]).concat(all).find(c=>String(c.dossier_id)===String(r._pick));
+      // the quiet warning: it says what does not fit, it never blocks
+      function tell(){ let m=''; const p=r._pick, l=near(src);
+        if(failed) m=''; else if(p==='new') m=!byRows&&!serOk()?sp('mh_need'):l.length?sp('w_new'):'';
+        else if(p){ const s=(cur()||{}).score||{}, b=[];
+          const unread=!byRows&&!serOk();                                       // a full match needs no warning, unless a person has emptied the serial since
+          if(unread&&r._typed) m=sp('w_unread');
+          else if(!s.strong){ if(byRows||(!blank('fn')&&!blank('ln'))){ if(s.ends===0) b.push(sp('w_ends0')); else if(s.ends===1) b.push(sp('w_ends1')); } if(s.count_ok===false&&s.paper_n!=null&&s.folder_n!=null&&+s.paper_n!==+s.folder_n) b.push(sp('w_cnt',s.paper_n,s.folder_n));
+            if(s.num==='bad') b.push(s.want_no!=null&&!blank('no')?sp('rv_want',dig(D().no),s.want_no):sp('rv_num_bad')); if(s.date==='bad') b.push(sp('rv_dbad')); if(s.overlap!=null&&s.overlap<.6) b.push(sp('rv_ov',Math.round(s.overlap*100)));
+            m=b.length?sp('w_fit',b.join(' · ')):unread?sp('w_unread'):''; } }
+        else if(l.length) m=sp('w_like',l.length);
+        warn.textContent=m; warn.className=m?'bad':''; }
+      function draw(){                                                    // the box itself
+        const p=r._pick, fold=$('#d2-spfold');
+        if(failed){ box.innerHTML=`<div class="d2-spfail"><span>${E(sp('f_fail'))}</span>${btn('rv_retry','data-again="1"')}</div>`; box.querySelector('[data-again]').onclick=()=>live(0); if(fold) fold.textContent='—'; return chk(); }
+        const nm=p&&p!=='new'?`<bdi>${NM(fname(p))}</bdi>`:'';
+        if(fold) fold.innerHTML=p==='new'?E(sp('rv_newf')):nm||'—';
+        const other=(p!=='new'?`<button type="button" role="option" data-route="new">${E(sp('rv_newf'))}</button>`:''), old=(!nm?`<button type="button" role="option" data-route="old">${E(sp('rt_old'))}</button>`:'');
+        box.innerHTML=`<div class="d2-sprt-b${p?'':' need'}"><button type="button" class="d2-sprt-n" data-main="1">${nm?ICON_FOLDER:''}<span>${p==='new'?E(sp('rv_newf')):nm||E(sp('rt_pick'))}</span>${nm?`<em>${E(sp('rt_chg'))}</em>`:''}</button>
+          <button type="button" class="d2-sprt-a" data-arrow="1" aria-haspopup="listbox" aria-expanded="false" title="${E(sp('rt_more'))}">▾</button></div><div class="d2-sprt-m" role="listbox" hidden>${old}${other}</div>`;
+        const menu=box.querySelector('.d2-sprt-m'), arrow=box.querySelector('[data-arrow]');
+        const flip=on=>{ menu.hidden=!on; arrow.setAttribute('aria-expanded',on); document.removeEventListener('pointerdown',away,true); if(on) document.addEventListener('pointerdown',away,true); };
+        const away=e=>{ if(!box.isConnected||!box.contains(e.target)) flip(false); };
+        arrow.onclick=()=>flip(menu.hidden);
+        box.querySelector('[data-main]').onclick=()=>p==='new'?flip(menu.hidden):(flip(false),windowOpen());   // a folder's name (or «اختر المجلد») → the window
+        menu.querySelectorAll('[data-route]').forEach(b=>b.onclick=()=>{ flip(false); if(b.dataset.route==='new') choose('new'); else windowOpen(); });
+        chk(); }
+      const choose=v=>{ r._pick=v; r._picked=true; draw(); };
+      const list=l=>{ failed=!l; if(l){ src=l; known(l); if(!r._typed) r._all=l; }
+        const n=near(l), st=n.filter(c=>c.score.strong), had=r._picked&&r._pick;
+        if(!had){ r._picked=false; r._pick=failed?null:st.length===1?st[0].dossier_id:one&&n.length===1?n[0].dossier_id:!n.length&&(byRows||serOk())?'new':null; }
+        wrap.hidden=!!quiet&&!failed&&!had&&!(n.length>0&&st.length!==1); draw(); };
       const live=wait=>{ clearTimeout(tm); ok.disabled=true; const me=++seq; tm=setTimeout(async()=>{ const l=r._typed&&!byRows&&!serOk()?[]:await search(data());
           if(me===seq&&here()&&box.isConnected) list(l); },wait); };
+      /* the window: search + the folders that look like this paper first, then all, the newest first. One press chooses and closes; «تأكيد» stays the person's */
+      function windowOpen(){
+        const m=document.createElement('div'); m.className='d2-sppk'; $('#d2-sprv').appendChild(m);
+        m.innerHTML=`<div class="pk-box" role="dialog" aria-modal="true" aria-label="${E(sp('pk_t'))}"><div class="pk-hd"><b>${E(sp('pk_t'))}</b><span class="spacer"></span><button class="icon" type="button" data-px="1" title="${E(sp('rv_close'))}">✕</button></div>
+          <div class="pk-search"><span class="mag"><svg class="ic"><use href="#i-search"/></svg></span><input placeholder="${E(sp('pk_ph'))}" autocomplete="off" spellcheck="false"></div><div class="pk-list"></div></div>`;
+        const q=m.querySelector('input'), box2=m.querySelector('.pk-list'); let info=null, rows2=src&&src.length?src:all;
+        const close=()=>{ m.remove(); document.removeEventListener('keydown',key,true); }, key=e=>{ if(!m.isConnected) return close(); if(e.key==='Escape'){ e.preventDefault(); e.stopPropagation(); close(); } };
+        const paint=()=>{ const w=dig(q.value).toLowerCase().split(/\s+/).filter(Boolean), hit=c=>{ const t=dig(c.name).toLowerCase(); return w.every(x=>t.includes(x)); };
+          const open=rows2.filter(c=>(!info||info.has(Number(c.dossier_id)))&&hit(c)), top=near(open), rest=open.filter(c=>!top.includes(c)).sort((a,b)=>b.dossier_id-a.dossier_id);
+          const row=(c,n)=>{ const s=c.score||{}, d=info&&info.get(Number(c.dossier_id)); return `<button type="button" class="pk-row d2-sppr${String(c.dossier_id)===String(r._pick)?' on':''}" data-fid="${c.dossier_id}">${ICON_FOLDER}<span class="pk-who"><b><bdi>${NM(c.name)}</bdi></b><small>${E(n?sc(s):[s.folder_n?sp('members',s.folder_n):'',d?spDay(d):''].filter(Boolean).join(' · '))}</small></span></button>`; };
+          box2.innerHTML=top.length||rest.length?(top.length?`<div class="d2-spph">${E(sp('pk_near'))}</div>${top.map(c=>row(c,1)).join('')}`:'')+(rest.length?`${top.length?`<div class="d2-spph">${E(sp('pk_all'))}</div>`:''}${rest.slice(0,200).map(c=>row(c)).join('')}`:'')
+            :`<div class="pk-empty">${E(sp(w.length?'un_no':'pk_none'))}</div>`; };
+        box2.onclick=e=>{ const b=e.target.closest('[data-fid]'); if(!b) return; const id=+b.dataset.fid; known(rows2); close(); if(here()&&box.isConnected) choose(id); };
+        q.oninput=paint; m.querySelector('[data-px]').onclick=close; m.onclick=e=>{ if(e.target===m) close(); }; document.addEventListener('keydown',key,true); paint(); if(matchMedia('(pointer:fine)').matches) q.focus();
+        // a folder saved a minute ago is here too, and a deleted one is not
+        Promise.all([search(r._typed&&!byRows&&!serOk()?null:data()),sb.from('legal_dossiers').select('dossier_id,created_at').is('archived_at',null).then(x=>x.error?null:x.data,()=>null)]).then(([l,d])=>{ if(!m.isConnected) return;
+          if(l) rows2=l; if(Array.isArray(d)&&d.length) info=new Map(d.map(x=>[Number(x.dossier_id),x.created_at])); paint(); }); }
       if(r._typed) live(0); else list(r._all);
       return {chk,live:()=>live(450),
         async confirm(send){                                             // the system's own «new folder» → one more look: its folder may have been saved while this page was open
           if(r._pick==='new'&&!r._picked){ const old=ok.innerHTML; busyBtn(ok,true); const l=await search(data()); if(!here()||!box.isConnected) return; busyBtn(ok,false,old);
-            if(!l||l.some(c=>c.score&&(c.score.strong||c.score.partial))){ list(l); if(l&&wrap) wrap.hidden=false; if(l) say(sp('f_now')); return; } }
+            if(!l||near(l).length){ if(l) say(sp('f_now')); list(l); wrap.hidden=false; return; } }
           send(); }}; }
-    const whichHtml=t=>`<div id="d2-spwhich"><div class="d2-spct">${E(sp(t))}</div><div class="d2-spopts" id="d2-spopts" role="radiogroup"></div></div>`;
+    // what the person leaves with a folder: an existing one may be chosen though the serial cannot be read (then the folder says so) · a new one needs it
+    const serBit=()=>byRows?{}:r._pick!=='new'&&!serOk()?{unclear:true}:serData();
 
     // ── ① one question per paper ──
     function spRevType(){
@@ -1825,28 +1868,31 @@
     }
     function spRevManh(){                                                 // every منح: a person types its number and date; the rest only when it is not sure
       const ask=r._ask;
-      side(sp('mh_q')+(ask.length>2?' · '+sp('fi_q'):''),numHtml(ask)+serHtml(ask)+whichHtml('f_which'),btn('mh_go','id="d2-spok"',1),tailHtml(ask,true));
-      const ok=$('#d2-spok'), F=folder(ok,()=>noOk()&&dtOk()&&!serBad()&&(r._pick!=='new'||serOk()),true);
+      side(sp('mh_q')+(ask.length>2?' · '+sp('fi_q'):''),numHtml(ask)+serHtml(ask)+whichHtml(),btn('mh_go','id="d2-spok"',1),tailHtml(ask,true));
+      const ok=$('#d2-spok'), F=folder(ok,()=>noOk()&&dtOk()&&!serBad()&&(r._pick!=='new'||serOk()),{quiet:true});
       wireFields(k=>SER.includes(k)?F.live():F.chk());
-      ok.onclick=()=>F.confirm(()=>{ const x=Object.assign(serData(),numData()); go(r._pick==='new'?{p_choice:'new',p_data:x}:{p_folder:+r._pick,p_data:x},ok); });
+      ok.onclick=()=>F.confirm(()=>{ const x=Object.assign(serBit(),numData()); go(r._pick==='new'?{p_choice:'new',p_data:x}:{p_folder:+r._pick,p_data:x},ok); });
       const f=body.querySelector('[data-sf="no"]'); if(f&&!f.value&&!keep&&matchMedia('(pointer:fine)').matches) f.focus({preventScroll:true});
     }
     // ── ③ the whole form, from its beginning ──
     function spRevEdit(){
-      const T=['istimara','taahud','taiid','alaqat','manh','passport','visa'], num=manh||letter?numHtml(['no','dt']):'', un=byRows?['un_other','ty_back']:['un_link','un_back'];
+      const T=['istimara','taahud','taiid','alaqat','manh','passport','visa'], num=manh||letter?numHtml(['no','dt']):'';
       side(sp('ed_q'),`<div class="d2-spct">${E(sp('g_type'))}</div><div class="d2-sptypes">${T.map(t=>`<button class="d2-chip${t===r.paper_type?' on':''}" type="button" ${t===r.paper_type?'aria-current="true"':`data-type="${t}"`}>${E(SP_TYPE(t))}</button>`).join('')}</div>`
-          +(r._unclear||byRows?'':serHtml(SER))+num+(r._unclear?findHtml():whichHtml('mh_f')),
-        btn('mh_go','id="d2-spok"',1)+btn('rv_aside','data-none="1"')+btn('ty_back','data-unedit="1"'),
-        `<div class="d2-spmore">${lnk(un[r._unclear?1:0],'data-un="1"')}</div>`);
+          +(byRows?'':serHtml(SER))+num+whichHtml(),
+        btn('mh_go','id="d2-spok"',1)+btn('ty_back','data-unedit="1"'),
+        `<div class="d2-spaside">${E(sp('as_q'))} <button class="d2-splnk" type="button" data-none="1">${E(sp('rv_aside'))}</button></div>`);   // not a route: small, by itself, for a paper that belongs nowhere
       const ok=$('#d2-spok');
-      const valid=()=>{ const isNew=r._pick==='new'&&!r._unclear; if(!r._unclear&&!byRows&&(serBad()||(isNew&&!serOk()))) return false;
+      const valid=()=>{ const isNew=r._pick==='new'; if(!byRows&&(serBad()||(isNew&&!serOk()))) return false;
         if(manh) return noOk()&&dtOk(); if(letter) return (blank('dt')||dtOk())&&(blank('no')?!isNew:noOk()); return true; };
-      const data=()=>byRows?null:Object.assign(r._unclear?{unclear:true}:serData(),numData());
-      const send=()=>go(Object.assign(r._pick==='new'?{p_choice:'new'}:{p_folder:+r._pick},data()?{p_data:data()}:{}),ok);
-      if(r._unclear){ const chk=()=>{ ok.disabled=!(valid()&&r._pick); }; wireFields(chk); wireFind(chk); chk(); ok.onclick=send; }
-      else { const F=folder(ok,valid,false); wireFields(k=>SER.includes(k)||letter?F.live():F.chk()); ok.onclick=()=>F.confirm(send); }
-      body.querySelector('[data-un]').onclick=()=>{ r._unclear=!r._unclear; r._pick=null; r._picked=false; spRevPaint(); };
-      body.querySelector('[data-unedit]').onclick=()=>{ const n=manh?{no:D().no,dt:D().dt}:{}; r._edit=r._unclear=r._typed=r._picked=false; r._pick=null; r._d=null; Object.assign(D(),n); spRevPaint(); };   // back = the reading as it was
+      const F=folder(ok,valid);
+      wireFields(k=>SER.includes(k)||letter?F.live():F.chk());
+      ok.onclick=()=>F.confirm(()=>go(Object.assign(r._pick==='new'?{p_choice:'new'}:{p_folder:+r._pick},byRows?{}:{p_data:Object.assign(serBit(),numData())}),ok));
+      body.querySelector('[data-unedit]').onclick=()=>{ const n=manh?{no:D().no,dt:D().dt}:{}; r._edit=r._typed=r._picked=false; r._pick=null; r._d=null; Object.assign(D(),n); spRevPaint(); };   // back = the reading as it was
+    }
+    function spRevWhich(){                                                // a real doubt about the folder: the same one box
+      side(sp(r.reason==='which'?'rv_which':'rv_check',typ),whichHtml(),btn('mh_go','id="d2-spok"',1),tailHtml([],false));
+      const ok=$('#d2-spok'), F=folder(ok,()=>true,{one:true});
+      ok.onclick=()=>F.confirm(()=>go(r._pick==='new'?{p_choice:'new'}:{p_folder:+r._pick},ok));
     }
 
     if(r._edit) spRevEdit();
@@ -1866,15 +1912,9 @@
     } else if(mode==='nomatch'){
       const dr=r.score&&r.score.draft;                                  // a wizard's unsaved draft looks like its folder
       side(dr?sp('rv_draft',typ,dr):sp('rv_nomatch',typ),'',btn('rv_retry','data-retry="1"',1)+btn('rv_newf','data-new="1"'),tailHtml([],false));
-    } else {
-      side(sp(r.reason==='which'?'rv_which':'rv_check',typ),
-        `<div class="d2-spfolders">${cands.map(c=>`<div class="d2-spf"><div class="d2-spfn">${ICON_FOLDER}<bdi>${NM(c.name)}</bdi></div><small>${E(sc(c.score))}</small>
-            <button class="d2-nav primary" type="button" data-folder="${c.dossier_id}">${E(sp('rv_folder'))}</button></div>`).join('')}</div>`,
-        btn('rv_newf','data-new="1"'),tailHtml([],false));               // owner 2026-12-22: an existing folder OR a new one — one button
-    }
+    } else spRevWhich();
     if(!live1()) return;
     body.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>go({p_pick:+b.dataset.pick},b));
-    body.querySelectorAll('[data-folder]').forEach(b=>b.onclick=()=>go({p_folder:+b.dataset.folder},b));
     body.querySelectorAll('[data-none]').forEach(b=>b.onclick=()=>go({p_choice:'none'},b));
     body.querySelectorAll('[data-new]').forEach(b=>b.onclick=()=>go({p_choice:'new'},b));
     body.querySelectorAll('[data-retry]').forEach(b=>b.onclick=()=>go({p_choice:'retry'},b));
