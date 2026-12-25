@@ -661,8 +661,8 @@ function build() {
       const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d');
       const lin = (a, b, stops) => { const q = g.createLinearGradient(...a, ...b); stops.forEach(([k, c]) => q.addColorStop(k, c)); return q; };
       if (lit) {
-        g.fillStyle = lin([0, 0], [W, 0], [[0, T.wait.getStyle()], [0.5, lighter(T.wait, 0.5).getStyle()], [1, T.wait.getStyle()]]); g.fillRect(0, 0, W, H);
-        g.fillStyle = lin([0, 0], [0, H], [[0, alpha(WHITE, 0.45)], [0.45, alpha(WHITE, 0.05)], [1, alpha(darker(T.wait, 0.3), 0.35)]]); g.fillRect(0, 0, W, H);
+        g.fillStyle = lin([0, 0], [W, 0], [[0, darker(T.wait, 0.06).getStyle()], [0.5, lighter(T.wait, 0.28).getStyle()], [1, darker(T.wait, 0.06).getStyle()]]); g.fillRect(0, 0, W, H);
+        g.fillStyle = lin([0, 0], [0, H], [[0, alpha(WHITE, 0.22)], [0.45, alpha(WHITE, 0.03)], [1, alpha(darker(T.wait, 0.3), 0.3)]]); g.fillRect(0, 0, W, H);
         g.fillStyle = alpha(darker(T.wait, 0.25), 0.28); for (let k = W / 16; k < W; k += W / 16) g.fillRect(k - 1, 0, 2, H);
       } else {
         g.fillStyle = lin([0, 0], [0, H], [[0, blend(darker(T.machine, 0.12), T.wait, 0.14).getStyle()], [1, blend(darker(T.machine, 0.4), T.wait, 0.1).getStyle()]]); g.fillRect(0, 0, W, H);
@@ -676,10 +676,10 @@ function build() {
     const geo = new THREE.PlaneGeometry((hw - fr) * 2, (hh - fr) * 2); geo.rotateY(Math.PI / 2);
     const lens = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: off })); lens.position.set(x + dx + 0.002, y, MON.z); world.add(lens);
     const bg = new THREE.PlaneGeometry(hw * 2 + 0.1, hh * 2 + 0.1); bg.rotateY(Math.PI / 2);   // its bloom: a soft rim of light round the frame
-    const hal = new THREE.Mesh(bg, new THREE.MeshBasicMaterial({ map: glowTex(T.wait), transparent: true, opacity: 0.6, depthWrite: false, blending: THREE.AdditiveBlending }));
-    hal.position.set(x + dx + 0.003, y, MON.z); hal.renderOrder = 3; hal.base = 0.6; world.add(hal);
-    const glow = light(2.3, 1.0, [x + 0.03, y, MON.z], T.wait, 0.55);   // the wash it throws on the wall
-    const spr = halo([x + dx + 0.12, y, MON.z], 1.0, lighter(T.wait, 0.15), 0.7);   // and the glow in the air from far away
+    const hal = new THREE.Mesh(bg, new THREE.MeshBasicMaterial({ map: glowTex(T.wait), transparent: true, opacity: 0.28, depthWrite: false, blending: THREE.AdditiveBlending }));
+    hal.position.set(x + dx + 0.003, y, MON.z); hal.renderOrder = 3; hal.base = 0.28; world.add(hal);
+    const glow = light(2.0, 0.85, [x + 0.03, y, MON.z], T.wait, 0.3);   // the wash it throws on the wall (bright, never a fire: owner, 2026-12-25)
+    const spr = halo([x + dx + 0.12, y, MON.z], 0.75, T.wait, 0.25);   // and the glow in the air from far away
     R.revLamp = { lens, glow, hal, spr, on, off, lit: null }; }
   const front = c => new THREE.MeshBasicMaterial({ color: c, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 });
   { const g = new THREE.PlaneGeometry(1, ARM_BAR.y1 - ARM_BAR.y0 - 0.04); g.rotateY(Math.PI / 2); g.translate(0, 0, 0.5);   // the arm's progress bar
@@ -1041,7 +1041,7 @@ function life(dt) {                                     // what moves on its own
   for (const h of R.halos || []) h.material.opacity = h.base * (calm ? 1 : 0.82 + 0.18 * Math.sin(lifeT * 1.1 + h.ph));
   if (R.monGlow) R.monGlow.material.opacity = R.monGlow.base * (0.8 + 0.2 * br);
   if (R.monLed) R.monLed.material.opacity = 0.35 + 0.65 * br;
-  if (R.revLamp) { const L = R.revLamp, lit = waiting() > 0, p = calm ? 1 : 0.62 + 0.38 * Math.sin(lifeT * 4.2);   // the review lamp: a slow beacon while a case waits, dark when none
+  if (R.revLamp) { const L = R.revLamp, lit = waiting() > 0, p = calm ? 1 : 0.85 + 0.15 * Math.sin(lifeT * 2.4);   // the review lamp: a slow beacon while a case waits, dark when none
     if (L.lit !== lit) { L.lit = lit; L.lens.material.map = lit ? L.on : L.off; L.glow.visible = L.hal.visible = L.spr.visible = lit; }
     if (lit) { L.glow.material.opacity = L.glow.base * p; L.hal.material.opacity = L.hal.base * p; L.spr.material.opacity = L.spr.base * p; } }
 }
