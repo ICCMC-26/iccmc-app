@@ -330,21 +330,22 @@
     pSync(key); if(P.open===key) pCounts(key);
   }
   const wirePrintAll=()=>document.querySelectorAll('.d2-pbtn[data-pk]').forEach(b=>wirePrint(b.dataset.pk));
-  // phones: the hidden-frame print() cannot see a PDF there (no viewer plugin in a frame -> one page or none), so the file opens in its own tab and the phone's own PDF viewer prints it
+  // phones: a hidden frame cannot print there and a page behind a new tab stops drawing → the sheets are printed from this page itself (phone-print.js, 2026-12-25)
   const isPhone=()=>/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Mac/i.test(navigator.platform));
   async function pRun(key){
     const r=pRoot(key); if(P.busy||!r) return; const id=+r.dataset.pid, go=()=>{ const x=pRoot(key); return x&&x.querySelector('[data-f="go"]'); };
     P.busy=true; busyBtn(go(),true); pSyncAll();
-    let tab=null; if(isPhone()){ try{ tab=window.open('','_blank'); if(tab) tab.document.write('<meta name=viewport content="width=device-width"><body style="font:18px system-ui;text-align:center;padding:48px 16px;color:#444">'+E(t2('p_wait'))); }catch(_){ tab=null; } }
+    const ac=new AbortController(), job=isPhone()?PhonePrint.start(()=>ac.abort()):null;   // a phone prepares and prints HERE (phone-print.js), never behind a new tab
     try{
       const {data:{session}}=await sb.auth.getSession(); if(!session) throw new Error(t2('p_signin'));
-      const ac=new AbortController(), to=setTimeout(()=>ac.abort(),150000); let res;
+      const to=setTimeout(()=>ac.abort(),150000); let res;
       try{ res=await fetch(D2_PRINT+'/print',{method:'POST',signal:ac.signal,headers:{'Authorization':'Bearer '+session.access_token,'Content-Type':'application/json'},
-        body:JSON.stringify({dossier_id:id,istimara:P.ist,taahud:P.taa,station:P.sta,pr:P.pr,passports:P.pass,as:isPhone()?'pdf':'html'})}); } finally{ clearTimeout(to); }
+        body:JSON.stringify({dossier_id:id,istimara:P.ist,taahud:P.taa,station:P.sta,pr:P.pr,passports:P.pass,as:'html'})}); } finally{ clearTimeout(to); }
       if(!res.ok){ let m=''; try{ m=(await res.json()).error||''; }catch(_){} throw new Error(m||('http '+res.status)); }
+      if(job){ const h=await res.text(); if(P.url) URL.revokeObjectURL(P.url); P.url=null; await job.show(h); return; }
       const blob=await res.blob(), pages=+res.headers.get('X-Print-Pages')||0, url=URL.createObjectURL(blob), html=/html/i.test(blob.type);
-      if(P.url) URL.revokeObjectURL(P.url); P.url=url; P.pages=pages; P.last=key; if(tab&&!tab.closed){ tab.location.href=url; } else if(isPhone()){ say(t2('p_tapopen')); } else pOpen(url,html);
-    }catch(e){ console.warn('door2 print',e); try{ if(tab&&!tab.closed) tab.close(); }catch(_){} say(t2('p_fail')+((e&&e.message)?' — '+e.message:'')); }
+      if(P.url) URL.revokeObjectURL(P.url); P.url=url; P.pages=pages; P.last=key; pOpen(url,html);
+    }catch(e){ if(job&&job.dead) return; console.warn('door2 print',e); if(job) job.close(); say(t2('p_fail')+((e&&e.message)?' — '+e.message:'')); }
     finally{ P.busy=false; busyBtn(go(),false,t2('p_go')); pSyncAll(); }
   }
   // the browser's own print window, with the job loaded in a hidden frame, then print(). The desktop job is an HTML page on @page A4

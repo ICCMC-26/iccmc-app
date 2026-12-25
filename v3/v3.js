@@ -112,12 +112,12 @@
     try{ const {data}=await sb.storage.from('photos').createSignedUrls(need,3600);
       (data||[]).forEach(r=>{ if(r&&r.signedUrl&&!r.error) FACE.set(r.path,{url:r.signedUrl,at:Date.now()}); }); }catch(_){}
   }
-  function showFace(el,path,fallback){
+  function showFace(el,path,fallback,done){       // done(url) = a picture really loaded
     if(!el) return;
-    const u=faceHit(path); if(!u){ if(fallback) showFace(el,fallback); return; }
+    const u=faceHit(path); if(!u){ if(fallback) showFace(el,fallback,null,done); return; }
     const img=new Image(); img.alt=''; img.decoding='async';
-    img.onload=()=>{ if(el.isConnected){ el.textContent=''; el.appendChild(img); } };
-    img.onerror=()=>{ FACE.delete(path); if(fallback) showFace(el,fallback); };
+    img.onload=()=>{ if(el.isConnected){ el.textContent=''; el.appendChild(img); if(done) done(u); } };
+    img.onerror=()=>{ FACE.delete(path); if(fallback) showFace(el,fallback,null,done); };
     img.src=u;
   }
   async function rowFaces(els){
@@ -238,6 +238,7 @@
      cell() = a field shows ONLY when it has a value, the value exactly as stored; and app.css
      .doc / .doc-h / .grid / .cell for the look). V3 leaves out V2's status chip, «عرض» and print. ── */
   const P_FIELDS=['passport_no','passport_type','passport_issue','passport_expiry','dob','sex','nationality','place_of_birth','issuing_country','issuing_authority','national_id_no'];
+  const NOFILE='لا يوجد ملف محفوظ لهذا المستند';
   const V_FIELDS=['visa_no','visa_type','visa_country','visa_issue','visa_expiry','visa_entry_days','visa_stay_days'];
   const FL={ passport_no:'رقم الجواز', passport_type:'النوع', passport_issue:'تاريخ الإصدار', passport_expiry:'تاريخ الانتهاء',
     dob:'تاريخ الميلاد', sex:'الجنس', nationality:'الجنسية', place_of_birth:'مكان الميلاد', issuing_country:'بلد الإصدار',
@@ -246,8 +247,9 @@
     visa_stay_days:'مدة الإقامة' };                    // = app.js FL (Arabic side), word for word
   const cell=(k,val)=>(val==null||String(val).trim()==='')?'':
     `<div class="cell"><label>${FL[k]||k}</label><div class="v">${esc(val)}</div></div>`;
-  const docBlock=(icon,title,row,keys,view)=>`<div class="doc v3-docb">
-      <div class="doc-h"><span class="v3-dic ${icon}" aria-hidden="true"><svg><use href="#${icon}"/></svg></span><span class="doc-t">${title}</span>${view?`<button class="v3-vbtn" type="button" ${view} title="عرض الملف"><svg aria-hidden="true"><use href="#v-eye"/></svg><span>عرض</span></button>`:''}</div>
+  // file = is there a saved file behind «عرض»? none → the button is dim, and a tap says so (owner 2026-12-25)
+  const docBlock=(icon,title,row,keys,view,file)=>`<div class="doc v3-docb">
+      <div class="doc-h"><span class="v3-dic ${icon}" aria-hidden="true"><svg><use href="#${icon}"/></svg></span><span class="doc-t">${title}</span>${view?`<button class="v3-vbtn${file?'':' off'}" type="button" ${view}${file?' title="عرض الملف"':` aria-disabled="true" title="${NOFILE}"`}><svg aria-hidden="true"><use href="#v-eye"/></svg><span>عرض</span></button>`:''}</div>
       <div class="grid">${keys.map(k=>cell(k,row[k])).join('')}</div></div>`;
 
   const CARD={seq:0};
@@ -256,8 +258,8 @@
     let p=null, vs=[];
     try{
       const [pr,vr]=await Promise.all([
-        sb.from('persons').select(['person_id','name_latin','name_native','photo'].concat(P_FIELDS).join(',')).eq('person_id',pid).maybeSingle(),
-        sb.from('visas').select(V_FIELDS.join(',')).eq('person_id',pid).eq('is_current',true)]);
+        sb.from('persons').select(['person_id','name_latin','name_native','photo','passport_scan','id_scan'].concat(P_FIELDS).join(',')).eq('person_id',pid).maybeSingle(),
+        sb.from('visas').select(V_FIELDS.concat('visa_scan').join(',')).eq('person_id',pid).eq('is_current',true)]);
       if(pr.error) throw pr.error; p=pr.data; vs=(vr&&vr.data)||[];
     }catch(e){ console.warn('v3 person',e); }
     if(!EMP.folders) EMP.folders=await loadFolders();      // the card was opened straight from a link
@@ -273,15 +275,15 @@
         <h2><bdi>${esc(name)}</bdi></h2>
         ${p.name_native?`<div class="v3-native"><bdi>${esc(p.name_native)}</bdi></div>`:''}
       </div>
-      ${p.passport_no?docBlock('v-pass','جواز السفر',p,P_FIELDS,'data-view="passport"'):'<div class="doc empty2">لا جواز مسجّل</div>'}
-      ${vs.length?vs.map(v=>docBlock('v-visa','التأشيرة',v,V_FIELDS,`data-view="visa" data-key="${esc(v.visa_no||'')}"`)).join(''):'<div class="doc empty2">لا تأشيرة مسجّلة</div>'}
+      ${p.passport_no?docBlock('v-pass','جواز السفر',p,P_FIELDS,'data-view="passport"',p.passport_scan||p.id_scan):'<div class="doc empty2">لا جواز مسجّل</div>'}
+      ${vs.length?vs.map(v=>docBlock('v-visa','التأشيرة',v,V_FIELDS,`data-view="visa" data-key="${esc(v.visa_no||'')}"`,v.visa_scan)).join(''):'<div class="doc empty2">لا تأشيرة مسجّلة</div>'}
       ${fs.length?`<div class="doc v3-docb v3-folders">
         <div class="doc-h"><span class="v3-dic v-folder" aria-hidden="true"><svg><use href="#v-folder"/></svg></span><span class="doc-t">المعاملات</span></div>
         ${fs.map(d=>`<button class="v3-frow" type="button" data-fid="${esc(d.dossier_id)}"><span class="v3-fn"><bdi>${NM(d.name||'—')}</bdi></span>${d.status==='draft'?'<span class="v3-draft">مسودة</span>':''}<span class="v3-go" aria-hidden="true">‹</span></button>`).join('')}
       </div>`:''}`;
     if(p.photo){   // the big face = the sharp crop, the small thumb as its fallback (V2's card does the same)
       await signFaces([fullFace(p.photo),p.photo]);
-      if(seq===CARD.seq) showFace($('#v3face'),fullFace(p.photo),p.photo); }
+      if(seq===CARD.seq) showFace($('#v3face'),fullFace(p.photo),p.photo,faceReady); }
   }
 
   /* ══ المعاملات — the archive (V3 step 4) ═════════════════════════════════════════════════════════
@@ -581,23 +583,26 @@
   /* «عرض» = the ORIGINAL file in a new tab, as the live UI's «عرض» (owner 2026-12-20). The tab opens on the tap itself (a tab opened after
      a wait is blocked as a pop-up), shows «…», then goes to the file's link that the live-UI page hands back. */
   async function viewOpen(btn){
+    if(btn.classList.contains('off')){ note(NOFILE); return; }
     let tab=null; try{ tab=window.open('','_blank'); if(tab){ tab.opener=null; tab.document.write('<meta name=viewport content="width=device-width"><title>…</title><body style="font:18px system-ui;text-align:center;padding:48px 16px;color:#888;background:#1c1b18" dir="rtl">جارٍ فتح الملف…'); } }catch(_){ tab=null; }
     btn.setAttribute('aria-busy','true');
     try{ const r=await addAsk('file',{pid:CARD.pid,kind:btn.dataset.view,key:btn.dataset.key||''}), u=r.urls&&r.urls[0];
-      if(!u){ if(tab) tab.close(); note('لا يوجد ملف محفوظ لهذا المستند'); return; }
+      if(!u){ if(tab) tab.close(); note(NOFILE); return; }
       if(tab&&!tab.closed) tab.location.href=u; else window.open(u,'_blank','noopener');
     }catch(e){ console.warn('v3 view',e); try{ if(tab) tab.close(); }catch(_){} note('تعذّر فتح الملف — حاول مرة أخرى'); }
     finally{ btn.removeAttribute('aria-busy'); }
   }
   async function printCard(){
     const b=$('#v3print'); if(b.getAttribute('aria-busy')==='true') return; b.setAttribute('aria-busy','true');
-    let tab=null; if(isPhone()){ try{ tab=window.open('','_blank'); if(tab) tab.document.write('<meta name=viewport content="width=device-width"><body style="font:18px system-ui;text-align:center;padding:48px 16px;color:#444" dir="rtl">جارٍ تجهيز الطباعة…'); }catch(_){ tab=null; } }
+    const job=isPhone()?PhonePrint.start(()=>b.removeAttribute('aria-busy')):null;   // a phone prepares and prints HERE (assets/phone-print.js), never behind a new tab
     try{ const r=await addAsk('print',{pid:CARD.pid});
-      if(r.skipped&&r.skipped.length) note('لم تُجهَّز بعد فلم تُطبع: '+r.skipped.join('، '));
-      if(!r.pages||!r.html){ if(tab) tab.close(); if(!(r.skipped&&r.skipped.length)) note('لا توجد ملفات للطباعة'); return; }
+      if(job&&job.dead) return;
+      const miss=r.skipped&&r.skipped.length?'لم تُجهَّز بعد فلم تُطبع: '+r.skipped.join('، '):''; if(miss&&!(job&&r.pages&&r.html)) note(miss);   // on a phone it is said in the ready card
+      if(!r.pages||!r.html){ if(job) job.close(); if(!miss) note('لا توجد ملفات للطباعة'); return; }
+      if(job){ await job.show(r.html,miss); return; }
       const url=URL.createObjectURL(new Blob([r.html],{type:'text/html'})); setTimeout(()=>URL.revokeObjectURL(url),600000);
-      if(tab&&!tab.closed) tab.location.href=url; else printFrame(url);
-    }catch(e){ console.warn('v3 print',e); try{ if(tab) tab.close(); }catch(_){} note('تعذّرت الطباعة — حاول مرة أخرى'); }
+      printFrame(url);
+    }catch(e){ console.warn('v3 print',e); if(job){ if(job.dead) return; job.close(); } note('تعذّرت الطباعة — حاول مرة أخرى'); }
     finally{ b.removeAttribute('aria-busy'); }
   }
   /* the cover's «طباعة» opens Door 2's print drawer (owner 2026-12-20: «the slider we know», = Door 2's «drop» drawer, its
@@ -642,12 +647,14 @@
   }
   async function printFolder(b,cnt){          // the drawer's «اطبع» = Door 2's own folder print (door2.js adFolderPrint), printed here
     if(!BOOK.d||!b||b.getAttribute('aria-busy')==='true') return; b.setAttribute('aria-busy','true');
-    let tab=null; if(isPhone()){ try{ tab=window.open('','_blank'); if(tab) tab.document.write('<meta name=viewport content="width=device-width"><body style="font:18px system-ui;text-align:center;padding:48px 16px;color:#444" dir="rtl">جارٍ تجهيز الطباعة…'); }catch(_){ tab=null; } }
+    const job=isPhone()?PhonePrint.start(()=>b.removeAttribute('aria-busy')):null;   // a phone prepares and prints HERE (assets/phone-print.js), never behind a new tab
     try{ const r=await addAsk('fprint',{id:BOOK.d.dossier_id,c:cnt});
-      if(!r.html){ if(tab) tab.close(); note('لا توجد ملفات للطباعة'); return; }
+      if(job&&job.dead) return;
+      if(!r.html){ if(job) job.close(); note('لا توجد ملفات للطباعة'); return; }
+      if(job){ await job.show(r.html); return; }
       const url=URL.createObjectURL(new Blob([r.html],{type:'text/html'})); setTimeout(()=>URL.revokeObjectURL(url),600000);
-      if(tab&&!tab.closed) tab.location.href=url; else printFrame(url);
-    }catch(e){ console.warn('v3 folder print',e); try{ if(tab) tab.close(); }catch(_){} note('تعذّرت الطباعة — حاول مرة أخرى'); }
+      printFrame(url);
+    }catch(e){ console.warn('v3 folder print',e); if(job){ if(job.dead) return; job.close(); } note('تعذّرت الطباعة — حاول مرة أخرى'); }
     finally{ b.removeAttribute('aria-busy'); }
   }
   function printFrame(url){   // = door2.js pOpen: the page in a tiny frame, every page decoded, then the browser's own print window
@@ -690,7 +697,10 @@
       if(blobUrl) setTimeout(()=>URL.revokeObjectURL(blobUrl),4000);
     }catch(e){ console.warn('v3 download',e); note('تعذّر التنزيل — حاول مرة أخرى'); }
   }
-  /* the full-size picture viewer (#v3lb) is no longer opened by the binder; closing stays for safety */
+  /* the full-size picture viewer (#v3lb): the card's face opens big on a tap, a tap closes it (owner 2026-12-25) = the live UI's own
+     (app.js loadFace → openLightbox): it opens only once a picture has really loaded, so never an empty screen */
+  function faceReady(u){ const f=$('#v3face'); if(!f) return; f.classList.add('can'); f.removeAttribute('aria-hidden'); f.setAttribute('role','button'); f.tabIndex=0; f.setAttribute('aria-label','عرض الصورة'); f.dataset.url=u; }
+  function lbOpen(u){ const lb=$('#v3lb'), g=new Image(); g.alt=''; g.onerror=lbClose; g.src=u; lb.innerHTML=''; lb.appendChild(g); lb.hidden=false; }
   function lbClose(){ const lb=$('#v3lb'); if(lb){ lb.hidden=true; lb.innerHTML=''; } }
   const lbOn=()=>{ const lb=$('#v3lb'); return !!(lb&&!lb.hidden); };
 
@@ -761,6 +771,9 @@
   $('#v3emp').onclick=()=>go('people');
   $('#v3legal').onclick=()=>go('legal');
   $('#v3pbody').addEventListener('click',e=>{ const b=e.target.closest('.v3-vbtn'); if(b) viewOpen(b); });
+  $('#v3pbody').addEventListener('click',e=>{ const f=e.target.closest('.v3-face.can'); if(f) lbOpen(f.dataset.url); });
+  $('#v3pbody').addEventListener('keydown',e=>{ if((e.key==='Enter'||e.key===' ')&&e.target.matches('.v3-face.can')){ e.preventDefault(); lbOpen(e.target.dataset.url); } });
+  $('#v3lb').onclick=lbClose;
   $('#v3print').onclick=printCard;
   $('#v3rev').onclick=e=>addOpen(REVP.n>0?'papers':'review',e.currentTarget);   // the stamped papers first (door2.js spReviewOpen), then the people   // = the live UI's review walk on MY waiting files, straight on the first case (door2.js add mode)
   document.querySelectorAll('[data-back]').forEach(b=>{ b.onclick=back; });

@@ -33,6 +33,7 @@
 # app.js / app.css stay untouched (isolation principle). Explicit entries only.
 !assets/door2.js
 !assets/step2.js
+!assets/phone-print.js
 !assets/door2.css
 # the company representative's photo — the استمارة's default «صورة ممثل الشركة»
 !assets/rep-photo.jpg

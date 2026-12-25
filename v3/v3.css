@@ -147,6 +147,7 @@ html[data-theme="light"] #v3{--mk-valid:#1f8a42;--mk-soon:#c26a00;--mk-expired:#
 /* the employee's card */
 .v3-phead{display:flex;flex-direction:column;align-items:center;gap:6px;padding:6px 0 22px;text-align:center}
 /* the card's big photo = the same V2 frame as the rows, just larger (one shape for a face everywhere) */
+.ava.v3-face.can{cursor:zoom-in}
 .ava.v3-face{width:112px;height:112px;border-radius:18px;font-size:30px;margin-bottom:8px}
 .v3-phead h2{font-size:22px;font-weight:600;margin:0;line-height:1.35;overflow-wrap:anywhere}
 .v3-phead .v3-native{font-size:15px;color:var(--muted)}
@@ -307,12 +308,10 @@ body.v3-bookopen{overflow:hidden}
 .v3-ib:disabled{opacity:.28;cursor:default;border-color:transparent}
 .v3-ib svg.v3-flip{transform:scaleX(-1)}
 
-.v3-lb{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:20px;cursor:zoom-out;
+.v3-lb{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:20px;cursor:zoom-out;touch-action:none;
   background:color-mix(in srgb,var(--bg) 94%,transparent)}
 .v3-lb[hidden]{display:none}
-.v3-lb figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:10px;max-width:100%}
-.v3-lb img{max-width:100%;max-height:calc(100dvh - 90px);border-radius:8px;box-shadow:var(--shadow)}
-.v3-lb figcaption{font-size:14px;color:var(--ink2)}
+.v3-lb img{width:min(92vw,86vh,640px);height:auto;max-width:100%;border-radius:16px;box-shadow:var(--shadow)}   /* = app.css #lightbox img */
 
 /* «إضافة» (owner 2026-12-19): V2's own add button (.add, app.css) beside the title; on a phone V2's rule = the ＋ alone */
 .v3-addbtn{margin-inline-start:10px}
@@ -329,6 +328,7 @@ body.v3-adding{overflow:hidden}
 .v3-vbtn{margin-inline-start:auto;display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px;border-radius:var(--radius-l);
   border:1px solid var(--line);background:transparent;color:var(--teal);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
 .v3-vbtn:hover{background:var(--line2)}
+.v3-vbtn.off,.v3-vbtn.off:hover{opacity:.42;color:var(--muted);border-color:var(--line2);background:transparent;cursor:default}   /* no file saved: resting, a tap says so */
 .v3-vbtn[aria-busy="true"]{opacity:.6;cursor:progress}
 .v3-vbtn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
 .v3-printbtn{margin-inline-start:auto}
