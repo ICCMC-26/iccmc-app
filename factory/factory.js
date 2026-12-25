@@ -1019,6 +1019,7 @@ for (const [x0, x1, z0, z1, h] of [[WR.x0, WR.x1, WR.z0, WR.z1, WH.h], [LE.x0, L
 for (const x of [WR.x0, WR.x1]) FIT.push(new THREE.Vector3(x, WR.top + 0.16, WR.zm));
 for (const x of [LE.x0, LE.x1]) FIT.push(new THREE.Vector3(x, LE.top, (LE.z0 + LE.z1) / 2));
 const CORE = [];                                        // a phone's home fits what is BUILT (every standing block), not the empty floor round it (filled by isoFinish)
+const PC_THETA = 69;   // the PC's home angle (owner, 2026-12-25: «make the default camera for the PC as this» = the far-left turn, 45° + ARC)
 const ARC = 0.42, TILT_UP = 0.14, TILT_DOWN = 0.08;     // how far the view may turn (radians)
 const CLOSE_H = 5.2;                                    // the closest zoom shows this many units top to bottom
 let camera = null, controls = null, baseDist = 40, viewH = 10, lastAspect = 1, tall = false, phone = false;
@@ -1063,7 +1064,7 @@ function fitHome(w, h, a) {                             // the home view = the w
 function makeCamera() {
   const w = stage.clientWidth, h = stage.clientHeight, a = w / h;
   lastAspect = a; tall = isTall(a); phone = isPhone(a, w); viewH = 18; homeT.set(0.2, 0.9, -0.8);
-  HOME.theta = tall ? rad(68) : Math.PI / 4;
+  HOME.theta = rad(tall ? 68 : PC_THETA);
   if (controls) controls.dispose();
   camera = opt.cam === 'depth' ? new THREE.PerspectiveCamera(16, a, 1, 200)      // long lens: looks isometric, still shows depth when it moves
                                : new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 260); // true flat projection

@@ -50,10 +50,13 @@
 
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--sans)}
-body{background:var(--bg) url(../assets/app-bg-dark.svg) center/cover no-repeat fixed}            /* the registry's own backdrop */
-:root[data-theme="light"] body{background-image:url(../assets/app-bg-light.svg)}
-#brand{position:fixed;top:10px;right:16px;width:250px;height:44px;pointer-events:none;
-  background:url(../assets/alamin-top-dark.png) right center/contain no-repeat}
+:root{background:var(--bg)} body{background:transparent}  /* the ground sits on the page itself, so the stripes (z -1) stay above it and below the scene */
+:root[data-theme="light"]{background:var(--panel)}          /* the registry backdrop's ground, WITHOUT its right-side diagonal (owner, 2026-12-25) */
+#bgdeco{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1}   /* its three stripes, bottom-left, kept */
+#bgdeco g{fill:var(--panel2)}
+#brand{position:fixed;top:14px;right:22px;width:300px;height:64px;pointer-events:none;   /* bigger, so the name reads (owner, 2026-12-25) */
+  background:url(../assets/alamin-top-dark.png) right center/contain no-repeat;transition:opacity .3s,visibility .3s}
+body.in-kiosk #brand{opacity:0;visibility:hidden}          /* a screen is open: the logo belongs to the whole floor, not the close-up */
 :root[data-theme="light"] #brand{background-image:url(../assets/alamin-top-light.png)}
 #stage{position:fixed;inset:0}
 #c{display:block;width:100%;height:100%;touch-action:none;outline:none}
@@ -108,7 +111,7 @@ body{background:var(--bg) url(../assets/app-bg-dark.svg) center/cover no-repeat 
 :root[dir="rtl"] #names .knob{left:auto;right:2px}
 :root[dir="rtl"] #names[aria-checked="true"] .knob{transform:translateX(-12px)}   /* Arabic: on = to the left */
 @media (prefers-reduced-motion:reduce){#names .track,#names .knob{transition:none}}
-@media (max-width:520px){#brand{width:160px;height:29px}#corner{top:10px;left:10px;gap:6px}#mode button{padding:6px 11px}#names{padding:0 6px 0 11px}:root[dir="rtl"] #names{padding:0 11px 0 6px}}
+@media (max-width:520px){#brand{top:12px;right:10px;width:130px;height:31px}#corner{top:10px;left:10px;gap:6px}#mode button{padding:6px 11px}#names{padding:0 6px 0 11px}:root[dir="rtl"] #names{padding:0 11px 0 6px}}
 
 /* turn left / right: held, the view turns; let go, it eases back to the middle (owner, 2026-12-23) */
 #turn{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:3;
