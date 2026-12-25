@@ -98,6 +98,7 @@ const BELT_A = 10.95, BELT_B = -6.7;                    // the belt's head (file
 const DOCK = { x0: 10.5, x1: 11.5, z0: ZM - 1.5, z1: ZM + 1.5, h: 1.0 };            // where files come in (the door block itself is no longer drawn: owner, 2026-12-19)
 const GX = 8.2, GH = 1.95, ARM = 0.35;                 // the scanner: arm position, arm height, arm half-thickness
 const COL = { z0: ZM - BW / 2 - 0.8, z1: ZM - BW / 2 - 0.1 };                    // its one column, behind the belt
+const INTAKE_SCREEN = false;   // the scanner's screen (the intake door) is OFF (owner, 2026-12-25: "the warehouse one is enough"); its code stays, true brings it back
 const KIOSK = { x: GX + 0.7 + 0.045, z: (COL.z0 + COL.z1) / 2, w: 0.44, y0: 0.62, y1: 1.5 };   // the intake screen, on the scanner column's face (+x)
 // the intake screen's face, ONE layout for both the far picture and the close-up page (owner, 2026-12-19: 'make it consistent'):
 // canvas units, 1024 wide; the HTML buttons sit on the same boxes in % of the same face
@@ -341,7 +342,7 @@ function build() {
   for (const [k, e, t] of [[0.36, 0.1, 0.006], [0.62, 0.045, 0.012]]) {   // dark edges down both sides of the column's face (thin raised strips):
     solid(S, GX + 0.7, GX + 0.7 + t, 0.16, GH + 0.45, COL.z0, COL.z0 + e, darker(T.machine, k));   // up close, the screen reads as ON the column
     solid(S, GX + 0.7, GX + 0.7 + t, 0.16, GH + 0.45, COL.z1 - e, COL.z1, darker(T.machine, k)); }
-  { const K = KIOSK, z0 = K.z - K.w / 2, z1 = K.z + K.w / 2;           // THE INTAKE SCREEN — files go in here
+  if (INTAKE_SCREEN) { const K = KIOSK, z0 = K.z - K.w / 2, z1 = K.z + K.w / 2;           // THE INTAKE SCREEN — files go in here
     solid(S, GX + 0.7, K.x, K.y0 - 0.04, K.y1 + 0.04, z0 - 0.03, z1 + 0.03, darker(T.belt, 0.18)); }
   solid(S, GX - ARM - 0.02, GX + ARM + 0.02, GH, GH + 0.1, COL.z1, ZM + SW / 2 + 0.3, T.accent);
   solid(S, GX - ARM, GX + ARM, GH + 0.1, GH + 0.45, COL.z1, ZM + SW / 2 + 0.3, T.machine);
@@ -697,7 +698,7 @@ function build() {
   { const mp = $('#mon').style;                                            // the close-up wears the very same colours
     mp.setProperty('--k-bg', R.mon.bg); mp.setProperty('--k-gold', R.mon.gold); mp.setProperty('--k-ink', R.mon.ink); mp.setProperty('--k-dim', R.mon.dim); }
   { const { sw, sh, W, H } = KFACE;                                       // the intake screen's face: portrait
-    R.face = liveScreen(sw * SCAN_K, sh * SCAN_K, scanMap(KIOSK.x + 0.004, (KIOSK.y0 + KIOSK.y1) / 2, KIOSK.z), true, paintFace);
+    R.face = INTAKE_SCREEN ? liveScreen(sw * SCAN_K, sh * SCAN_K, scanMap(KIOSK.x + 0.004, (KIOSK.y0 + KIOSK.y1) / 2, KIOSK.z), true, paintFace) : null;
     const bg = darker(T.beltTop, 0.35).getStyle(), gold = T.accent.getStyle(), ink = T.machine.getStyle(), dim = T.lamp.getStyle();
     const kp = $('#kiosk').style;                                         // the close-up page wears the very same colours
     kp.setProperty('--k-bg', bg); kp.setProperty('--k-gold', gold); kp.setProperty('--k-ink', ink); kp.setProperty('--k-dim', dim);
@@ -1622,6 +1623,7 @@ canvas.addEventListener('pointermove', e => {           // a hand over what open
   canvas.style.cursor = hitsMon(e.clientX, e.clientY) !== null || hitsKiosk(e.clientX, e.clientY) ? 'pointer' : '';
 });
 function hitsKiosk(cx, cy) {
+  if (!INTAKE_SCREEN) return false;                     // no screen on the scanner: nothing to walk up to there
   const r = canvas.getBoundingClientRect(); _kN.set((cx - r.left) / r.width * 2 - 1, -((cy - r.top) / r.height) * 2 + 1);
   _kRay.setFromCamera(_kN, camera); return _kRay.ray.intersectsBox(_kBox);
 }
