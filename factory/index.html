@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>المصنع</title>
+<link rel="stylesheet" href="factory.css?v=38">
+<!-- Demo only: Three.js from a pinned CDN version. A local copy is vendored before anything goes live. -->
+<script type="importmap">
+{ "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<div id="stage">
+  <canvas id="c" aria-label="أرضية المصنع"></canvas>
+  <div id="labels" aria-hidden="true"></div>
+  <div id="reads" aria-live="off"></div>
+</div>
+
+<div id="brand" role="img" aria-label="الأمين للمحاماة والاستشارات القانونية"></div>
+
+<div id="auth" hidden><div id="gate"><div class="gate-card">   <!-- the registry's step 2 (assets/step2.js) draws its code form into #gate .gate-card -->
+<form id="au-form" autocomplete="on">
+  <b>البيانات المباشرة</b>
+  <p>ادخل بحساب السجل نفسه. المصنع يقرأ فقط ولا يعرض أسماء ولا أرقام جوازات — ولا يُرسل إلا ما تُدخله أنت من شاشة الباب.</p>
+  <input id="au-email" type="email" dir="ltr" autocomplete="username" placeholder="البريد" required>
+  <input id="au-pass" type="password" dir="ltr" autocomplete="current-password" placeholder="كلمة المرور" required>
+  <div class="row"><button type="submit" class="on">دخول</button><button type="button" id="au-x">إلغاء</button></div>
+  <small id="au-msg" aria-live="polite"></small>
+</form>
+</div></div></div>
+
+<section id="kiosk" hidden aria-label="إدخال الملفات">
+  <header>
+    <button id="k-x" type="button" aria-label="ابتعد عن الشاشة" title="ابتعد عن الشاشة"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3 3 13"/></svg></button>
+    <b id="k-title">إدخال الملفات</b>
+    <button id="k-back" type="button" hidden>رجوع<svg viewBox="0 0 10 16" aria-hidden="true"><path d="M8 2 2 8l6 6"/></svg></button>
+  </header>
+  <div id="k-home" class="k-doors">
+    <b id="k-face-title" aria-hidden="true">إدخال الملفات</b>
+    <button class="k-door" type="button" data-door="emp"><b>الموظفون</b></button>
+    <button class="k-door" type="button" data-door="dos"><b>المعاملات</b></button>
+  </div>
+  <div id="k-emp" class="k-pane" hidden>
+    <label id="k-emp-drop" class="k-drop"><input type="file" multiple hidden accept="image/*,application/pdf,.pdf,.xlsx,.docx,.zip,.rar,.7z,.tar,.tgz,.gz,.bz2,.xz,.tbz2,.txz,application/zip,application/x-zip-compressed,application/x-rar-compressed,application/vnd.rar,application/x-7z-compressed,application/x-tar,application/gzip,application/x-gzip,application/x-bzip2,application/x-xz"><b>اسحب الملفات أو المجلد هنا</b><span>أو اضغط لاختيارها · صور و PDF</span></label>
+    <div id="k-emp-bar" class="k-bar" hidden></div>
+    <ul id="k-emp-list" class="k-list"></ul>
+  </div>
+  <div id="k-dos" class="k-pane" hidden>
+    <div class="k-fields">
+      <label>اسم المجلد<input id="k-name" autocomplete="off" maxlength="120"></label>
+      <label>العدد · رقم كتاب تأييد المحطة<input id="k-stno" autocomplete="off" maxlength="40" inputmode="text"></label>
+    </div>
+    <label id="k-dos-drop" class="k-drop off"><input type="file" multiple hidden accept="image/*,application/pdf,.pdf,.zip,.rar,.7z,.tar,.tgz,.gz,.bz2,.xz,.tbz2,.txz,application/zip,application/x-zip-compressed,application/x-rar-compressed,application/vnd.rar,application/x-7z-compressed,application/x-tar,application/gzip,application/x-gzip,application/x-bzip2,application/x-xz"><b>اسحب جوازات المجلد هنا</b><span>أو اضغط لاختيارها · صور و PDF</span></label>
+    <small id="k-dos-sum" class="k-sum"></small>
+    <div id="k-dos-bar" class="k-bar" hidden></div>
+    <ul id="k-dos-list" class="k-list"></ul>
+    <p class="k-note" id="k-dos-next" hidden>يُكمَل في السجل: المعاملات ← الباب الثاني ← هذا المجلد — المراجعة والأوراق ثم «حفظ» فيُبنى. <button id="k-newf" type="button">مجلد جديد</button></p>
+  </div>
+  <small id="k-msg" aria-live="polite"></small>
+</section>
+
+<section id="mon" hidden aria-label="الموظفين والمعاملات">
+  <iframe id="mon-v3" title="الموظفين والمعاملات" referrerpolicy="strict-origin-when-cross-origin" allow="clipboard-write"></iframe>
+  <div id="mon-away" hidden><b id="mon-away-t">سجل الأمين</b><p id="mon-away-p"></p><a id="mon-open" href="https://registry.alaminlegal.com/v3/" target="_blank" rel="noopener">افتح السجل ↗</a></div>
+  <i class="mon-glass" aria-hidden="true"></i>
+  <button id="mon-x" type="button" aria-label="ابتعد عن الشاشة" title="ابتعد عن الشاشة"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4 4 12"/></svg></button>
+</section>
+
+<div id="corner">
+<div id="mode" class="grp" data-opt="data" role="group" aria-label="البيانات">
+  <button data-v="demo" title="أرضية تجريبية: لا بيانات حقيقية">تجريبي</button>
+  <button data-v="live" title="البيانات المباشرة من السجل (يتطلب الدخول)">مباشر</button>
+</div>
+<button id="names" type="button" role="switch" aria-checked="true" title="إظهار أسماء المحطات"><span>الأسماء</span><i class="track" aria-hidden="true"><i class="knob"></i></i></button>
+</div>
+
+
+<div id="turn" class="grp" dir="ltr" role="group" aria-label="تدوير المنظر">
+  <button id="turn-l" class="ic" aria-label="تدوير لليسار" title="اضغط مطوّلاً للتدوير — يعود للوسط عند الإفلات"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 5.5H12a4.5 4.5 0 0 1 0 9H8"/><path d="M10 2.5 7 5.5l3 3"/></svg></button>
+  <i class="sep" aria-hidden="true"></i>
+  <button id="turn-r" class="ic" aria-label="تدوير لليمين" title="اضغط مطوّلاً للتدوير — يعود للوسط عند الإفلات"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 5.5H8a4.5 4.5 0 0 0 0 9h4"/><path d="M10 2.5l3 3-3 3"/></svg></button>
+</div>
+
+<script defer src="../assets/vendor.js?v=1"></script>   <!-- the registry's own vendor.js, byte for byte -->
+<script defer src="../assets/step2.js?v=1"></script>        <!-- the registry's step 2, byte for byte (on the registry: its own assets/step2.js) -->
+<script defer src="registry-gate.js?v=1"></script>        <!-- the registry's commit gate, verbatim (tools/gate-sync.js) -->
+<script type="module" src="factory.js?v=97"></script>
+</body>
+</html>

@@ -92,3 +92,11 @@
 # The site's one small route, /file/… (2026-12-22): shows a passport / visa scan under the person's name. No key, no secret, no data:
 # it passes on the short-lived signed link the app already uses. (NOT the OCR worker, that never comes here.) Explicit entry only.
 !worker.js
+# The Factory view (owner 2026-12-25): the registry's floor as an isometric picture, a door to the same records.
+# It lives HERE so it shares the registry's Access pass and its sign-in (same address, same supabase-js, same step 2);
+# it loads the registry's own assets/ (vendor.js · step2.js · fonts · logo), so only its 4 own files are listed.
+!factory/
+!factory/index.html
+!factory/factory.js
+!factory/factory.css
+!factory/registry-gate.js
