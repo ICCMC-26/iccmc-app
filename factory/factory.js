@@ -17,6 +17,7 @@ const opt = { cam: 'plain', theme: 'light',   // light by default (owner, 2026-1
               fps: '165', names: saved.names === 'off' ? 'off' : 'on',   // names: the one look choice a visitor keeps (its own clean switch)
               data: saved.data === 'live' ? 'live' : 'demo' };
 let calm = matchMedia('(prefers-reduced-motion: reduce)').matches;   // reduced motion: the camera jumps instead of gliding
+let booting = true;
 const keep = () => { try { localStorage.setItem('factory.opt', JSON.stringify(opt)); } catch (e) {} };
 
 /* ---------- renderer ---------- */
@@ -1263,6 +1264,7 @@ function tick(now) {
   life(dt);
   cameraStep(dt); placeLabels(); placeReads(); sizeScreens();
   renderer.render(scene, camera);
+  if (booting) { booting = false; document.documentElement.classList.remove('boot'); }   // the first frame is drawn: the page fades in whole
 }
 
 /* ---------- the data switch (the only one left) ---------- */
