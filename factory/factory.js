@@ -1046,8 +1046,9 @@ function lens(a) {                                      // size the view so it s
 }
 function fitHome(w, h, a) {                             // the home view = the whole floor, centred in the space above the bar
   // the space it may fill: on a wide screen the corner pills and the turn pill sit beside the board; on a tall one, between them (2026-12-23)
-  const tb = phone && $('#turn') ? $('#turn').getBoundingClientRect().top : 0, cb = phone && $('#corner') ? $('#corner').getBoundingClientRect().bottom : 0;
-  const barTop = tb || h, top = Math.max(50, cb + 10), side = phone ? 12 : 28;
+  // the PC too keeps the floor clear of the turn pill, with air round it (owner, 2026-12-25: «when the user lands, zoom it out»)
+  const tb = $('#turn') ? $('#turn').getBoundingClientRect().top : 0, cb = phone && $('#corner') ? $('#corner').getBoundingClientRect().bottom : 0;
+  const barTop = phone ? (tb || h) : (tb ? tb - 18 : h), top = phone ? Math.max(50, cb + 10) : 78, side = phone ? 12 : 64;
   const ax0 = -1 + side / w, ax1 = 1 - side / w, ay1 = 1 - 2 * top / h, ay0 = -1 + 2 * (h - barTop + 14) / h;
   const right = new THREE.Vector3(), up = new THREE.Vector3();
   for (let i = 0; i < 4; i++) {
