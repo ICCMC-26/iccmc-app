@@ -651,6 +651,16 @@ function build() {
   { const geo = new THREE.CircleGeometry(0.009, 12); geo.rotateY(Math.PI / 2);   // its power light, on the chin, breathing
     R.monLed = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: T.ok, transparent: true, opacity: 1 }));
     R.monLed.position.set(MON.x + 0.002, MON.y - MON.h / 2 - MON.bb * 0.52, MON.z + MON.w / 2 - 0.05); world.add(R.monLed); }
+  { const y = MON.y + MON.h / 2 + MON.b + 0.21, hw = 0.44, hh = 0.085, dx = 0.11, x = WH.x1;   // the REVIEW lamp over the monitor: lit in the review colour while a case waits for a person (owner, 2026-12-25)
+    const box = new THREE.Mesh(new THREE.BoxGeometry(dx, hh * 2 + 0.03, hw * 2 + 0.03), new THREE.MeshBasicMaterial({ color: darker(T.machine, 0.35) }));
+    box.position.set(x + dx / 2, y, MON.z); world.add(box);
+    const cap = new THREE.Mesh(new THREE.BoxGeometry(dx + 0.02, 0.012, hw * 2 + 0.05), new THREE.MeshBasicMaterial({ color: topTone(T.machine) }));
+    cap.position.set(x + dx / 2 + 0.005, y + hh + 0.021, MON.z); world.add(cap);
+    const geo = new THREE.PlaneGeometry(hw * 2, hh * 2); geo.rotateY(Math.PI / 2);
+    const lens = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: T.wait.clone() })); lens.position.set(x + dx + 0.002, y, MON.z); world.add(lens);
+    const glow = light(2.0, 0.8, [x + 0.03, y, MON.z], T.wait, 0.5);
+    const hal = halo([x + dx + 0.14, y, MON.z], 1.1, lighter(T.wait, 0.15), 0.85);
+    R.revLamp = { lens, glow, hal, on: T.wait.clone(), off: blend(darker(T.machine, 0.35), T.wait, 0.28), lit: null }; }
   const front = c => new THREE.MeshBasicMaterial({ color: c, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 });
   { const g = new THREE.PlaneGeometry(1, ARM_BAR.y1 - ARM_BAR.y0 - 0.04); g.rotateY(Math.PI / 2); g.translate(0, 0, 0.5);   // the arm's progress bar
     R.armFill = new THREE.Mesh(g, front(T.accent)); R.armFill.position.set(...scanMap(GX + ARM + 0.008, (ARM_BAR.y0 + ARM_BAR.y1) / 2, ARM_BAR.z0)); R.armFill.scale.y = SCAN_K; world.add(R.armFill); }
@@ -1011,6 +1021,9 @@ function life(dt) {                                     // what moves on its own
   for (const h of R.halos || []) h.material.opacity = h.base * (calm ? 1 : 0.82 + 0.18 * Math.sin(lifeT * 1.1 + h.ph));
   if (R.monGlow) R.monGlow.material.opacity = R.monGlow.base * (0.8 + 0.2 * br);
   if (R.monLed) R.monLed.material.opacity = 0.35 + 0.65 * br;
+  if (R.revLamp) { const L = R.revLamp, lit = ST.drafts > 0, p = calm ? 1 : 0.62 + 0.38 * Math.sin(lifeT * 4.2);   // the review lamp: a slow beacon while a case waits, dark when none
+    if (L.lit !== lit) { L.lit = lit; L.lens.material.color.copy(lit ? L.on : L.off); L.glow.visible = L.hal.visible = lit; }
+    if (lit) { L.glow.material.opacity = L.glow.base * p; L.hal.material.opacity = L.hal.base * p; } }
 }
 for (let i = 0; i < 2400; i++) advance(0.1);           // open on a floor that has been running for four minutes
 
@@ -1171,7 +1184,7 @@ function placeLabels() {
 /* ---------- readouts on the machines: done / total · time left (estimate from the measured averages) ---------- */
 const mmss = s => { s = Math.max(0, Math.round(s)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 const READS = {
-  wh: { p: [MON.x, MON.y + MON.h / 2 + MON.b + 0.14, MON.z], v: new THREE.Vector3() },   // just over the monitor (it fills the wall between the doors)
+  wh: { p: [MON.x, MON.y + MON.h / 2 + MON.b + 0.38, MON.z], v: new THREE.Vector3() },   // just over the monitor (it fills the wall between the doors)
 };
 for (const k in READS) {
   const el = document.createElement('div'); el.className = 'f-read'; el.dir = k === 'eta' ? 'rtl' : 'ltr'; el.dataset.k = k; el.hidden = true;
@@ -2183,6 +2196,7 @@ window.__factory = {                                    // for measuring and dri
   phone: (o) => { Object.assign(PHONE, o); makeCamera(); return { theta: +(HOME.theta * 180 / Math.PI).toFixed(1), phi: +(HOME.phi * 180 / Math.PI).toFixed(1), viewH: +viewH.toFixed(2) }; },   // test: try a phone framing
   layer: (k, on) => { if (R[k]) R[k].visible = !!on; return !!(R[k] && R[k].visible); },   // test: show / hide one finish layer (ao · edges · table · slats)
   iso: () => ({ theta: +(HOME.theta * 180 / Math.PI).toFixed(1), viewH: +viewH.toFixed(2), cam: opt.cam, phi: +(HOME.phi * 180 / Math.PI).toFixed(3), feet: R.ao ? R.ao.geometry.index.count / 6 : 0, edges: R.edges ? R.edges.geometry.attributes.position.count / 2 : 0, table: !!R.table, disc: R.disc ? +R.disc.rotation.y.toFixed(3) : null }),
+  review: n => { if (n != null) ST.drafts = n; const L = R.revLamp; return L && { drafts: ST.drafts, lit: L.lit, lens: L.lens.material.color.getHexString() === L.on.getHexString() }; },   // test: set the waiting count, read the lamp
   life: () => ({ vents: (R.vents || []).map(v => +v.rotation.y.toFixed(2)), halos: (R.halos || []).length, glow: R.monGlow && +R.monGlow.material.opacity.toFixed(3), led: R.monLed && +R.monLed.material.opacity.toFixed(3) }),
   opt, plan: { FLOOR, ZM, ZA, ZB, DOCK, GX, XJ, LEGAL, LE, WH, WR },
   stats: () => ({ cap: opt.fps, fps: M.fps, avgFps: +(M.frames / ((performance.now() - M.start) / 1000)).toFixed(1), frames: M.frames, slowFrames: M.long, worstMs: +M.worst.toFixed(1), secs: +((performance.now() - M.start) / 1000).toFixed(1), pixelRatio: renderer.getPixelRatio(), calls: renderer.info.render.calls, triangles: renderer.info.render.triangles }),
