@@ -588,7 +588,12 @@ html.v3-addmode,html.v3-addmode body{overflow:hidden;background:transparent}
 .d2-sub{display:grid;place-items:center;width:18px;height:18px;padding:0;border:0;background:none;cursor:pointer}
 .d2-sub::before{content:'';box-sizing:border-box;width:10px;height:10px;border-radius:50%;border:2px solid var(--muted);transition:background .22s,border-color .22s,transform .22s,box-shadow .22s}
 .d2-sub.on::before{border-color:var(--copper);background:var(--copper);transform:scale(1.2)}
-.d2-sub.st.on::before{box-shadow:0 0 0 3px rgba(197,149,107,.25)}
+/* owner 2026-12-24: the stamped copy's dot carries a tick (drawn, so it is the same on every phone) */
+.d2-sub.st::before,.d2-sub.st::after{grid-area:1/1}
+.d2-sub.st::before{width:14px;height:14px;border-width:1.5px}
+.d2-sub.st::after{content:'';box-sizing:border-box;position:relative;top:-1px;width:4.5px;height:7.5px;border:solid var(--muted);border-width:0 1.75px 1.75px 0;transform:rotate(45deg);transition:border-color .22s}
+.d2-sub.st.on::before{transform:none;box-shadow:0 0 0 2px rgba(197,149,107,.28)}
+.d2-sub.st.on::after{border-color:#160f08}
 .d2-sub:focus-visible{outline:2px solid var(--copper);outline-offset:1px;border-radius:50%}
 .d2-subln{display:block;width:12px;height:2px;border-radius:2px;background:var(--line)}
 @media (prefers-reduced-motion:reduce){.d2-subs.in{animation:none}.d2-subs.out{display:none}}
