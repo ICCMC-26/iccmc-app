@@ -651,16 +651,36 @@ function build() {
   { const geo = new THREE.CircleGeometry(0.009, 12); geo.rotateY(Math.PI / 2);   // its power light, on the chin, breathing
     R.monLed = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: T.ok, transparent: true, opacity: 1 }));
     R.monLed.position.set(MON.x + 0.002, MON.y - MON.h / 2 - MON.bb * 0.52, MON.z + MON.w / 2 - 0.05); world.add(R.monLed); }
-  { const y = MON.y + MON.h / 2 + MON.b + 0.21, hw = 0.44, hh = 0.085, dx = 0.11, x = WH.x1;   // the REVIEW lamp over the monitor: lit in the review colour while a case waits for a person (owner, 2026-12-25)
-    const box = new THREE.Mesh(new THREE.BoxGeometry(dx, hh * 2 + 0.03, hw * 2 + 0.03), new THREE.MeshBasicMaterial({ color: darker(T.machine, 0.35) }));
+  { const y = MON.y + MON.h / 2 + MON.b + 0.21, hw = 0.44, hh = 0.085, dx = 0.11, x = WH.x1, fr = 0.022;   // the REVIEW lamp over the monitor: the slab, made a lamp — a graphite frame round a glass lens that lights in the review colour while V3's review button shows (owner, 2026-12-25)
+    const box = new THREE.Mesh(new THREE.BoxGeometry(dx, hh * 2, hw * 2), new THREE.MeshBasicMaterial({ color: darker(T.machine, 0.42) }));
     box.position.set(x + dx / 2, y, MON.z); world.add(box);
-    const cap = new THREE.Mesh(new THREE.BoxGeometry(dx + 0.02, 0.012, hw * 2 + 0.05), new THREE.MeshBasicMaterial({ color: topTone(T.machine) }));
-    cap.position.set(x + dx / 2 + 0.005, y + hh + 0.021, MON.z); world.add(cap);
-    const geo = new THREE.PlaneGeometry(hw * 2, hh * 2); geo.rotateY(Math.PI / 2);
-    const lens = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: T.wait.clone() })); lens.position.set(x + dx + 0.002, y, MON.z); world.add(lens);
-    const glow = light(2.0, 0.8, [x + 0.03, y, MON.z], T.wait, 0.5);
-    const hal = halo([x + dx + 0.14, y, MON.z], 1.1, lighter(T.wait, 0.15), 0.85);
-    R.revLamp = { lens, glow, hal, on: T.wait.clone(), off: blend(darker(T.machine, 0.35), T.wait, 0.28), lit: null }; }
+    const cap = new THREE.Mesh(new THREE.BoxGeometry(dx + 0.01, 0.008, hw * 2 + 0.01), new THREE.MeshBasicMaterial({ color: darker(T.machine, 0.18) }));   // its top edge catching the light
+    cap.position.set(x + dx / 2, y + hh + 0.004, MON.z); world.add(cap);
+    const W = 512, H = Math.round(W * (hh - fr) / (hw - fr));
+    const tex = lit => {                                   // the lens: lit = a bright core fading to the edges + LED segments; dark = smoked glass + one glint
+      const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d');
+      const lin = (a, b, stops) => { const q = g.createLinearGradient(...a, ...b); stops.forEach(([k, c]) => q.addColorStop(k, c)); return q; };
+      if (lit) {
+        g.fillStyle = lin([0, 0], [W, 0], [[0, T.wait.getStyle()], [0.5, lighter(T.wait, 0.5).getStyle()], [1, T.wait.getStyle()]]); g.fillRect(0, 0, W, H);
+        g.fillStyle = lin([0, 0], [0, H], [[0, alpha(WHITE, 0.45)], [0.45, alpha(WHITE, 0.05)], [1, alpha(darker(T.wait, 0.3), 0.35)]]); g.fillRect(0, 0, W, H);
+        g.fillStyle = alpha(darker(T.wait, 0.25), 0.28); for (let k = W / 16; k < W; k += W / 16) g.fillRect(k - 1, 0, 2, H);
+      } else {
+        g.fillStyle = lin([0, 0], [0, H], [[0, blend(darker(T.machine, 0.12), T.wait, 0.14).getStyle()], [1, blend(darker(T.machine, 0.4), T.wait, 0.1).getStyle()]]); g.fillRect(0, 0, W, H);
+        g.fillStyle = alpha(darker(T.machine, 0.5), 0.35); for (let k = W / 16; k < W; k += W / 16) g.fillRect(k - 1, 0, 2, H);
+        g.fillStyle = lin([W * 0.3, 0], [W * 0.55, H], [[0, alpha(WHITE, 0)], [0.5, alpha(WHITE, 0.3)], [1, alpha(WHITE, 0)]]);
+        g.beginPath(); g.moveTo(W * 0.32, 0); g.lineTo(W * 0.42, 0); g.lineTo(W * 0.3, H); g.lineTo(W * 0.2, H); g.fill();
+      }
+      const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t;
+    };
+    const on = tex(true), off = tex(false);
+    const geo = new THREE.PlaneGeometry((hw - fr) * 2, (hh - fr) * 2); geo.rotateY(Math.PI / 2);
+    const lens = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: off })); lens.position.set(x + dx + 0.002, y, MON.z); world.add(lens);
+    const bg = new THREE.PlaneGeometry(hw * 2 + 0.1, hh * 2 + 0.1); bg.rotateY(Math.PI / 2);   // its bloom: a soft rim of light round the frame
+    const hal = new THREE.Mesh(bg, new THREE.MeshBasicMaterial({ map: glowTex(T.wait), transparent: true, opacity: 0.6, depthWrite: false, blending: THREE.AdditiveBlending }));
+    hal.position.set(x + dx + 0.003, y, MON.z); hal.renderOrder = 3; hal.base = 0.6; world.add(hal);
+    const glow = light(2.3, 1.0, [x + 0.03, y, MON.z], T.wait, 0.55);   // the wash it throws on the wall
+    const spr = halo([x + dx + 0.12, y, MON.z], 1.0, lighter(T.wait, 0.15), 0.7);   // and the glow in the air from far away
+    R.revLamp = { lens, glow, hal, spr, on, off, lit: null }; }
   const front = c => new THREE.MeshBasicMaterial({ color: c, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 });
   { const g = new THREE.PlaneGeometry(1, ARM_BAR.y1 - ARM_BAR.y0 - 0.04); g.rotateY(Math.PI / 2); g.translate(0, 0, 0.5);   // the arm's progress bar
     R.armFill = new THREE.Mesh(g, front(T.accent)); R.armFill.position.set(...scanMap(GX + ARM + 0.008, (ARM_BAR.y0 + ARM_BAR.y1) / 2, ARM_BAR.z0)); R.armFill.scale.y = SCAN_K; world.add(R.armFill); }
@@ -1009,7 +1029,7 @@ function drawState() {                                  // draw the state
   R.sealFill.visible = v > 0; R.sealFill.geometry.setDrawRange(0, Math.ceil(v * SEAL_SEG) * 3);
   R.sealFill.material.color.copy(ST.sealOk > 0 ? T.ok : T.accent);
   { const m = R.mon, a = ST.flash[0] > 0, b = ST.flash[1] > 0;   // the monitor blinks (employees · المعاملات) and counts the drafts
-    if (m.on[0] !== a || m.on[1] !== b || m.n !== ST.drafts) { m.on = [a, b]; m.n = ST.drafts; m.dirty = true; } }
+    const w = waiting(); if (m.on[0] !== a || m.on[1] !== b || m.n !== w) { m.on = [a, b]; m.n = w; m.dirty = true; } }
   tickClock();
 }
 function sim(dt) { advance(dt); layoutSlats(beltShift); drawState(); }
@@ -1021,9 +1041,9 @@ function life(dt) {                                     // what moves on its own
   for (const h of R.halos || []) h.material.opacity = h.base * (calm ? 1 : 0.82 + 0.18 * Math.sin(lifeT * 1.1 + h.ph));
   if (R.monGlow) R.monGlow.material.opacity = R.monGlow.base * (0.8 + 0.2 * br);
   if (R.monLed) R.monLed.material.opacity = 0.35 + 0.65 * br;
-  if (R.revLamp) { const L = R.revLamp, lit = ST.drafts > 0, p = calm ? 1 : 0.62 + 0.38 * Math.sin(lifeT * 4.2);   // the review lamp: a slow beacon while a case waits, dark when none
-    if (L.lit !== lit) { L.lit = lit; L.lens.material.color.copy(lit ? L.on : L.off); L.glow.visible = L.hal.visible = lit; }
-    if (lit) { L.glow.material.opacity = L.glow.base * p; L.hal.material.opacity = L.hal.base * p; } }
+  if (R.revLamp) { const L = R.revLamp, lit = waiting() > 0, p = calm ? 1 : 0.62 + 0.38 * Math.sin(lifeT * 4.2);   // the review lamp: a slow beacon while a case waits, dark when none
+    if (L.lit !== lit) { L.lit = lit; L.lens.material.map = lit ? L.on : L.off; L.glow.visible = L.hal.visible = L.spr.visible = lit; }
+    if (lit) { L.glow.material.opacity = L.glow.base * p; L.hal.material.opacity = L.hal.base * p; L.spr.material.opacity = L.spr.base * p; } }
 }
 for (let i = 0; i < 2400; i++) advance(0.1);           // open on a floor that has been running for four minutes
 
@@ -1980,6 +2000,32 @@ function liveFrame() {                                  // the floor runs LIVE.D
   while (ST.t < target - 1e-6) { runQueue(); advance(Math.min(0.05, target - ST.t)); }
   runQueue();
 }
+/* ── the review lamp in live mode = V3's review button (owner, 2026-12-25: "any case in the review should light the lamp,
+   a representation of the review button"). The SAME two counts v3.js paintReview() asks, the same way (v3/v3.js
+   reviewCount + paperCount): this person's passports/visas in V2's 'review' bucket since V3 started + their stamped
+   papers waiting for a choice (only while stamped_mode is on). Read only; a count the page cannot read is 0, as in V3. */
+const V3_SINCE = '2026-12-19', REV_KINDS = ['passport', 'visa'];   // ⚠ must equal v3/v3.js (V3_SINCE · REV_KINDS)
+const REV = { n: null, timer: null, busy: false };
+async function revEmail() { const c = sbA(); if (!c) return ''; const { data: { session: s } } = await c.auth.getSession(); return ((s && s.user && s.user.email) || '').toLowerCase(); }
+async function revFiles(c, email) {
+  try { const { count, error } = await c.from('v_intake_ledger').select('job_id', { count: 'exact', head: true })
+      .eq('bucket', 'review').in('kind', REV_KINDS).eq('created_by', email).gte('created_at', V3_SINCE);
+    if (error) throw error; return count || 0; } catch (e) { return 0; }
+}
+async function revPapers(c, email) {
+  try { const sw = await c.from('app_settings').select('value').eq('key', 'stamped_mode').maybeSingle(); if (!sw.data || sw.data.value !== 'on') return 0;
+    const { count, error } = await c.from('legal_dossier_papers').select('link_id', { count: 'exact', head: true }).eq('state', 'review').eq('created_by', email);
+    if (error) throw error; return count || 0; } catch (e) { return 0; }
+}
+async function revPoll() {
+  if (!LIVE.on || REV.busy || document.hidden) return;
+  REV.busy = true;
+  try { const c = sbA(), email = await revEmail(); if (!c || !email) { REV.n = 0; return; }
+    const [f, p] = await Promise.all([revFiles(c, email), revPapers(c, email)]); if (LIVE.on) REV.n = f + p; }
+  catch (e) {} finally { REV.busy = false; }
+}
+const waiting = () => LIVE.on ? (REV.n || 0) : ST.drafts;   // what the lamp and the monitor's «بانتظار المراجعة» show
+document.addEventListener('visibilitychange', () => { if (!document.hidden) revPoll(); });
 const SAVED = new Set(['done', 'staged', 'committed']), REVIEW = new Set(['pending-review', 'legal-review', 'needs-linking', 'review']);
 const REFUSED = new Set(['failed', 'refused', 'permanently-failed', 'error']);
 const fateOf = s => SAVED.has(s) ? 'saved' : REVIEW.has(s) ? 'review' : REFUSED.has(s) ? 'refused' : s === 'packet-split' ? 'split' : null;
@@ -2159,9 +2205,10 @@ function startLive(o = {}) {
   LIVE.jobs.clear(); LIVE.batches.clear(); LIVE.folders.clear(); LIVE.queue.length = 0;
   clearInterval(LIVE.timer);
   if (LIVE.poll) { LIVE.timer = setInterval(poll, 2000); poll(); lastActivity(); }
+  REV.n = null; clearInterval(REV.timer); if (LIVE.poll) { REV.timer = setInterval(revPoll, 15000); revPoll(); }   // the review button's count, every 15 s
   paintLive();
 }
-function stopLive() { LIVE.on = false; clearInterval(LIVE.timer); paintLive(); }
+function stopLive() { LIVE.on = false; clearInterval(LIVE.timer); clearInterval(REV.timer); REV.n = null; paintLive(); }
 function demoFloor() { resetFloor(); for (let i = 0; i < 2400; i++) advance(0.1); }
 function dataMode() { if (opt.data === 'live') startLive(); else { stopLive(); demoFloor(); } }
 setInterval(() => LIVE.on && paintLive(), 5000);
@@ -2196,7 +2243,7 @@ window.__factory = {                                    // for measuring and dri
   phone: (o) => { Object.assign(PHONE, o); makeCamera(); return { theta: +(HOME.theta * 180 / Math.PI).toFixed(1), phi: +(HOME.phi * 180 / Math.PI).toFixed(1), viewH: +viewH.toFixed(2) }; },   // test: try a phone framing
   layer: (k, on) => { if (R[k]) R[k].visible = !!on; return !!(R[k] && R[k].visible); },   // test: show / hide one finish layer (ao · edges · table · slats)
   iso: () => ({ theta: +(HOME.theta * 180 / Math.PI).toFixed(1), viewH: +viewH.toFixed(2), cam: opt.cam, phi: +(HOME.phi * 180 / Math.PI).toFixed(3), feet: R.ao ? R.ao.geometry.index.count / 6 : 0, edges: R.edges ? R.edges.geometry.attributes.position.count / 2 : 0, table: !!R.table, disc: R.disc ? +R.disc.rotation.y.toFixed(3) : null }),
-  review: n => { if (n != null) ST.drafts = n; const L = R.revLamp; return L && { drafts: ST.drafts, lit: L.lit, lens: L.lens.material.color.getHexString() === L.on.getHexString() }; },   // test: set the waiting count, read the lamp
+  review: n => { if (n != null) { if (LIVE.on) REV.n = n; else ST.drafts = n; } const L = R.revLamp; return L && { drafts: ST.drafts, lit: L.lit, lens: L.lens.material.map === L.on ? 'on' : 'off', waiting: waiting(), queue: REV.n }; },   // test: set the waiting count, read the lamp
   life: () => ({ vents: (R.vents || []).map(v => +v.rotation.y.toFixed(2)), halos: (R.halos || []).length, glow: R.monGlow && +R.monGlow.material.opacity.toFixed(3), led: R.monLed && +R.monLed.material.opacity.toFixed(3) }),
   opt, plan: { FLOOR, ZM, ZA, ZB, DOCK, GX, XJ, LEGAL, LE, WH, WR },
   stats: () => ({ cap: opt.fps, fps: M.fps, avgFps: +(M.frames / ((performance.now() - M.start) / 1000)).toFixed(1), frames: M.frames, slowFrames: M.long, worstMs: +M.worst.toFixed(1), secs: +((performance.now() - M.start) / 1000).toFixed(1), pixelRatio: renderer.getPixelRatio(), calls: renderer.info.render.calls, triangles: renderer.info.render.triangles }),
