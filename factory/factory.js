@@ -691,7 +691,8 @@ function build() {
   for (const sc of SCREENS) if (sc.tex) sc.tex.dispose(); SCREENS.length = 0;   // a rebuild (theme) starts the screens afresh
   R.mon = Object.assign(liveScreen(MON.w, MON.h, [MON.x, MON.y, MON.z], true, paintMon),   // the warehouse monitor = V3's own home, drawn; up close, V3 itself
     { on: [false, false], n: 0, bg: darker(T.beltTop, 0.35).getStyle(), gold: T.accent.getStyle(), ink: T.machine.getStyle(), dim: T.lamp.getStyle(),
-      ok: T.ok.getStyle(), wait: T.wait.getStyle(),
+      ok: T.ok.getStyle(), wait: T.wait.getStyle(), okTint: alpha(T.ok, 0.2), line: alpha(T.accent, 0.34), muted: alpha(T.machine, 0.55), ink2: alpha(T.machine, 0.86),
+      card: lighter(darker(T.beltTop, 0.35), 0.045).getStyle(), panel: lighter(darker(T.beltTop, 0.35), 0.07).getStyle(), shade: alpha(BLACK, 0.35),
       sheen: alpha(T.machine, 0.2), sheen2: alpha(T.machine, 0.09), sheen3: alpha(T.machine, 0.05), rim: alpha(T.machine, 0.18), clear: alpha(T.machine, 0) });
   { const mp = $('#mon').style;                                            // the close-up wears the very same colours
     mp.setProperty('--k-bg', R.mon.bg); mp.setProperty('--k-gold', R.mon.gold); mp.setProperty('--k-ink', R.mon.ink); mp.setProperty('--k-dim', R.mon.dim); }
@@ -954,19 +955,55 @@ function tickClock() {
   const v = clockNow(), key = v.cap + v.big;
   if (key !== c.key) { c.key = key; c.v = v; c.dirty = true; }
 }
-const MON_CARDS = [['people', 'الموظفين', 532, 934], ['legal', 'المعاملات', 90, 492]];   // V3's two doors, right to left · x0..x1 in MFACE units
-const MON_CY = [150, 440];                                                              // their top · bottom
-function paintMon(sc, g, W, H) {                        // MFACE units (1024 × 640): V3's home as the far eye sees it; green the second something lands
-  const f = (px, w = 600) => `${w} ${px}px ${fontOf('--sans')}`;
+const MON_CARDS = [['people', 'الموظفين', 523, 987], ['legal', 'المعاملات', 37, 501]];   // V3's two doors, right to left · x0..x1 in MFACE units (set by paintMon)
+const MON_CY = [200, 475];                                                              // their top · bottom (set by paintMon: they rise when the review button shows, as in V3)
+// V3's own icons (v3/index.html), drawn from the same path data: the doors' people · folder, the top's theme · sign-out
+const V3_ICON = {
+  people: ['M12.5 8a3.5 3.5 0 1 1-7 0a3.5 3.5 0 1 1 7 0', 'M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5', 'M15.5 4.6a3.5 3.5 0 0 1 0 6.8', 'M17.6 14.7c2 .8 3.3 2.6 3.9 5.3'],
+  legal: ['M3 7.5V18a1.5 1.5 0 0 0 1.5 1.5h15A1.5 1.5 0 0 0 21 18V9.5A1.5 1.5 0 0 0 19.5 8h-7.3l-2-2.5H4.5A1.5 1.5 0 0 0 3 7z'],
+  theme: ['M20.5 12a8.5 8.5 0 1 1-17 0a8.5 8.5 0 1 1 17 0'], themeFill: 'M12 3.5a8.5 8.5 0 0 1 0 17z',
+  out: ['M12 3v9M18.4 6.6a9 9 0 1 1-12.8 0'],
+};
+function v3Icon(g, key, cx, cy, size, col, lw) {
+  g.save(); g.translate(cx - size / 2, cy - size / 2); g.scale(size / 24, size / 24);
+  g.strokeStyle = col; g.lineWidth = lw; g.lineCap = 'round'; g.lineJoin = 'round';
+  for (const d of V3_ICON[key]) g.stroke(new Path2D(d));
+  if (key === 'theme') { g.fillStyle = col; g.fill(new Path2D(V3_ICON.themeFill)); }
+  g.restore();
+}
+function rrect(g, x, y, w, h, r) { g.beginPath(); g.roundRect ? g.roundRect(x, y, w, h, r) : g.rect(x, y, w, h); }
+function paintMon(sc, g, W, H) {                        // MFACE units (1024 × 640): V3's HOME as it really is (owner, 2026-12-25), at 1.25 × its CSS (v3.css): green the second something lands
+  const k = 1.25, f = (px, w = 600) => `${w} ${px * k}px ${fontOf('--sans')}`;
   g.fillStyle = sc.bg; g.fillRect(0, 0, W, H);
   g.textAlign = 'center'; g.textBaseline = 'middle'; g.direction = 'rtl';
-  MON_CARDS.forEach(([, label, x0, x1], i) => {
-    const on = sc.on[i];
-    if (on) { g.fillStyle = sc.ok; g.fillRect(x0, MON_CY[0], x1 - x0, MON_CY[1] - MON_CY[0]); }
-    g.strokeStyle = on ? sc.ok : sc.gold; g.lineWidth = 6; g.strokeRect(x0, MON_CY[0], x1 - x0, MON_CY[1] - MON_CY[0]);
-    g.fillStyle = on ? sc.bg : sc.ink; g.font = f(64, 700); g.fillText(label, (x0 + x1) / 2, (MON_CY[0] + MON_CY[1]) / 2 + 4);
+  const cw = 760 * k, x0 = (W - cw) / 2;                 // .v3-main / .v3-top: max-width 760, centred
+  v3Icon(g, 'out', x0 + 20 * k, 36 * k, 20 * k, sc.muted, 1.7);   // the top: theme · sign-out, quiet, at its end (RTL → left)
+  v3Icon(g, 'theme', x0 + 64 * k, 36 * k, 20 * k, sc.muted, 1.7);
+  const pill = sc.n > 0, ph = 44 * k, dh = 220 * k, gap = 18 * k;
+  const mTop = 56 * k + 28 * k, mBot = H - 28 * k - 28 * k, block = dh + (pill ? 24 * k + ph : 0), y0 = (mTop + mBot) / 2 - block / 2;
+  const dw = (cw - gap) / 2;
+  MON_CY[0] = y0; MON_CY[1] = y0 + dh;
+  MON_CARDS[0][2] = x0 + dw + gap; MON_CARDS[0][3] = x0 + cw; MON_CARDS[1][2] = x0; MON_CARDS[1][3] = x0 + dw;   // الموظفين first = on the right
+  MON_CARDS.forEach(([key, label, a, b], i) => {         // .v3-door: card, 1px line, radius 20, shadow · its icon 58 in the gold · its name 22/600
+    const on = sc.on[i], cx = (a + b) / 2, cy = y0 + dh / 2;
+    g.save(); g.shadowColor = sc.shade; g.shadowBlur = 28 * k; g.shadowOffsetY = 8 * k;
+    rrect(g, a, y0, b - a, dh, 20 * k); g.fillStyle = sc.card; g.fill(); g.restore();
+    if (on) { rrect(g, a, y0, b - a, dh, 20 * k); g.fillStyle = sc.okTint; g.fill(); }
+    rrect(g, a + 1, y0 + 1, b - a - 2, dh - 2, 20 * k); g.strokeStyle = on ? sc.ok : sc.line; g.lineWidth = on ? 4 : 2; g.stroke();
+    v3Icon(g, key, cx, cy - 26 * k, 58 * k, on ? sc.ok : sc.gold, 1.35);
+    g.fillStyle = sc.ink; g.font = f(22); g.fillText(label, cx, cy + 34 * k);
   });
-  if (sc.n > 0) { g.fillStyle = sc.wait; g.font = f(40); g.fillText(`⚑ بانتظار المراجعة · ${sc.n}`, W / 2, 530); }   // the drafts: V3's own review button
+  if (pill) {                                            // .v3-review: only while something waits — ⚑ · بانتظار المراجعة · [n]
+    const n = String(sc.n), yc = y0 + dh + 24 * k + ph / 2;
+    g.font = f(15, 400); const tw = g.measureText('بانتظار المراجعة').width, fw = g.measureText('⚑').width;
+    g.font = `600 ${13 * k}px ${fontOf('--mono')}`; const nw = Math.max(28 * k, g.measureText(n).width + 18 * k), nh = 24 * k;
+    const pw = 14 * k + fw + 10 * k + tw + 10 * k + nw + 18 * k, px = W / 2 - pw / 2, r = px + pw;
+    rrect(g, px, yc - ph / 2, pw, ph, ph / 2); g.fillStyle = sc.panel; g.fill(); g.strokeStyle = sc.line; g.lineWidth = 2; g.stroke();
+    g.font = f(15, 400); g.fillStyle = sc.gold; g.fillText('⚑', r - 14 * k - fw / 2, yc);
+    g.fillStyle = sc.ink2; g.fillText('بانتظار المراجعة', r - 14 * k - fw - 10 * k - tw / 2, yc + 1);
+    const nx = px + 18 * k; rrect(g, nx, yc - nh / 2, nw, nh, nh / 2); g.strokeStyle = sc.line; g.lineWidth = 2; g.stroke();
+    g.font = `600 ${13 * k}px ${fontOf('--mono')}`; g.fillStyle = sc.gold; g.direction = 'ltr'; g.fillText(n, nx + nw / 2, yc + 1); g.direction = 'rtl';
+  }
   const gl = g.createLinearGradient(0, 0, W, H * 1.4);  // the glass: a soft light from the top corner and one clean streak across it, as the close-up wears
   gl.addColorStop(0, sc.sheen); gl.addColorStop(0.28, sc.clear); gl.addColorStop(0.4, sc.clear); gl.addColorStop(0.405, sc.sheen2); gl.addColorStop(0.47, sc.sheen3); gl.addColorStop(0.475, sc.clear);
   g.fillStyle = gl; g.fillRect(0, 0, W, H);
