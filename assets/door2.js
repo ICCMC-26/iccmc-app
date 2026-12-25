@@ -36,12 +36,12 @@
         kd_dl:'تنزيل المجلد', kd_dl_done:'نُزِّل المجلد ✓', kd_edit:'تعديل الأوراق', kd_err:'تعذّر بناء المجلد', kd_retry:'أعد المحاولة',
         kd_review:'هذا الموظف يحتاج مراجعة — راجعه من رابط المراجعة في المحادثة', kd_locked:'الاسم والموظفون من المحادثة — للعرض فقط',
         word:'تصدير Word', word_wait:'يُجهَّز ملف Word…', word_fail:'تعذّر التصدير — حاول مجددًا', word_done:'نُزِّل الملف ✓',
-        gate:n=>`${n} صف يحتاج مراجعة أو إزالة قبل المتابعة`, gate_both:n=>`${n} صف يحتاج مراجعة أو إزالة، ورقم «العدد» في كتاب تأييد المحطة غير مكتوب`, gate_reading:n=>`${n} ملف ما زال قيد القراءة — انتظر اكتماله`,
+        gate:n=>`${n} صف يحتاج مراجعة أو إزالة قبل المتابعة`, gate_both:n=>`${n} صف يحتاج مراجعة أو إزالة، ورقم «العدد» في كتاب تأييد المحطة غير مكتوب`, gate_empty:n=>`${n} صف لم يكتمل في الاستمارة، أكمل الخانات المضيئة`, src_reading:'تُقرأ الاستمارة المرسلة…', src_used:(n,o)=>`الاستمارة المرسلة: طابقت ${n} من ${o}`, src_pic:'قُرئت من صورة، راجعها', src_left:n=>`${n} في قائمتهم بلا جواز هنا`, src_other:(n,f)=>(n===1?'ملف واحد لم يُستخدم':`${n} ملفات لم تُستخدم`)+': '+f, src_fail:n=>n===1?'ملف واحد لم يُقرأ الآن':`${n} ملفات لم تُقرأ الآن`, src_again:'أعد المحاولة', src_doc:'ملف Word قديم (doc)، احفظه بصيغة docx ثم أضفه', gate_src:'الاستمارة المرسلة ما زالت تُقرأ، انتظر لحظة', gate_reading:n=>`${n} ملف ما زال قيد القراءة — انتظر اكتماله`,
         dup:'هذا الجواز موجود في المجلد', reading:'قيد القراءة', review:'تحتاج مراجعة', refused:'مرفوض', pre:'موجودة مسبقًا',
         fill_down:'نسخ إلى الصفوف تحتها', close_q:'تغييرات غير محفوظة — حفظ كمسودة؟',
         closed:'إغلاق', p_ist:'الاستمارة', p_taa:'التعهد',
         pick_add:n=>`إضافة ${n} إلى المجلد`, rv_of:(k,n)=>`⚑ ${k} / ${n}`, rv_prev:'‹ السابق', rv_next:'التالي ›', rv_done:'اكتملت مراجعة المجلد ✓',
-        none_ok:n=>`${n} ملفًا لا يصلح (صورة أو PDF فقط)`,
+        none_ok:n=>`${n} ملفًا لا يصلح (صورة أو PDF أو Excel أو Word)`,
         arc_type:'نوع غير مدعوم داخل الأرشيف', arc_big:'الملف أكبر من 20 ميغابايت', arc_nested:'أرشيف داخل أرشيف — فُكّه أولًا', arc_many:'الأرشيف يحوي أكثر من 150 ملفًا', arc_huge:'حجم الأرشيف بعد الفك كبير جدًا', arc_locked:'تعذّر فتح الأرشيف — محمي بكلمة مرور أو تالف', arc_fail:'تعذّر فكّ الأرشيف', arc_srv_big:'الأرشيف أكبر من 50 ميغابايت',
         b_building:(k,n)=>`يُبنى… ${k}/${n}`, b_papers:'تُكتب الأوراق…', b_done:'جاهز', b_error:'تعذّر البناء', b_queued:'في الطابور…',
         b_zip:'⤓ تنزيل المجلد (ZIP)', b_print:'طباعة', p_tip:'طباعة نسخ من الاستمارة والتعهد وجوازات الموظفين', p_ist:'استمارة', p_taa:'تعهد', p_pass:'الجوازات', p_go:'اطبع', p_gotip:'جهّز الملف وافتح نافذة الطباعة', p_miss:n=>`⚠ ${n} بلا جواز`, p_stale:'التعديلات غير المحفوظة لا تدخل في الطباعة — احفظ ثم اطبع', p_ready:n=>`${n} صفحة`, p_reopen:'فتح', p_manual:'لم تُفتح نافذة الطباعة تلقائيًا — اضغط «فتح الملف» ثم اطبع', p_wait:'جارٍ تجهيز الملف…', p_tapopen:'الملف جاهز — اضغط «فتح» ثم اطبع من قائمة الهاتف', p_fail:'تعذّر تجهيز الطباعة', p_signin:'سجّل الدخول من جديد', p_empty:'اختر ما تريد طباعته', b_rebuild:'إعادة البناء', b_weak:n=>`صورة شخصية ضعيفة (من صورة الجواز الصغيرة): ${n}`, b_missing:n=>`بلا صورة: ${n}`,
@@ -68,12 +68,12 @@
         kd_dl:'Download folder', kd_dl_done:'Folder downloaded ✓', kd_edit:'Edit the papers', kd_err:'The folder could not be built', kd_retry:'Try again',
         kd_review:'This employee needs review — use the review link in the chat', kd_locked:'Name and employees come from the chat — view only',
         word:'Export Word', word_wait:'Preparing the Word file…', word_fail:'Export failed — try again', word_done:'Downloaded ✓',
-        gate:n=>`${n} row(s) need review or removal before continuing`, gate_both:n=>`${n} row(s) need review or removal, and the station letter’s number (العدد) is not typed`, gate_reading:n=>`${n} file(s) still being read — wait for them`,
+        gate:n=>`${n} row(s) need review or removal before continuing`, gate_both:n=>`${n} row(s) need review or removal, and the station letter’s number (العدد) is not typed`, gate_empty:n=>`${n} row(s) of the istimara are not complete, fill the glowing cells`, src_reading:'Reading the istimara they sent…', src_used:(n,o)=>`Their istimara: matched ${n} of ${o}`, src_pic:'read from a picture, please check it', src_left:n=>`${n} in their list without a passport here`, src_other:(n,f)=>(n===1?'1 file wasn’t used':`${n} files weren’t used`)+': '+f, src_fail:n=>n===1?'1 file couldn’t be read now':`${n} files couldn’t be read now`, src_again:'Try again', src_doc:'An old Word file (.doc): save it as .docx, then add it', gate_src:'Their istimara is still being read, one moment', gate_reading:n=>`${n} file(s) still being read — wait for them`,
         dup:'This passport is already in the folder', reading:'Reading', review:'Needs review', refused:'Refused', pre:'Already in the system',
         fill_down:'Copy to the rows below', close_q:'Unsaved changes — save as draft?',
         closed:'Close', p_ist:'Istimara', p_taa:'Taahud',
         pick_add:n=>`Add ${n} to the folder`, rv_of:(k,n)=>`⚑ ${k} / ${n}`, rv_prev:'‹ Previous', rv_next:'Next ›', rv_done:'Folder review complete ✓',
-        none_ok:n=>`${n} file(s) not usable (image or PDF only)`,
+        none_ok:n=>`${n} file(s) not usable (image, PDF, Excel or Word)`,
         arc_type:'Unsupported type inside the archive', arc_big:'File is larger than 20 MB', arc_nested:'An archive inside an archive — unpack it first', arc_many:'The archive holds more than 150 files', arc_huge:'The archive is too large once unpacked', arc_locked:'Could not open the archive — password-protected or damaged', arc_fail:'Could not unpack the archive', arc_srv_big:'The archive is larger than 50 MB',
         b_building:(k,n)=>`Building… ${k}/${n}`, b_papers:'Writing the papers…', b_done:'Ready', b_error:'Build failed', b_queued:'Queued…',
         b_zip:'⤓ Download folder (ZIP)', b_print:'Print', p_tip:"Print copies of the Istimara, the Taahud and the employees' passports", p_ist:'Istimara', p_taa:'Taahud', p_pass:'Passports', p_go:'Print', p_gotip:'Prepare the file and open the print window', p_miss:n=>`⚠ ${n} no passport`, p_stale:'Unsaved edits are not in the print — save, then print', p_ready:n=>`${n} pages`, p_reopen:'Open', p_manual:'The print window did not open by itself — press “Open the file”, then print', p_wait:'Preparing the file…', p_tapopen:'File ready — tap “Open”, then print from the phone menu', p_fail:'Could not prepare the print', p_signin:'Please sign in again', p_empty:'Choose what to print', b_rebuild:'Rebuild', b_weak:n=>`Weak portrait (cut from the small passport photo): ${n}`, b_missing:n=>`No picture: ${n}`,
@@ -559,7 +559,7 @@
   function rowFromMember(m){
     const st=m.row_state||'ok';
     return {person_id:m.person_id, passport_no:m.passport_no||'', name:m.name||'', nationality:m.nationality||'', passport_expiry:m.passport_expiry||'',
-            hand:m.hand||{}, row_state:st, scan_hash:m.scan_hash||null, scan_job_id:m.scan_job_id||null, src_path:m.src_path||null,
+            hand:m.hand||{}, _mem:1, row_state:st, scan_hash:m.scan_hash||null, scan_job_id:m.scan_job_id||null, src_path:m.src_path||null,
             portrait_src:m.portrait_src||null, portrait_tier:m.portrait_tier||null,
             _pre:{}, _status: st==='reading'?'processing': st==='refused'?'refused': st==='review'?'review':'landed', _hash:m.scan_hash||null, _file:null};
   }
@@ -584,6 +584,7 @@
     wizPaint();
     if(W.id){ const me=W; stpLoad(W.id).then(x=>{ if(x&&W===me) wizPaint(); }); }
     if(W.rows.some(r=>r._hash && (r.row_state==='reading'||r.row_state==='review'))) ensureWatch();   // heal rows left mid-read
+    if(srcs().length&&srcOn()){ srcMatch(); srcs().filter(x=>x.s==='reading').forEach(x=>{ if(x.k) srcRead(x); else x.s='fail'; }); repaintRow(); }   // their istimara, left mid-read
   }
   function wizState(d,members){
     const fh=freshHeader();
@@ -608,7 +609,7 @@
         <button class="ist-btn ghost" data-a="cancel" type="button">${E(T1('ist_cancel'))}</button></div></div>`;
     ov.appendChild(dlg);
     const done=()=>dlg.remove();
-    dlg.querySelector('[data-a="save"]').onclick=async()=>{ await wizSave(W.status==='saved'?'saved':'draft',true); if(W&&W.dirty) return; done(); say(T1('ist_saved')); wizCloseNow(); };
+    dlg.querySelector('[data-a="save"]').onclick=async()=>{ if(W.status==='saved'&&gateEmpty()){ stay(); return; } await wizSave(W.status==='saved'?'saved':'draft',true); if(W&&W.dirty) return; done(); say(T1('ist_saved')); wizCloseNow(); };
     dlg.querySelector('[data-a="discard"]').onclick=()=>{ done(); wizCloseNow(); };
     const stay=()=>{ if(W) W._toView=false; busyBtn($('#d2-toview'),false,t2('v_contents')); done(); };   // stay in the wizard → the Contents hand-over is off
     dlg.querySelector('[data-a="cancel"]').onclick=stay;
@@ -640,9 +641,11 @@
       const nr=readingRows().length; if(nr){ say(t2('gate_reading',nr)); return; }
       // owner 2026-12-20: «حفظ» GUIDES — rows first (to the استمارة, every unchecked row marked), and a missing «العدد» is named in the
       // same message and waits, gently marked, on the تأييد page (a one-time call the first time that page opens)
+      if(srcBusy()){ say(t2('gate_src')); return; }
       const n=badRows().length, noSt=!String(W.header.st_no||'').trim();
       if(noSt) W._callSt=true;
       if(n){ say(t2(noSt?'gate_both':'gate',n)); W.paper='istimara'; W.step=3; wizPaint(); wizScrollBad(); return; }
+      if(gateEmpty()) return;                                                     // every row of the استمارة first, then the letter's number
       if(noSt){ say(t2('st_no_need')); W.paper='station'; W.step=5; wizPaint(); return; }   // the letter's number is mandatory: no save without it
       wizSave('saved'); return; }
     if(step===3) W.paper='istimara'; if(step===4) W.paper='taahud'; if(step===5) W.paper='station'; if(step===6) W.paper='pr';
@@ -765,14 +768,14 @@
         <button class="ist-src-opt" id="d2-src-reg" type="button"><span class="ist-src-ic">⌕</span><b>${t2('src_reg')}</b></button>
       </div>
       ${''/* «📁 اختر مجلدًا كاملًا» removed (owner 2026-12-20) — a whole folder can still be dropped on the page */}
-      <div class="d2-lbl">${t2('roster_h',W.rows.length)}</div>${roster}</div>`;
+      <div class="d2-src-note" id="d2-src-note">${srcHtml()}</div><div class="d2-lbl">${t2('roster_h',W.rows.length)}</div>${roster}</div>`;
   }
   function wireStep2(){
     if(RO){ roRows(); return; }   // a row → that employee's card in V3
     if(K){ document.querySelectorAll('#d2-wiz [data-rv]').forEach(b=>b.onclick=()=>openReview(+b.dataset.rv)); return; }
     if(shortW()){ wireShort(); return; }
     if(bornW()){ document.querySelectorAll('#d2-wiz [data-rv]').forEach(b=>b.onclick=()=>openReview(+b.dataset.rv)); return; }
-    $('#d2-src-reg').onclick=pickRegistry;
+    $('#d2-src-reg').onclick=pickRegistry; srcPaint();
     $('#d2-src-pc').onclick=()=>pickDevice(false);
     const sf=$('#d2-src-folder'); if(sf) sf.onclick=()=>pickDevice(true);
     const z=$('#d2-step2');
@@ -806,7 +809,7 @@
                  passport_expiry:p.passport_expiry||'', hand:{}, row_state:'ok', _status:'landed', _pre:{}};
       W.rows.push(row); n++; facts(row, p, id);
     }
-    if(n) W.dirty=true;            // the caller repaints once the picker is gone
+    if(n){ W.dirty=true; if(srcOn()) srcMatch(); }            // the caller repaints once the picker is gone
     if(short.length) say(T1('ist_visa_skip',short.join(' · ')));
   }
   // the two FACT fills, from the same helpers Door 1 uses: residence ← the passport's country · visited ← any visa on file
@@ -815,7 +818,7 @@
     const ask=pid ? Promise.resolve(pid) : (has('istPidByPassport')?istPidByPassport(row.passport_no):Promise.resolve(null));
     if(!has('istHasVisa')) return;
     ask.then(p=>p?istHasVisa(p):null).then(v=>{ if(v===null||v===undefined||!W) return;
-      if(!row.hand.visited||row._pre.visited){ row.hand.visited=v?'نعم':'كلا'; row._pre.visited=1; if(W.step>=3) renderRows(); else wizPaint(); } }).catch(()=>{});
+      if(!row.hand.visited||row._pre.visited){ row.hand.visited=v?'نعم':(row._srcV||'كلا'); row._pre.visited=1; if(W.step>=3) renderRows(); else wizPaint(); } }).catch(()=>{});
   }
 
   /* ── FROM THE DEVICE: files or whole folders → the INTAKE LINE, as a service ─────────────────
@@ -828,7 +831,7 @@
   const maxB=()=>has('IK_MAX')?IK_MAX:200*1024*1024;
   function pickDevice(folder,then){              // then: V3's read page hands the picked files on (default = this wizard's own intake)
     const inp=document.createElement('input'); inp.type='file'; inp.multiple=true;
-    if(folder) inp.webkitdirectory=true; else inp.accept='image/*,application/pdf,.zip,.rar,.7z,.tar,.gz,.tgz,.bz2,.xz,.tbz2,.txz,application/zip,application/x-rar-compressed,application/vnd.rar,application/x-7z-compressed,application/gzip,application/x-tar';
+    if(folder) inp.webkitdirectory=true; else inp.accept='image/*,application/pdf,.xlsx,.xlsm,.xls,.docx,.zip,.rar,.7z,.tar,.gz,.tgz,.bz2,.xz,.tbz2,.txz,application/zip,application/x-rar-compressed,application/vnd.rar,application/x-7z-compressed,application/gzip,application/x-tar';
     inp.onchange=()=>{ const fs=Array.from(inp.files||[]); if(fs.length) (then||addFromDevice)(fs); }; inp.click();
   }
   async function filesFromDrop(dt){                      // folders dropped → walked recursively, flattened
@@ -862,9 +865,9 @@
     for(const e of ents){
       const nm=arcBase(e.name), ext=(e.name.match(/\.([A-Za-z0-9]+)$/)||[,''])[1].toLowerCase();
       if(ARC_RE.test(e.name)){ out.refused.push({name:nm,err:t2('arc_nested')}); continue; }
-      if(!ARC_MIME[ext]){ out.refused.push({name:nm,err:t2('arc_type')}); continue; }
+      const mt=ARC_MIME[ext]||(srcOn()&&SRC_MIME[ext]); if(!mt){ out.refused.push({name:nm,err:t2('arc_type')}); continue; }
       if(e._data&&e._data.uncompressedSize>ARC_MEMBER_MAX){ out.refused.push({name:nm,err:t2('arc_big')}); continue; }
-      out.files.push(new File([await e.async('blob')],nm,{type:ARC_MIME[ext]}));
+      out.files.push(new File([await e.async('blob')],nm,{type:mt}));
     }
     return out;
   }
@@ -876,7 +879,7 @@
     if(up.error) throw arcErr(t2('arc_fail'));
     const staged=[key];
     try{
-      const r=await fetch(D2_SVC+'/unpack',{method:'POST',headers:{Authorization:'Bearer '+session.access_token,'Content-Type':'application/json'},body:JSON.stringify({dossier_id:W.id,key})});
+      const r=await fetch(D2_SVC+'/unpack',{method:'POST',headers:{Authorization:'Bearer '+session.access_token,'Content-Type':'application/json'},body:JSON.stringify({dossier_id:W.id,key,...(srcOn()?{office:true}:{})})});
       const j=await r.json().catch(()=>({}));
       if(!r.ok||!j.ok) throw arcErr(t2('arc_'+(j.reason||'fail'))||t2('arc_fail'));
       const out={files:[],refused:(j.refused||[]).map(x=>({name:arcBase(String(x.name).split(' › ').join('/')),err:t2('arc_'+x.reason)||t2('arc_type')}))};
@@ -889,7 +892,7 @@
   }
   async function unpackOne(a){
     if(/\.zip$/i.test(a.name)){ try{ return await unzipLocal(a); }catch(e){ if(e&&e.arc) throw e; } }   // browser can't open it (encrypted/odd) → the server tries
-    if(has('ikaLocalArc')){ try{ return await ikaLocalArc(a,r=>t2('arc_'+r)); }       // every other kind in the browser too (app.js, the same rules)
+    if(has('ikaLocalArc')){ try{ return await ikaLocalArc(a,r=>t2('arc_'+r),srcOn()?SRC_MIME:null); }       // every other kind in the browser too (app.js, the same rules)
       catch(e){ if(e&&e.arc) throw e; console.warn('door2 archive: the browser could not open it — the server tries',a.name,e); } }
     return await unpackServer(a);
   }
@@ -909,17 +912,18 @@
   async function addFromDevice(files){
     if(bornW()) return;
     if(!W) return;
-    files=files.filter(f=>f && !/^\./.test(f.name) && !/^(thumbs\.db|desktop\.ini)$/i.test(f.name));
+    files=files.filter(f=>f && !/^(\.|~\$)/.test(f.name) && !/^(thumbs\.db|desktop\.ini)$/i.test(f.name));
     if(!files.length) return;
     if(!W.id){ await wizSave('draft',true); if(!W.id) return; }      // the folder needs its id for its own copies
     let arcRefused=[], arcAdded=0;
     if(files.some(isArc)){                                           // compressed files → opened first, their members join the batch
       const ex=await expandArchives(files.filter(isArc)); if(!W) return;
-      files=files.filter(f=>!isArc(f)).concat(ex.files); arcRefused=ex.refused; arcAdded=ex.files.length;
+      files=files.filter(f=>!isArc(f)).concat(ex.files.filter(f=>!/^~\$/.test(f.name))); arcRefused=ex.refused; arcAdded=ex.files.length;
       for(const x of arcRefused) W.rows.push({person_id:null,name:'',nationality:'',passport_no:'',passport_expiry:'',hand:{},row_state:'refused',_status:'refused',_err:x.err,_file:{name:x.name},_pre:{}});
       W.dirty=true;
       if(!files.length){ if(W.step>=3) renderRows(); else wizPaint(); return; }
     }
+    const office=files.filter(f=>isSrc(f)&&f.size<=ARC_MEMBER_MAX); if(office.length){ files=files.filter(f=>!office.includes(f)); office.forEach(f=>srcAdd(f,f.name)); if(!files.length) return; }   // Excel · Word → the AI's look, never the passport line
     const usable=files.filter(f=>isDoc(f)&&f.size<=maxB());
     let take=usable, block=[], q=null;
     if(has('ikQuotaSplit')){ try{ ({take,block,q}=await ikQuotaSplit(usable)); }catch(_){} }
@@ -931,7 +935,7 @@
       const row={person_id:null,name:'',nationality:'',passport_no:'',passport_expiry:'',hand:{},row_state:'reading',
                  _status:'uploading',_pct:0,_stage:'',_err:'',_file:f,_pre:{}};
       W.rows.push(row);
-      if(!isDoc(f)||f.size>maxB()){ row.row_state='refused'; row._status='refused'; row._err=f.size>maxB()?T1('ik_big'):T1('ik_bad'); continue; }
+      if(!isDoc(f)||f.size>maxB()){ row.row_state='refused'; row._status='refused'; row._err=f.size>maxB()?T1('ik_big'):/\.doc$/i.test(f.name)?t2('src_doc'):T1('ik_bad'); continue; }
       if(blocked.has(f)){ row.row_state='refused'; row._status='refused'; row._err=T1('ik_quota',q&&q.limit); continue; }
       queue.push([f,row]);
     }
@@ -947,13 +951,13 @@
         .finally(()=>{ _up--; });
     }
   }
-  function repaintRow(){ if(!W) return; if(W.step>=3) renderRows(); else { const r=$('#d2-roster'); if(r||W.step===2) wizPaint(); } }
+  function repaintRow(){ if(!W) return; if(W.step>=3){ if(srcOn()&&srcs().length&&W.step<5&&!$('#d2-src-note')&&$('#d2-tbody')) wizPaint(); else { renderRows(); srcPaint(); } } else { const r=$('#d2-roster'); if(r||W.step===2) wizPaint(); } }
   async function ingest(file,row){
     const hash=await sha256(file); if(!hash) throw new Error('hash'); row._hash=hash; row.scan_hash=hash;
     const {data:{session}}=await sb.auth.getSession(); if(!session) throw new Error(T1('ik_auth'));
     const safe=file.name.replace(/[^\w.\-]+/g,'_');
     const path=`${Date.now().toString(36)}${Math.random().toString(36).slice(2,5)}-d2-${safe}`;         // a plain passport name (no legal-form marker)
-    const lj={hash, file, batch:null};
+    const lj={hash, file, batch:null, ...(srcOn()?{door:'d2'}:{})};             // «d2»: this box asks for passports — anything else is read here, never by the stamped papers
     if(!await ikLedgerRow(lj,path)) throw new Error(lj._quota ? lj._ledgerErr : (T1('ik_ledger')||lj._ledgerErr||'ledger'));
     copyToFolder(file,hash,row).catch(()=>{});                 // Door 2's own copy — never blocks the line
     if(lj._pre){ row._preexisting=true; row._status='processing'; row._stage=''; }   // settled already → its job is read back, no upload
@@ -1003,6 +1007,7 @@
   async function applyJob(row,j){
     if(row._stage!==j.status) row._stage=j.status;
     row.scan_job_id=j.job_id;
+    if(srcOn()&&(String(j.doc_type||'').startsWith('legal')||j.status==='packet-split')&&(row._file||row.src_path)){ srcFromRow(row); return true; }      // not a passport → the AI looks
     if(j.status==='failed'){ row.row_state='refused'; row._status='refused'; row._err=j.error_msg||T1('ist_read_fail'); return true; }
     if(j.status==='legal-review' || String(j.doc_type||'').startsWith('legal')){      // passports only — a legal paper is refused here, clearly
       row.row_state='refused'; row._status='refused'; row._err=T1('ist_not_passport'); row._job=j; return true; }
@@ -1029,11 +1034,16 @@
     }
     return true;
   }
+  function srcFromRow(row){                                          // the page leaves the roster and goes to the AI; only THIS box's own job goes with it (the same file may wait in the stamped papers)
+    const i=W.rows.indexOf(row); if(i<0) return; W.rows.splice(i,1);
+    sb.from('scan_jobs').delete().eq('image_hash',row._hash).eq('fields->>_door','d2').not('status','in','(done,committed)').then(()=>{},()=>{});
+    srcAdd(row._file,(row._file&&row._file.name)||String(row.src_path).split('/').pop(),row.src_path);
+  }
   function landed(row,f,pid){
     row.row_state='ok'; row._status='landed'; row._job=null; row._flag=null; if(pid) row.person_id=pid; W.dirty=true;
     const vs=has('istVisaShort')?istVisaShort(row.passport_expiry):'';
     if(vs){ row.row_state='refused'; row._status='refused'; row._err=istVisaMsg(vs); return; }   // in the registry, NOT in the papers (visa rule)
-    facts(row, f, row.person_id||null);
+    facts(row, f, row.person_id||null); if(srcOn()&&srcs().length) srcMatch();
   }
   async function removeRow(i){
     const row=W.rows[i]; if(!row) return;
@@ -1105,7 +1115,7 @@
     const cgroup=P.cols.map(c=>`<col class="c-${c.k}">`).join('');
     const tabs=`<div class="d2-papers">${stpDots()}<span class="spacer"></span>
       <button class="ist-btn2 ist-exp2 d2-word" id="d2-word" type="button"><svg viewBox="0 0 24 24" class="ist-bic"><path d="M12 3v12m0 0l-4-4m4 4l4-4M5 21h14"/></svg><span>${t2('word')}</span></button></div>`;
-    return `${tabs}<div class="ist-stage"><div class="ist-page${P.land?'':' portrait'}" id="d2-page"><div class="ist-body">
+    return `${tabs}${srcs().length&&srcOn()?'<div class="d2-src-note in" id="d2-src-note"></div>':''}<div class="ist-stage"><div class="ist-page${P.land?'':' portrait'}" id="d2-page"><div class="ist-body">
       ${photoBox}${P.logo?`<img class="ist-logo" src="${P.logo}" alt="">`:''}${txt(0)}
       <div class="ist-title">${T1(P.title)}</div>
       ${P.fields.length?`<div class="ist-fields">${P.fields.map(frow).join('')}</div>`:''}
@@ -1237,6 +1247,102 @@
     }catch(e){ console.warn('door2 letter word',e); say(t2('word_fail')); }
     finally{ wait.remove(); }
   }
+  /* ── «الاستمارة الصينية» (owner 2026-12-25): what the Chinese side sends beside the passports ─────────────────────────
+     Only in a new معاملة's step ②/③. A PASSPORT keeps today's road and its four columns come only from OUR scan. Any other file
+     (Excel · Word · a PDF or photo the line says is not a passport) is looked at by an AI in Door 2's own service (/source-list):
+     unrelated → one quiet line; their istimara → its people come back in one fixed form, and THIS code matches them and fills
+     المهنة · العنوان · المنفذ · بلد الاقامة · هل سبق. No such file → nothing below runs and the folder is exactly as before.
+     W.header.src = [{k:key, n:file name, s:reading|used|other|fail, how, r:[people]}] — kept while the folder is a draft, dropped by «حفظ». */
+  const SRC_MIME={xlsx:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',xlsm:'application/vnd.ms-excel.sheet.macroEnabled.12',xls:'application/vnd.ms-excel',docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'};
+  const srcExt=f=>(String((f&&f.name)||'').match(/\.([A-Za-z0-9]+)$/)||[,''])[1].toLowerCase();
+  const srcOn=()=>!!W&&!K&&!RO&&!bornW(), isSrc=f=>!!SRC_MIME[srcExt(f)];
+  const srcs=()=>(W&&W.header&&W.header.src)||[], srcBusy=()=>srcOn()?srcs().filter(x=>x.s==='reading').length:0;
+  function srcHtml(){
+    if(!srcOn()||!srcs().length) return '';
+    const S=srcs(), by=s=>S.filter(x=>x.s===s), names=l=>E(l.map(x=>x.n).join(' · ')), out=[];
+    if(by('reading').length) out.push(`<div class="d2-srcl" title="${names(by('reading'))}"><span class="ist-spin"></span>${t2('src_reading')}</div>`);
+    if(by('used').length){ const ok=W.rows.filter(r=>r.row_state==='ok'), full=ok.filter(r=>r._srcM).length, {left}=srcMatch(true);
+      out.push(`<div class="d2-srcl ok" title="${names(by('used'))}">✓ ${t2('src_used',full,ok.length)}${by('used').some(x=>x.how==='picture')?' · '+t2('src_pic'):''}</div>`);
+      if(left.length) out.push(`<div class="d2-srcl" title="${E(left.map(p=>[p.name,p.passport].filter(Boolean).join(' ')).join(' · '))}">${t2('src_left',left.length)}</div>`); }
+    if(by('other').length) out.push(`<div class="d2-srcl" title="${names(by('other'))}">${t2('src_other',by('other').length,`<bdi>${names(by('other').slice(0,2))}</bdi>${by('other').length>2?' …':''}`)}</div>`);
+    if(by('fail').length) out.push(`<div class="d2-srcl warn" title="${names(by('fail'))}">${t2('src_fail',by('fail').length)} <button class="d2-srcagain" type="button">${t2('src_again')}</button></div>`);
+    return out.join('');
+  }
+  function srcPaint(){ const el=$('#d2-src-note'); if(!el) return; el.innerHTML=srcHtml();
+    const b=el.querySelector('.d2-srcagain'); if(b) b.onclick=()=>srcs().filter(x=>x.s==='fail').forEach(x=>{ x.s='reading'; srcRead(x); }); }
+  async function srcAdd(file,name,key){                              // one file that is not a passport → its copy in the folder → the AI's look
+    const me=W, e={k:key||null,n:name,s:'reading'};
+    W.header.src=[...srcs(),e]; W.dirty=true; repaintRow();
+    try{
+      if(!key){ const h=await sha256(file); if(!h) throw new Error('hash'); const ext=srcExt({name}); key=`${me.id}/src/${h}.${ext}`;
+        const {error}=await sb.storage.from('dossiers').upload(key,file,{upsert:true,contentType:SRC_MIME[ext]||file.type||undefined}); if(error) throw error; }
+      if(W!==me) return;
+      if(srcs().some(x=>x!==e&&x.k===key&&x.s!=='fail')){ W.header.src=srcs().filter(x=>x!==e); repaintRow(); return; }      // the same file twice → once
+      W.header.src=srcs().filter(x=>x===e||x.k!==key); e.k=key;
+    }catch(err){ console.warn('door2 source',err); e.s='fail'; if(W===me) repaintRow(); return; }
+    await srcRead(e);
+  }
+  async function srcRead(e){
+    const me=W; let j=null; srcPaint();
+    try{ const {data:{session}}=await sb.auth.getSession(); if(!session||!e.k) throw new Error('auth');
+      const r=await fetch(D2_SVC+'/source-list',{method:'POST',headers:{Authorization:'Bearer '+session.access_token,'Content-Type':'application/json'},body:JSON.stringify({dossier_id:me.id,key:e.k})});
+      j=await r.json(); }catch(err){ console.warn('door2 source',err); }
+    if(W!==me||!srcs().includes(e)) return;
+    const ppl=j&&j.ok&&Array.isArray(j.people)?j.people.filter(p=>p&&typeof p==='object'):null;
+    if(ppl&&j.kind==='istimara'&&ppl.length){ e.s='used'; e.how=j.how; e.r=ppl; srcBlank(); srcMatch(); }
+    else e.s=(ppl||(j&&(j.reason==='open'||j.reason==='type')))?'other':'fail';
+    W.dirty=true; repaintRow();
+  }
+  // their istimara is here → «مهندس» is no longer assumed for anybody (a finished folder's own people keep what they were saved with)
+  function srcBlank(){ const d=W.hand&&W.hand.profession; if(!d) return;
+    if(W.status==='saved') W.rows.forEach(r=>{ if(r._mem){ r.hand=r.hand||{}; if(!r.hand.profession) r.hand.profession=d; } });
+    W.hand={...W.hand,profession:''}; }
+  /* THE MATCH — the code's job, never the AI's. The number and the name are judged together, small typos allowed; one side at least must be
+     exact. Two people who could fit, or a number and a name that point to different people → nobody is filled and the user decides. */
+  const srcNo=s=>String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+  const srcNm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/[^A-Z]+/g,' ').trim().split(' ').filter(Boolean);
+  function srcDist(a,b){ if(Math.abs(a.length-b.length)>2) return 9; let p2=null, p=[...Array(b.length+1).keys()];       // typing slips: a letter added, lost, changed or swapped
+    for(let i=1;i<=a.length;i++){ const c=[i]; for(let j=1;j<=b.length;j++){ let v=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));
+        if(p2&&i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1]) v=Math.min(v,p2[j-2]+1); c.push(v); } p2=p; p=c; } return p[b.length]; }
+  function srcName(a,b){ const x=srcNm(a), y=srcNm(b); if(!x.length||!y.length) return 'none';
+    const s=l=>[...l].sort().join(''), j=x.join(''), k=y.join(''); if(j===k||s(x)===s(y)) return 'same';
+    const slip=Math.max(1,Math.min(2,Math.floor(Math.min(j.length,k.length)/6)));
+    if(Math.min(srcDist(j,k),srcDist(s(x),s(y)))<=slip) return 'close';
+    return x.some(t=>t.length>1&&y.includes(t))?'part':'differ'; }
+  function srcFit(p,r){ const a=srcNo(p.passport), b=srcNo(r.passport_no), n=srcName(p.name,r.name);
+    if(a&&b){ if(a===b) return n==='differ'?0:3; return a.length>=7&&b.length>=7&&srcDist(a,b)<=1&&n==='same'?2:0; }
+    return !a&&b&&n==='same'?2:0; }
+  function srcMatch(dry){
+    const ppl=[], from=[]; srcs().filter(x=>x.s==='used').forEach((x,xi)=>(x.r||[]).forEach(p=>{               // the same person said twice is one person: one number and a name that agrees; without numbers, one exact name in two files
+      const no=srcNo(p.passport), i=ppl.findIndex((y,k)=>{ const m=srcNo(y.passport), n=srcName(y.name,p.name); return no?m===no&&n!=='differ':!m&&n==='same'&&from[k]!==xi; });
+      if(i>=0) Object.keys(p).forEach(k=>{ if(!ppl[i][k]) ppl[i][k]=p[k]; }); else { ppl.push({...p}); from.push(xi); } }));
+    const rows=ppl.length?W.rows.filter(r=>r.row_state==='ok'):[], fit=ppl.map(p=>rows.map(r=>srcFit(p,r))), taken=new Set();
+    rows.forEach((r,j)=>{ const col=fit.map(l=>l[j]), best=Math.max(0,...col), at=col.map((v,i)=>v===best?i:-1).filter(i=>i>=0);
+      const i=best&&at.length===1?at[0]:-1, m=i>=0&&fit[i].filter(v=>v>=best).length===1?ppl[i]:null;
+      col.forEach((v,x)=>{ if(v&&(m?x===i:true)) taken.add(x); });
+      if(!dry){ r._srcM=!!m; if(m) srcFill(r,m); } });
+    return {left:ppl.filter((p,i)=>!taken.has(i))};
+  }
+  function srcFill(r,m){                                             // what the user typed is never replaced, an emptied cell stays empty
+    r.hand=r.hand||{}; r._pre=r._pre||{};
+    [['profession','profession'],['addr_iraq','address'],['border','border'],['res_country','res_country']].forEach(([k,f])=>{
+      const v=String(m[f]||'').trim(); if(!v) return;
+      if(!(k in r.hand)||r._pre[k]||(k==='res_country'&&has('istResCountry')&&r.hand[k]===istResCountry(r))){ r.hand[k]=v; r._pre[k]=1; } });
+    r._srcV=(m.visited==='نعم'||m.visited==='كلا')?m.visited:null;     // theirs, if it says — but a visa in our registry always means «نعم» (facts)
+    if(r._srcV&&(!r.hand.visited||r._pre.visited)&&r.hand.visited!=='نعم'){ r.hand.visited=r._srcV; r._pre.visited=1; }
+  }
+  // «حفظ» waits until every row of the استمارة is filled (owner 2026-12-25) — the same guiding way as العدد. Papers born from a stamped
+  // copy and the WhatsApp wizard keep their own rules; a finished folder opened and closed unchanged is never asked.
+  const rowNeeds=r=>PAPERS()?PAPERS().istimara.cols.filter(c=>c.k!=='_ser'&&!String((c.hand?handVal(r,c.k):r[c.k])||'').trim()):[];
+  function gateEmpty(){
+    if(K||RO||bornW()||(W.status==='saved'&&W._fp0&&fingerprint()===W._fp0)) return false;
+    const n=W.rows.filter(r=>r.row_state==='ok'&&rowNeeds(r).length).length; if(!n) return false;
+    say(t2('gate_empty',n)); W._need=true; if(stpHas('istimara')){ W._sv=W._sv||{}; W._sv.istimara='orig'; } W.paper='istimara'; W.step=3; wizPaint();
+    const c=document.querySelector('#d2-tbody .d2-needc'); if(c){ c.scrollIntoView({block:'center',inline:'center'}); c.focus({preventScroll:true}); }
+    return true; }
+  const needCls=v=>W._need&&!String(v||'').trim()?' d2-needc':'';
+  function needMark(inp){ if(!W._need) return; const e=!inp.value.trim(); inp.classList.toggle('d2-needc',e);
+    const tr=inp.closest('tr'); if(tr) tr.classList.toggle('d2-needr',!!tr.querySelector('.d2-needc')); }
   const handVal=(r,k)=>(r.hand&&r.hand[k])||W.hand[k]||'';      // row override → folder value → empty
   function renderRows(){
     if(!W) return; const tb=$('#d2-tbody'); if(!tb){ if(W.step===5||W.step===6) stChips(); return; }
@@ -1252,7 +1358,7 @@
       const badge=bad?` <button class="ist-review" data-rv="${i}" type="button" title="${E(T1('rv_ask'))}">⚑ ${E(T1('ik_review'))}</button>`:'';
       const cell=c=>{
         if(c.hand){ const own=!!(r.hand&&r.hand[c.k]), v=handVal(r,c.k), pre=(r._pre&&r._pre[c.k])||(!own&&!!W.hand[c.k]);
-          return `<td class="ist-hcell"><input class="ist-hin${pre?' ist-pre':''}" data-ri="${i}" data-rk="${c.k}" value="${E(v)}" placeholder="${E(def1(c.k,W.paper))}"><button class="ist-handle" data-pick="${c.k}" data-ri="${i}" tabindex="-1" type="button"></button></td>`; }
+          return `<td class="ist-hcell"><input class="ist-hin${pre?' ist-pre':''}${needCls(v)}" data-ri="${i}" data-rk="${c.k}" value="${E(v)}" placeholder="${E(def1(c.k,W.paper))}"><button class="ist-handle" data-pick="${c.k}" data-ri="${i}" tabindex="-1" type="button"></button></td>`; }
         // EVERY passport column is editable here (a wrong letter gets the paper refused at the counter);
         // it edits the folder's roster only — the registry is never written from this table.
         if(c.k==='_ser'){
@@ -1260,16 +1366,16 @@
           const weakRow=W.build&&W.build.state==='done'&&((W.build.weak||[]).includes(i+1)||(W.build.missing||[]).includes(i+1));
           const ph=r.portrait_src?`<button class="d2-ph has" data-ph="${i}" type="button" title="${E(t2('ph_has'))}">◉</button>`:weakRow?`<button class="d2-ph" data-ph="${i}" type="button" title="${E(t2('ph_tip'))}">◎</button>`:'';
           return `<td class="d2-ser"><span>${i+1}</span>${ph}${x}</td>`; }
-        const ph=k=>` class="ist-ein"`;   // a flagged cell is simply BLANK (owner: no note in the cell) until the reviewer types it
+        const ph=k=>` class="ist-ein${bad?'':needCls(r[k])}"`;   // a flagged cell is simply BLANK (owner: no note in the cell) until the reviewer types it
         if(c.k==='nationality') return `<td class="ist-ecell"><input${ph('nationality')} data-ri="${i}" data-rk="nationality" value="${E(r.nationality?TV(r.nationality):'')}"></td>`;
         if(c.k==='passport_expiry') return `<td class="ist-ecell"><input${ph('passport_expiry')} data-ri="${i}" data-rk="passport_expiry" value="${E(fmtD(r.passport_expiry)||'')}"></td>`;
         // the name cell is a flex row: the input takes the width, the ⚑ sits at the cell's END — the same spot on every row
         if(c.k==='name') return `<td class="ist-ecell d2-namecell"><input${ph('name')} data-ri="${i}" data-rk="name" value="${E(r.name||'')}">${badge}</td>`;
         return `<td class="ist-ecell"><input${ph(c.k)} data-ri="${i}" data-rk="${c.k}" value="${E(r[c.k]||'')}"></td>`; };
-      return `<tr class="${bad?'d2-bad d2-review':''}${isMarked(r)?' d2-hl':''}">${COLS.map(cell).join('')}</tr>`;
+      return `<tr class="${bad?'d2-bad d2-review':W._need&&rowNeeds(r).length?'d2-needr':''}${isMarked(r)?' d2-hl':''}">${COLS.map(cell).join('')}</tr>`;
     }).join('')+((K||RO||bornW())?'':`<tr class="ist-addrow"><td colspan="${N}" class="ist-drop slim" id="d2-drop">＋ ${E(T1('ist_add_more'))}</td></tr>`);
-    tb.querySelectorAll('.ist-hin').forEach(inp=>inp.oninput=()=>{ const r=W.rows[+inp.dataset.ri]; if(!r) return; r.hand=r.hand||{}; r.hand[inp.dataset.rk]=inp.value; if(r._pre) delete r._pre[inp.dataset.rk]; inp.classList.remove('ist-pre'); W.dirty=true; });
-    tb.querySelectorAll('.ist-ein').forEach(inp=>inp.oninput=()=>{ const r=W.rows[+inp.dataset.ri]; if(r){ r[inp.dataset.rk]=inp.value; W.dirty=true; } });
+    tb.querySelectorAll('.ist-hin').forEach(inp=>inp.oninput=()=>{ const r=W.rows[+inp.dataset.ri]; if(!r) return; r.hand=r.hand||{}; r.hand[inp.dataset.rk]=inp.value; if(r._pre) delete r._pre[inp.dataset.rk]; inp.classList.remove('ist-pre'); needMark(inp); W.dirty=true; });
+    tb.querySelectorAll('.ist-ein').forEach(inp=>inp.oninput=()=>{ const r=W.rows[+inp.dataset.ri]; if(r){ r[inp.dataset.rk]=inp.value; needMark(inp); W.dirty=true; } });
     tb.querySelectorAll('.ist-handle').forEach(b=>b.onclick=e=>{ e.stopPropagation(); cellMenu(b); });
     tb.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>removeRow(+b.dataset.rm));
     tb.querySelectorAll('[data-rv]').forEach(b=>b.onclick=()=>openReview(+b.dataset.rv));
@@ -1327,7 +1433,7 @@
     setTimeout(()=>document.addEventListener('click',function off(){ m.remove(); document.removeEventListener('click',off); },{once:true}),0);
   }
   function wireSheet(){
-    renderRows();
+    renderRows(); srcPaint();
     const ov=$('#d2-wiz');
     ov.querySelectorAll('.ist-pick').forEach(b=>b.onclick=e=>{ e.stopPropagation(); cellMenu(b); });
     ov.querySelectorAll('.ist-in[data-h]').forEach(inp=>inp.addEventListener('input',()=>{ const k=inp.dataset.h; delete W._pre[k]; inp.classList.remove('ist-pre'); W.header[k]=inp.value; W.dirty=true;
@@ -1370,11 +1476,12 @@
   /* ── Save = Door 2's own RPC, one transaction, serial = position ─────────────────────── */
   // exactly what Save sends — also the folder's fingerprint: a finished folder opened in «تعديل» and saved with
   // nothing changed (same fingerprint as when it opened) is NOT re-saved and NOT rebuilt — the wizard just closes
-  function savePayload(){
+  function savePayload(status){
     const rows=W.rows.map(r=>({person_id:r.person_id||null, passport_no:r.passport_no||'', name:r.name||'', nationality:r.nationality||'', passport_expiry:r.passport_expiry||'',
       hand:r.hand||{}, row_state:r.row_state||'ok', scan_job_id:r.scan_job_id||null, scan_hash:r.scan_hash||null, src_path:r.src_path||null, portrait_src:r.portrait_src||null,
       passport_jpg:r.passport_jpg||null, portrait_jpg:r.portrait_jpg||null, portrait_tier:r.portrait_tier||null}));
     const header={...W.header, photo:W.photo||''};                   // the folder's picture travels with its header
+    if(status==='saved') delete header.src;                         // their list served its purpose: a finished folder does not keep it
     return {p_name:W.name, p_header:header, p_hand:W.hand, p_rows:rows};
   }
   const fingerprint=()=>JSON.stringify(savePayload());
@@ -1383,7 +1490,7 @@
     if(status==='saved' && !quiet && W._fp0 && W.status==='saved' && isReady(W) && fingerprint()===W._fp0){
       say(t2('no_change')); await wizCloseNow(); return; }          // nothing changed → no save, no rebuild, the built files stay
     try{
-      const {data,error}=await sb.rpc('dossier_save',{p_id:W.id, p_status:status, ...savePayload()});
+      const {data,error}=await sb.rpc('dossier_save',{p_id:W.id, p_status:status, ...savePayload(status)});
       if(error) throw error;
       W.id=data; W.status=status; W.dirty=false;
       if(!quiet){ say(status==='saved'?t2('saved'):t2('draft_saved'));

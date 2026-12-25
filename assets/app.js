@@ -1593,7 +1593,7 @@ function ikaLib(){
       .catch(e=>{ _ikaLA=null; throw e; }); }
   return _ikaLA;
 }
-async function ikaLocalArc(a, why){
+async function ikaLocalArc(a, why, more){                 // more: extra {ext:mime} one box allows (a new معاملة: Excel · Word)
   const Archive=await ikaLib();
   const arc=await Archive.open(a);                                                  // throws on what it cannot read → the server tries next
   try{
@@ -1607,9 +1607,9 @@ async function ikaLocalArc(a, why){
     for(const x of ents){
       const nm=x.file.name, ext=(nm.match(/\.([A-Za-z0-9]+)$/)||[,''])[1].toLowerCase();
       if(IKA_RE.test(nm)){ out.refused.push({name:nm,err:why('nested')}); continue; }
-      if(!IKA_MIME[ext]){ out.refused.push({name:nm,err:why('type')}); continue; }
+      const mt=IKA_MIME[ext]||(more&&more[ext]); if(!mt){ out.refused.push({name:nm,err:why('type')}); continue; }
       if((x.file.size||0)>IKA_MEMBER_MAX){ out.refused.push({name:nm,err:why('big')}); continue; }
-      take.push([key(x),nm,IKA_MIME[ext]]);
+      take.push([key(x),nm,mt]);
     }
     if(take.length){
       // ONE pass over the archive: a solid 7z / a .tar.bz2 re-reads from the start for every single-file extract (measured
@@ -2385,11 +2385,13 @@ async function ikQuotaSplit(list){
 async function ikLedgerRow(job, path){
   if(!job.hash || job._ledger) return true;
   try{
-    const {data:seen}=await sb.from('scan_jobs').select('job_id,status,doc_type')
+    const {data:seen}=await sb.from('scan_jobs').select('job_id,status,doc_type,fields')
       .eq('image_hash',job.hash).order('created_at',{ascending:false}).limit(1);
     if(seen&&seen.length){
       job._ledger=true;
       if(IK_SETTLED.has(seen[0].status)) job._pre=seen[0];        // a settled answer → say it, don't re-send
+      if(seen[0].status==='failed'&&((seen[0].fields||{})._door||'')!==(job.door||'')){               // read again through another box → the box's own mark (a new معاملة's «d2»)
+        const f={...(seen[0].fields||{})}; if(job.door) f._door=job.door; else delete f._door; await sb.from('scan_jobs').update({fields:f}).eq('job_id',seen[0].job_id); }
       if(seen[0].status==='failed') job._mine=true;               // the reader re-uses a refused row for this very upload → ✕ may clear it
       if(job._pre && String(seen[0].doc_type||'').startsWith('legal_')) job._preLegal=true;   // may still wait in the stamped review
       return true;                                               // else: mid-flight → upload as before
@@ -2397,7 +2399,7 @@ async function ikLedgerRow(job, path){
     const {error}=await sb.from('scan_jobs').insert({
       batch_id:job.batch||null, source:'intake', status:'received', doc_type:'unknown',
       image_hash:job.hash, image_path:path,
-      fields:{_original_filename:job.file.name}});
+      fields:{_original_filename:job.file.name, ...(job.door?{_door:job.door}:{})}});
     if(error) throw error;
     job._ledger=true; job._mine=true; return true;
   }catch(e){ job._ledgerErr=_ikQuotaErr(e)||(e&&e.message)||'ledger'; job._quota=!!_ikQuotaErr(e); return false; }
