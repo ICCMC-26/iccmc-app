@@ -1260,6 +1260,7 @@ function tick(now) {
 function paintSwitches() {
   document.documentElement.dataset.theme = opt.theme;
   labelsEl.classList.toggle('off', opt.names === 'off');
+  readsEl.classList.toggle('off', opt.names === 'off');   // the warehouse's «+ موظف جديد» note goes with the names (owner, 2026-12-25)
   { const n = $('#names'); if (n) n.setAttribute('aria-checked', String(opt.names !== 'off')); }
   document.querySelectorAll('.grp[data-opt]').forEach(g => g.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === opt[g.dataset.opt])));
 }

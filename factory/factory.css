@@ -71,7 +71,7 @@ body.in-kiosk #brand{opacity:0;visibility:hidden}          /* a screen is open: 
 .dot.fix{background:var(--hot)} .dot.wait{background:var(--warn)} .dot.ok{background:var(--ok)}
 #labels.far .minor{display:none}
 #labels.compact .en{display:none}
-#labels.off{display:none}
+#labels.off,#reads.off{display:none}
 #reads{position:absolute;inset:0;pointer-events:none;overflow:hidden}     /* the machines' readouts: done / total · time left */
 .f-read{position:absolute;left:0;top:0;display:flex;align-items:center;gap:5px;white-space:nowrap;
   font:500 11px/1 var(--mono);font-variant-numeric:tabular-nums;letter-spacing:.01em;padding:4px 7px;border-radius:7px;
