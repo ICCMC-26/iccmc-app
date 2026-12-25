@@ -29,6 +29,7 @@
   --f-ok:var(--ok);
   --f-fix:var(--hot);     /* needs a person */
   --f-wait:var(--warn);   /* waiting, nothing to do */
+  --f-laser:var(--hot);   /* the scanner's laser line */
   --f-passport:#141a28;   /* a passport's cover: near-black, so it reads as a passport */
   --f-paper:var(--ink);   /* a visa / منح sheet */
 }

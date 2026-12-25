@@ -135,7 +135,7 @@ function readTokens() {
   const c = n => new THREE.Color(cs.getPropertyValue(n).trim());
   T = { sky: c('--f-sky'), floor: c('--f-floor'), belt: c('--f-belt'), beltTop: c('--f-belt-top'), slat: c('--f-slat'),
         machine: c('--f-machine'), box: c('--f-box'), lamp: c('--f-lamp'), accent: c('--f-accent'), ok: c('--f-ok'),
-        fix: c('--f-fix'), wait: c('--f-wait'), passport: c('--f-passport'), paper: c('--f-paper') };
+        fix: c('--f-fix'), wait: c('--f-wait'), laser: c('--f-laser'), passport: c('--f-passport'), paper: c('--f-paper') };
 }
 // tones are mixed in screen (sRGB) space, the way a designer would pick them, not in linear light
 const _a = { r: 0, g: 0, b: 0 }, _b = { r: 0, g: 0, b: 0 }, SRGB = THREE.SRGBColorSpace;
@@ -710,13 +710,25 @@ function build() {
   R.clock = liveScreen(0.94, 0.46, [WH.x1 + 0.012, WH.h + 0.29, WR.zm], true, paintClock);   // the ONE time, on the warehouse's gable (owner, 2026-12-19)
   Object.assign(R.clock, { bg: darker(T.beltTop, 0.35).getStyle(), gold: T.accent.getStyle(), dim: T.lamp.getStyle(), fix: T.fix.getStyle(), key: '' });
   // the scanning light: a bar just above the passport, a faint curtain under it, a bright line across it
-  R.scan = new THREE.Group(); R.scan.visible = false; world.add(R.scan);
-  const glow = new THREE.MeshBasicMaterial({ color: T.accent });
-  R.scanBar = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.05, CARD.d + 0.24), glow); R.scan.add(R.scanBar);
-  const cg = new THREE.PlaneGeometry(CARD.d + 0.2, 1); cg.rotateY(Math.PI / 2);
-  R.scanCurtain = new THREE.Mesh(cg, new THREE.MeshBasicMaterial({ color: T.accent, transparent: true, opacity: 0.22, side: THREE.DoubleSide, depthWrite: false })); R.scan.add(R.scanCurtain);
-  const lg = new THREE.PlaneGeometry(0.07, CARD.d); lg.rotateX(-Math.PI / 2);
-  R.scanLine = new THREE.Mesh(lg, glow); R.scan.add(R.scanLine);
+  R.scan = new THREE.Group(); R.scan.visible = false; world.add(R.scan);   // the laser (owner, 2026-12-25: "more like a laser"): a dark emitter head, a thin fan of light down to the page, a hot thin line on it
+  const LZ = T.laser, lzCore = lighter(LZ, 0.6);
+  const gradTex = (stops, vertical) => {                 // a strip of light: stops = [[k, alpha]] along its length (vertical) or across it
+    const cv = document.createElement('canvas'); cv.width = vertical ? 4 : 64; cv.height = vertical ? 64 : 4; const g = cv.getContext('2d');
+    const q = vertical ? g.createLinearGradient(0, 0, 0, 64) : g.createLinearGradient(0, 0, 64, 0); stops.forEach(([k, a]) => q.addColorStop(k, alpha(LZ, a)));
+    g.fillStyle = q; g.fillRect(0, 0, cv.width, cv.height); const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t;
+  };
+  const add = (map, op) => new THREE.MeshBasicMaterial({ map, transparent: true, opacity: op, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending });
+  R.scanBar = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.05, CARD.d + 0.24), new THREE.MeshBasicMaterial({ color: darker(T.machine, 0.45) })); R.scan.add(R.scanBar);   // the emitter head
+  R.scanEye = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.012, CARD.d + 0.16), new THREE.MeshBasicMaterial({ color: lzCore })); R.scan.add(R.scanEye);   // its slit, glowing
+  { const g = new THREE.BufferGeometry(), a = 0.04, b = CARD.d / 2 + 0.02;   // the fan: narrow at the slit, as wide as the page where it lands
+    g.setAttribute('position', new THREE.Float32BufferAttribute([0, 0.5, -a, 0, 0.5, a, 0, -0.5, b, 0, -0.5, -b], 3));
+    g.setAttribute('uv', new THREE.Float32BufferAttribute([0, 1, 1, 1, 1, 0, 0, 0], 2)); g.setIndex([0, 1, 2, 0, 2, 3]);
+    R.scanCurtain = new THREE.Mesh(g, add(gradTex([[0, 0.8], [0.5, 0.28], [1, 0.75]], true), 0.75)); R.scan.add(R.scanCurtain); }
+  { const lg = new THREE.PlaneGeometry(0.1, CARD.d + 0.1); lg.rotateX(-Math.PI / 2);   // the line's glow on the page
+    R.scanGlow = new THREE.Mesh(lg, add(gradTex([[0, 0], [0.5, 1], [1, 0]], false), 0.8)); R.scanGlow.renderOrder = 3; R.scan.add(R.scanGlow); }
+  { const lg = new THREE.PlaneGeometry(0.014, CARD.d + 0.04); lg.rotateX(-Math.PI / 2);   // and its hot thin core
+    R.scanLine = new THREE.Mesh(lg, new THREE.MeshBasicMaterial({ color: lzCore })); R.scanLine.renderOrder = 4; R.scan.add(R.scanLine); }
+  R.lampOkHalo = halo(R.lamp.position.toArray(), 0.95 * SCAN_K, T.ok, 0.85); R.lampOkHalo.visible = false;   // the scanner's lamp: a green glow for each file it finishes reading
   layoutSlats(beltShift); drawState();
 }
 const _sl = [0, 0, 0], _qs = new THREE.Quaternion(), _yAxis = new THREE.Vector3(0, 1, 0);
@@ -750,6 +762,7 @@ const buildTime = N => (3 + 1.85 * N) * (0.88 + 0.24 * rnd());
 const copyTime = () => 1.8 + 2.2 * rnd();
 const cardTime = () => 6.5 + 5 * rnd() ** 2;            // one item in the scanner: 6.5–11.5 s, ≈ 8 on average
 const V = 2.8;                                          // belt speed: the road from the legal machine to the warehouse takes ≈ 3 s
+const LAMP_OK = 0.7;                                     // the scanner lamp's green per file read, s (owner, 2026-12-25)
 const SLIDE = 0.45, REVEAL = 1.3, MOVE_V = 1.6, REVIEW_P = 0.15, GRANT_P = 0.35, T_FIX = 20;
 const TRAY = { w: 1.3, d: 1.0, h: 0.15, floor: 0.04 }, CARD = { w: 0.5, d: 0.7 }, FOLDER = { w: 0.8, h: 0.3, d: 0.6 };
 const ITEM_H = { o: 0.04, p: 0.034, d: 0.012 };         // unknown parcel · passport · paper
@@ -873,7 +886,7 @@ function advance(dt) {                                  // the rules only; nothi
                  pathLen(pts) / (c.T - c.t));
           }
         }
-        if (c.t >= c.T) { tr.i++; tr.cur = null; ST.lampOk = 0.25; }
+        if (c.t >= c.T) { tr.i++; tr.cur = null; ST.lampOk = LAMP_OK; }
       }
       if (tr.i >= tr.b.N && !tr.cur && !tr.pending) {
         if (A) { tr.st = 'vanish'; tr.age = 0; }       // its papers are all in: the empty tray is done
@@ -1015,10 +1028,13 @@ function drawState() {                                  // draw the state
   if (reading) {
     const top = stackY(sc.left, 'o');
     R.scan.position.set(sweep !== null ? sweep : sc.x + IN_DX + 0.18 * Math.cos(2 * Math.PI * sc.cur.t / 1.6), 0, sc.z);
-    R.scanBar.position.y = top + 0.26; R.scanLine.position.y = top + 0.005;
-    R.scanCurtain.position.y = top + 0.13; R.scanCurtain.scale.y = 0.26;
+    R.scanBar.position.y = top + 0.26; R.scanEye.position.y = top + 0.231; R.scanGlow.position.y = top + 0.004; R.scanLine.position.y = top + 0.006;
+    R.scanCurtain.position.y = top + 0.117; R.scanCurtain.scale.y = 0.23;
+    const fl = calm ? 0.9 : 0.86 + 0.14 * Math.sin(performance.now() / 23);   // a laser's faint shimmer
+    R.scanGlow.material.opacity = 0.8 * fl; R.scanCurtain.material.opacity = 0.75 * fl;
   }
-  R.lamp.material.color.copy(reading ? T.accent : ST.lampOk > 0 ? T.ok : T.lamp);
+  R.lamp.material.color.copy(ST.lampOk > 0 ? T.ok : reading ? T.accent : T.lamp);   // green for a moment for every file read (it wins over the next read)
+  R.lampOkHalo.visible = ST.lampOk > 0; if (ST.lampOk > 0) R.lampOkHalo.material.opacity = 0.85 * Math.min(1, ST.lampOk / 0.25);
   const p = sc ? Math.min(1, (sc.i + (sc.cur ? Math.min(1, sc.cur.t / sc.cur.T) : 0)) / sc.b.N) : 0;
   R.armFill.visible = !!sc; R.armFill.scale.z = Math.max(0.0001, p * ARM_BAR.len * SCAN_K);
 
@@ -2082,7 +2098,7 @@ function liveScan(tr, dt) {                                 // one file at a tim
       c.outAt = c.t + (dep - ST.t); c.T = c.outAt + 0.35;
     }
     if (!c.out && c.t >= c.outAt) { c.out = true; tr.lastDep = ST.t; liveDepart(tr, card); }
-    if (c.out && c.t >= c.T) { tr.i++; tr.cur = null; ST.lampOk = 0.25; }
+    if (c.out && c.t >= c.T) { tr.i++; tr.cur = null; ST.lampOk = LAMP_OK; }
   }
   if (!tr.cur && tr.i >= b.N && !tr.pending && b.cards.every(x => x.taken)) {
     tr.st = 'vanish'; tr.age = 0; const B = LIVE.batches.get(b.bid); if (B && B.b === b) B.closed = true;
