@@ -587,11 +587,19 @@ function build() {
       const ring = []; for (let k = 0; k < 18; k++) { const a = Math.PI * 2 * k / 18; ring.push([0.12 + 0.075 * Math.cos(a), hh + up, 0.22 - 0.075 * Math.sin(a)]); }
       fan(g, ring, T.accent);
       R.dCards = inst(g, N_CARD); }
-    { const g = newBatch();                                  // «جاهز»: a green tag on a file the registry has ALREADY saved, while it still rides
-      solid(g, -W * 0.62, W * 0.62, 0, 0.006, -Z * 0.62, Z * 0.62, T.ok);
+    const flat = (g, pts, col) => {                          // a flat shape lying face-up, whichever way its points were listed (same winding as rectY)
+      let A = 0; for (let k = 0; k < pts.length; k++) { const p = pts[k], q = pts[(k + 1) % pts.length]; A += p[0] * q[2] - q[0] * p[2]; }
+      fan(g, A > 0 ? pts.slice().reverse() : pts, col);
+    };
+    const bar = (g, x0, z0, x1, z1, t, y, col) => { const L = Math.hypot(x1 - x0, z1 - z0), nx = -(z1 - z0) / L * t / 2, nz = (x1 - x0) / L * t / 2;
+      flat(g, [[x0 + nx, y, z0 + nz], [x1 + nx, y, z1 + nz], [x1 - nx, y, z1 - nz], [x0 - nx, y, z0 - nz]], col); };
+    const SEAL = { x: -0.135, z: 0.262, r: 0.075 };          // the paper's free corner: clear of its text, its stamp and the passport's gold band
+    const seal = (g, col) => { const ring = []; for (let k = 0; k < 20; k++) { const a = Math.PI * 2 * k / 20; ring.push([SEAL.x + SEAL.r * Math.cos(a), 0, SEAL.z - SEAL.r * Math.sin(a)]); } flat(g, ring, col); };
+    { const g = newBatch(), y = 0.0015, { x, z } = SEAL;     // «جاهز»: a small green seal with a tick on a file the registry has ALREADY saved, while it still rides (owner, 2026-12-25: the old slab hid the paper)
+      seal(g, T.ok); bar(g, x - 0.028, z + 0.030, x + 0.028, z + 0.020, 0.02, y, T.paper); bar(g, x + 0.028, z + 0.020, x - 0.029, z - 0.052, 0.02, y, T.paper);   // a ✓ as the home camera sees it
       R.ready = inst(g, N_CARD); }
-    { const g = newBatch();                                  // «مسودة»: an amber tag on a file saved as a draft (waits for a person, never blocks the line)
-      solid(g, -W * 0.62, W * 0.62, 0, 0.006, -Z * 0.62, Z * 0.62, T.wait);
+    { const g = newBatch(), y = 0.0015, { x, z } = SEAL;     // «مسودة»: a small amber seal with a dash on a file saved as a draft (waits for a person, never blocks the line)
+      seal(g, T.wait); bar(g, x - 0.016, z + 0.038, x + 0.016, z - 0.038, 0.022, y, T.paper);   // a dash, level as the home camera sees it
       R.draft = inst(g, N_CARD); }
   }
   { const g = newBatch(), w = FOLDER.w / 2, d = FOLDER.d / 2;                     // a legal folder: one box, a gold band
@@ -727,7 +735,7 @@ const ROUTE = {
 // Visas and منح are saved the second their scan ends. So each paper leaves the tray on its own and the LAST part
 // of its scan time is its ride: it lands in the warehouse the second it is really saved (a منح that needs a person = a draft).
 const RIDE_A = 3.2;
-const offTray = (tr, y0) => [[tr.x + IN_DX, y0, ZM], [tr.x - TRAY.w / 2 - 0.05, Math.max(y0, OVER), ZM], [tr.x - TRAY.w / 2 - 0.4, SY, ZM], [XJ, SY, ZM], [XJ, SY, ZA]];
+const offTray = (tr, y0) => [[tr.x + IN_DX, y0, ZM], [tr.x - TRAY.w / 2 - 0.05, Math.max(y0, OVER), ZM], [tr.x - TRAY.w / 2 - 0.4, RIDE, ZM], [XJ, RIDE, ZM], [XJ, RIDE, ZA]];
 const pathLen = pts => pts.reduce((L, p, i) => i ? L + Math.hypot(p[0] - pts[i - 1][0], p[1] - pts[i - 1][1], p[2] - pts[i - 1][2]) : 0, 0);
 const say = (kind, isNew) => {                          // the warehouse tells what just landed (demo: new or existing record)
   ST.event = { kind, isNew, t: 2.6 };
@@ -782,7 +790,8 @@ function readyCheck(L) {                                // every passport read a
 }
 const rideV = (L, len) => len / Math.min(len / V, 0.8 * L.Tb);   // a belt that carries part of the build: slower than the build, never longer than 80 % of it
 const stackY = (n, k) => SY + TRAY.floor + n * ITEM_H[k];
-const OVER = SY + TRAY.h + 0.02;                        // just clear of a tray's wall
+const OVER = SY + TRAY.h + 0.02;
+const RIDE = SY + 0.026;                                // what rides a belt lies on its slats (0.012) and clears the turntable's hub (0.024): a paper is thinner than a slat (owner, 2026-12-25: "moving under the belt lines")                        // just clear of a tray's wall
 
 function advance(dt) {                                  // the rules only; nothing is drawn here
   ST.t += dt;
@@ -820,7 +829,7 @@ function advance(dt) {                                  // the rules only; nothi
           c.out = true; tr.left--; tr.pending++;
           const k = kindOf(tr.b), wx = tr.x + IN_DX, y0 = stackY(tr.left, 'o'), card = tr.b.cards[tr.i], due = ST.t + (c.T - c.t);
           if (A) {                                      // a visa / منح: alone, straight on — it lands the second it is saved (a منح needing its number = a draft)
-            const pts = offTray(tr, y0).concat([[EXIT_X, SY, ZA]]);
+            const pts = offTray(tr, y0).concat([[EXIT_X, RIDE, ZA]]);
             move(pts, 'd', () => {
               tr.pending--; ST.log.push({ path: card.grant ? 'منح→draft' : 'visa', late: +(ST.t - due).toFixed(2) });
               if (card.grant) { ST.drafts++; ST.fixq.push({ t: 0, done: () => ST.stored++ }); }
@@ -961,9 +970,9 @@ function drawState() {                                  // draw the state
     }
     for (let i = 0; i < tr.done; i++) item(k, tr.x - IN_DX * s, SY + (TRAY.floor + i * ITEM_H[k]) * s, tr.z, 1, s);
   }
-  let nr = 0, nd = 0; const tag = (card, k, x, y, z) => { if (!card) return; if (card.ready && nr < N_CARD) put(R.ready, nr++, x, y + ITEM_H[k] + 0.002, z); else if (card.drafted && nd < N_CARD) put(R.draft, nd++, x, y + ITEM_H[k] + 0.002, z); };
+  let nr = 0, nd = 0; const tag = (card, k, x, y, z) => { if (!card) return; if (card.ready && nr < N_CARD) put(R.ready, nr++, x, y + ITEM_H[k] + 0.001, z); else if (card.drafted && nd < N_CARD) put(R.draft, nd++, x, y + ITEM_H[k] + 0.001, z); };
   for (const m of ST.moves) { const [x, y, z] = along3(m); item(m.k, x, y, z); tag(m.card, m.k, x, y, z); }
-  for (const l of ST.loose) { const [x, z] = along(l.r, l.d); item(l.k, x, SY, z); tag(l.card, l.k, x, SY, z); }
+  for (const l of ST.loose) { const [x, z] = along(l.r, l.d); item(l.k, x, RIDE, z); tag(l.card, l.k, x, RIDE, z); }
   R.ready.count = nr; R.ready.instanceMatrix.needsUpdate = true; R.draft.count = nd; R.draft.instanceMatrix.needsUpdate = true;
   for (const f of ST.folders) { if (nf >= N_FOLDER) break; const [x, z] = along(ROUTE.B2, f.d); put(R.folders, nf, x, SY, z); put(R.folderShadows, nf, x, SY, z); nf++; }
   for (const [m, n] of [[R.trays, nt], [R.trayShadows, nt], [R.oCards, c.o], [R.pCards, c.p], [R.dCards, c.d], [R.folders, nf], [R.folderShadows, nf]]) { m.count = n; m.instanceMatrix.needsUpdate = true; }
@@ -2023,10 +2032,10 @@ function liveDepart(tr, card) {
   const y0 = stackY(tr.left, 'o'), wx = tr.x + IN_DX, land = () => tr.pending--;
   if (card.fate === 'split') { land(); return; }       // a packet opened into its pages: they come in as their own files
   if (card.fate === 'saved') {                          // saved: alone, straight on, it lands the second it is saved
-    const pts = offTray(tr, y0).concat([[EXIT_X, SY, ZA]]);
+    const pts = offTray(tr, y0).concat([[EXIT_X, RIDE, ZA]]);
     move(pts, card.k === 'd' ? 'd' : 'p', () => { land(); landed(card, 'scan'); }, Math.min(V, pathLen(pts) / Math.max(0.8, card.tEnd - ST.t)), card);
   } else if (card.fate === 'review') {                  // a passport or a منح that needs a person: saved as a DRAFT, so it goes in like any other
-    const pts = offTray(tr, y0).concat([[EXIT_X, SY, ZA]]);
+    const pts = offTray(tr, y0).concat([[EXIT_X, RIDE, ZA]]);
     move(pts, card.k === 'd' ? 'd' : 'p', () => { land(); drafted(card); }, Math.min(V, pathLen(pts) / Math.max(0.8, card.tEnd - ST.t)), card);
   } else land();                                        // refused: it leaves the line here (the door's bar names it)
 }
