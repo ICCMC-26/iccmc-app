@@ -7,6 +7,11 @@
 #v3.on{display:block}
 #v3home{display:flex;min-height:100vh;min-height:100dvh;flex-direction:column;
   padding:calc(16px + env(safe-area-inset-top)) 18px calc(28px + env(safe-area-inset-bottom))}
+/* the home IS the screen (owner 2026-12-25): always from its top, whole, nothing to scroll. A phone counts 100vh with its address bar
+   folded away, so the page was a bit taller than what is seen; here the page is exactly the seen part. It scrolls only if it truly cannot
+   fit (a very zoomed page), so no button is ever out of reach. */
+html:has(body.v3-athome),body.v3-athome{height:100%;min-height:0;overflow:hidden;overscroll-behavior:none}
+body.v3-athome #v3home{position:fixed;inset:0;min-height:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain}
 #v3home[hidden],.v3-screen[hidden]{display:none}
 
 /* top: two quiet icons only (theme · sign out). No logo — the sign-in card carries it (owner, 2026-12-19) */
@@ -180,6 +185,13 @@ html[data-theme="light"] #v3{--mk-valid:#1f8a42;--mk-soon:#c26a00;--mk-expired:#
   .v3-door{min-height:160px;gap:14px}
   .v3-door svg{width:50px;height:50px}
 }
+
+/* a short screen (a small phone, or a phone on its side): the doors give up height first, so everything still fits */
+@media (max-height:640px){
+  .v3-main{padding:min(28px,2.5dvh) 0;gap:min(24px,3dvh)}
+  .v3-door{min-height:clamp(96px,calc(100dvh - 230px),220px);padding:12px 18px;gap:min(14px,2.4dvh)}
+}
+@media (max-width:560px) and (max-height:640px){ .v3-door{min-height:clamp(84px,calc((100dvh - 240px)/2),160px)} }
 
 /* ══ search-first (owner, 2026-12-19): the calm screen = the search box in the middle, no names.
    Typing / a filter / «عرض الكل» → the box slides up and the list appears; «مسح» brings the calm back. ══ */

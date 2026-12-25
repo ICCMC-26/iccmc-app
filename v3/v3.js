@@ -707,7 +707,7 @@
     if(was==='legal') SHELF.scrollY=window.scrollY;
     lbClose();
     ['#v3people','#v3person','#v3legalv','#v3book'].forEach(s=>{ $(s).hidden=true; });
-    $('#v3home').hidden=!!view;
+    $('#v3home').hidden=!!view; document.body.classList.toggle('v3-athome',!view); if(!view) window.scrollTo(0,0);   // the home opens from its top, whole (v3.css)
     if(view==='people'&&!id){
       $('#v3people').hidden=false;
       if(!was.startsWith('people')||!EMP.loaded){ enterPeople(); window.scrollTo(0,0); }
@@ -728,8 +728,9 @@
   window.addEventListener('hashchange',route);
 
   /* ── gate ⇄ home ── */
-  function showHome(){ $('#gate').style.display='none'; $('#v3').classList.add('on'); startReview(); route(); }
-  function showGate(){ clearInterval(revTimer); $('#v3').classList.remove('on'); $('#v3rev').hidden=true;
+  function showHome(){ const k=document.activeElement; if(k&&k.closest&&k.closest('#gate')) k.blur();   // the phone keyboard goes away with the sign-in card
+    $('#gate').style.display='none'; $('#v3').classList.add('on'); startReview(); route(); }
+  function showGate(){ clearInterval(revTimer); $('#v3').classList.remove('on'); document.body.classList.remove('v3-athome'); $('#v3rev').hidden=true;
     depth=0; lastView=''; EMP.loaded=false; EMP.folders=null; SHELF.loaded=false; BOOK.id=null; BOOK.d=null; BOOK.seq++; lbClose(); d2Drop(); addDrop();
     if(location.hash) history.replaceState(null,'',location.pathname+location.search);
     Step2.drop(); $('#gate').style.display=''; const e=$('#email'); if(e) e.focus(); }
