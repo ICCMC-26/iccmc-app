@@ -672,8 +672,9 @@
     q('[data-go]').onclick=async e=>{ const b=e.currentTarget; if(b.disabled) return; b.disabled=true;
       const why=await wizOpen(+r.dossier_id);
       if(!W){ b.disabled=false; if(why) say(why); return; }                          // locked or gone → the card stays
-      fdClose();
-      if(!W.rows.length){ W.step=2; wizPaint(); } else if(W.name.trim()) gateStop();   // straight on its first gap, as «حفظ» would guide
+      fdClose(); W._gap=true;                                                         // «التالي» walks the gaps only, then saves
+      if(!W.rows.length){ W.step=2; wizPaint(); } else if(W.header&&W.header.email_message_id){ W.step=1; wizPaint(); }   // from the email door: its name first (the subject stands in)
+      else if(W.name.trim()) gateStop();   // straight on its first gap, as «حفظ» would guide
     };
     q('[data-go]').focus();
   }
@@ -1804,14 +1805,17 @@
     if(W._subAt===i) return stpSubsHtml(cur,' out');
     return '';
   }
-  /* owner 2026-12-26 — the WhatsApp wizard only (K): its link is sent for a gap, so once nothing is left to fill «التالي» becomes «✓ حفظ المجلد»
-     and saves at once (through the same gateStop → wizSave). V2 and V3 (K null) keep today's «التالي» walk, byte for byte. */
-  const kReady=()=>!!(K&&W&&(W.step==='m'||W.step>=3)&&W.name.trim()&&W.rows.length&&!shortW()&&!readingRows().length&&!srcBusy()
+  /* owner 2026-12-26 — the WhatsApp wizard (K): its link is sent for a gap, so once nothing is left to fill «التالي» becomes «✓ حفظ المجلد»
+     and saves at once (through the same gateStop → wizSave). owner 2026-12-27 — the same for a folder opened from «المراجعة» (W._gap): «التالي»
+     goes only where something is needed (gateStop), then saves. A folder opened from the list keeps today's «التالي» walk, byte for byte. */
+  const gapW=()=>!!(K||(W&&W._gap));
+  const kReady=()=>!!(gapW()&&W&&(W.step==='m'||W.step>=3)&&W.name.trim()&&W.rows.length&&!shortW()&&!readingRows().length&&!srcBusy()
                       &&!badRows().length&&!emptyRows().length&&!noStNo());
   const nextLbl=()=>(kReady()||!(W.step<6||(W.step===6&&stpHas('manh'))))?`✓ ${t2('save')}`:t2('next');
-  function kNext(){ if(!K) return; const b=$('#d2-next'); if(b) b.textContent=nextLbl(); }    // after each typed cell / number
+  function kNext(){ if(!gapW()) return; const b=$('#d2-next'); if(b) b.textContent=nextLbl(); }    // after each typed cell / number
   function wizNext(){
     if(!W) return; if(kReady()){ wizGo(7); return; }
+    if(W._gap&&!K){ if(W.step===1&&!W.name.trim()){ say(t2('name_need')); return; } if(!gateStop()) wizGo(7); return; }   // «المراجعة»: the next gap, or ✓ حفظ
     const t=SP_STEP[W.step];
     if(t&&stpHas(t)&&!stpOnly(t)&&((W._sv&&W._sv[t])||'orig')==='orig'){ W._sv=W._sv||{}; W._sv[t]='stamp'; wizPaint(); return; }   // → the 2nd dot, same step
     if(W.step===6&&stpHas('manh')){ W.step='m'; const o=$('#d2-wiz'); if(o) o.scrollTop=0; wizPaint(); return; }       // ⑥ → منح → ✓ حفظ
