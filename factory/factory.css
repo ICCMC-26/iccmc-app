@@ -310,9 +310,20 @@ body.in-kiosk #labels,body.in-kiosk #reads,body.in-kiosk #bar,body.in-kiosk #mod
   min-width:22px;min-height:22px;padding:0;border-radius:50%;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;
   border:1px solid color-mix(in srgb,var(--k-ink) 22%,transparent);background:color-mix(in srgb,var(--k-ink) 6%,transparent);color:var(--k-dim);
   transition:color .15s,border-color .15s,background .15s}
-#mon.full{box-shadow:0 0 0 100vmax var(--k-bg)}   /* a phone: V3 fills the stage; the strip under it is the screen's own dark */
-#mon.full #mon-x{top:calc(100% + 8px);right:auto;left:50%;margin-left:-20px;width:40px;height:40px}
-#mon.full .mon-glass{display:none}
+/* a phone: the warehouse screen as a tall monitor standing in the factory — the same bezel, glass edges and chin (LED · gold bar · ✕) as the PC's,
+   the walked-up factory dimmed behind it. Glass = #mon; bezel = its ring; chin = ::after (sizes = MON_PH in factory.js: side 18 · top 24 · chin 50) */
+#mon.full{border-radius:3px;
+  box-shadow:0 0 0 1px color-mix(in srgb,var(--k-ink) 10%,transparent),
+             0 0 0 10px color-mix(in srgb,var(--k-bg) 93%,var(--k-ink)),
+             0 0 0 11px color-mix(in srgb,var(--k-ink) 16%,transparent),
+             0 18px 40px 10px color-mix(in srgb,var(--k-bg) 60%,transparent),
+             0 0 0 100vmax color-mix(in srgb,var(--k-bg) 55%,transparent)}
+#mon.full::after{content:'';position:absolute;z-index:0;left:-11px;right:-11px;top:100%;height:44px;pointer-events:none;
+  border-radius:0 0 8px 8px;border:1px solid color-mix(in srgb,var(--k-ink) 16%,transparent);border-top:0;
+  background:radial-gradient(circle at 26px 50%,var(--ok) 0 2.5px,transparent 3.5px),
+             linear-gradient(var(--k-gold),var(--k-gold)) center/34px 3px no-repeat,
+             color-mix(in srgb,var(--k-bg) 93%,var(--k-ink))}
+#mon.full #mon-x{z-index:1;top:calc(100% + 6px);right:8px;width:32px;height:32px}
 #mon.full #mon-away{padding:0 22px;box-sizing:border-box}
 #mon.full #mon-away p{max-width:100%}
 #mon.full #mon-x{color:var(--k-ink);border-color:color-mix(in srgb,var(--k-ink) 40%,transparent)}

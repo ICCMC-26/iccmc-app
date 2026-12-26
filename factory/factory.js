@@ -1507,7 +1507,7 @@ function showPanel(on) {
   if (on) { P.hidden = false; placePanel(); requestAnimationFrame(() => P.classList.add('on')); if (KS.at === 'door') doorPaint(); }
   else { P.classList.remove('on'); P.hidden = true; }
 }
-const MON_BAR = 56;                                      // full-stage monitor (phone): the strip under V3 that holds the ✕
+const MON_PH = { side: 18, top: 24, chin: 50, foot: 22 };   // the phone's monitor (owner 2026-12-26: "make it look a screen in all cases"): glass inset by its bezel, the chin under it holds LED · gold bar · ✕
 function placePanel() {                                 // the page lies exactly on the screen's face: same size, same place (eye level, straight on, so it is a true rectangle)
   if (!KS.shown) return;
   const S = WALK[KS.at], P = $(S.panel), r = canvas.getBoundingClientRect(), w = r.width, h = r.height;
@@ -1518,7 +1518,7 @@ function placePanel() {                                 // the page lies exactly
     x0 = Math.min(x0, px); x1 = Math.max(x1, px); y0 = Math.min(y0, py); y1 = Math.max(y1, py); }
   let W = Math.min(w, x1 - x0), Hh = Math.min(h, y1 - y0), left = clamp(x0, 0, w - W), top = clamp(y0, 0, h - Hh);
   const full = KS.at === 'wh' && (phone || Hh < 400);   // a phone (or a very small window): the monitor's face is too small for V3 (its sign-in did not fit: 336×210 px,
-  if (full) { W = w; Hh = h - MON_BAR; left = 0; top = 0; }   // owner 2026-12-26) → V3 opens over the whole stage, its own phone layout, the ✕ in a strip under it
+  if (full) { const m = MON_PH; W = w - 2 * m.side; Hh = h - m.top - m.chin - m.foot; left = m.side; top = m.top; }   // owner 2026-12-26) → a tall screen standing in the factory: bezel, glass, chin — V3 in its own phone layout on the glass
   P.classList.toggle('full', full);
   P.style.left = (r.left + left).toFixed(1) + 'px'; P.style.top = (r.top + top).toFixed(1) + 'px';
   P.style.width = W.toFixed(1) + 'px'; P.style.height = Hh.toFixed(1) + 'px';
