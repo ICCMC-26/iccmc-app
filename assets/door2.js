@@ -669,8 +669,7 @@
     W._subAt=(SP_STEP[W.step]&&stpHas(SP_STEP[W.step])&&!stpOnly(SP_STEP[W.step]))?W.step:null;     // STAMPED PAPERS: the step whose dots are unfolded now
     const body = W.step==='m' ? stpManhSheet() : W.step===1 ? wizStep1() : W.step===2 ? wizStep2() : stpNone() ? `<div class="d2-q">${waitHtml()}</div>` : (W.step===5||W.step===6) ? (stpShow()?stpSheet():wizLetter(W.step===6?'pr':'st')) : wizSheet();
     const prev = (W.step==='m'||W.step>1) ? `<button class="d2-nav" id="d2-prev" type="button">${t2('back')}</button>` : '';
-    const next = (W.step<6||(W.step===6&&stpHas('manh'))) ? `<button class="d2-nav primary" id="d2-next" type="button">${t2('next')}</button>`
-                          : `<button class="d2-nav primary" id="d2-next" type="button">✓ ${t2('save')}</button>`;
+    const next = `<button class="d2-nav primary" id="d2-next" type="button">${nextLbl()}</button>`;
     ov.innerHTML=`<div class="ist-wrap d2-wrap">
       <div class="ist-bar d2-bar">
         ${(K||RO)?'':`<button class="icon" id="d2-close" title="${E(t2('closed'))}">✕</button>`}
@@ -1231,7 +1230,7 @@
     ov.querySelectorAll('[data-sth]').forEach(inp=>inp.addEventListener('input',()=>{ const k=inp.dataset.sth;
       W.header[k]=inp.value;
       if(k==='st_date'){ const bad=!!inp.value.trim()&&!/^\d{1,2}\/\d{1,2}\/\d{4}$/.test(inp.value.trim()); inp.classList.toggle('st-bad',bad); }   // gentle nudge only — never blocks
-      W.dirty=true; if(inp.id==='d2-st-no') inp.classList.toggle('st-need',!inp.value.trim()); }));
+      W.dirty=true; if(inp.id==='d2-st-no') inp.classList.toggle('st-need',!inp.value.trim()); kNext(); }));
     ov.querySelectorAll('.st-date').forEach(inp=>{ const chk=()=>inp.classList.toggle('st-bad',!!inp.value.trim()&&!/^\d{1,2}\/\d{1,2}\/\d{4}$/.test(inp.value.trim())); chk();
       inp.addEventListener('blur',()=>{ if(!inp.value.trim()){ inp.value=W.header.st_date=stToday(); W.dirty=true; } chk(); }); });   // emptied → today again
     ov.querySelectorAll('.st-tx[data-st]').forEach(el=>{
@@ -1395,8 +1394,8 @@
         return `<td class="ist-ecell"><input${ph(c.k)} data-ri="${i}" data-rk="${c.k}" value="${E(r[c.k]||'')}"></td>`; };
       return `<tr class="${bad?'d2-bad d2-review':W._need&&rowNeeds(r).length?'d2-needr':''}${isMarked(r)?' d2-hl':''}">${COLS.map(cell).join('')}</tr>`;
     }).join('')+((K||RO||bornW())?'':`<tr class="ist-addrow"><td colspan="${N}" class="ist-drop slim" id="d2-drop">＋ ${E(T1('ist_add_more'))}</td></tr>`);
-    tb.querySelectorAll('.ist-hin').forEach(inp=>inp.oninput=()=>{ const r=W.rows[+inp.dataset.ri]; if(!r) return; r.hand=r.hand||{}; r.hand[inp.dataset.rk]=inp.value; if(r._pre) delete r._pre[inp.dataset.rk]; inp.classList.remove('ist-pre'); needMark(inp); W.dirty=true; });
-    tb.querySelectorAll('.ist-ein').forEach(inp=>inp.oninput=()=>{ const r=W.rows[+inp.dataset.ri]; if(r){ r[inp.dataset.rk]=inp.value; needMark(inp); W.dirty=true; } });
+    tb.querySelectorAll('.ist-hin').forEach(inp=>inp.oninput=()=>{ const r=W.rows[+inp.dataset.ri]; if(!r) return; r.hand=r.hand||{}; r.hand[inp.dataset.rk]=inp.value; if(r._pre) delete r._pre[inp.dataset.rk]; inp.classList.remove('ist-pre'); needMark(inp); W.dirty=true; kNext(); });
+    tb.querySelectorAll('.ist-ein').forEach(inp=>inp.oninput=()=>{ const r=W.rows[+inp.dataset.ri]; if(r){ r[inp.dataset.rk]=inp.value; needMark(inp); W.dirty=true; kNext(); } });
     tb.querySelectorAll('.ist-handle').forEach(b=>b.onclick=e=>{ e.stopPropagation(); cellMenu(b); });
     tb.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>removeRow(+b.dataset.rm));
     tb.querySelectorAll('[data-rv]').forEach(b=>b.onclick=()=>openReview(+b.dataset.rv));
@@ -1747,8 +1746,15 @@
     if(W._subAt===i) return stpSubsHtml(cur,' out');
     return '';
   }
+  /* owner 2026-12-26 — the WhatsApp wizard only (K): its link is sent for a gap, so once nothing is left to fill «التالي» becomes «✓ حفظ المجلد»
+     and saves at once (through the same gateStop → wizSave). V2 and V3 (K null) keep today's «التالي» walk, byte for byte. */
+  const kReady=()=>!!(K&&W&&(W.step==='m'||W.step>=3)&&W.name.trim()&&W.rows.length&&!shortW()&&!readingRows().length&&!srcBusy()
+                      &&!badRows().length&&!emptyRows().length&&!noStNo());
+  const nextLbl=()=>(kReady()||!(W.step<6||(W.step===6&&stpHas('manh'))))?`✓ ${t2('save')}`:t2('next');
+  function kNext(){ if(!K) return; const b=$('#d2-next'); if(b) b.textContent=nextLbl(); }    // after each typed cell / number
   function wizNext(){
-    if(!W) return; const t=SP_STEP[W.step];
+    if(!W) return; if(kReady()){ wizGo(7); return; }
+    const t=SP_STEP[W.step];
     if(t&&stpHas(t)&&!stpOnly(t)&&((W._sv&&W._sv[t])||'orig')==='orig'){ W._sv=W._sv||{}; W._sv[t]='stamp'; wizPaint(); return; }   // → the 2nd dot, same step
     if(W.step===6&&stpHas('manh')){ W.step='m'; const o=$('#d2-wiz'); if(o) o.scrollTop=0; wizPaint(); return; }       // ⑥ → منح → ✓ حفظ
     const n=W.step==='m'?7:W.step+1; if(SP_STEP[n]&&W._sv) delete W._sv[SP_STEP[n]];                                   // a new step starts on its original
