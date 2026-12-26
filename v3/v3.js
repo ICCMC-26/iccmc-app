@@ -279,7 +279,7 @@
       ${vs.length?vs.map(v=>docBlock('v-visa','التأشيرة',v,V_FIELDS,`data-view="visa" data-key="${esc(v.visa_no||'')}"`,v.visa_scan)).join(''):'<div class="doc empty2">لا تأشيرة مسجّلة</div>'}
       ${fs.length?`<div class="doc v3-docb v3-folders">
         <div class="doc-h"><span class="v3-dic v-folder" aria-hidden="true"><svg><use href="#v-folder"/></svg></span><span class="doc-t">المعاملات</span></div>
-        ${fs.map(d=>`<button class="v3-frow" type="button" data-fid="${esc(d.dossier_id)}"><span class="v3-fn"><bdi>${NM(d.name||'—')}</bdi></span>${d.status==='draft'?'<span class="v3-draft">مسودة</span>':''}<span class="v3-go" aria-hidden="true">‹</span></button>`).join('')}
+        ${fs.map(d=>`<button class="v3-frow" type="button" data-fid="${esc(d.dossier_id)}"><span class="v3-fn"><bdi>${NM(d.name||'—')}</bdi></span><span class="v3-go" aria-hidden="true">‹</span></button>`).join('')}
       </div>`:''}`;
     if(p.photo){   // the big face = the sharp crop, the small thumb as its fallback (V2's card does the same)
       await signFaces([fullFace(p.photo),p.photo]);
@@ -433,7 +433,7 @@
         <span class="v3-shic" aria-hidden="true"><svg><use href="#v-folder"/></svg></span>
         <span class="v3-nm"><span class="v3-n1"><bdi>${NM(String(d.name||'—').replace(/\s+رقم كتاب .+$/,''))}</bdi></span>
           ${refOf(d.name)?`<small class="v3-ref">${esc(refOf(d.name))}</small>`:''}<small>${m?`<bdi>${esc(m.name||m.passport_no)}</bdi>`:tag?`<bdi>${esc(tag)}</bdi> · ${members(d.members.length)}`:`${!d.members.length&&+d.sig_n?waitN(d.sig_n):+d.short_of?shortN(d.members.length,d.short_of):members(d.members.length)} · <bdi dir="ltr" class="v3-date">${esc(fmtDay(d.created_at))}</bdi>`}</small></span>
-        ${d.status==='draft'?'<span class="v3-draft">مسودة</span>':''}${justReady(d)?'<span class="v3-zipok">التنزيل جاهز</span>':''}<span class="v3-go" aria-hidden="true">‹</span>
+        ${justReady(d)?'<span class="v3-zipok">التنزيل جاهز</span>':''}<span class="v3-go" aria-hidden="true">‹</span>
       </button>`; });
     $('#v3shelf').innerHTML=html;
   }
@@ -743,7 +743,7 @@
   function showGate(){ clearInterval(revTimer); $('#v3').classList.remove('on'); document.body.classList.remove('v3-athome'); $('#v3rev').hidden=true;
     depth=0; lastView=''; EMP.loaded=false; EMP.folders=null; SHELF.loaded=false; BOOK.id=null; BOOK.d=null; BOOK.seq++; lbClose(); d2Drop(); addDrop();
     if(location.hash) history.replaceState(null,'',location.pathname+location.search);
-    Step2.drop(); $('#gate').style.display=''; const e=$('#email'); if(e) e.focus(); }
+    Step2.drop(); $('#gate').style.display=''; const e=$('#email'); if(e&&!$('#gate').contains(document.activeElement)) e.focus(); }   // someone already typing keeps the place
   async function signIn(){
     const email=$('#email').value.trim(), pass=$('#pass').value, err=$('#gerr'), btn=$('#signin');
     err.style.display='none';

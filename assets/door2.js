@@ -409,13 +409,12 @@
     if(!L.rows.length){ box.innerHTML=`<div class="d2-empty" id="d2-empty"><b>${t2('empty_h')}</b>${t2('empty')}</div>`; return; }
     if(!rows.length){ box.innerHTML=`<div class="d2-empty"><b>${L.arch?t2('st_arch'):barNone()}</b></div>`; return; }
     box.innerHTML=rows.map(d=>{
-      const st=d.status==='saved'?'saved':d.status==='archived'?'arch':'draft';
       const lock=d.editing_by && d.editing_at && (Date.now()-new Date(d.editing_at).getTime()<15*60e3);
       const busy=!!(d.build&&(d.build.state==='building'||d.build.state==='queued'));   // spinning → not clickable
       const canP=!busy&&d.status==='saved'&&d.files&&d.files.istimara&&d.files.taahud&&d.build&&d.build.state==='done';
       return `<div class="row d2-row${busy?' busy':''}${canP?' d2-hasp':''}" ${busy?'':`data-open="${d.dossier_id}"`}>
         <div class="ava d2-ava">${ICON_FOLDER}</div>
-        <div class="who"><div class="nm">${NM(d.name)} ${st==='draft'?`<span class="d2-st draft">${t2('st_draft')}</span>`:''}${lock?` <span class="d2-lock" title="${E(t2('locked',d.editing_by))}">✎ ${E(d.editing_by||'')}</span>`:''}</div>
+        <div class="who"><div class="nm">${NM(d.name)}${lock?` <span class="d2-lock" title="${E(t2('locked',d.editing_by))}">✎ ${E(d.editing_by||'')}</span>`:''}</div>
           <div class="sub">${fmtDay(d.created_at)} · ${!d.n&&+d.sig_n?waitN(d.sig_n):+d.short_of?`<span class="d2-short">⚑ ${t2('sh_of',d.n,+d.short_of)}</span>`:t2('members',d.n)}${why(d)}</div></div>
         <div class="d2-slot">${buildMark(d.build,d.dossier_id)}${canP?pUnit('side',d.dossier_id):''}${(d.files&&d.files.zip&&d.build&&d.build.state==='done')?`<button class="d2-zipbtn" data-zip="${d.dossier_id}" title="${E(t2('b_zip'))}">⤓ ZIP</button>`:''}</div>
       </div>`; }).join('');
@@ -1595,7 +1594,7 @@
     if(sheet.querySelector('.d2-efcard')||!PC.rows.length) return;
     const el=document.createElement('div'); el.className='doc d2-efcard';
     el.innerHTML=`<div class="doc-h"><span class="doc-t">${ICON_FOLDER}<span>${E(t2('door2'))}</span></span></div>`
-      +PC.rows.map(d=>`<button type="button" class="d2-efrow" data-pc="${d.dossier_id}" title="${E(t2('open'))}"><span class="d2-efnm">${NM(d.name||'—')}</span>${d.status==='draft'?`<span class="d2-efdr">${E(t2('st_draft'))}</span>`:''}<span class="d2-efgo" aria-hidden="true">›</span></button>`).join('');
+      +PC.rows.map(d=>`<button type="button" class="d2-efrow" data-pc="${d.dossier_id}" title="${E(t2('open'))}"><span class="d2-efnm">${NM(d.name||'—')}</span><span class="d2-efgo" aria-hidden="true">›</span></button>`).join('');
     sheet.insertBefore(el, sheet.querySelector('.hx-card'));      // after the legal card, before the history cards
     el.querySelectorAll('[data-pc]').forEach(b=>b.onclick=()=>{ const d=PC.rows.find(x=>x.dossier_id===+b.dataset.pc); if(!d) return;
       if(isReady(d)) viewOpen(d.dossier_id); else wizOpen(d.dossier_id); });

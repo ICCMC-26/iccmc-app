@@ -18,7 +18,7 @@
 <body>
 
 <!-- sign-in: V2's own card, same ids → styled by V2's app.css, nothing new -->
-<div id="gate" style="display:none">
+<div id="gate">
   <div class="gate-card">
     <img class="gate-logo" src="../assets/alamin-gate-logo.png?v=2" alt="ALAMIN">
     <div class="tag"><span class="dot"></span><span>الموظفين والمعاملات</span></div>
@@ -28,6 +28,8 @@
     <div class="err-box" id="gerr"></div>
   </div>
 </div>
+<!-- the card is there from the first paint (owner 2026-12-26: the bare background flashed before it); only a tab that is already signed in hides it. Same key as v3.js -->
+<script>try{ if(sessionStorage.getItem('iccmc_v2_auth')) document.getElementById('gate').style.display='none'; }catch(_){}</script>
 
 <!-- one-stroke icons (owner, 2026-12-19: "make the passport icon a passport, the visa a rectangle with VISA on it").
      v-pass = a passport booklet: the cover, the globe emblem, the name bar below it.
@@ -178,6 +180,6 @@
 <script src="../assets/vendor.js?v=1"></script>
 <script src="../assets/step2.js?v=1"></script>
 <script src="../assets/phone-print.js?v=1"></script>
-<script src="v3.js?v=63"></script>
+<script src="v3.js?v=64"></script>
 </body>
 </html>
