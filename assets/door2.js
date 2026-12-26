@@ -590,9 +590,9 @@
     const fh=freshHeader();
     // owner 2026-12-26: NO standard value for a person's five hand columns. They come from the sender's own istimara (matched by the passport) or stay
     // empty; only «هل سبق زيارة العراق» falls back to our visas (facts). Before, «مهندس» / «مطار بغداد» stood on the FOLDER for everybody: a finished
-    // folder keeps them, moved onto its own people (so nobody added later gets them); a draft drops them. The WhatsApp wizard (K) is as it was.
-    const rows=members.map(rowFromMember); let hand=(d&&d.hand)||(K?{profession:'مهندس', border:'مطار بغداد'}:{});
-    if(!K){ if(d&&d.status==='saved') rows.forEach(r=>Object.keys(hand).forEach(k=>{ if(hand[k]&&!r.hand[k]) r.hand={...r.hand,[k]:hand[k]}; })); hand={};
+    // folder keeps them, moved onto its own people (so nobody added later gets them); a draft drops them. The WhatsApp wizard (K) too, since 2026-12-26.
+    const rows=members.map(rowFromMember); let hand=(d&&d.hand)||{};
+    { if(d&&d.status==='saved') rows.forEach(r=>Object.keys(hand).forEach(k=>{ if(hand[k]&&!r.hand[k]) r.hand={...r.hand,[k]:hand[k]}; })); hand={};
       const va=(d&&d.header&&d.header.va)||[]; rows.forEach(r=>{ if(r.hand.visited&&va.includes(r.passport_no)) r._pre.visited=1; }); }      // still OUR answer, not a typed one → their istimara may replace it
     return { id:d?d.dossier_id:null, name:d?d.name:'', status:d?d.status:'draft',
         header:Object.assign(fh.H, (d&&d.header)||{}), _pre:d?{}:fh.pre, hand,
@@ -634,27 +634,31 @@
     if(AD) adPost({op:'closed',what:'folder',id:adId,status:adId?adSt:null});
     await loadList();
   }
-  const badRows=()=>W.rows.filter(r=>r.row_state==='review'||r.row_state==='refused');
   const readingRows=()=>W.rows.filter(r=>r.row_state==='reading');
   function wizGo(step){
     if(!W) return;
     if(step>1 && !W.name.trim()){ say(t2('name_need')); W.step=1; wizPaint(); return; }
     if(step>2 && !W.rows.length && !(bornW()&&SP_STEP[step]&&stpHas(SP_STEP[step]))){ say(needRowsT()); W.step=2; wizPaint(); return; }
     if(step>=7){
-      if(bornW()) W._sv={};                                                       // «حفظ» guides to dot 1: what is missing is typed there, never on the scan
-      if(shortW()){ say(t2('sh_ask')); W.step=2; wizPaint(); return; }            // scenario 2: a missed row is answered before the folder is finished
-      const nr=readingRows().length; if(nr){ say(t2('gate_reading',nr)); return; }
-      // owner 2026-12-20: «حفظ» GUIDES — rows first (to the استمارة, every unchecked row marked), and a missing «العدد» is named in the
-      // same message and waits, gently marked, on the تأييد page (a one-time call the first time that page opens)
-      if(srcBusy()){ say(t2('gate_src')); return; }
-      const n=badRows().length, noSt=!String(W.header.st_no||'').trim();
-      if(noSt) W._callSt=true;
-      if(n){ say(t2(noSt?'gate_both':'gate',n)); W.paper='istimara'; W.step=3; wizPaint(); wizScrollBad(); return; }
-      if(gateEmpty()) return;                                                     // every row of the استمارة first, then the letter's number
-      if(noSt){ say(t2('st_no_need')); W.paper='station'; W.step=5; wizPaint(); return; }   // the letter's number is mandatory: no save without it
+      if(gateStop()) return;
       wizSave('saved'); return; }
     if(step===3) W.paper='istimara'; if(step===4) W.paper='taahud'; if(step===5) W.paper='station'; if(step===6) W.paper='pr';
     W.step=Math.max(1,Math.min(6,step)); wizPaint();
+  }
+  // what stops «حفظ»: true = stopped, and the user stands where the gap is. The WhatsApp wizard asks it once on opening too: its link is only sent for a gap
+  function gateStop(){
+      if(bornW()) W._sv={};                                                       // «حفظ» guides to dot 1: what is missing is typed there, never on the scan
+      if(shortW()){ say(t2('sh_ask')); W.step=2; wizPaint(); return true; }       // scenario 2: a missed row is answered before the folder is finished
+      const nr=readingRows().length; if(nr){ say(t2('gate_reading',nr)); return true; }
+      // owner 2026-12-20: «حفظ» GUIDES — rows first (to the استمارة, every unchecked row marked), and a missing «العدد» is named in the
+      // same message and waits, gently marked, on the تأييد page (a one-time call the first time that page opens)
+      if(srcBusy()){ say(t2('gate_src')); return true; }
+      const n=badRows().length, noSt=noStNo();
+      if(noSt) W._callSt=true;
+      if(n){ say(t2(noSt?'gate_both':'gate',n)); W.paper='istimara'; W.step=3; wizPaint(); wizScrollBad(); return true; }
+      if(gateEmpty()) return true;                                                 // every row of the استمارة first, then the letter's number
+      if(noSt){ say(t2('st_no_need')); W.paper='station'; W.step=5; wizPaint(); return true; }   // the letter's number is mandatory: no save without it
+      return false;
   }
   function wizScrollBad(){ const el=document.querySelector('#d2-wiz tr.d2-bad'); if(el) el.scrollIntoView({block:'center'}); }
   function wizPaint(){
@@ -819,9 +823,8 @@
     if(short.length) say(T1('ist_visa_skip',short.join(' · ')));
   }
   // «هل سبق زيارة العراق»: the sender's istimara if it says, else any visa on file → «نعم», none → «كلا» (owner 2026-12-26). The country of residence is no longer
-  // taken from the passport here: only the WhatsApp wizard still does
+  // taken from the passport
   function facts(row, f, pid){
-    const rc=K&&has('istResCountry')?istResCountry(f||{}):''; if(rc && !row.hand.res_country){ row.hand.res_country=rc; row._pre.res_country=1; }
     if(!has('istHasVisa')) return;
     const ask=pid||K ? Promise.resolve(pid||(has('istPidByPassport')?istPidByPassport(row.passport_no):null)).then(p=>p?istHasVisa(p):null)
       : (async()=>{ const no=String(row.passport_no||'').trim(); if(!no) return null;                        // nobody in the registry with this passport = no visa of ours either → «كلا»
@@ -1306,6 +1309,8 @@
   }
   /* THE MATCH — the code's job, never the AI's. The number and the name are judged together, small typos allowed; one side at least must be
      exact. Two people who could fit, or a number and a name that point to different people → nobody is filled and the user decides. */
+  /* ⟦FOLDER RULES⟧ — the WhatsApp bot cuts this block out of this very file and RUNS it (bot/folder_rules.py), so a folder sent in the chat is filled
+     and judged by the same words. Keep it pure: only W, srcs() and PAPERS() from outside, no screen and no database. */
   const srcNo=s=>String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
   const srcNm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/[^A-Z]+/g,' ').trim().split(' ').filter(Boolean);
   function srcDist(a,b){ if(Math.abs(a.length-b.length)>2) return 9; let p2=null, p=[...Array(b.length+1).keys()];       // typing slips: a letter added, lost, changed or swapped
@@ -1343,19 +1348,23 @@
     if(r._srcV&&(fresh('visited')||!r.hand.visited||r._pre.visited)){ r.hand.visited=r._srcV; r._pre.visited=1; }
     m._src.forEach(x=>{ if(x.ap) ids.forEach(i=>{ if(!x.ap.includes(i)) x.ap.push(i); }); });
   }
-  // «حفظ» waits until every row of the استمارة is filled (owner 2026-12-25) — the same guiding way as العدد. Papers born from a stamped
-  // copy and the WhatsApp wizard keep their own rules; a finished folder opened and closed unchanged is never asked.
+  const handVal=(r,k)=>(r.hand&&r.hand[k])||W.hand[k]||'';      // row override → folder value → empty
+  const badRows=()=>W.rows.filter(r=>r.row_state==='review'||r.row_state==='refused');
   const rowNeeds=r=>PAPERS()?PAPERS().istimara.cols.filter(c=>c.k!=='_ser'&&!String((c.hand?handVal(r,c.k):r[c.k])||'').trim()):[];
+  const emptyRows=()=>W.rows.filter(r=>r.row_state==='ok'&&rowNeeds(r).length);
+  const noStNo=()=>!String(W.header.st_no||'').trim();
+  /* ⟦/FOLDER RULES⟧ */
+  // «حفظ» waits until every row of the استمارة is filled (owner 2026-12-25) — the same guiding way as العدد, in the WhatsApp wizard too (2026-12-26).
+  // Papers born from a stamped copy keep their own rules; a finished folder opened and closed unchanged is never asked.
   function gateEmpty(){
-    if(K||RO||bornW()||(W.status==='saved'&&W._fp0&&fingerprint()===W._fp0)) return false;
-    const n=W.rows.filter(r=>r.row_state==='ok'&&rowNeeds(r).length).length; if(!n) return false;
+    if(RO||bornW()||(W.status==='saved'&&W._fp0&&fingerprint()===W._fp0)) return false;
+    const n=emptyRows().length; if(!n) return false;
     say(t2('gate_empty',n)); W._need=true; if(stpHas('istimara')){ W._sv=W._sv||{}; W._sv.istimara='orig'; } W.paper='istimara'; W.step=3; wizPaint();
     const c=document.querySelector('#d2-tbody .d2-needc'); if(c){ c.scrollIntoView({block:'center',inline:'center'}); c.focus({preventScroll:true}); }
     return true; }
   const needCls=v=>W._need&&!String(v||'').trim()?' d2-needc':'';
   function needMark(inp){ if(!W._need) return; const e=!inp.value.trim(); inp.classList.toggle('d2-needc',e);
     const tr=inp.closest('tr'); if(tr) tr.classList.toggle('d2-needr',!!tr.querySelector('.d2-needc')); }
-  const handVal=(r,k)=>(r.hand&&r.hand[k])||W.hand[k]||'';      // row override → folder value → empty
   function renderRows(){
     if(!W) return; const tb=$('#d2-tbody'); if(!tb){ if(W.step===5||W.step===6) stChips(); return; }
     const P=PAPERS()[W.paper], COLS=P.cols, N=COLS.length;
@@ -1370,7 +1379,7 @@
       const badge=bad?` <button class="ist-review" data-rv="${i}" type="button" title="${E(T1('rv_ask'))}">⚑ ${E(T1('ik_review'))}</button>`:'';
       const cell=c=>{
         if(c.hand){ const own=!!(r.hand&&r.hand[c.k]), v=handVal(r,c.k), pre=(r._pre&&r._pre[c.k])||(!own&&!!W.hand[c.k]);
-          return `<td class="ist-hcell"><input class="ist-hin${pre?' ist-pre':''}${needCls(v)}" data-ri="${i}" data-rk="${c.k}" value="${E(v)}" placeholder="${K?E(def1(c.k,W.paper)):''}"><button class="ist-handle" data-pick="${c.k}" data-ri="${i}" tabindex="-1" type="button"></button></td>`; }
+          return `<td class="ist-hcell"><input class="ist-hin${pre?' ist-pre':''}${needCls(v)}" data-ri="${i}" data-rk="${c.k}" value="${E(v)}" placeholder=""><button class="ist-handle" data-pick="${c.k}" data-ri="${i}" tabindex="-1" type="button"></button></td>`; }
         // EVERY passport column is editable here (a wrong letter gets the paper refused at the counter);
         // it edits the folder's roster only — the registry is never written from this table.
         if(c.k==='_ser'){
@@ -1574,7 +1583,7 @@
   function kioskInit(){
     watchSpinners();
     new MutationObserver(()=>{ paint(); kPaint(); }).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
-    Promise.resolve(K.ready).then(()=>wizOpen(K.id)).catch(()=>{});
+    Promise.resolve(K.ready).then(()=>wizOpen(K.id)).then(()=>{ if(W&&W.status==='draft'&&W.rows.length) gateStop(); }).catch(()=>{});   // the link is sent for a gap: stand on it at once
   }
   /* ── the EMPLOYEE CARD's folders (V3 plan, step 1) ──────────────────────────────────────────────
      The registry's employee card (#detail, painted by app.js renderDetail) gains ONE card: the Door 2
