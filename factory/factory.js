@@ -124,6 +124,9 @@ const WR = { x0: WH.x0 - 0.15, x1: WH.x1 + 0.15, z0: WH.z0 - 0.2, z1: WH.z1 + 0.
 const MON = { y: 1.48, z: (ZA + ZB) / 2, w: 1.6, h: 1.0, d: 0.13, b: 0.055, bb: 0.11 };   // the warehouse monitor: a real screen standing out from the wall between the doors (16:10 glass) · depth · bezel · chin
 MON.x = WH.x1 + MON.d + 0.004;                          // the glass, on the front of the bezel
 const MFACE = { W: 1024, H: 640 };                      // the glass in canvas units: V3, edge to edge (no title, no painted frame)
+// on a PHONE the monitor stands upright (owner, 2026-12-26: "make the screen look vertical too ONLY in the phone version, so the transition feels real"):
+// a tall glass, so walking up to it lands on a screen shaped like the phone, and V3 opens ON that glass in its own phone layout. PC: the 16:10 original.
+const MON_LAND = { y: MON.y, w: MON.w, h: MON.h }, MON_PORT = { y: 1.42, w: 0.62, h: 1.24 };
 const IN_DX = 0.33;                                    // a tray has two halves: parcels waiting (+x) · items read (−x)
 const BOX = { w: 0.9, h: 0.62, d: 0.9 };
 const SPAWN_X = DOCK.x0 - 0.55, EXIT_X = -7.4, T_POP = 0.3;
@@ -295,7 +298,7 @@ function build() {
   world = new THREE.Group(); scene.add(world);
   renderer.setClearColor(T.sky, 0);
 
-  { const w = stage.clientWidth || innerWidth, h = stage.clientHeight || innerHeight; SCAN_K = isPhone(w / Math.max(1, h), w) ? SCAN_PHONE : 1; scanPlace(); }
+  { const w = stage.clientWidth || innerWidth, h = stage.clientHeight || innerHeight; SCAN_K = isPhone(w / Math.max(1, h), w) ? SCAN_PHONE : 1; scanPlace(); monPlace(SCAN_K !== 1); }
   const S = newBatch(), D = newBatch();                // S = blocks · D = flat marks lying on them (shadows, openings, pads)
   LOOK = { S, foot: [], ln: { p: [], c: [] } };
   const floorTop = topTone(T.floor), floorShade = darker(floorTop, 0.24);
@@ -652,7 +655,7 @@ function build() {
   { const geo = new THREE.CircleGeometry(0.009, 12); geo.rotateY(Math.PI / 2);   // its power light, on the chin, breathing
     R.monLed = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: T.ok, transparent: true, opacity: 1 }));
     R.monLed.position.set(MON.x + 0.002, MON.y - MON.h / 2 - MON.bb * 0.52, MON.z + MON.w / 2 - 0.05); world.add(R.monLed); }
-  { const y = MON.y + MON.h / 2 + MON.b + 0.21, hw = 0.44, hh = 0.085, dx = 0.11, x = WH.x1, fr = 0.022;   // the REVIEW lamp over the monitor: the slab, made a lamp — a graphite frame round a glass lens that lights in the review colour while V3's review button shows (owner, 2026-12-25)
+  { const y = MON.y + MON.h / 2 + MON.b + 0.21, hw = Math.min(0.44, MON.w / 2 + MON.b), hh = 0.085, dx = 0.11, x = WH.x1, fr = 0.022;   // the REVIEW lamp over the monitor: the slab, made a lamp — a graphite frame round a glass lens that lights in the review colour while V3's review button shows (owner, 2026-12-25)
     const box = new THREE.Mesh(new THREE.BoxGeometry(dx, hh * 2, hw * 2), new THREE.MeshBasicMaterial({ color: darker(T.machine, 0.42) }));
     box.position.set(x + dx / 2, y, MON.z); world.add(box);
     const cap = new THREE.Mesh(new THREE.BoxGeometry(dx + 0.01, 0.008, hw * 2 + 0.01), new THREE.MeshBasicMaterial({ color: darker(T.machine, 0.18) }));   // its top edge catching the light
@@ -956,7 +959,7 @@ function tickClock() {
   const v = clockNow(), key = v.cap + v.big;
   if (key !== c.key) { c.key = key; c.v = v; c.dirty = true; }
 }
-const MON_CARDS = [['people', 'الموظفين', 523, 987], ['legal', 'المعاملات', 37, 501]];   // V3's two doors, right to left · x0..x1 in MFACE units (set by paintMon)
+const MON_CARDS = [['people', 'الموظفين', 523, 987, 200, 475], ['legal', 'المعاملات', 37, 501, 200, 475]];   // V3's two doors, right to left · x0..x1 in MFACE units (set by paintMon)
 const MON_CY = [200, 475];                                                              // their top · bottom (set by paintMon: they rise when the review button shows, as in V3)
 // V3's own icons (v3/index.html), drawn from the same path data: the doors' people · folder, the top's theme · sign-out
 const V3_ICON = {
@@ -974,28 +977,30 @@ function v3Icon(g, key, cx, cy, size, col, lw) {
 }
 function rrect(g, x, y, w, h, r) { g.beginPath(); g.roundRect ? g.roundRect(x, y, w, h, r) : g.rect(x, y, w, h); }
 function paintMon(sc, g, W, H) {                        // MFACE units (1024 × 640): V3's HOME as it really is (owner, 2026-12-25), at 1.25 × its CSS (v3.css): green the second something lands
-  const k = 1.25, f = (px, w = 600) => `${w} ${px * k}px ${fontOf('--sans')}`;
+  const port = H > W, k = port ? 2.9 : 1.25, f = (px, w = 600) => `${w} ${px * k}px ${fontOf('--sans')}`;   // upright (phone): V3 as a ~350 px phone shows it
   g.fillStyle = sc.bg; g.fillRect(0, 0, W, H);
   g.textAlign = 'center'; g.textBaseline = 'middle'; g.direction = 'rtl';
-  const cw = 760 * k, x0 = (W - cw) / 2;                 // .v3-main / .v3-top: max-width 760, centred
+  const cw = port ? W - 2 * 20 * k : 760 * k, x0 = (W - cw) / 2;   // .v3-main / .v3-top: max-width 760, centred (a phone: its padding each side)
   v3Icon(g, 'out', x0 + 20 * k, 36 * k, 20 * k, sc.muted, 1.7);   // the top: theme · sign-out, quiet, at its end (RTL → left)
   v3Icon(g, 'theme', x0 + 64 * k, 36 * k, 20 * k, sc.muted, 1.7);
-  const pill = sc.n > 0, ph = 44 * k, dh = 220 * k, gap = 18 * k;
-  const mTop = 56 * k + 28 * k, mBot = H - 28 * k - 28 * k, block = dh + (pill ? 24 * k + ph : 0), y0 = (mTop + mBot) / 2 - block / 2;
-  const dw = (cw - gap) / 2;
-  MON_CY[0] = y0; MON_CY[1] = y0 + dh;
-  MON_CARDS[0][2] = x0 + dw + gap; MON_CARDS[0][3] = x0 + cw; MON_CARDS[1][2] = x0; MON_CARDS[1][3] = x0 + dw;   // الموظفين first = on the right
-  MON_CARDS.forEach(([key, label, a, b], i) => {         // .v3-door: card, 1px line, radius 20, shadow · its icon 58 in the gold · its name 22/600
-    const on = sc.on[i], cx = (a + b) / 2, cy = y0 + dh / 2;
+  const pill = sc.n > 0, ph = 44 * k, dh = (port ? 160 : 220) * k, gap = (port ? 14 : 18) * k;   // a phone (V3 ≤ 560 px): one column, cards 160 high, gap 14
+  const rows = port ? 2 * dh + gap : dh;
+  const mTop = 56 * k + 28 * k, mBot = H - 28 * k - 28 * k, block = rows + (pill ? 24 * k + ph : 0), y0 = (mTop + mBot) / 2 - block / 2;
+  const dw = (cw - gap) / 2, C = MON_CARDS;
+  if (port) { C[0].splice(2, 4, x0, x0 + cw, y0, y0 + dh); C[1].splice(2, 4, x0, x0 + cw, y0 + dh + gap, y0 + 2 * dh + gap); }   // الموظفين first = on top
+  else { C[0].splice(2, 4, x0 + dw + gap, x0 + cw, y0, y0 + dh); C[1].splice(2, 4, x0, x0 + dw, y0, y0 + dh); }   // الموظفين first = on the right
+  MON_CY[0] = y0; MON_CY[1] = y0 + rows;
+  MON_CARDS.forEach(([key, label, a, b, t], i) => {      // .v3-door: card, 1px line, radius 20, shadow · its icon 58 (phone 50) in the gold · its name 22/600
+    const on = sc.on[i], cx = (a + b) / 2, cy = t + dh / 2;
     g.save(); g.shadowColor = sc.shade; g.shadowBlur = 28 * k; g.shadowOffsetY = 8 * k;
-    rrect(g, a, y0, b - a, dh, 20 * k); g.fillStyle = sc.card; g.fill(); g.restore();
-    if (on) { rrect(g, a, y0, b - a, dh, 20 * k); g.fillStyle = sc.okTint; g.fill(); }
-    rrect(g, a + 1, y0 + 1, b - a - 2, dh - 2, 20 * k); g.strokeStyle = on ? sc.ok : sc.line; g.lineWidth = on ? 4 : 2; g.stroke();
-    v3Icon(g, key, cx, cy - 26 * k, 58 * k, on ? sc.ok : sc.gold, 1.35);
-    g.fillStyle = sc.ink; g.font = f(22); g.fillText(label, cx, cy + 34 * k);
+    rrect(g, a, t, b - a, dh, 20 * k); g.fillStyle = sc.card; g.fill(); g.restore();
+    if (on) { rrect(g, a, t, b - a, dh, 20 * k); g.fillStyle = sc.okTint; g.fill(); }
+    rrect(g, a + 1, t + 1, b - a - 2, dh - 2, 20 * k); g.strokeStyle = on ? sc.ok : sc.line; g.lineWidth = on ? 4 : 2; g.stroke();
+    v3Icon(g, key, cx, cy - (port ? 20 : 26) * k, (port ? 50 : 58) * k, on ? sc.ok : sc.gold, 1.35);
+    g.fillStyle = sc.ink; g.font = f(22); g.fillText(label, cx, cy + (port ? 30 : 34) * k);
   });
   if (pill) {                                            // .v3-review: only while something waits — ⚑ · بانتظار المراجعة · [n]
-    const n = String(sc.n), yc = y0 + dh + 24 * k + ph / 2;
+    const n = String(sc.n), yc = y0 + rows + 24 * k + ph / 2;
     g.font = f(15, 400); const tw = g.measureText('بانتظار المراجعة').width, fw = g.measureText('⚑').width;
     g.font = `600 ${13 * k}px ${fontOf('--mono')}`; const nw = Math.max(28 * k, g.measureText(n).width + 18 * k), nh = 24 * k;
     const pw = 14 * k + fw + 10 * k + tw + 10 * k + nw + 18 * k, px = W / 2 - pw / 2, r = px + pw;
@@ -1517,9 +1522,9 @@ function placePanel() {                                 // the page lies exactly
   for (const c of _kc) { _v.copy(c).project(camera); const px = (_v.x * 0.5 + 0.5) * w, py = (-_v.y * 0.5 + 0.5) * h;
     x0 = Math.min(x0, px); x1 = Math.max(x1, px); y0 = Math.min(y0, py); y1 = Math.max(y1, py); }
   let W = Math.min(w, x1 - x0), Hh = Math.min(h, y1 - y0), left = clamp(x0, 0, w - W), top = clamp(y0, 0, h - Hh);
-  const full = KS.at === 'wh' && (phone || Hh < 400);   // a phone (or a very small window): the monitor's face is too small for V3 (its sign-in did not fit: 336×210 px,
+  const full = KS.at === 'wh' && Hh < 400;               // (the phone's upright glass is tall enough: its page lies on it, like the PC's)   // a phone (or a very small window): the monitor's face is too small for V3 (its sign-in did not fit: 336×210 px,
   if (full) { const m = MON_PH; W = w - 2 * m.side; Hh = h - m.top - m.chin - m.foot; left = m.side; top = m.top; }   // owner 2026-12-26) → a tall screen standing in the factory: bezel, glass, chin — V3 in its own phone layout on the glass
-  P.classList.toggle('full', full);
+  P.classList.toggle('full', full); P.classList.toggle('port', KS.at === 'wh' && MON.h > MON.w);
   P.style.left = (r.left + left).toFixed(1) + 'px'; P.style.top = (r.top + top).toFixed(1) + 'px';
   P.style.width = W.toFixed(1) + 'px'; P.style.height = Hh.toFixed(1) + 'px';
   P.style.setProperty('--u', (full ? Math.max(0.55, W / S.U) : W / S.U).toFixed(4));   // 1 canvas unit in CSS pixels: the frame and padding match the painted ones
@@ -1527,6 +1532,12 @@ function placePanel() {                                 // the page lies exactly
 const _kRay = new THREE.Raycaster(), _kN = new THREE.Vector2(), _kBox = new THREE.Box3(
   new THREE.Vector3(KIOSK.x - 0.12, KIOSK.y0 - 0.04, KIOSK.z - KIOSK.w / 2 - 0.06), new THREE.Vector3(KIOSK.x + 0.03, KIOSK.y1 + 0.04, KIOSK.z + KIOSK.w / 2 + 0.06));
 const SCAN_BASE = { door: { ...WALK.door }, label: [...LABELS[0].p], st: [...STATIONS.scanner], box: [_kBox.min.toArray(), _kBox.max.toArray()] };
+function monPlace(port) {                               // the phone's upright monitor: its size, its face's canvas, its walk-up and its readout follow it (PC: exactly the originals)
+  Object.assign(MON, port ? MON_PORT : MON_LAND);
+  MFACE.H = Math.round(MFACE.W * MON.h / MON.w);
+  const S = WALK.wh; S.y = MON.y - (MON.bb - MON.b) / 2; S.vh = MON.h + MON.b + MON.bb; S.vw = MON.w + 2 * MON.b; S.py = MON.y; S.pw = MON.w; S.ph = MON.h;
+  const r = READS.wh; r.p = [MON.x, MON.y + MON.h / 2 + MON.b + 0.38, MON.z]; r.v.set(...r.p);
+}
 function scanPlace() {                                  // the phone's bigger scanner: its walk-up, name, tap area and screen box follow it (PC: exactly the originals)
   const B = SCAN_BASE, d = WALK.door, k = SCAN_K;
   [d.x, d.y, d.z] = scanMap(B.door.x, B.door.y, B.door.z); d.fx = scanMap(B.door.fx, 0, 0)[0];
@@ -1614,7 +1625,7 @@ function hitsMon(cx, cy) {                              // the monitor under the
   _kRay.setFromCamera(_kN, camera); const h = _kRay.intersectObject(R.mon.m)[0];
   if (!h || !h.uv) return null;
   const x = h.uv.x * MFACE.W, y = (1 - h.uv.y) * MFACE.H;
-  const c = y >= MON_CY[0] && y <= MON_CY[1] && MON_CARDS.find(([, , x0, x1]) => x >= x0 && x <= x1);
+  const c = MON_CARDS.find(([, , x0, x1, y0, y1]) => x >= x0 && x <= x1 && y >= y0 && y <= y1);
   return c ? c[0] : '';
 }
 $('#mon-x').addEventListener('click', () => closeKiosk());

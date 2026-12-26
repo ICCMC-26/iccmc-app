@@ -323,6 +323,11 @@ body.in-kiosk #labels,body.in-kiosk #reads,body.in-kiosk #bar,body.in-kiosk #mod
   background:radial-gradient(circle at 26px 50%,var(--ok) 0 2.5px,transparent 3.5px),
              linear-gradient(var(--k-gold),var(--k-gold)) center/34px 3px no-repeat,
              color-mix(in srgb,var(--k-bg) 93%,var(--k-ink))}
+#mon.port #mon-away{gap:14px;padding:0 20px}   /* upright glass ≈ a phone's width: the gate message in phone sizes */
+#mon.port #mon-away b{font-size:22px}
+#mon.port #mon-away p{font-size:13px;max-width:100%}
+#mon.port #mon-away a{font-size:14px;padding:8px 18px}
+#mon.port #mon-x{width:32px;height:32px;right:calc(var(--u,.3) * 24px)}   /* the phone's upright monitor: a finger-sized key on its chin */
 #mon.full #mon-x{z-index:1;top:calc(100% + 6px);right:8px;width:32px;height:32px}
 #mon.full #mon-away{padding:0 22px;box-sizing:border-box}
 #mon.full #mon-away p{max-width:100%}
