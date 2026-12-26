@@ -591,7 +591,7 @@
         // a NEW folder opens with the two hand columns the owner fills the same way every time, as REAL
         // values (editable, menu still offers the alternatives) — Door 2's own defaults, Door 1's untouched
         header:Object.assign(fh.H, (d&&d.header)||{}), _pre:d?{}:fh.pre, hand:(d&&d.hand)||{profession:'مهندس', border:'مطار بغداد'},
-        rows:members.map(rowFromMember), step:d?(d.header&&d.header.short?2:3):1, paper:'istimara', photo:null, dirty:false,
+        rows:members.map(rowFromMember), step:d?(d.header&&(d.header.short||(!K&&d.header.born==='stamped'&&!members.length))?2:3):1, paper:'istimara', photo:null, dirty:false,
         files:(d&&d.files)||null, build:(d&&d.build)||null };
   }
   function wizKey(e){ if(e.key==='Escape'&&!document.querySelector('#istpick.on')&&!document.querySelector('#ikreview.on')){ e.stopPropagation(); wizClose(); } }
@@ -636,6 +636,7 @@
     if(step>1 && !W.name.trim()){ say(t2('name_need')); W.step=1; wizPaint(); return; }
     if(step>2 && !W.rows.length && !(bornW()&&SP_STEP[step]&&stpHas(SP_STEP[step]))){ say(needRowsT()); W.step=2; wizPaint(); return; }
     if(step>=7){
+      if(bornW()) W._sv={};                                                       // «حفظ» guides to dot 1: what is missing is typed there, never on the scan
       if(shortW()){ say(t2('sh_ask')); W.step=2; wizPaint(); return; }            // scenario 2: a missed row is answered before the folder is finished
       const nr=readingRows().length; if(nr){ say(t2('gate_reading',nr)); return; }
       // owner 2026-12-20: «حفظ» GUIDES — rows first (to the استمارة, every unchecked row marked), and a missing «العدد» is named in the
@@ -657,7 +658,7 @@
     const SN=W.step==='m'?6.5:W.step;                                  // the منح page sits after ⑥ (STAMPED PAPERS)
     const steps=[1,2,3,4,5,6,7].map(i=>`<span class="d2-stw"><button class="d2-step${W.step===i?' on':''}${i<SN?' done':''}${i===5&&W._callSt&&!String(W.header.st_no||'').trim()?' d2-need':''}" data-step="${i}" type="button"><i>${i}</i><span>${t2('s'+i)}</span></button>${stpStepSubs(i)}</span>`+(i===6?stpManhStep():'')).join('');
     W._subAt=(SP_STEP[W.step]&&stpHas(SP_STEP[W.step])&&!stpOnly(SP_STEP[W.step]))?W.step:null;     // STAMPED PAPERS: the step whose dots are unfolded now
-    const body = W.step==='m' ? stpManhSheet() : W.step===1 ? wizStep1() : W.step===2 ? wizStep2() : (W.step===5||W.step===6) ? (stpShow()?stpSheet():wizLetter(W.step===6?'pr':'st')) : wizSheet();
+    const body = W.step==='m' ? stpManhSheet() : W.step===1 ? wizStep1() : W.step===2 ? wizStep2() : stpNone() ? `<div class="d2-q">${waitHtml()}</div>` : (W.step===5||W.step===6) ? (stpShow()?stpSheet():wizLetter(W.step===6?'pr':'st')) : wizSheet();
     const prev = (W.step==='m'||W.step>1) ? `<button class="d2-nav" id="d2-prev" type="button">${t2('back')}</button>` : '';
     const next = (W.step<6||(W.step===6&&stpHas('manh'))) ? `<button class="d2-nav primary" id="d2-next" type="button">${t2('next')}</button>`
                           : `<button class="d2-nav primary" id="d2-next" type="button">✓ ${t2('save')}</button>`;
@@ -683,10 +684,10 @@
     if(W.step===2) wireStep2();
     if(W.step===2&&MARK) document.querySelectorAll('#d2-roster .d2-rrow:not(.d2-miss)').forEach((el,i)=>el.classList.toggle('d2-hl',isMarked(W.rows[i])));
     if(W.step===2&&(FLASH||FL_ON)) flashApply([...document.querySelectorAll('#d2-roster .d2-rrow:not(.d2-miss)')].map((el,i)=>[el,W.rows[i]&&W.rows[i].name,W.rows[i]&&W.rows[i].passport_no]),W.id);
-    if(W.step>=3&&W.step<5&&!stpShow()) wireSheet();
+    if(W.step>=3&&W.step<5&&!stpShow()&&!stpNone()) wireSheet();
     if((W.step>=3&&W.step<=6)||W.step==='m') stpWire();
     if(RO&&W.step>=2&&W.step<5){ const hl=document.querySelector('#d2-tbody tr.d2-hl, #d2-roster .d2-rrow.d2-hl'); if(hl) requestAnimationFrame(()=>hl.scrollIntoView({block:'center'})); }
-    if((W.step===5||W.step===6)&&(!stpShow()||stpMeta())) wireLetter();
+    if((W.step===5||W.step===6)&&!stpNone()&&(!stpShow()||stpMeta())) wireLetter();
     if(RO) roLock();
     if(W.step===5&&W._callSt&&!RO){ const f=$('#d2-st-no'); W._callSt=false;   // guided here by «حفظ»: the empty «العدد» glows once, the cursor waits in it
       if(f){ f.classList.add('st-call'); f.scrollIntoView({block:'center'}); f.focus({preventScroll:true}); f.addEventListener('animationend',()=>f.classList.remove('st-call'),{once:true}); } }
@@ -714,6 +715,7 @@
   /* SCENARIO 2 (owner 2026-12-23): a folder OPENED by a stamped paper gets its employees from the stamped استمارة / تعهد only — nobody is
      added or removed by hand. One hand-added person would stop the paper from filling the list (DB _dossier_fill) and change how the folder is recognised. */
   const bornW=()=>!!(W&&W.header&&W.header.born==='stamped');
+  const waitHtml=()=>{ const g=bornW()?stpGot():''; return `<div class="d2-empty slim${g?' d2-got':''}">${g}${bornW()?needRowsT():t2('roster_empty')}</div>`; };   // «وصل كتاب منح سمة الدخول فقط» + what the folder waits for (owner 2026-12-26)
   const needRowsT=()=>{ const n=W&&W.header&&W.header.sig&&+W.header.sig.n; return !bornW()?t2('need_rows'):n?waitN(n):t2('need_paper'); };
   /* A MISSED ROW IS NEVER SILENT (2026-12-23): the paper's own numbers say 35 and 34 rows were read → header.short {of, miss:[17]} (DB _dossier_fill).
      The gap stands in the list at its printed serial; the other roster paper fills it by itself, or a person types that one row from the paper. */
@@ -745,11 +747,11 @@
         if(!m||W!==me||W._fix!==F||F.p||F.n) return; F.p=m.passport||''; F.n=m.name||''; wizPaint(); const j=$(F.p?'#d2-fx-go':'#d2-fx-p'); if(j) j.focus(); }).catch(e=>console.warn('missing',e)); });
     const go=$('#d2-fx-go'); if(go){ p.oninput=n.oninput=keep; go.onclick=()=>send({p_serial:W._fix.s||null,p_passport:p.value.trim(),p_name:n.value.trim()},go); p.onkeydown=n.onkeydown=e=>{ if(e.key==='Enter') go.onclick(); }; }
     const f=$('#d2-shfull'); if(f) f.onclick=()=>send({p_full:true},f);
-    const s=$('#d2-wiz [data-shsee]'); if(s) s.onclick=()=>wizGo(+s.dataset.shsee);
+    const s=$('#d2-wiz [data-shsee]'); if(s) s.onclick=()=>{ const t=SP_STEP[+s.dataset.shsee]; W._sv=W._sv||{}; W._sv[t]='stamp'; wizGo(+s.dataset.shsee); };   // the stamped paper itself, not ours
   }
   function wizStep2(){
     const roster=W.rows.length? `<div class="d2-roster" id="d2-roster">${W.rows.map((r,i)=>`<div class="d2-rrow${r.row_state!=='ok'?' '+r.row_state:''}"><b>${i+1}</b><span class="d2-rnm">${E(r.name||(r._file&&r._file.name)||'…')}</span><small>${E(r.passport_no||'')}${r.passport_no?' · ':''}${E(TV(r.nationality||''))}</small>${stateChip(r,i)}${(K||RO||bornW())?'':`<button class="ist-rowx sm" data-rm="${i}" title="${E(t2('rm'))}">✕</button>`}</div>`).join('')}</div>`
-      : `<div class="d2-empty slim">${bornW()?needRowsT():t2('roster_empty')}</div>`;
+      : waitHtml();
     if(bornW()) return `<div class="d2-q" id="d2-step2">${shortW()?shortHtml():(W.rows.length?`<div class="d2-lbl">${t2('roster_h',W.rows.length)}</div>`:'')+roster}</div>`;   // scenario 2: the list, or what it waits for
     // V3 read mode (owner 2026-12-20): an EMPTY DRAFT shows the wizard's own «من أين نضيف الموظفين؟» at once — a choice opens this
     // same draft in the live wizard (add mode) at ② and carries on there: «من الجهاز» picks the files HERE (the tap is here), «من السجل» opens its search
@@ -1176,7 +1178,7 @@
   function stChips(){ const f=stFacts(); document.querySelectorAll('#d2-wiz .st-chip[data-tok]').forEach(c=>{ const b=c.querySelector('bdi'); if(b) b.textContent=String(f[c.dataset.tok]); }); }
   function wizLetter(kind){
     const H=W.header, pr=kind==='pr';
-    if(!String(H.st_date||'').trim()&&!H.st_auto) H.st_date=stToday();           // «today», filled once; the user may change it (never over a number that came from a stamped letter)
+    if(!String(H.st_date||'').trim()&&!H.st_auto&&!(bornW()&&(!STP.done||STP.by.taiid))) H.st_date=stToday();           // «today», filled once; the user may change it (never over a number that came from a stamped letter, nor when that letter is here and its date was not read)
     Object.keys(LOCK_KEYS).forEach(k=>{ if(H[k]!=null&&String(H[k]).trim()!==''&&String(H[k]).indexOf(LOCK_AT)>=0){ const v=String(H[k]), i=v.indexOf(LOCK_AT); H[k]=v.slice(0,i).replace(/\s+$/,'')+' '+lockSuffix(k); } });   // the locked part always = the original wording
     delete H.pr_att3;                                                  // fixed line: always the original wording
     if('pr_date' in H) delete H.pr_date;                               // ONE date for both letters (old folders' separate relations date is dropped)
@@ -1625,7 +1627,7 @@
        · the review: one case at a time; the answer goes to dossier_paper_decide (the database decides, never this page)
      Everything here is OFF while app_settings.stamped_mode ≠ 'on' (the switch): nothing is read, nothing is drawn.
      Save · build · ZIP are not touched. */
-  const SPT={ar:{orig:'الأصل',stamp:'المختوم',mark:'مختوم',manh:'منح سمة الدخول',istimara:'الاستمارة',taahud:'التعهد',taiid:'كتاب تأييد المحطة',alaqat:'كتاب العلاقات العامة',
+  const SPT={ar:{orig:'الأصل',stamp:'المختوم',mark:'مختوم',got:l=>`وصل ${l.join(' و')} فقط`,g_manh:'كتاب منح سمة الدخول',manh:'منح سمة الدخول',istimara:'الاستمارة',taahud:'التعهد',taiid:'كتاب تأييد المحطة',alaqat:'كتاب العلاقات العامة',
       loading:'… جاري فتح النسخة المختومة',nofile:'تعذّر فتح هذه النسخة',stamped_set:'الأوراق المختومة',view:'عرض',
       rv_chip:n=>`⚑ أوراق مختومة للمراجعة (${n})`,rv_t:'مراجعة ورقة مختومة',rv_of:(i,n)=>`${i} من ${n}`,
       rv_third:(t,f)=>`أُدخلت ${t} للمجلد «${f}» مرتين. أيّ النسختين هي المختومة؟`,
@@ -1649,7 +1651,7 @@
       
       mh_q:'اكتب رقم المنح وتاريخه',mh_f:'مجلدها',mh_go:'تأكيد',mh_dph:'يوم/شهر/سنة',mh_dbad:'اكتب التاريخ هكذا: 25/12/2026',mh_need:'اكتب التسلسل كاملًا لفتح مجلد جديد',
       rv_draft:(t,f)=>`لم يُعثر على مجلد محفوظ لهذه النسخة من ${t}، لكن المجلد غير المحفوظ «${f}» يشبهها. احفظه ثم اضغط «أعد البحث»، أو افتح لها مجلدًا جديدًا.`,rv_want:(a,b)=>`العدد ${a} والمتوقع ${b}`,rv_dbad:'التاريخ مختلف'},
-    en:{orig:'Original',stamp:'Stamped',mark:'STAMPED',manh:'Entry-visa grant',istimara:'the istimara',taahud:'the taahud',taiid:'the station letter',alaqat:'the relations letter',
+    en:{orig:'Original',stamp:'Stamped',mark:'STAMPED',got:l=>`Only ${l.join(' and ')} arrived`,g_manh:'the entry-visa grant',manh:'Entry-visa grant',istimara:'the istimara',taahud:'the taahud',taiid:'the station letter',alaqat:'the relations letter',
       loading:'… opening the stamped copy',nofile:'This copy could not be opened',stamped_set:'Stamped papers',view:'View',
       rv_chip:n=>`⚑ Stamped papers to review (${n})`,rv_t:'Review a stamped paper',rv_of:(i,n)=>`${i} of ${n}`,
       rv_third:(t,f)=>`${t} was added to «${f}» twice. Which of the two copies is the stamped one?`,
@@ -1687,7 +1689,7 @@
   async function stpLoad(id){                                           // → true when the folder has something stamped
     STP={id,on:false,by:{},born:false};
     if(!id||!has('sb')) return false;
-    if(!await spSwitch()) return false;
+    if(!await spSwitch()){ STP.done=true; return false; }
     try{
       const [{data,error},bq]=await Promise.all([
         sb.from('legal_dossier_papers').select('link_id,paper_type,score,created_at,legal_papers(scan_path,created_at,manh_number,manh_date)').eq('dossier_id',id).eq('state','stamped'),
@@ -1696,14 +1698,19 @@
       if(STP.id!==id) return false;
       STP.born=!!(bq&&bq.data&&bq.data.born==='stamped');                 // SCENARIO 2: the folder was OPENED by a dropped paper
       (data||[]).forEach(r=>{ if(r.legal_papers&&r.legal_papers.scan_path) STP.by[r.paper_type]={link_id:r.link_id,path:r.legal_papers.scan_path,at:r.created_at,no:r.legal_papers.manh_number,dt:r.legal_papers.manh_date,unclear:!!(r.score&&r.score.unclear)}; });
-      STP.on=Object.keys(STP.by).length>0; return STP.on;
+      STP.done=true; STP.on=Object.keys(STP.by).length>0; return STP.on;
     }catch(e){ console.warn('stamped load',e); return false; }
   }
   const stpHas=t=>!!(W&&STP.on&&STP.id===W.id&&STP.by[t]);
-  /* SCENARIO 2 = STAMPED ONLY (plan, owner 2026-12-20; fixed 2026-12-22): in a folder the system opened from dropped papers, the
-     papers that came in ARE the paper — one version, no second dot, no page drawn from their data as an «original». */
-  const stpOnlyT=t=>!!(STP.born&&STP.by[t]&&t!=='manh');               // 2026-12-22: the letters too — تأييد/العلاقات that joined such a folder were never made here
+  /* ONE RULE FOR EVERY SCENARIO (owner 2026-12-26; replaces «scenario 2 = stamped only», 2026-12-20): dot 1 = the system's version, dot 2 = the
+     stamped paper, only when there is one. No 2nd dot = not stamped. The one exception: a folder whose employees are not known yet (only a منح
+     or a letter came) has nothing to make dot 1 from → the stamped letter stands alone until the استمارة / تعهد comes. */
+  const stpOnlyT=t=>!!(STP.born&&STP.by[t]&&t!=='manh'&&!(W&&W.rows.length));
   const stpOnly=t=>stpHas(t)&&stpOnlyT(t);
+  // only a منح / a letter came: nobody is known yet → every page of ours says so (V3 can walk onto ③…⑥; here wizGo stops at ②)
+  const stpNone=()=>!!(RO&&bornW()&&!W.rows.length&&SP_STEP[W.step]&&!stpHas(SP_STEP[W.step]));
+  const stpGot=()=>{ if(K||!W||!STP.on||STP.id!==W.id||STP.by.istimara||STP.by.taahud) return '';   // ② says first what did arrive
+    const l=['manh','taiid','alaqat'].filter(t=>STP.by[t]).map(t=>sp(t==='manh'?'g_manh':t)); return l.length?`<b>${E(sp('got',l))}</b>`:''; };
   const stpT=()=>W&&SP_STEP[W.step];                                    // the paper type of the step on screen (③ ④ ⑤ ⑥)
   const stpShow=()=>{ const t=stpT(); return !!(t&&stpHas(t)&&(stpOnly(t)||((W._sv&&W._sv[t])||'orig')==='stamp')); };
   // owner 2026-12-21: the two copies are SUB-STEPS of ③ / ④ — two dots unfold under the step tab when it is reached, «التالي» walks

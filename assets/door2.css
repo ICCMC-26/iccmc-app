@@ -607,6 +607,7 @@ html.v3-addmode,html.v3-addmode body{overflow:hidden;background:transparent}
 .d2-sub.st::after{content:'';box-sizing:border-box;position:relative;top:-1px;width:4.5px;height:7.5px;border:solid var(--muted);border-width:0 1.75px 1.75px 0;transform:rotate(45deg);transition:border-color .22s}
 .d2-sub.st.on::before{transform:none;box-shadow:0 0 0 2px rgba(197,149,107,.28)}
 .d2-sub.st.on::after{border-color:#160f08}
+.d2-empty.d2-got b{margin-bottom:4px;color:var(--ink);font-size:17px}
 .d2-sub:focus-visible{outline:2px solid var(--copper);outline-offset:1px;border-radius:50%}
 .d2-subln{display:block;width:12px;height:2px;border-radius:2px;background:var(--line)}
 @media (prefers-reduced-motion:reduce){.d2-subs.in{animation:none}.d2-subs.out{display:none}}
