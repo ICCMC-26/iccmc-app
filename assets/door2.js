@@ -31,7 +31,7 @@
         src_q:'من أين نضيف الموظفين؟', src_reg:'من السجل', src_reg_s:'ابحث واختر موظفين مسجّلين', src_pc:'من الجهاز',
         src_pc_s:'ملفات جوازات PDF أو صور — أو مجلد كامل', pc_folder:'اختر مجلدًا كاملًا', pc_drop:'أو اسحب الملفات أو المجلدات إلى هنا',
         roster_h:n=>`القائمة — ${n} موظف`, roster_empty:'لم يُضَف أحد بعد', need_rows:'أضِف موظفًا واحدًا على الأقل', need_paper:'بانتظار الاستمارة أو التعهد', sh_of:(n,o)=>`${n} من ${o} موظفًا`, sh_row:'لم يُقرأ من الورقة', sh_do:'أكمل', sh_pass:'رقم الجواز', sh_name:'الاسم كما في الورقة', sh_put:'إضافة', sh_full:'القائمة كاملة، لا أحد ناقص', sh_see:'عرض الورقة', sh_ask:'أكمل الناقص من الورقة، أو أكّد أن القائمة كاملة', sh_dup:'هذا الجواز موجود في القائمة', sh_needp:'اكتب رقم الجواز', sh_needn:'الجواز غير موجود في السجل، اكتب الاسم', sh_gone:'تغيّر المجلد، افتحه من جديد',
-        rm:'إزالة', back:'‹ السابق', next:'التالي ›', save:'حفظ المجلد', saved:'حُفظ المجلد ✓', draft_saved:'حُفظت المسودة', no_change:'لا تغيير — المجلد كما هو',
+        rm:'إزالة', back:'‹ السابق', next:'التالي ›', save:'حفظ المجلد', lv_q:'لم يُحفظ المجلد بعد. إن خرجت الآن فلن يُحفظ منه شيء.', lv_q2:'لم يُحفظ المجلد بعد. يبقى في «المراجعة» حتى تكمله.', lv_q3:'لم يُحفظ المجلد بعد. يبقى في القائمة حتى تكمله.', lv_back:'العودة', lv_drop:'خروج بلا حفظ', lv_later:'لاحقًا', lv_kept:'تعذّر إزالته الآن — تجده في «المراجعة».', fr_t:'مجلد لم يكتمل', fr_of:(i,n)=>`${i} من ${n}`, fr_n:n=>`الموظفون: ${n}`, fr_wa:'من واتساب', fr_here:'من الموقع', fr_go:'أكمل المجلد', fr_drop:'عدم المتابعة', fr_drop_q:'لن يُحفظ هذا المجلد، ويُزال. متأكد؟', fr_yes:'نعم، أزله', fr_no:'لا', fr_gone:'أُزيل المجلد', fr_fail:'تعذّر — حاول مرة أخرى', fr_x:'إغلاق', saved:'حُفظ المجلد ✓', draft_saved:'حُفظت المسودة', no_change:'لا تغيير — المجلد كما هو',
         kd_building:'يُبنى المجلد…', kd_building_s:'الصور وملفات Word — دقيقة تقريبًا', kd_done:'المجلد جاهز', kd_done_s:'نزّله أو اطبعه من هنا',
         kd_dl:'تنزيل المجلد', kd_dl_done:'نُزِّل المجلد ✓', kd_edit:'تعديل الأوراق', kd_err:'تعذّر بناء المجلد', kd_retry:'أعد المحاولة',
         kd_review:'هذا الموظف يحتاج مراجعة — راجعه من رابط المراجعة في المحادثة', kd_locked:'الاسم والموظفون من المحادثة — للعرض فقط',
@@ -63,7 +63,7 @@
         src_q:'Where do the employees come from?', src_reg:'From the registry', src_reg_s:'Search and pick registered employees', src_pc:'From this device',
         src_pc_s:'Passport PDFs or images — or a whole folder', pc_folder:'Pick a whole folder', pc_drop:'or drop files or folders here',
         roster_h:n=>`Roster — ${n} employees`, roster_empty:'Nobody added yet', need_rows:'Add at least one employee', need_paper:'Waiting for the istimara or the taahud', sh_of:(n,o)=>`${n} of ${o} employees`, sh_row:'Not read from the paper', sh_do:'Complete', sh_pass:'Passport number', sh_name:'Name as on the paper', sh_put:'Add', sh_full:'The list is complete, nobody is missing', sh_see:'Show the paper', sh_ask:'Complete the missing row from the paper, or confirm the list is complete', sh_dup:'This passport is already in the list', sh_needp:'Type the passport number', sh_needn:'The passport is not in the registry, type the name', sh_gone:'The folder changed, open it again',
-        rm:'Remove', back:'‹ Back', next:'Next ›', save:'Save folder', saved:'Folder saved ✓', draft_saved:'Draft saved', no_change:'No changes — the folder is as it was',
+        rm:'Remove', back:'‹ Back', next:'Next ›', save:'Save folder', lv_q:'The folder is not saved yet. If you leave now, nothing of it is kept.', lv_q2:'The folder is not saved yet. It stays in «Review» until you finish it.', lv_q3:'The folder is not saved yet. It stays in the list until you finish it.', lv_back:'Go back', lv_drop:'Leave without saving', lv_later:'Later', lv_kept:'Could not remove it now — it is in «Review».', fr_t:'Unfinished folder', fr_of:(i,n)=>`${i} of ${n}`, fr_n:n=>`Employees: ${n}`, fr_wa:'from WhatsApp', fr_here:'from the site', fr_go:'Finish the folder', fr_drop:'Do not continue', fr_drop_q:'This folder will not be saved, and is removed. Sure?', fr_yes:'Yes, remove it', fr_no:'No', fr_gone:'Folder removed', fr_fail:'Could not — try again', fr_x:'Close', saved:'Folder saved ✓', draft_saved:'Draft saved', no_change:'No changes — the folder is as it was',
         kd_building:'Building the folder…', kd_building_s:'Pictures and Word files — about a minute', kd_done:'The folder is ready', kd_done_s:'Download or print it here',
         kd_dl:'Download folder', kd_dl_done:'Folder downloaded ✓', kd_edit:'Edit the papers', kd_err:'The folder could not be built', kd_retry:'Try again',
         kd_review:'This employee needs review — use the review link in the chat', kd_locked:'Name and employees come from the chat — view only',
@@ -572,7 +572,7 @@
         d=data.dossier; members=data.members||[]; }
       catch(e){ say((e&&e.message)||String(e)); return; }
     }
-    W=wizState(d,members);
+    W=wizState(d,members); W._was=!!(d&&d.dossier_id);                                 // begun earlier (V3 «المراجعة» · the list) → «لاحقًا» on leaving
     if(d&&d.header&&d.header.photo) W.photo=d.header.photo;                      // the folder's own picture, as saved
     else if(has('istRepPhoto')){ try{ W.photo=await istRepPhoto()||null; }catch(_){} }
     if(d&&d.status==='saved') W._fp0=fingerprint();                              // the folder as it opened (see wizSave)
@@ -604,6 +604,7 @@
   function wizClose(){
     if(!W||K||RO) return;
     if(has('istPkClose')) istPkClose();   // a picker still open must close by its own path (drops its key handler)
+    if(prepW()&&!W._toView){ leaveAsk(); return; }
     if(!(W.dirty && W.rows.length && W.name.trim())){ wizCloseNow(); return; }
     const ov=$('#d2-wiz'); if(!ov){ wizCloseNow(); return; }
     const dlg=document.createElement('div'); dlg.className='ist-dlg-wrap';
@@ -618,6 +619,63 @@
     const stay=()=>{ if(W) W._toView=false; busyBtn($('#d2-toview'),false,t2('v_contents')); done(); };   // stay in the wizard → the Contents hand-over is off
     dlg.querySelector('[data-a="cancel"]').onclick=stay;
     dlg.onclick=e=>{ if(e.target===dlg) stay(); };
+  }
+  /* owner 2026-12-26 — NO HALF-MADE FOLDERS. A folder never saved is a preparation, not a record. Leaving a new one asks «العودة» or
+     «خروج بلا حفظ»: the preparation is ignored (dossier_drop removes it; the passports read stay in the registry, as always). One begun earlier
+     (V3's «المراجعة», a WhatsApp one, the Admin UI list) asks «العودة» or «لاحقًا» and waits where it was. A tab simply closed leaves it in the
+     review. Untouched, byte for byte: a folder once saved, one born from a stamped paper, the WhatsApp wizard (K), the read-only pages (RO). */
+  const prepW=()=>!!(W&&W.status==='draft'&&!bornW()&&!(W.header&&W.header.short));
+  async function dropPrep(id){ if(!id) return true;
+    try{ const {data,error}=await sb.rpc('dossier_drop',{p_id:id}); if(error) throw error; return !!data; }catch(e){ console.warn('door2 drop',e); return false; } }
+  function leaveAsk(){
+    const fresh=!W._was;
+    if(fresh?(!W.id&&!W.rows.length):!W.dirty){ wizCloseNow(); return; }          // nothing kept anywhere yet · nothing changed → just close
+    const ov=$('#d2-wiz'); if(!ov){ wizCloseNow(); return; }
+    if(ov.querySelector('.ist-dlg-wrap')) return;                                  // already asking (a second Escape)
+    const dlg=document.createElement('div'); dlg.className='ist-dlg-wrap';
+    dlg.innerHTML=`<div class="ist-dlg"><div class="ist-dlg-t">${E(t2(fresh?'lv_q':AD?'lv_q2':'lv_q3'))}</div>
+      <div class="ist-dlg-btns"><button class="ist-btn primary" data-a="back" type="button">${E(t2('lv_back'))}</button>
+        <button class="ist-btn" data-a="go" type="button">${E(t2(fresh?'lv_drop':'lv_later'))}</button></div></div>`;
+    ov.appendChild(dlg);
+    const back=()=>{ if(W) W._toView=false; dlg.remove(); };
+    dlg.querySelector('[data-a="back"]').onclick=back;
+    dlg.onclick=e=>{ if(e.target===dlg) back(); };
+    dlg.querySelector('[data-a="go"]').onclick=async e=>{ const b=e.currentTarget; if(b.disabled||!W) return; b.disabled=true;
+      if(fresh){ const id=W.id, ok=await dropPrep(id); if(!W) return; if(ok) W.id=null; else say(t2('lv_kept'));   // could not → it waits in the review, never lost
+        dlg.remove(); wizCloseNow(); return; }
+      if(W.dirty) await wizSave('draft',true); if(W&&W.dirty){ b.disabled=false; return; }    // «لاحقًا»: what was typed is kept, the folder waits
+      dlg.remove(); wizCloseNow(); };
+  }
+  /* V3 «المراجعة» — the person's OWN unfinished folders (dossier_unfinished: their e-mail, or their WhatsApp number): one card at a time,
+     «أكمل المجلد» opens the wizard on its first gap · «عدم المتابعة» removes it after one «متأكد؟». */
+  let FDR=null;
+  async function fdQueue(){ if(!has('sb')) return [];
+    try{ const {data,error}=await sb.rpc('dossier_unfinished'); if(error) throw error; return data||[]; }catch(e){ console.warn('door2 unfinished',e); return []; } }
+  async function fdReviewOpen(){ const rows=await fdQueue(); if(!rows.length) return 0; FDR={rows,i:0}; fdPaint(); return rows.length; }
+  function fdClose(){ const w=$('#d2-fdrv'); if(w){ w.classList.remove('on'); w.innerHTML=''; } FDR=null; }
+  function fdPaint(){
+    let w=$('#d2-fdrv'); if(!w){ w=document.createElement('div'); w.id='d2-fdrv'; document.body.appendChild(w); }
+    if(!FDR||FDR.i>=FDR.rows.length){ fdClose(); adPost({op:'closed',what:'folders'}); return; }
+    const r=FDR.rows[FDR.i], F=FDR;
+    w.className='d2-sprv on';
+    w.innerHTML=`<div class="d2-sprv-card"><div class="d2-splb-bar"><b>${E(t2('fr_t'))}</b><span class="d2-sprv-of">${E(t2('fr_of',F.i+1,F.rows.length))}</span><span class="spacer"></span><button class="icon" type="button" data-x="1" title="${E(t2('fr_x'))}">✕</button></div>
+      <div class="d2-sprv-body"><div class="d2-spcc"><div class="d2-spcn">${ICON_FOLDER}<span><b><bdi>${NM(r.name)}</bdi></b><small>${E(t2('fr_n',r.n))} · ${E(t2(r.wa?'fr_wa':'fr_here'))}</small></span></div>
+        <div class="d2-fdact"><button class="d2-nav primary" type="button" data-go="1">${E(t2('fr_go'))}</button><button class="d2-splnk" type="button" data-drop="1">${E(t2('fr_drop'))}</button></div>
+        <div class="d2-fdact" data-sure="1" hidden><span>${E(t2('fr_drop_q'))}</span><button class="d2-nav" type="button" data-yes="1">${E(t2('fr_yes'))}</button><button class="d2-splnk" type="button" data-no="1">${E(t2('fr_no'))}</button></div></div></div></div>`;
+    const q=s=>w.querySelector(s), acts=w.querySelectorAll('.d2-fdact');
+    q('[data-x]').onclick=()=>{ fdClose(); adPost({op:'closed',what:'folders'}); };
+    q('[data-drop]').onclick=()=>{ acts[0].hidden=true; acts[1].hidden=false; q('[data-no]').focus(); };
+    q('[data-no]').onclick=()=>{ acts[1].hidden=true; acts[0].hidden=false; };
+    q('[data-yes]').onclick=async e=>{ const b=e.currentTarget; if(b.disabled) return; b.disabled=true;
+      if(!await dropPrep(+r.dossier_id)){ b.disabled=false; say(t2('fr_fail')); return; }
+      if(FDR!==F) return; F.rows.splice(F.i,1); say(t2('fr_gone')); fdPaint(); };
+    q('[data-go]').onclick=async e=>{ const b=e.currentTarget; if(b.disabled) return; b.disabled=true;
+      const why=await wizOpen(+r.dossier_id);
+      if(!W){ b.disabled=false; if(why) say(why); return; }                          // locked or gone → the card stays
+      fdClose();
+      if(!W.rows.length){ W.step=2; wizPaint(); } else if(W.name.trim()) gateStop();   // straight on its first gap, as «حفظ» would guide
+    };
+    q('[data-go]').focus();
   }
   async function wizCloseNow(){
     if(!W) return;
@@ -2408,8 +2466,9 @@
       if(m.since) ADQ.since=String(m.since); if(Array.isArray(m.kinds)&&m.kinds.length) ADQ.kinds=m.kinds.map(String);
       if(m.op==='people') adPeople();
       else if(m.op==='review') adReview();
-      else if(m.op==='papers'){ const q=await spQueue(true);                    // none left (settled elsewhere) → the people's review, as the button promised
-        if(!q.length) adReview(); else { const n=await spReviewOpen(true,k=>adPost({op:'closed',what:'papers',n:k})); if(n) adPost({op:'shown',what:'papers',n}); } }
+      else if(m.op==='papers'){ const q=await spQueue(true);                    // none left (settled elsewhere) → the unfinished folders, then the people's review
+        if(!q.length){ if(await fdReviewOpen()) adPost({op:'shown',what:'folders'}); else adReview(); } else { const n=await spReviewOpen(true,k=>adPost({op:'closed',what:'papers',n:k})); if(n) adPost({op:'shown',what:'papers',n}); } }
+      else if(m.op==='folders'){ if(await fdReviewOpen()) adPost({op:'shown',what:'folders'}); else adReview(); }   // owner 2026-12-26: unfinished folders
       else if(m.op==='pcount'){ const rid=m.rid; adPost({op:'reply',rid,ok:true,n:(await spQueue(true)).length}); }
       else if(m.op==='fwarm'){ pWarm(+m.id); }                                   // V3 cover of a ready folder: Door 2's own warm-up
       else if(m.op==='file'||m.op==='print'||m.op==='prep'||m.op==='fprint'||m.op==='fcounts'){ const rid=m.rid;

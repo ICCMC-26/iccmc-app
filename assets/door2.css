@@ -705,3 +705,9 @@ html.v3-addmode,html.v3-addmode body{overflow:hidden;background:transparent}
 .d2-shorts{display:flex;gap:22px;margin-top:14px;flex-wrap:wrap}
 .d2-shorts button{background:none;border:0;padding:8px 0;color:var(--muted);font:inherit;font-size:14px;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
 .d2-shorts button:hover{color:var(--ink)}
+/* owner 2026-12-26 — V3 «المراجعة»: an unfinished folder, one card (door2.js fdPaint) */
+#d2-fdrv .d2-sprv-card{max-width:560px}
+#d2-fdrv .d2-splb-bar{max-width:none}
+.d2-fdact{display:flex;align-items:center;flex-wrap:wrap;gap:10px 16px}
+.d2-fdact[hidden]{display:none}
+.d2-fdact>span{flex-basis:100%;font-size:14px;line-height:1.7}

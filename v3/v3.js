@@ -57,8 +57,15 @@
       if(error) throw error; return count||0; }
     catch(e){ console.warn('v3 paper review count',e); return 0; }
   }
+  /* UNFINISHED FOLDERS (owner 2026-12-26): a folder never saved is a preparation — it is not on the shelf, it waits in HIS review (begun here and
+     left, or a WhatsApp one whose link was not used). The list is V2's own: dossier_unfinished (door2.js fdQueue reads the same). */
+  async function folderCount(){
+    try{ const {data,error}=await sb.rpc('dossier_unfinished'); if(error) throw error; return (data||[]).length; }
+    catch(e){ console.warn('v3 unfinished count',e); return 0; }
+  }
+  const prepD=d=>d.status==='draft'&&!d.saved_at&&!(d.born||(d.header&&d.header.born))&&!(d.shrt||(d.header&&d.header.short));      // = door2.js prepW: never saved, not born from a stamped paper
   async function paintReview(){
-    const [np,nf]=await Promise.all([paperCount(),reviewCount()]), n=np+nf, b=$('#v3rev'); REVP.n=np;
+    const [np,nf,nd]=await Promise.all([paperCount(),reviewCount(),folderCount()]), n=np+nf+nd, b=$('#v3rev'); REVP.n=np; REVP.d=nd;
     $('#v3revn').textContent=n>0?n.toLocaleString('en-US'):'';      // digits written the way V2 writes them
     b.hidden=!(n>0);
   }
@@ -88,7 +95,7 @@
   async function loadFolders(){  // person_id → his live folders, newest first
     const map=new Map();
     try{
-      const ds=await allRows(()=>sb.from('legal_dossiers').select('dossier_id,name,status,saved_at,updated_at').is('archived_at',null));
+      const ds=(await allRows(()=>sb.from('legal_dossiers').select('dossier_id,name,status,saved_at,updated_at,born:header->>born,shrt:header->>short').is('archived_at',null))).filter(d=>!prepD(d));
       const byId=new Map(ds.map(d=>[d.dossier_id,d]));
       if(byId.size){
         const ms=await allRows(()=>sb.from('legal_dossier_members').select('dossier_id,person_id').in('dossier_id',[...byId.keys()]));
@@ -349,8 +356,8 @@
     const seq=++SHELF.seq; SHELF.loaded=false;
     paintShelf();                                                  // calm stays calm; a list shows «…» until the read lands
     try{
-      const ds=await allRows(()=>sb.from('legal_dossiers').select('dossier_id,name,status,created_at,saved_at,updated_at,build,files,st_no:header->>st_no,sig_n:header->sig->>n,short_of:header->short->>of')
-        .is('archived_at',null).order('created_at',{ascending:false}));
+      const ds=(await allRows(()=>sb.from('legal_dossiers').select('dossier_id,name,status,created_at,saved_at,updated_at,build,files,st_no:header->>st_no,sig_n:header->sig->>n,short_of:header->short->>of,born:header->>born,shrt:header->>short')
+        .is('archived_at',null).order('created_at',{ascending:false}))).filter(d=>!prepD(d));
       const by=new Map(ds.map(d=>[d.dossier_id,Object.assign({},d,{members:[]})]));
       if(by.size){
         const ms=await allRows(()=>sb.from('legal_dossier_members').select('dossier_id,serial,name,passport_no')
@@ -568,6 +575,7 @@
     if(m.what==='folder'&&m.id){ SHELF.loaded=false; if(lastView==='legal'){ SHELF.showAll=true; loadShelf(); }   // the new folder is on the shelf at once
       if(BOOK.d&&String(BOOK.id)===String(m.id)) bookRefresh(); }                                                  // the open folder shows what was just added
     if(m.what==='people'||m.what==='review'){ EMP.loaded=false; EMP.folders=null; paintReview(); }
+    if(m.what==='folder'||m.what==='folders'){ EMP.folders=null; paintReview(); }                                    // finished or removed → the review counts again
     if(m.what==='papers'){ SHELF.loaded=false; EMP.folders=null; paintReview(); if(lastView==='legal') loadShelf(); if(BOOK.d) bookRefresh(); }   // a paper's answer may make a folder                                                       // the next visit reads the new people
   }
   function addDrop(){ if(ADD.el) ADD.el.remove(); Object.assign(ADD,{el:null, ready:false}); addIdle(); document.body.classList.remove('v3-adding');
@@ -670,7 +678,7 @@
     if(m.op==='ready'){ ADD.ready=true; ADD.ok=!!m.ok; ASK.queue.splice(0).forEach(askSend); if(!m.ok){ if(ADD.want){ addIdle(); note('تعذّر فتح الإضافة — سجّل الدخول من جديد'); } return; } addSend(); return; }
     if(m.op==='reply'){ const w=ASK.wait.get(m.rid); if(!w) return; ASK.wait.delete(m.rid); if(m.ok) w.res(m); else w.rej(new Error(m.err||'fail')); return; }
     if(m.op==='shown'){ addShow(); return; }
-    if(m.op==='closed'){ if(ADD.el&&ADD.el.hidden){ addIdle(); if(m.why) note(m.why==='?'?'تعذّر فتح المعاملة — حاول مرة أخرى':m.why); if(m.what==='review'||m.what==='papers') paintReview(); return; } addHide(m); } });
+    if(m.op==='closed'){ if(ADD.el&&ADD.el.hidden){ addIdle(); if(m.why) note(m.why==='?'?'تعذّر فتح المعاملة — حاول مرة أخرى':m.why); if(m.what==='review'||m.what==='papers'||m.what==='folders') paintReview(); return; } addHide(m); } });
   document.addEventListener('click',e=>{ const b=e.target.closest('.v3-addbtn'); if(b) addOpen(b.dataset.add==='folder'?'folder':'people',b); });
   const addWarm=()=>{ if(ADD.el) return; (window.requestIdleCallback||setTimeout)(()=>addPage(),{timeout:1500}); };   // made while the list is read → the add opens at once
   window.addEventListener('message',e=>{ const m=e.data;
@@ -781,7 +789,7 @@
   $('#v3pbody').addEventListener('keydown',e=>{ if((e.key==='Enter'||e.key===' ')&&e.target.matches('.v3-face.can')){ e.preventDefault(); lbOpen(e.target.dataset.url); } });
   $('#v3lb').onclick=lbClose;
   $('#v3print').onclick=printCard;
-  $('#v3rev').onclick=e=>addOpen(REVP.n>0?'papers':'review',e.currentTarget);   // the stamped papers first (door2.js spReviewOpen), then the people   // = the live UI's review walk on MY waiting files, straight on the first case (door2.js add mode)
+  $('#v3rev').onclick=e=>addOpen(REVP.n>0?'papers':REVP.d>0?'folders':'review',e.currentTarget);   // the stamped papers first (door2.js spReviewOpen), then the people   // = the live UI's review walk on MY waiting files, straight on the first case (door2.js add mode)
   document.querySelectorAll('[data-back]').forEach(b=>{ b.onclick=back; });
   $('#v3q').addEventListener('input',e=>{ clearTimeout(EMP.timer); const v=e.target.value; EMP.timer=setTimeout(()=>runSearch(v),250); });
   $('#v3q').addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); clearTimeout(EMP.timer); runSearch(e.target.value); e.target.blur(); } });
