@@ -583,15 +583,20 @@
     wizPaint();
     if(W.id){ const me=W; stpLoad(W.id).then(x=>{ if(x&&W===me) wizPaint(); }); }
     if(W.rows.some(r=>r._hash && (r.row_state==='reading'||r.row_state==='review'))) ensureWatch();   // heal rows left mid-read
+    if(!K&&!bornW()&&W.status==='draft') W.rows.forEach(r=>{ if(r.row_state==='ok'&&!r.hand.visited) facts(r,r,r.person_id||null); });      // «هل سبق» is always answered (owner 2026-12-26)
     if(srcs().length&&srcOn()){ srcMatch(); srcs().filter(x=>x.s==='reading').forEach(x=>{ if(x.k) srcRead(x); else x.s='fail'; }); repaintRow(); }   // their istimara, left mid-read
   }
   function wizState(d,members){
     const fh=freshHeader();
+    // owner 2026-12-26: NO standard value for a person's five hand columns. They come from the sender's own istimara (matched by the passport) or stay
+    // empty; only «هل سبق زيارة العراق» falls back to our visas (facts). Before, «مهندس» / «مطار بغداد» stood on the FOLDER for everybody: a finished
+    // folder keeps them, moved onto its own people (so nobody added later gets them); a draft drops them. The WhatsApp wizard (K) is as it was.
+    const rows=members.map(rowFromMember); let hand=(d&&d.hand)||(K?{profession:'مهندس', border:'مطار بغداد'}:{});
+    if(!K){ if(d&&d.status==='saved') rows.forEach(r=>Object.keys(hand).forEach(k=>{ if(hand[k]&&!r.hand[k]) r.hand={...r.hand,[k]:hand[k]}; })); hand={};
+      const va=(d&&d.header&&d.header.va)||[]; rows.forEach(r=>{ if(r.hand.visited&&va.includes(r.passport_no)) r._pre.visited=1; }); }      // still OUR answer, not a typed one → their istimara may replace it
     return { id:d?d.dossier_id:null, name:d?d.name:'', status:d?d.status:'draft',
-        // a NEW folder opens with the two hand columns the owner fills the same way every time, as REAL
-        // values (editable, menu still offers the alternatives) — Door 2's own defaults, Door 1's untouched
-        header:Object.assign(fh.H, (d&&d.header)||{}), _pre:d?{}:fh.pre, hand:(d&&d.hand)||{profession:'مهندس', border:'مطار بغداد'},
-        rows:members.map(rowFromMember), step:d?(d.header&&(d.header.short||(!K&&d.header.born==='stamped'&&!members.length))?2:3):1, paper:'istimara', photo:null, dirty:false,
+        header:Object.assign(fh.H, (d&&d.header)||{}), _pre:d?{}:fh.pre, hand,
+        rows, step:d?(d.header&&(d.header.short||(!K&&d.header.born==='stamped'&&!members.length))?2:3):1, paper:'istimara', photo:null, dirty:false,
         files:(d&&d.files)||null, build:(d&&d.build)||null };
   }
   function wizKey(e){ if(e.key==='Escape'&&!document.querySelector('#istpick.on')&&!document.querySelector('#ikreview.on')){ e.stopPropagation(); wizClose(); } }
@@ -813,13 +818,16 @@
     if(n){ W.dirty=true; if(srcOn()) srcMatch(); }            // the caller repaints once the picker is gone
     if(short.length) say(T1('ist_visa_skip',short.join(' · ')));
   }
-  // the two FACT fills, from the same helpers Door 1 uses: residence ← the passport's country · visited ← any visa on file
+  // «هل سبق زيارة العراق»: the sender's istimara if it says, else any visa on file → «نعم», none → «كلا» (owner 2026-12-26). The country of residence is no longer
+  // taken from the passport here: only the WhatsApp wizard still does
   function facts(row, f, pid){
-    const rc=has('istResCountry')?istResCountry(f||{}):''; if(rc && !row.hand.res_country){ row.hand.res_country=rc; row._pre.res_country=1; }
-    const ask=pid ? Promise.resolve(pid) : (has('istPidByPassport')?istPidByPassport(row.passport_no):Promise.resolve(null));
+    const rc=K&&has('istResCountry')?istResCountry(f||{}):''; if(rc && !row.hand.res_country){ row.hand.res_country=rc; row._pre.res_country=1; }
     if(!has('istHasVisa')) return;
-    ask.then(p=>p?istHasVisa(p):null).then(v=>{ if(v===null||v===undefined||!W) return;
-      if(!row.hand.visited||row._pre.visited){ row.hand.visited=v?'نعم':(row._srcV||'كلا'); row._pre.visited=1; if(W.step>=3) renderRows(); else wizPaint(); } }).catch(()=>{});
+    const ask=pid||K ? Promise.resolve(pid||(has('istPidByPassport')?istPidByPassport(row.passport_no):null)).then(p=>p?istHasVisa(p):null)
+      : (async()=>{ const no=String(row.passport_no||'').trim(); if(!no) return null;                        // nobody in the registry with this passport = no visa of ours either → «كلا»
+          const {data,error}=await sb.from('persons').select('person_id').eq('passport_no',no).limit(2); if(error) return null; return !(data||[]).length?false:data.length===1?istHasVisa(data[0].person_id):null; })();
+    ask.then(v=>{ if(v===null||v===undefined||!W) return;
+      if(!row.hand.visited||row._pre.visited){ row.hand.visited=row._srcV||(v?'نعم':'كلا'); row._pre.visited=1; if(W.step>=3) renderRows(); else wizPaint(); } }).catch(()=>{});
   }
 
   /* ── FROM THE DEVICE: files or whole folders → the INTAKE LINE, as a service ─────────────────
@@ -1290,15 +1298,11 @@
       j=await r.json(); }catch(err){ console.warn('door2 source',err); }
     if(W!==me||!srcs().includes(e)) return;
     const ppl=j&&j.ok&&Array.isArray(j.people)?j.people.filter(p=>p&&typeof p==='object'):null;
-    if(ppl&&j.kind==='istimara'&&ppl.length){ e.s='used'; e.how=j.how; e.r=ppl; srcBlank(); srcMatch(); }
+    if(ppl&&j.kind==='istimara'&&ppl.length){ e.s='used'; e.how=j.how; e.r=ppl; srcMatch(); }
     else e.s=(ppl||(j&&(j.reason==='open'||j.reason==='type')))?'other':'fail';
     if(e.s==='fail'&&W.step!==2) say(t2('src_fail',srcs().filter(x=>x.s==='fail').length));       // the note itself lives in ② only (owner 2026-12-25)
     W.dirty=true; repaintRow();
   }
-  // their istimara is here → «مهندس» is no longer assumed for anybody (a finished folder's own people keep what they were saved with)
-  function srcBlank(){ const d=W.hand&&W.hand.profession; if(!d) return;
-    if(W.status==='saved') W.rows.forEach(r=>{ if(r._mem){ r.hand=r.hand||{}; if(!r.hand.profession) r.hand.profession=d; } });
-    W.hand={...W.hand,profession:''}; }
   /* THE MATCH — the code's job, never the AI's. The number and the name are judged together, small typos allowed; one side at least must be
      exact. Two people who could fit, or a number and a name that point to different people → nobody is filled and the user decides. */
   const srcNo=s=>String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
@@ -1329,9 +1333,9 @@
     r.hand=r.hand||{}; r._pre=r._pre||{};
     [['profession','profession'],['addr_iraq','address'],['border','border'],['res_country','res_country']].forEach(([k,f])=>{
       const v=String(m[f]||'').trim(); if(!v) return;
-      if(!(k in r.hand)||r._pre[k]||(k==='res_country'&&has('istResCountry')&&r.hand[k]===istResCountry(r))){ r.hand[k]=v; r._pre[k]=1; } });
-    r._srcV=(m.visited==='نعم'||m.visited==='كلا')?m.visited:null;     // theirs, if it says — but a visa in our registry always means «نعم» (facts)
-    if(r._srcV&&(!r.hand.visited||r._pre.visited)&&r.hand.visited!=='نعم'){ r.hand.visited=r._srcV; r._pre.visited=1; }
+      if(!(k in r.hand)||r._pre[k]||(k==='res_country'&&W.status==='saved'&&has('istResCountry')&&r.hand[k]===istResCountry(r))){ r.hand[k]=v; r._pre[k]=1; } });
+    r._srcV=(m.visited==='نعم'||m.visited==='كلا')?m.visited:null;     // theirs, if it says; else ours (facts)
+    if(r._srcV&&(!r.hand.visited||r._pre.visited)){ r.hand.visited=r._srcV; r._pre.visited=1; }
   }
   // «حفظ» waits until every row of the استمارة is filled (owner 2026-12-25) — the same guiding way as العدد. Papers born from a stamped
   // copy and the WhatsApp wizard keep their own rules; a finished folder opened and closed unchanged is never asked.
@@ -1360,7 +1364,7 @@
       const badge=bad?` <button class="ist-review" data-rv="${i}" type="button" title="${E(T1('rv_ask'))}">⚑ ${E(T1('ik_review'))}</button>`:'';
       const cell=c=>{
         if(c.hand){ const own=!!(r.hand&&r.hand[c.k]), v=handVal(r,c.k), pre=(r._pre&&r._pre[c.k])||(!own&&!!W.hand[c.k]);
-          return `<td class="ist-hcell"><input class="ist-hin${pre?' ist-pre':''}${needCls(v)}" data-ri="${i}" data-rk="${c.k}" value="${E(v)}" placeholder="${E(def1(c.k,W.paper))}"><button class="ist-handle" data-pick="${c.k}" data-ri="${i}" tabindex="-1" type="button"></button></td>`; }
+          return `<td class="ist-hcell"><input class="ist-hin${pre?' ist-pre':''}${needCls(v)}" data-ri="${i}" data-rk="${c.k}" value="${E(v)}" placeholder="${K?E(def1(c.k,W.paper)):''}"><button class="ist-handle" data-pick="${c.k}" data-ri="${i}" tabindex="-1" type="button"></button></td>`; }
         // EVERY passport column is editable here (a wrong letter gets the paper refused at the counter);
         // it edits the folder's roster only — the registry is never written from this table.
         if(c.k==='_ser'){
@@ -1429,7 +1433,7 @@
     (btn.closest('.ist-hcell')||btn.parentNode).appendChild(m);
     m.querySelectorAll('button').forEach(b=>b.onclick=e=>{ e.stopPropagation(); m.remove();
       if(isRow){ const r=W.rows[+ri]; const cur=r?handVal(r,k):'';
-        if(b.dataset.fill){ for(let j=+ri+1;j<W.rows.length;j++){ W.rows[j].hand=W.rows[j].hand||{}; W.rows[j].hand[k]=cur; } W.dirty=true; renderRows(); return; }
+        if(b.dataset.fill){ for(let j=+ri+1;j<W.rows.length;j++){ W.rows[j].hand=W.rows[j].hand||{}; W.rows[j].hand[k]=cur; if(W.rows[j]._pre) delete W.rows[j]._pre[k]; } W.dirty=true; renderRows(); return; }
         if(r){ r.hand=r.hand||{}; r.hand[k]=b.dataset.v; if(r._pre) delete r._pre[k]; } W.dirty=true; renderRows(); }
       else { W.header[k]=b.dataset.v; delete W._pre[k]; document.querySelectorAll('#d2-wiz .ist-in[data-h="'+k+'"]').forEach(o=>{ o.value=b.dataset.v; o.classList.remove('ist-pre'); }); W.dirty=true; } });
     setTimeout(()=>document.addEventListener('click',function off(){ m.remove(); document.removeEventListener('click',off); },{once:true}),0);
@@ -1483,6 +1487,8 @@
       hand:r.hand||{}, row_state:r.row_state||'ok', scan_job_id:r.scan_job_id||null, scan_hash:r.scan_hash||null, src_path:r.src_path||null, portrait_src:r.portrait_src||null,
       passport_jpg:r.passport_jpg||null, portrait_jpg:r.portrait_jpg||null, portrait_tier:r.portrait_tier||null}));
     const header={...W.header, photo:W.photo||''};                   // the folder's picture travels with its header
+    const va=status==='saved'||W.status==='saved'?[]:W.rows.filter(r=>r.passport_no&&r._pre&&r._pre.visited&&r.hand&&r.hand.visited).map(r=>r.passport_no);
+    if(va.length) header.va=va; else delete header.va;               // a draft remembers whose «visited» is our own answer
     if(status==='saved') delete header.src;                         // their list served its purpose: a finished folder does not keep it
     return {p_name:W.name, p_header:header, p_hand:W.hand, p_rows:rows};
   }
