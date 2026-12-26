@@ -1280,13 +1280,14 @@
   function srcPaint(){ const el=$('#d2-src-note'); if(!el) return; el.innerHTML=srcHtml();
     const b=el.querySelector('.d2-srcagain'); if(b) b.onclick=()=>srcs().filter(x=>x.s==='fail').forEach(x=>{ x.s='reading'; srcRead(x); }); }
   async function srcAdd(file,name,key){                              // one file that is not a passport → its copy in the folder → the AI's look
-    const me=W, e={k:key||null,n:name,s:'reading'};
+    const me=W, e={k:key||null,n:name,s:'reading',ap:[]};         // ap = whose row this file has already written over (see srcFill)
     W.header.src=[...srcs(),e]; W.dirty=true; repaintRow();
     try{
       if(!key){ const h=await sha256(file); if(!h) throw new Error('hash'); const ext=srcExt({name}); key=`${me.id}/src/${h}.${ext}`;
         const {error}=await sb.storage.from('dossiers').upload(key,file,{upsert:true,contentType:SRC_MIME[ext]||file.type||undefined}); if(error) throw error; }
       if(W!==me) return;
-      if(srcs().some(x=>x!==e&&x.k===key&&x.s!=='fail')){ W.header.src=srcs().filter(x=>x!==e); repaintRow(); return; }      // the same file twice → once
+      const old=srcs().find(x=>x!==e&&x.k===key&&x.s!=='fail');        // the same file again → no second reading, but it is a new drop: it writes over once more, as the newest
+      if(old){ W.header.src=srcs().filter(x=>x!==e&&x!==old).concat(old); if(old.s==='used'){ old.ap=[]; srcMatch(); } repaintRow(); return; }
       W.header.src=srcs().filter(x=>x===e||x.k!==key); e.k=key;
     }catch(err){ console.warn('door2 source',err); e.s='fail'; if(W===me) repaintRow(); return; }
     await srcRead(e);
@@ -1319,9 +1320,10 @@
     if(a&&b){ if(a===b) return n==='differ'?0:3; return a.length>=7&&b.length>=7&&srcDist(a,b)<=1&&n==='same'?2:0; }
     return !a&&b&&n==='same'?2:0; }
   function srcMatch(dry){
-    const ppl=[], from=[]; srcs().filter(x=>x.s==='used').forEach((x,xi)=>(x.r||[]).forEach(p=>{               // the same person said twice is one person: one number and a name that agrees; without numbers, one exact name in two files
+    const ppl=[], from=[], IDK=['name','passport']; srcs().filter(x=>x.s==='used').forEach((x,xi)=>(x.r||[]).forEach(p=>{               // the same person said twice is one person: one number and a name that agrees; without numbers, one exact name in two files
       const no=srcNo(p.passport), i=ppl.findIndex((y,k)=>{ const m=srcNo(y.passport), n=srcName(y.name,p.name); return no?m===no&&n!=='differ':!m&&n==='same'&&from[k]!==xi; });
-      if(i>=0) Object.keys(p).forEach(k=>{ if(!ppl[i][k]) ppl[i][k]=p[k]; }); else { ppl.push({...p}); from.push(xi); } }));
+      const at=i>=0?i:ppl.push({_by:{},_src:[]})-1; if(i<0) from.push(xi);
+      Object.keys(p).forEach(k=>{ if(p[k]&&(!ppl[at][k]||!IDK.includes(k))){ ppl[at][k]=p[k]; ppl[at]._by[k]=x; } }); if(!ppl[at]._src.includes(x)) ppl[at]._src.push(x); }));      // two files disagree → the newest drop
     const rows=ppl.length?W.rows.filter(r=>r.row_state==='ok'):[], fit=ppl.map(p=>rows.map(r=>srcFit(p,r))), taken=new Set();
     rows.forEach((r,j)=>{ const col=fit.map(l=>l[j]), best=Math.max(0,...col), at=col.map((v,i)=>v===best?i:-1).filter(i=>i>=0);
       const i=best&&at.length===1?at[0]:-1, m=i>=0&&fit[i].filter(v=>v>=best).length===1?ppl[i]:null;
@@ -1329,13 +1331,17 @@
       if(!dry){ r._srcM=!!m; if(m) srcFill(r,m); } });
     return {left:ppl.filter((p,i)=>!taken.has(i))};
   }
-  function srcFill(r,m){                                             // what the user typed is never replaced, an emptied cell stays empty
+  // Owner 2026-12-26: dropping their istimara WRITES OVER whatever stands in a matched person's five columns — typed or ours — wherever it gives a
+  // value; where it gives none, what is there stays. Once per file and person: a cell the user corrects AFTER the drop is his, also when the draft is reopened.
+  function srcFill(r,m){
     r.hand=r.hand||{}; r._pre=r._pre||{};
+    const ids=[r.person_id,srcNo(r.passport_no)].filter(Boolean), fresh=f=>{ const x=m._by[f]; return !!(x&&x.ap&&!ids.some(i=>x.ap.includes(i))); };
     [['profession','profession'],['addr_iraq','address'],['border','border'],['res_country','res_country']].forEach(([k,f])=>{
       const v=String(m[f]||'').trim(); if(!v) return;
-      if(!(k in r.hand)||r._pre[k]||(k==='res_country'&&W.status==='saved'&&has('istResCountry')&&r.hand[k]===istResCountry(r))){ r.hand[k]=v; r._pre[k]=1; } });
+      if(fresh(f)||!(k in r.hand)||r._pre[k]){ r.hand[k]=v; r._pre[k]=1; } });
     r._srcV=(m.visited==='نعم'||m.visited==='كلا')?m.visited:null;     // theirs, if it says; else ours (facts)
-    if(r._srcV&&(!r.hand.visited||r._pre.visited)){ r.hand.visited=r._srcV; r._pre.visited=1; }
+    if(r._srcV&&(fresh('visited')||!r.hand.visited||r._pre.visited)){ r.hand.visited=r._srcV; r._pre.visited=1; }
+    m._src.forEach(x=>{ if(x.ap) ids.forEach(i=>{ if(!x.ap.includes(i)) x.ap.push(i); }); });
   }
   // «حفظ» waits until every row of the استمارة is filled (owner 2026-12-25) — the same guiding way as العدد. Papers born from a stamped
   // copy and the WhatsApp wizard keep their own rules; a finished folder opened and closed unchanged is never asked.
