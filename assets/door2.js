@@ -673,7 +673,10 @@
       const why=await wizOpen(+r.dossier_id);
       if(!W){ b.disabled=false; if(why) say(why); return; }                          // locked or gone → the card stays
       fdClose(); W._gap=true;                                                         // «التالي» walks the gaps only, then saves
-      if(!W.rows.length){ W.step=2; wizPaint(); } else if(W.header&&W.header.email_message_id){ W.step=1; wizPaint(); }   // from the email door: its name first (the subject stands in)
+      if(!W.rows.length){ W.step=2; wizPaint(); } else if(W.header&&W.header.email_message_id){                     // from the email door: the name is typed by the user (owner 2026-12-27)
+        const subj=String(W.header.email_subject||'').trim().slice(0,80)||'—';
+        if(W.name.trim()===subj||W.name.trim()==='—'){ W._nameDraft=W.name; W.name=''; }   // still the subject → empty; a name typed earlier stays
+        W.step=1; wizPaint(); }
       else if(W.name.trim()) gateStop();   // straight on its first gap, as «حفظ» would guide
     };
     q('[data-go]').focus();
@@ -724,7 +727,7 @@
     const ov=$('#d2-wiz'); if(!ov||!W) return;
     if(has('istPkClose') && ov.querySelector('#istpick')) istPkClose();   // never wipe an open picker without its close
     const SN=W.step==='m'?6.5:W.step;                                  // the منح page sits after ⑥ (STAMPED PAPERS)
-    const steps=[1,2,3,4,5,6,7].map(i=>`<span class="d2-stw"><button class="d2-step${W.step===i?' on':''}${i<SN?' done':''}${i===5&&W._callSt&&!String(W.header.st_no||'').trim()?' d2-need':''}" data-step="${i}" type="button"><i>${i}</i><span>${t2('s'+i)}</span></button>${stpStepSubs(i)}</span>`+(i===6?stpManhStep():'')).join('');
+    const steps=[1,2,3,4,5,6,7].map(i=>`<span class="d2-stw"><button class="d2-step${W.step===i?' on':''}${i<SN?' done':''}${needStep(i)?' d2-need':''}" data-step="${i}" type="button"><i>${i}</i><span>${t2('s'+i)}</span></button>${stpStepSubs(i)}</span>`+(i===6?stpManhStep():'')).join('');
     W._subAt=(SP_STEP[W.step]&&stpHas(SP_STEP[W.step])&&!stpOnly(SP_STEP[W.step]))?W.step:null;     // STAMPED PAPERS: the step whose dots are unfolded now
     const body = W.step==='m' ? stpManhSheet() : W.step===1 ? wizStep1() : W.step===2 ? wizStep2() : stpNone() ? `<div class="d2-q">${waitHtml()}</div>` : (W.step===5||W.step===6) ? (stpShow()?stpSheet():wizLetter(W.step===6?'pr':'st')) : wizSheet();
     const prev = (W.step==='m'||W.step>1) ? `<button class="d2-nav" id="d2-prev" type="button">${t2('back')}</button>` : '';
@@ -747,7 +750,7 @@
     ov.querySelectorAll('[data-sub]').forEach(b=>b.onclick=()=>{ const t=SP_STEP[W.step]; if(!t) return; W._sv=W._sv||{}; W._sv[t]=b.dataset.sub; wizPaint(); });
     ov.querySelectorAll('.d2-subs.out').forEach(x=>x.addEventListener('animationend',()=>x.remove(),{once:true}));   // the left step's dots fold, then go
     ov.querySelectorAll('[data-stepm]').forEach(b=>b.onclick=()=>{ W.step='m'; ov.scrollTop=0; wizPaint(); });
-    if(W.step===1&&!K){ const inp=$('#d2-name'); inp.oninput=()=>{ W.name=NMX(inp.value); W.dirty=true; }; inp.onkeydown=e=>{ if(e.key==='Enter') wizGo(2); }; inp.focus(); }
+    if(W.step===1&&!K){ const inp=$('#d2-name'); inp.oninput=()=>{ W.name=NMX(inp.value); W.dirty=true; kNext(); }; inp.onkeydown=e=>{ if(e.key==='Enter') wizGo(2); }; inp.focus(); }
     if(W.step===2) wireStep2();
     if(W.step===2&&MARK) document.querySelectorAll('#d2-roster .d2-rrow:not(.d2-miss)').forEach((el,i)=>el.classList.toggle('d2-hl',isMarked(W.rows[i])));
     if(W.step===2&&(FLASH||FL_ON)) flashApply([...document.querySelectorAll('#d2-roster .d2-rrow:not(.d2-miss)')].map((el,i)=>[el,W.rows[i]&&W.rows[i].name,W.rows[i]&&W.rows[i].passport_no]),W.id);
@@ -1563,7 +1566,7 @@
     const va=status==='saved'||W.status==='saved'?[]:W.rows.filter(r=>r.passport_no&&r._pre&&r._pre.visited&&r.hand&&r.hand.visited).map(r=>r.passport_no);
     if(va.length) header.va=va; else delete header.va;               // a draft remembers whose «visited» is our own answer
     if(status==='saved') delete header.src;                         // their list served its purpose: a finished folder does not keep it
-    return {p_name:W.name, p_header:header, p_hand:W.hand, p_rows:rows};
+    return {p_name:(!W.name.trim()&&status==='draft'&&W._nameDraft)||W.name, p_header:header, p_hand:W.hand, p_rows:rows};
   }
   const fingerprint=()=>JSON.stringify(savePayload());
   async function wizSave(status,quiet){
@@ -1812,7 +1815,13 @@
   const kReady=()=>!!(gapW()&&W&&(W.step==='m'||W.step>=3)&&W.name.trim()&&W.rows.length&&!shortW()&&!readingRows().length&&!srcBusy()
                       &&!badRows().length&&!emptyRows().length&&!noStNo());
   const nextLbl=()=>(kReady()||!(W.step<6||(W.step===6&&stpHas('manh'))))?`✓ ${t2('save')}`:t2('next');
-  function kNext(){ if(!gapW()) return; const b=$('#d2-next'); if(b) b.textContent=nextLbl(); }    // after each typed cell / number
+  function kNext(){ if(!gapW()) return; const b=$('#d2-next'); if(b) b.textContent=nextLbl(); gapMarks(); }
+  // the step circles that still need something. «المراجعة» (W._gap): ① name · ② a missed row · ③ the استمارة's refused/empty rows · ⑤ «العدد»;
+  // otherwise today's one mark (⑤ after «حفظ» called for the number), unchanged
+  function needStep(i){
+    if(!(W._gap&&!K)) return i===5&&W._callSt&&noStNo();
+    return i===1?!W.name.trim():i===2?shortW():i===3?!!(W.rows.length&&(badRows().length||emptyRows().length)):i===5?noStNo():false; }
+  function gapMarks(){ if(!W||!W._gap||K) return; document.querySelectorAll('#d2-wiz .d2-step[data-step]').forEach(b=>b.classList.toggle('d2-need',needStep(+b.dataset.step))); }    // after each typed cell / number
   function wizNext(){
     if(!W) return; if(kReady()){ wizGo(7); return; }
     if(W._gap&&!K){ if(W.step===1&&!W.name.trim()){ say(t2('name_need')); return; } if(!gateStop()) wizGo(7); return; }   // «المراجعة»: the next gap, or ✓ حفظ
