@@ -514,7 +514,7 @@
           <div class="v3-cvmeta"><span>${!BOOK.n&&+d.sig_n?esc(waitN(d.sig_n)):+d.short_of?shortN(BOOK.n,d.short_of):esc(members(BOOK.n))}</span><span aria-hidden="true">·</span><bdi dir="ltr">${esc(fmtDay(d.created_at))}</bdi></div></div>
         ${d.status==='draft'?'<span class="v3-cvstamp">مسودة</span>':''}
         ${isBusy(d)?'<div class="v3-cvprep" role="status"><i class="v3-spin" aria-hidden="true"></i>يُجهَّز ملف التنزيل…</div>'
-          :`${justReady(d)?'<div class="v3-cvok" role="status">التنزيل جاهز</div>':''}${d.files&&d.files.zip?'<button class="v3-cvzip" type="button" data-zip><svg aria-hidden="true"><use href="#v-down"/></svg>تنزيل المجلد (ZIP)</button>':''}${isReady(d)?fpHtml():''}`}
+          :`${justReady(d)?'<div class="v3-cvok" role="status">التنزيل جاهز</div>':''}${d.files&&d.files.zip?'<button class="v3-cvzip" type="button" data-zip><svg aria-hidden="true"><use href="#v-down"/></svg>تنزيل المجلد (ZIP)</button>':''}${isReady(d)?fpHtml():''}${d.status==='draft'&&!(!BOOK.n&&+d.sig_n)?'<button class="v3-cvzip" type="button" data-cont>إكمال المعاملة</button>':''}`}
         <span class="v3-cvopen">افتح <span aria-hidden="true">‹</span></span></div>`;
     fitSoon();
   }
@@ -670,7 +670,7 @@
     if(m.op==='ready'){ ADD.ready=true; ADD.ok=!!m.ok; ASK.queue.splice(0).forEach(askSend); if(!m.ok){ if(ADD.want){ addIdle(); note('تعذّر فتح الإضافة — سجّل الدخول من جديد'); } return; } addSend(); return; }
     if(m.op==='reply'){ const w=ASK.wait.get(m.rid); if(!w) return; ASK.wait.delete(m.rid); if(m.ok) w.res(m); else w.rej(new Error(m.err||'fail')); return; }
     if(m.op==='shown'){ addShow(); return; }
-    if(m.op==='closed'){ if(ADD.el&&ADD.el.hidden){ addIdle(); if(m.what==='review'||m.what==='papers') paintReview(); return; } addHide(m); } });
+    if(m.op==='closed'){ if(ADD.el&&ADD.el.hidden){ addIdle(); if(m.why) note(m.why==='?'?'تعذّر فتح المعاملة — حاول مرة أخرى':m.why); if(m.what==='review'||m.what==='papers') paintReview(); return; } addHide(m); } });
   document.addEventListener('click',e=>{ const b=e.target.closest('.v3-addbtn'); if(b) addOpen(b.dataset.add==='folder'?'folder':'people',b); });
   const addWarm=()=>{ if(ADD.el) return; (window.requestIdleCallback||setTimeout)(()=>addPage(),{timeout:1500}); };   // made while the list is read → the add opens at once
   window.addEventListener('message',e=>{ const m=e.data;
@@ -684,7 +684,7 @@
           if(BOOK.d&&!$('#v3book').hidden){ wizPaint(); return; } } }
       if(!$('#v3book').hidden&&BOOK.step>1&&String(BOOK.id)===String(D2.at)) d2Step(BOOK.step); return; }
     if(m.op==='person'&&m.pid){ go('people/'+encodeURIComponent(m.pid)); return; }
-    if(m.op==='addpeople'&&m.id){ addOpen('folder',null,m.id,{src:m.src,files:m.files}); return; }   // an empty draft's «من الجهاز» / «من السجل» (V2's page ②)
+    if(m.op==='addpeople'&&m.id){ addOpen('folder',null,m.id,{src:m.src,files:m.files,step:m.step,at:m.at}); return; }   // an empty draft's «من الجهاز» / «من السجل» (V2's page ②) · a field tapped in a draft
     if(m.op==='key'){ if(m.key==='Escape') back(); else if(m.key==='ArrowLeft') v3Next(); else v3Prev(); } });
   /* downloads under the ZIP's own names: fetch → blob → a.download (= door2.js saveAs: a signed link is cross-origin
      and would otherwise be saved under the storage name) */
@@ -824,6 +824,7 @@
   $('#v3wprev').onclick=v3Prev;
   $('#v3wnext').onclick=v3Next;
   $('#v3pages').addEventListener('click',e=>{
+    const cont=e.target.closest('[data-cont]'); if(cont){ addOpen('folder',cont,BOOK.id,{src:'edit'}); return; }      // «مسودة» → the live wizard, to finish it (owner 2026-12-25)
     if(e.target.closest('[data-zip]')){ saveAs(BOOK.d.files.zip,zipName(BOOK.d.name)); return; }
     if(e.target.closest('[data-fpk]')){ fpToggle(); return; }
     if(e.target.closest('.v3-fpdr')){ if(e.target.closest('[data-f="go"]')) fpGo(); return; }   // inside the drawer: never «open the folder»

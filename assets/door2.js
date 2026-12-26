@@ -569,7 +569,7 @@
     let d=null, members=[];
     if(id){
       try{ const {data,error}=await sb.rpc('dossier_open',{p_id:id}); if(error) throw error;
-        if(!data||!data.ok){ say(data&&data.why==='locked'?t2('locked',data.by):'?'); return; }
+        if(!data||!data.ok){ const why=data&&data.why==='locked'?t2('locked',data.by):'?'; say(why); return why; }      // V3 repeats it: this page is hidden there
         d=data.dossier; members=data.members||[]; }
       catch(e){ say((e&&e.message)||String(e)); return; }
     }
@@ -951,7 +951,7 @@
         .finally(()=>{ _up--; });
     }
   }
-  function repaintRow(){ if(!W) return; if(W.step>=3){ if(srcOn()&&srcs().length&&W.step<5&&!$('#d2-src-note')&&$('#d2-tbody')) wizPaint(); else { renderRows(); srcPaint(); } } else { const r=$('#d2-roster'); if(r||W.step===2) wizPaint(); } }
+  function repaintRow(){ if(!W) return; if(W.step>=3) renderRows(); else { const r=$('#d2-roster'); if(r||W.step===2) wizPaint(); } }
   async function ingest(file,row){
     const hash=await sha256(file); if(!hash) throw new Error('hash'); row._hash=hash; row.scan_hash=hash;
     const {data:{session}}=await sb.auth.getSession(); if(!session) throw new Error(T1('ik_auth'));
@@ -1115,7 +1115,7 @@
     const cgroup=P.cols.map(c=>`<col class="c-${c.k}">`).join('');
     const tabs=`<div class="d2-papers">${stpDots()}<span class="spacer"></span>
       <button class="ist-btn2 ist-exp2 d2-word" id="d2-word" type="button"><svg viewBox="0 0 24 24" class="ist-bic"><path d="M12 3v12m0 0l-4-4m4 4l4-4M5 21h14"/></svg><span>${t2('word')}</span></button></div>`;
-    return `${tabs}${srcs().length&&srcOn()?'<div class="d2-src-note in" id="d2-src-note"></div>':''}<div class="ist-stage"><div class="ist-page${P.land?'':' portrait'}" id="d2-page"><div class="ist-body">
+    return `${tabs}<div class="ist-stage"><div class="ist-page${P.land?'':' portrait'}" id="d2-page"><div class="ist-body">
       ${photoBox}${P.logo?`<img class="ist-logo" src="${P.logo}" alt="">`:''}${txt(0)}
       <div class="ist-title">${T1(P.title)}</div>
       ${P.fields.length?`<div class="ist-fields">${P.fields.map(frow).join('')}</div>`:''}
@@ -1291,6 +1291,7 @@
     const ppl=j&&j.ok&&Array.isArray(j.people)?j.people.filter(p=>p&&typeof p==='object'):null;
     if(ppl&&j.kind==='istimara'&&ppl.length){ e.s='used'; e.how=j.how; e.r=ppl; srcBlank(); srcMatch(); }
     else e.s=(ppl||(j&&(j.reason==='open'||j.reason==='type')))?'other':'fail';
+    if(e.s==='fail'&&W.step!==2) say(t2('src_fail',srcs().filter(x=>x.s==='fail').length));       // the note itself lives in ② only (owner 2026-12-25)
     W.dirty=true; repaintRow();
   }
   // their istimara is here → «مهندس» is no longer assumed for anybody (a finished folder's own people keep what they were saved with)
@@ -1433,7 +1434,7 @@
     setTimeout(()=>document.addEventListener('click',function off(){ m.remove(); document.removeEventListener('click',off); },{once:true}),0);
   }
   function wireSheet(){
-    renderRows(); srcPaint();
+    renderRows();
     const ov=$('#d2-wiz');
     ov.querySelectorAll('.ist-pick').forEach(b=>b.onclick=e=>{ e.stopPropagation(); cellMenu(b); });
     ov.querySelectorAll('.ist-in[data-h]').forEach(inp=>inp.addEventListener('input',()=>{ const k=inp.dataset.h; delete W._pre[k]; inp.classList.remove('ist-pre'); W.header[k]=inp.value; W.dirty=true;
@@ -2172,7 +2173,9 @@
     document.addEventListener('click',e=>{ if(!W||!W.id) return; const id=W.id;
       if(e.target.closest('#d2-ro-pc')) pickDevice(false,fs=>roPost({op:'addpeople',id,src:'pc',files:fs}));
       else if(e.target.closest('#d2-ro-reg')) roPost({op:'addpeople',id,src:'reg'});
-      else if(e.target.closest('#d2-ro-fix')) roPost({op:'addpeople',id,src:'fix'}); });   // scenario 2: the missed row is typed in the live wizard, on ②
+      else if(e.target.closest('#d2-ro-fix')) roPost({op:'addpeople',id,src:'fix'});      // scenario 2: the missed row is typed in the live wizard, on ②
+      else if(W.status==='draft'){ const f=e.target.closest('#d2-wiz input,#d2-wiz textarea,#d2-wiz [contenteditable]');   // «مسودة» (owner 2026-12-25): a tap on any field goes on writing there, in the live wizard; a saved folder stays read-only
+        if(f) roPost({op:'addpeople',id,src:'edit',step:W.step,at:{id:f.id||null,ri:f.dataset.ri||null,rk:f.dataset.rk||null,sth:f.dataset.sth||null}}); } });
     document.addEventListener('keydown',e=>{ if(e.key==='Escape'||e.key==='ArrowLeft'||e.key==='ArrowRight'){ e.preventDefault(); roPost({op:'key',key:e.key}); } });   // V3's keys work here too
     (async()=>{ for(let i=0;i<400&&!has('sb');i++) await new Promise(r=>setTimeout(r,50));
       if(!has('sb')){ roPost({op:'opened',id:RO,ok:false}); return; }
@@ -2354,6 +2357,11 @@
       el.setAttribute('data-v3ic',k); el.insertAdjacentHTML('afterbegin','<span class="v3-kic" aria-hidden="true">'+AD_IC[k]+'</span>'); });
     new MutationObserver(tag).observe(document.body,{childList:true,subtree:true}); tag();
   }
+  function adEdit(m){                                                  // the page and the field that were tapped in V3's read page
+    if(m.step) roGo(m.step,'orig'); else if(!W.rows.length) roGo(2);
+    const a=m.at||{}, q=s=>{ try{ return s&&document.querySelector('#d2-wiz '+s); }catch(_){ return null; } }, c=v=>CSS.escape(String(v));
+    const f=(a.id&&q('#'+c(a.id)))||(a.ri!=null&&a.rk&&q(`[data-ri="${c(a.ri)}"][data-rk="${c(a.rk)}"]`))||(a.sth&&q(`[data-sth="${c(a.sth)}"]`));
+    if(f) setTimeout(()=>{ if(f.isConnected){ f.scrollIntoView({block:'center',inline:'center'}); f.focus({preventScroll:true}); } },320); }      // after V3 has shown this page
   function adInit(){
     document.documentElement.classList.add('v3-addmode');
     if(typeof window.ikAdd==='function'){ const ikAdd0=window.ikAdd;          // a dropped Word/Excel file is set aside, with a word why
@@ -2374,11 +2382,12 @@
       else if(m.op==='file'||m.op==='print'||m.op==='prep'||m.op==='fprint'||m.op==='fcounts'){ const rid=m.rid;
         try{ adPost(Object.assign({op:'reply',rid,ok:true},await (m.op==='file'?adFile(m):m.op==='prep'?adPrep(m):m.op==='fprint'?adFolderPrint(m):m.op==='fcounts'?adFolderCounts(m):adPrint(m)))); }
         catch(err){ console.warn('v3 '+m.op,err); adPost({op:'reply',rid,ok:false,err:String(err&&err.message||err)}); } }
-      else if(m.op==='folder'){ if(W) return adPost({op:'shown',what:'folder'});
-        if(m.id){ await wizOpen(+m.id); if(W){ W.step=2; wizPaint();            // V3: an existing draft, straight on ② «الموظفون», carrying on the choice made there
+      else if(m.op==='folder'){ if(W) return adPost({op:'shown',what:'folder'}); let why;
+        if(m.id&&m.src==='edit'){ why=await wizOpen(+m.id); if(W) adEdit(m); }          // V3: «مسودة» goes on exactly where it was tapped
+        else if(m.id){ why=await wizOpen(+m.id); if(W){ W.step=2; wizPaint();            // V3: an existing draft, straight on ② «الموظفون», carrying on the choice made there
           if(m.src==='reg') pickRegistry(); else if(m.src==='pc'&&Array.isArray(m.files)&&m.files.length) addFromDevice(m.files); } }
         else await wizOpen(null);
-        adPost({op:W?'shown':'closed',what:'folder'}); } });
+        adPost({op:W?'shown':'closed',what:'folder',why:W?undefined:why}); } });
     (async()=>{ for(let i=0;i<400&&!has('sb');i++) await new Promise(r=>setTimeout(r,50));
       let ok=false; try{ const {data}=await sb.auth.getSession(); ok=!!(data&&data.session); }catch(_){}
       adPost({op:'ready',ok}); })();
