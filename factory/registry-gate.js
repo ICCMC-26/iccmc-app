@@ -48,7 +48,7 @@ async function ikSweepStaged(){
   return committed;
 }
 
-// ── app.js 3352–3541 · sha 229599cda8da3968
+// ── app.js 3354–3543 · sha 229599cda8da3968
 const PERSON_DB=['person_id','name_latin','name_native','dob','sex','nationality','place_of_birth',
   'national_id_no','passport_no','passport_type','passport_issue','passport_expiry',
   'issuing_country','issuing_authority','mrz','id_scan','passport_scan','photo'];
@@ -240,7 +240,7 @@ async function _ikMarkDone(j,pid,f){
   await sb.from('scan_jobs').update(row).eq('job_id',j.job_id);
 }
 
-// ── app.js 3543–3543 · sha f1921628c22b4109
+// ── app.js 3545–3545 · sha f1921628c22b4109
 let _rvJob=null,_rvShowAll=false;
 
   return { sweep: ikSweepStaged, use: c => { sb = c; }, draining: () => _ikDraining, commit: ikCommitSerial };

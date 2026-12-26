@@ -1370,7 +1370,7 @@ function setOpt(k, v) {
 }
 document.querySelectorAll('.grp[data-opt] button').forEach(b => b.addEventListener('click', () => {
   const k = b.parentElement.dataset.opt;
-  if (k === 'data' && b.dataset.v === 'live' && !session()) return showAuth();   // live needs the registry's own sign-in first
+  // live needs NO sign-in at the switch (owner, 2026-12-26): signed out, the live floor is simply empty; the sign-in is V3's own, inside the warehouse screen
   setOpt(k, b.dataset.v);
 }));
 { const n = $('#names'); if (n) n.addEventListener('click', () => setOpt('names', opt.names === 'off' ? 'on' : 'off')); }   // show / hide the station names
@@ -1546,7 +1546,7 @@ const V3_ORIGIN = new URL(V3_URL).origin, siteOf = h => h.split('.').slice(-2).j
 const V3G_SIM = new URLSearchParams(location.search).get('gate') === 'sim';   // local test: the gate flow with a pretend gate
 const V3_MODE = location.origin === V3_ORIGIN ? 'frame' : (V3G_SIM || siteOf(location.hostname) === siteOf(new URL(V3_URL).hostname)) ? 'gate' : 'tab';
 const V3_FRAMED = V3_MODE === 'frame';
-const V3G = { ok: null, win: null, timer: 0, url: '', sim: V3G_SIM ? { ok: false } : null, opened: 0 };
+const V3G = { ok: V3_MODE === 'frame' ? true : null, win: null, timer: 0, url: '', sim: V3G_SIM ? { ok: false } : null, opened: 0 };
 const V3G_PROBE = V3_ORIGIN + '/assets/alamin-icon-light.png';   // a small picture behind the gate: it loads only with a gate pass
 function v3gProbe() {                                  // true = the gate lets this browser through (no page is read: a picture loads or it does not)
   if (V3G.sim) return Promise.resolve(V3G.sim.ok);
@@ -1558,17 +1558,16 @@ function v3gProbe() {                                  // true = the gate lets t
     im.src = V3G_PROBE + '?gate=' + Date.now();
   });
 }
-if (V3_MODE === 'gate') v3gProbe().then(v => { if (V3G.ok === null) V3G.ok = v; });   // known before the first tap, so a signed-in visitor never sees a window
+if (V3_MODE !== 'tab') v3gProbe().then(v => { V3G.ok = v; });   // known before the first tap, so a signed-in visitor never sees a window
 function awayShow(kind) {                               // the monitor's own message: 'tab' (local copy) · 'wait' (the gate window is open) · 'ask' (open it)
   const T = { tab: ['سجل الأمين', 'السجل محمي ببوابة دخول لا تسمح بعرضه داخل صفحة أخرى، فيفتح في تبويب خاص به.', 'افتح السجل ↗'],
-              wait: ['سجّل الدخول', 'فتحنا بوابة الدخول في نافذة جديدة. بعد الدخول تُغلق وحدها ويظهر السجل هنا.', 'افتح نافذة الدخول مجدداً'],
-              ask: ['سجّل الدخول', 'لعرض السجل هنا ادخل عبر بوابة الدخول، وبعدها تعود إلى هذه الشاشة تلقائياً.', 'سجّل الدخول ↗'] }[kind];
+              wait: ['بوابة الدخول', 'فتحنا بوابة الدخول في تبويب جديد. بعد العبور يُغلق وحده وتعود إلى هذه الشاشة.', 'افتح تبويب البوابة مجدداً'],
+              ask: ['بوابة الدخول', 'لعرض السجل هنا اعبر بوابة الدخول في تبويب جديد، وبعدها تعود إلى هذه الشاشة تلقائياً.', 'افتح بوابة الدخول ↗'] }[kind];
   $('#mon-away-t').textContent = T[0]; $('#mon-away-p').textContent = T[1]; $('#mon-open').textContent = T[2];
   $('#mon-away').dataset.kind = kind; $('#mon-away').hidden = false; $('#mon-v3').hidden = true;
 }
 function v3gWindow() {                                 // opened inside the tap: the browser brings it to the front by itself
-  const w = 480, h = 680, x = Math.round((window.screenX || 0) + ((window.outerWidth || w) - w) / 2), y = Math.round((window.screenY || 0) + ((window.outerHeight || h) - h) / 2);
-  V3G.win = window.open(V3G.sim ? 'about:blank' : V3_URL, 'alamin-gate', `popup,width=${w},height=${h},left=${x},top=${y}`);
+  V3G.win = window.open(V3G.sim ? 'about:blank' : V3_URL, 'alamin-gate');   // a new TAB (owner, 2026-12-26); it closes by itself once the gate lets this browser through
   V3G.opened++;
   awayShow(V3G.win ? 'wait' : 'ask'); v3gWatch();
 }
@@ -1587,25 +1586,22 @@ async function v3gTick() {
     } else if (V3G.win && V3G.win.closed) { V3G.win = null; awayShow('ask'); }   // closed without signing in: one tap opens it again
   } finally { v3gBusy = false; }
 }
-$('#mon-open').addEventListener('click', e => { if (V3_MODE !== 'gate') return; e.preventDefault();   // gate: the button opens (or brings back) the gate window
+$('#mon-open').addEventListener('click', e => { if (V3_MODE === 'tab') return; e.preventDefault();   // gate: the button opens (or brings back) the gate window
   if (V3G.win && !V3G.win.closed) { try { V3G.win.focus(); } catch (_) {} } else v3gWindow(); });
 function monFrame(url, fresh) {                         // V3 itself on the monitor
   const f = $('#mon-v3'); $('#mon-away').hidden = true; f.hidden = false;
   if (!f.src || fresh) f.src = url; else if (f.src !== url) f.src = url;
 }
 function monGo(view) {                                  // the real V3 runs inside the monitor: made once, kept (its sign-in lives as long as this tab)
-  let f = $('#mon-v3');
   if (view) monView = view;
   const url = V3_URL + (monView ? '#' + monView : '');
   if (V3_MODE === 'tab') { $('#mon-open').href = url; awayShow('tab'); return; }
-  if (V3_MODE === 'gate') {
+  {                                                     // 'gate' and 'frame' alike: with the gate pass V3 goes straight in (its OWN sign-in shows inside the screen); without it the gate opens in a new tab first
     V3G.url = url; $('#mon-open').href = url;
     if (V3G.ok !== true) { v3gWindow(); return; }    // no gate pass (or not known yet): the gate window opens now, inside this tap
     v3gProbe().then(ok => { V3G.ok = ok; if (!ok && KS.on && KS.at === 'wh') { awayShow('ask'); v3gWatch(); } });   // the pass may have run out since
-    monFrame(url, false); return;
+    monFrame(url, false);
   }
-  if (!f.src) f.src = url;                              // the first look: it loads while the eye walks up
-  else if (view) f.src = url;                           // V3 is already there: only its #part changes, no reload
 }
 function openMon(view) { monGo(view); openKiosk('wh'); }
 function hitsMon(cx, cy) {                              // the monitor under the finger: 'people' · 'legal' (a door on it) · '' (elsewhere on it) · null (not it)
@@ -2006,8 +2002,10 @@ const asAuth = s => s && s.access_token ? { access_token: s.access_token, exp: (
 let auth = (() => { try { return asAuth(JSON.parse((authStore && authStore.getItem(AUTH_KEY)) || 'null')); } catch (e) { return null; } })();   // what this tab already holds
 const session = () => auth && auth.access_token ? auth : null;
 function saveAuth(s) {                                   // s = a supabase-js session (or null): the factory's own view of the shared sign-in
+  const had = !!session();
   auth = asAuth(s);
   if (auth) gateWatch();                                   // signed in → this page is a gate too, as the registry page is
+  if (had !== !!auth && LIVE.on) startLive();              // signed in (V3 in the screen) → the live floor starts reading · signed out → empty and quiet again
 }
 function authWatch() {                                   // a sign-in or sign-out made by V3 on the monitor (same tab, same address) reaches the factory too
   const c = sbA(); if (!c) return setTimeout(authWatch, 200);
@@ -2211,6 +2209,7 @@ function liveFolderPace(f) {                            // the belt to the wareh
 
 async function poll() {
   if (!LIVE.on || !LIVE.poll || LIVE.busy || document.hidden) return;
+  if (!session()) { LIVE.err = ''; paintLive(); return; }   // signed out: nothing to read, the floor stays empty (no prompt)
   LIVE.busy = true;
   try {
     const since = encodeURIComponent(new Date(LIVE.since).toISOString()), from = encodeURIComponent(new Date(LIVE.startMs - 120000).toISOString());
@@ -2231,7 +2230,7 @@ async function poll() {
     LIVE.err = ''; LIVE.okAt = Date.now();
   } catch (e) {
     LIVE.err = e.message;
-    if (e.message === 'signed-out') { opt.data = 'demo'; keep(); paintSwitches(); stopLive(); demoFloor(); showAuth('انتهت الجلسة — ادخل مرة أخرى'); }
+    if (e.message === 'signed-out') LIVE.err = '';     // api() already dropped the sign-in → saveAuth empties the floor; no prompt (owner, 2026-12-26)
   } finally { LIVE.busy = false; paintLive(); }
 }
 async function lastActivity() {
@@ -2244,10 +2243,11 @@ async function lastActivity() {
 }
 const ago = ms => { const m = Math.round((Date.now() - ms) / 60000); return m < 60 ? `قبل ${Math.max(1, m)} د` : m < 2880 ? `قبل ${Math.round(m / 60)} س` : `قبل ${Math.round(m / 1440)} يوم`; };
 // no status strip (owner, 2026-12-23: "the live switch is enough"): the state is the مباشر button's own tooltip, and its dot turns red on a lost connection
-const LIVE_TIP = 'البيانات المباشرة من السجل (يتطلب الدخول)';
+const LIVE_TIP = 'البيانات المباشرة من السجل (الدخول من شاشة المخزن)';
 function paintLive() {
   const b = $('#mode [data-v="live"]'); $('#mode').classList.toggle('err', LIVE.on && !!LIVE.err);
   if (!LIVE.on) { LIVE.pill = ''; if (b) b.title = LIVE_TIP; return; }
+  if (!session()) { LIVE.pill = 'مباشر · لا حركة قبل الدخول — افتح شاشة المخزن وادخل منها'; if (b) b.title = LIVE.pill; return; }
   const idle = !ST.trays.length && !ST.door.length && !ST.moves.length && !ST.loose.length && !ST.folders.length && !ST.legal.length && !LIVE.queue.length;
   LIVE.pill = LIVE.err ? 'تعذّر الاتصال — يعيد المحاولة' : LIVE.poll && !LIVE.okAt ? 'يتصل…'
     : `مباشر · متأخر ${LIVE.D} ث` + (idle ? ' · لا نشاط الآن' + (LIVE.lastAct ? ` · آخر نشاط ${ago(LIVE.lastAct)}` : '') : '');
@@ -2259,7 +2259,7 @@ function startLive(o = {}) {
   LIVE.epoch = LIVE.startMs - LIVE.D * 1000; LIVE.since = LIVE.startMs - 120000;
   LIVE.jobs.clear(); LIVE.batches.clear(); LIVE.folders.clear(); LIVE.queue.length = 0;
   clearInterval(LIVE.timer);
-  if (LIVE.poll) { LIVE.timer = setInterval(poll, 2000); poll(); lastActivity(); }
+  if (LIVE.poll) { LIVE.timer = setInterval(poll, 2000); poll(); if (session()) lastActivity(); }
   REV.n = null; clearInterval(REV.timer); if (LIVE.poll) { REV.timer = setInterval(revPoll, 15000); revPoll(); }   // the review button's count, every 15 s
   paintLive();
 }
@@ -2286,7 +2286,6 @@ $('#au-x').addEventListener('click', () => { if (window.Step2) window.Step2.drop
 authWatch();
 
 /* ---------- start ---------- */
-if (opt.data === 'live' && !session()) { opt.data = 'demo'; keep(); }   // live comes back only with a sign-in still open in this tab
 paintSwitches(); build(); resize();
 if (opt.data === 'live') startLive();
 try { new ResizeObserver(resize).observe(stage, { box: 'device-pixel-content-box' }); }
