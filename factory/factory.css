@@ -310,5 +310,11 @@ body.in-kiosk #labels,body.in-kiosk #reads,body.in-kiosk #bar,body.in-kiosk #mod
   min-width:22px;min-height:22px;padding:0;border-radius:50%;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;
   border:1px solid color-mix(in srgb,var(--k-ink) 22%,transparent);background:color-mix(in srgb,var(--k-ink) 6%,transparent);color:var(--k-dim);
   transition:color .15s,border-color .15s,background .15s}
+#mon.full{box-shadow:0 0 0 100vmax var(--k-bg)}   /* a phone: V3 fills the stage; the strip under it is the screen's own dark */
+#mon.full #mon-x{top:calc(100% + 8px);right:auto;left:50%;margin-left:-20px;width:40px;height:40px}
+#mon.full .mon-glass{display:none}
+#mon.full #mon-away{padding:0 22px;box-sizing:border-box}
+#mon.full #mon-away p{max-width:100%}
+#mon.full #mon-x{color:var(--k-ink);border-color:color-mix(in srgb,var(--k-ink) 40%,transparent)}
 #mon-x:hover,#mon-x:focus-visible{color:var(--k-gold);border-color:var(--k-gold);background:color-mix(in srgb,var(--k-gold) 14%,transparent);outline:none}
 #mon-x svg{width:45%;height:45%;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
