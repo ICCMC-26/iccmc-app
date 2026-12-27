@@ -717,7 +717,7 @@
   /* a link made for one place (WhatsApp: «افتحه من هنا») = /v3/?open=legal/<id> — Cloudflare's sign-in keeps the part after «?» and drops the
      part after «#». Remembered once, at the first load, and opened after the user's own sign-in (owner 2026-12-26) */
   let want=(()=>{ let q=''; try{ q=new URLSearchParams(location.search).get('open')||''; }catch(_){}
-    return [q,location.hash.replace(/^#/,'')].find(x=>/^(legal|people)(\/[\w-]{1,40})?$/.test(x))||''; })();
+    return [q,location.hash.replace(/^#/,'')].find(x=>/^(legal|people)(\/[\w-]{1,40})?$/.test(x)||/^review\/\d{1,12}$/.test(x))||''; })();   // review/<id> = that case's review itself (owner 2026-12-27)
   function go(h){ depth++; location.hash=h; }
   function back(){ if(depth>0){ depth--; history.back(); return; }
     const a=location.hash.replace(/^#/,'').split('/'); location.replace('#'+(a.length>1?a[0]:'')); }
@@ -752,6 +752,8 @@
   /* ── gate ⇄ home ── */
   function showHome(){ const k=document.activeElement; if(k&&k.closest&&k.closest('#gate')) k.blur();   // the phone keyboard goes away with the sign-in card
     $('#gate').style.display='none'; $('#v3').classList.add('on'); startReview();
+    const rv=/^review\/(\d+)$/.exec(want||'');
+    if(rv){ history.replaceState(null,'',location.pathname); want=''; route(); addOpen('folders',$('#v3rev'),+rv[1]); return; }   // = «بانتظار المراجعة», on THAT case
     if(want){ history.replaceState(null,'',location.pathname+'#'+want); want=''; }   // the link's own place, once
     route(); }
   function showGate(){ clearInterval(revTimer); $('#v3').classList.remove('on'); document.body.classList.remove('v3-athome'); $('#v3rev').hidden=true;

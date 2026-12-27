@@ -651,7 +651,11 @@
   let FDR=null;
   async function fdQueue(){ if(!has('sb')) return [];
     try{ const {data,error}=await sb.rpc('dossier_unfinished'); if(error) throw error; return data||[]; }catch(e){ console.warn('door2 unfinished',e); return []; } }
-  async function fdReviewOpen(){ const rows=await fdQueue(); if(!rows.length) return 0; FDR={rows,i:0}; fdPaint(); return rows.length; }
+  async function fdReviewOpen(want){ const rows=await fdQueue(); if(!rows.length) return 0;
+    const at=want?rows.findIndex(r=>+r.dossier_id===+want):-1;            // a link made for ONE case (WhatsApp, owner 2026-12-27): straight into it,
+    FDR={rows,i:at<0?0:at}; fdPaint();                                     // whatever else waits; not in the list (saved/gone) → the list as always
+    if(at>=0){ const g=$('#d2-fdrv [data-go]'); if(g) g.click(); }        // = the user's own «أكمل المجلد»: locked → its card stays, with the word why
+    return rows.length; }
   function fdClose(){ const w=$('#d2-fdrv'); if(w){ w.classList.remove('on'); w.innerHTML=''; } FDR=null; }
   function fdPaint(){
     let w=$('#d2-fdrv'); if(!w){ w=document.createElement('div'); w.id='d2-fdrv'; document.body.appendChild(w); }
@@ -2481,7 +2485,7 @@
       else if(m.op==='review') adReview();
       else if(m.op==='papers'){ const q=await spQueue(true);                    // none left (settled elsewhere) → the unfinished folders, then the people's review
         if(!q.length){ if(await fdReviewOpen()) adPost({op:'shown',what:'folders'}); else adReview(); } else { const n=await spReviewOpen(true,k=>adPost({op:'closed',what:'papers',n:k})); if(n) adPost({op:'shown',what:'papers',n}); } }
-      else if(m.op==='folders'){ if(await fdReviewOpen()) adPost({op:'shown',what:'folders'}); else adReview(); }   // owner 2026-12-26: unfinished folders
+      else if(m.op==='folders'){ if(await fdReviewOpen(m.id)) adPost({op:'shown',what:'folders'}); else adReview(); }   // owner 2026-12-26: unfinished folders
       else if(m.op==='pcount'){ const rid=m.rid; adPost({op:'reply',rid,ok:true,n:(await spQueue(true)).length}); }
       else if(m.op==='fwarm'){ pWarm(+m.id); }                                   // V3 cover of a ready folder: Door 2's own warm-up
       else if(m.op==='file'||m.op==='print'||m.op==='prep'||m.op==='fprint'||m.op==='fcounts'){ const rid=m.rid;
