@@ -1828,7 +1828,7 @@
   function gapMarks(){ if(!W||!W._gap||K) return; document.querySelectorAll('#d2-wiz .d2-step[data-step]').forEach(b=>b.classList.toggle('d2-need',needStep(+b.dataset.step))); }    // after each typed cell / number
   function wizNext(){
     if(!W) return; if(kReady()){ wizGo(7); return; }
-    if(W._gap&&!K){ if(W.step===1&&!W.name.trim()){ say(t2('name_need')); return; } if(!gateStop()) wizGo(7); return; }   // «المراجعة»: the next gap, or ✓ حفظ
+    if(W._gap&&!K){ if(W.step===1&&!W.name.trim()){ say(t2('name_need')); return; } if(!W.rows.length&&!bornW()){ wizGo(W.step===1?2:3); return; } if(!gateStop()) wizGo(7); return; }   // «المراجعة»: the next gap, or ✓ حفظ
     const t=SP_STEP[W.step];
     if(t&&stpHas(t)&&!stpOnly(t)&&((W._sv&&W._sv[t])||'orig')==='orig'){ W._sv=W._sv||{}; W._sv[t]='stamp'; wizPaint(); return; }   // → the 2nd dot, same step
     if(W.step===6&&stpHas('manh')){ W.step='m'; const o=$('#d2-wiz'); if(o) o.scrollTop=0; wizPaint(); return; }       // ⑥ → منح → ✓ حفظ
@@ -2493,9 +2493,9 @@
         catch(err){ console.warn('v3 '+m.op,err); adPost({op:'reply',rid,ok:false,err:String(err&&err.message||err)}); } }
       else if(m.op==='folder'){ if(W) return adPost({op:'shown',what:'folder'}); let why;
         if(m.id&&m.src==='edit'){ why=await wizOpen(+m.id); if(W) adEdit(m); }          // V3: «مسودة» goes on exactly where it was tapped
-        else if(m.id){ why=await wizOpen(+m.id); if(W){ W.step=2; wizPaint();            // V3: an existing draft, straight on ② «الموظفون», carrying on the choice made there
+        else if(m.id){ why=await wizOpen(+m.id); if(W){ W._gap=true; W.step=2; wizPaint();            // V3: an existing draft, straight on ② «الموظفون», carrying on the choice made there
           if(m.src==='reg') pickRegistry(); else if(m.src==='pc'&&Array.isArray(m.files)&&m.files.length) addFromDevice(m.files); } }
-        else await wizOpen(null);
+        else { await wizOpen(null); if(W) W._gap=true; }   // owner 2026-12-27: V3's new folder walks like the review «التالي» = the gaps only, then ✓ حفظ
         adPost({op:W?'shown':'closed',what:'folder',why:W?undefined:why}); } });
     (async()=>{ for(let i=0;i<400&&!has('sb');i++) await new Promise(r=>setTimeout(r,50));
       let ok=false; try{ const {data}=await sb.auth.getSession(); ok=!!(data&&data.session); }catch(_){}
