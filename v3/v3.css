@@ -216,6 +216,10 @@ html[data-theme="light"] #v3{--mk-valid:#1f8a42;--mk-soon:#c26a00;--mk-expired:#
 .v3-shic{width:46px;height:46px;flex:none;display:grid;place-items:center;border-radius:12px;
   background:color-mix(in srgb,var(--teal) 12%,var(--card));color:var(--teal)}
 .v3-shic svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round}
+/* a COMPLETE folder (stamped استمارة + تعهد + منح with number and date; owner 2026-12-28): a folder-with-✓, a warmer tile, «مكتمل» */
+.v3-shrow.ok .v3-shic{background:color-mix(in srgb,var(--copper) 22%,var(--card));color:var(--copper)}
+.v3-shic svg path + path{stroke-linecap:round}
+.v3-okw{color:var(--copper);font-weight:600}
 .v3-date{font-family:var(--mono);font-size:.92em}
 
 /* the folder: a full screen of its own — the bar, THE BINDER (v3-binder.css), the page turner */

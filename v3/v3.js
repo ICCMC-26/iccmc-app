@@ -360,9 +360,13 @@
         .is('archived_at',null).order('created_at',{ascending:false}))).filter(d=>!prepD(d));
       const by=new Map(ds.map(d=>[d.dossier_id,Object.assign({},d,{members:[]})]));
       if(by.size){
-        const ms=await allRows(()=>sb.from('legal_dossier_members').select('dossier_id,serial,name,passport_no')
-          .in('dossier_id',[...by.keys()]).order('serial',{ascending:true}));
+        const ids=[...by.keys()];
+        const [ms,ps]=await Promise.all([
+          allRows(()=>sb.from('legal_dossier_members').select('dossier_id,serial,name,passport_no').in('dossier_id',ids).order('serial',{ascending:true})),
+          allRows(()=>sb.from('legal_dossier_papers').select('dossier_id,paper_type,legal_papers(manh_number,manh_date)').in('dossier_id',ids).eq('state','stamped')).catch(()=>[])]);   // COMPLETE folders (owner 2026-12-28): read with the list → the mark is there at once
         ms.forEach(m=>{ const d=by.get(m.dossier_id); if(d) d.members.push(m); });
+        const st=new Map(); ps.forEach(r=>{ const p=Array.isArray(r.legal_papers)?r.legal_papers[0]:r.legal_papers; if(!st.has(r.dossier_id)) st.set(r.dossier_id,{}); st.get(r.dossier_id)[r.paper_type]=p||{}; });
+        by.forEach((d,id)=>{ const b=st.get(id)||{}; d.ok=d.status!=='draft'&&!!(b.istimara&&b.taahud&&b.manh&&b.manh.manh_number&&b.manh.manh_date); });   // = door2.js epComplete
       }
       if(seq!==SHELF.seq) return;
       SHELF.rows=[...by.values()]; SHELF.loaded=true; paintShelf(); buildWatch();
@@ -436,10 +440,10 @@
     let month=null, html='';
     hit.forEach(([d,m,tag])=>{
       const mo=monthOf(d.created_at); if(mo!==month){ html+=`<h2 class="v3-month">${esc(mo)}</h2>`; month=mo; }
-      html+=`<button class="v3-row v3-shrow${NM_RE.test(d.name||'')?' ser':''}" type="button" data-fid="${esc(d.dossier_id)}">
-        <span class="v3-shic" aria-hidden="true"><svg><use href="#v-folder"/></svg></span>
+      html+=`<button class="v3-row v3-shrow${NM_RE.test(d.name||'')?' ser':''}${d.ok?' ok':''}" type="button" data-fid="${esc(d.dossier_id)}">
+        <span class="v3-shic" aria-hidden="true"><svg><use href="#${d.ok?'v-folder-ok':'v-folder'}"/></svg></span>
         <span class="v3-nm"><span class="v3-n1"><bdi>${NM(String(d.name||'—').replace(/\s+رقم كتاب .+$/,''))}</bdi></span>
-          ${refOf(d.name)?`<small class="v3-ref">${esc(refOf(d.name))}</small>`:''}<small>${m?`<bdi>${esc(m.name||m.passport_no)}</bdi>`:tag?`<bdi>${esc(tag)}</bdi> · ${members(d.members.length)}`:`${!d.members.length&&+d.sig_n?waitN(d.sig_n):+d.short_of?shortN(d.members.length,d.short_of):members(d.members.length)} · <bdi dir="ltr" class="v3-date">${esc(fmtDay(d.created_at))}</bdi>`}</small></span>
+          ${refOf(d.name)?`<small class="v3-ref">${esc(refOf(d.name))}</small>`:''}<small>${m?`<bdi>${esc(m.name||m.passport_no)}</bdi>`:tag?`<bdi>${esc(tag)}</bdi> · ${members(d.members.length)}`:`${!d.members.length&&+d.sig_n?waitN(d.sig_n):+d.short_of?shortN(d.members.length,d.short_of):members(d.members.length)} · <bdi dir="ltr" class="v3-date">${esc(fmtDay(d.created_at))}</bdi>`}${d.ok?' · <span class="v3-okw">مكتمل</span>':''}</small></span>
         ${justReady(d)?'<span class="v3-zipok">التنزيل جاهز</span>':''}<span class="v3-go" aria-hidden="true">‹</span>
       </button>`; });
     $('#v3shelf').innerHTML=html;
