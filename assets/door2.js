@@ -88,6 +88,8 @@
   // place of the Supabase client (every call goes through the bot, locked to ONE folder). Steps ①② are view-only (the chat did them),
   // the wizard opens on ③, and after «حفظ» a done screen offers the download + print. Without window.__D2_KIOSK__ nothing below changes.
   const K=window.__D2_KIOSK__||null;
+  // owner 2026-12-28: a WhatsApp link to an EMAIL folder = the review, the same way as V3's «المراجعة» (first gap · «التالي» = the gaps only · a ring on each)
+  const KE=()=>!!(K&&W&&W.header&&W.header.email_message_id);
   // READ MODE (V3 = the employee door, owner 2026-12-19): this page, opened INSIDE V3's screen with ?d2read=<folder id>, paints
   // ONLY the wizard's pages ②…⑥ of that folder — drawn by the code below, so they are the wizard's own pixels — READ-ONLY: it
   // never takes the edit lock (it reads the tables directly, like viewOpen), never saves, every field is locked, and V3 keeps its
@@ -804,7 +806,7 @@
     ov.querySelectorAll('[data-sub]').forEach(b=>b.onclick=()=>{ const t=SP_STEP[W.step]; if(!t) return; W._sv=W._sv||{}; W._sv[t]=b.dataset.sub; wizPaint(); });
     ov.querySelectorAll('.d2-subs.out').forEach(x=>x.addEventListener('animationend',()=>x.remove(),{once:true}));   // the left step's dots fold, then go
     ov.querySelectorAll('[data-stepm]').forEach(b=>b.onclick=()=>{ W.step='m'; ov.scrollTop=0; wizPaint(); });
-    if(W.step===1&&!K){ const inp=$('#d2-name'); inp.oninput=()=>{ W.name=NMX(inp.value); W.dirty=true; kNext(); }; inp.onkeydown=e=>{ if(e.key==='Enter') wizGo(2); }; inp.focus(); }
+    if(W.step===1&&(!K||KE())){ const inp=$('#d2-name'); inp.oninput=()=>{ W.name=NMX(inp.value); W.dirty=true; kNext(); }; inp.onkeydown=e=>{ if(e.key==='Enter') wizGo(2); }; inp.focus(); }
     if(W.step===2) wireStep2();
     if(W.step===2&&MARK) document.querySelectorAll('#d2-roster .d2-rrow:not(.d2-miss)').forEach((el,i)=>el.classList.toggle('d2-hl',isMarked(W.rows[i])));
     if(W.step===2&&(FLASH||FL_ON)) flashApply([...document.querySelectorAll('#d2-roster .d2-rrow:not(.d2-miss)')].map((el,i)=>[el,W.rows[i]&&W.rows[i].name,W.rows[i]&&W.rows[i].passport_no]),W.id);
@@ -819,7 +821,7 @@
   /* ── the PAPERS on a phone move exactly like Door 1's manual استمارة/تعهد (Ibrahim 2026-12-10): the true-size paper, one finger pans,
      the phone's OWN pinch zooms. Door 2's own two-finger paper zoom (2026-12-08) and its touch lock are removed. ── */
   function wizStep1(){ return `<div class="d2-q"><label class="d2-lbl" for="d2-name">${t2('s1')}</label>
-    <input class="d2-in" id="d2-name" value="${E(NMI(W.name))}" placeholder="${E(t2('name_ph'))}" autocomplete="off"${K?' readonly':''}>${K?`<div class="d2-klock">${t2('kd_locked')}</div>`:''}</div>`; }
+    <input class="d2-in" id="d2-name" value="${E(NMI(W.name))}" placeholder="${E(t2('name_ph'))}" autocomplete="off"${K&&!KE()?' readonly':''}>${K&&!KE()?`<div class="d2-klock">${t2('kd_locked')}</div>`:''}</div>`; }
   // the step-② chip for a parked row is PRESSABLE: review here (same pane) or later in the sheet — either way
   const stateChip=(r,i)=>r.row_state==='reading'?`<span class="d2-chipst reading">${E(has('istRowStatusTxt')?(istRowStatusTxt(r)||t2('reading')):t2('reading'))}</span>`
     : r.row_state==='review'?`<button class="d2-chipst review d2-rvchip" data-rv="${i}" type="button" title="${E(T1('rv_ask'))}">⚑ ${t2('review')}</button>`
@@ -1698,7 +1700,11 @@
   function kioskInit(){
     watchSpinners();
     new MutationObserver(()=>{ paint(); kPaint(); }).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
-    Promise.resolve(K.ready).then(()=>wizOpen(K.id)).then(()=>{ if(W&&W.status==='draft'&&W.rows.length) gateStop(); }).catch(()=>{});   // the link is sent for a gap: stand on it at once
+    Promise.resolve(K.ready).then(()=>wizOpen(K.id)).then(()=>{ if(!(W&&W.status==='draft')) return;
+      if(KE()){ W._gap=true; const subj=String(W.header.email_subject||'').trim().slice(0,80)||'—';     // the email folder: V3's review, step for step (fdPaint «data-go»)
+        if(W.name.trim()===subj||W.name.trim()==='—'){ W._nameDraft=W.name; W.name=''; }
+        if(!W.rows.length){ W.step=2; wizPaint(); } else if(!W.name.trim()){ W.step=1; wizPaint(); } else gateStop(); return; }
+      if(W.rows.length) gateStop(); }).catch(()=>{});   // the link is sent for a gap: stand on it at once
   }
   /* ── the EMPLOYEE CARD's folders (V3 plan, step 1) ──────────────────────────────────────────────
      The registry's employee card (#detail, painted by app.js renderDetail) gains ONE card: the Door 2
@@ -1873,12 +1879,12 @@
   // the step circles that still need something. «المراجعة» (W._gap): ① name · ② a missed row · ③ the استمارة's refused/empty rows · ⑤ «العدد»;
   // otherwise today's one mark (⑤ after «حفظ» called for the number), unchanged
   function needStep(i){
-    if(!(W._gap&&!K)) return i===5&&W._callSt&&noStNo();
+    if(!(W._gap&&(!K||KE()))) return i===5&&W._callSt&&noStNo();
     return i===1?!W.name.trim():i===2?shortW():i===3?!!(W.rows.length&&(badRows().length||emptyRows().length)):i===5?noStNo():false; }
-  function gapMarks(){ if(!W||!W._gap||K) return; document.querySelectorAll('#d2-wiz .d2-step[data-step]').forEach(b=>b.classList.toggle('d2-need',needStep(+b.dataset.step))); }    // after each typed cell / number
+  function gapMarks(){ if(!W||!W._gap||(K&&!KE())) return; document.querySelectorAll('#d2-wiz .d2-step[data-step]').forEach(b=>b.classList.toggle('d2-need',needStep(+b.dataset.step))); }    // after each typed cell / number
   function wizNext(){
     if(!W) return; if(kReady()){ wizGo(7); return; }
-    if(W._gap&&!K){ if(W.step===1&&!W.name.trim()){ say(t2('name_need')); return; } if(!W.rows.length&&!bornW()){ wizGo(W.step===1?2:3); return; } if(!gateStop()) wizGo(7); return; }   // «المراجعة»: the next gap, or ✓ حفظ
+    if(W._gap&&(!K||KE())){ if(W.step===1&&!W.name.trim()){ say(t2('name_need')); return; } if(!W.rows.length&&!bornW()){ wizGo(W.step===1?2:3); return; } if(!gateStop()) wizGo(7); return; }   // «المراجعة»: the next gap, or ✓ حفظ
     const t=SP_STEP[W.step];
     if(t&&stpHas(t)&&!stpOnly(t)&&((W._sv&&W._sv[t])||'orig')==='orig'){ W._sv=W._sv||{}; W._sv[t]='stamp'; wizPaint(); return; }   // → the 2nd dot, same step
     if(W.step===6&&stpHas('manh')){ W.step='m'; const o=$('#d2-wiz'); if(o) o.scrollTop=0; wizPaint(); return; }       // ⑥ → منح → ✓ حفظ
