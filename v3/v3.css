@@ -285,7 +285,19 @@ body.v3-bookopen{overflow:hidden}
 .v3-cvok{position:relative;z-index:1;font-size:16px;font-weight:700;color:var(--cv-gold);text-shadow:0 0 12px var(--cv-glow);opacity:0;animation:v3ready 3.6s ease forwards;margin-bottom:-8px}
 /* «طباعة» sits right under the ZIP, one pair; its drawer = Door 2's «drop» drawer (door2.css), compact; it drops DOWN, or opens UP when the cover has no room below (small phones) */
 .v3-cover .v3-cvpu{position:relative;z-index:2;margin-top:calc(-1 * clamp(6px,1.6vh,18px))}
-.v3-cover .v3-cvent{margin-top:calc(-1 * clamp(6px,1.6vh,18px))}   /* «نسخ للادخال» sits between ZIP and «طباعة», the same step apart */
+/* the cover's tools strip (owner 2026-12-28): one rounded rectangle, equal cells, thin gold lines between; the print drawer drops from its own cell */
+.v3-cvbar{position:relative;z-index:2;display:inline-grid;grid-auto-flow:column;grid-auto-columns:1fr;max-width:100%;
+  border:1px solid color-mix(in srgb,var(--copper) 70%,transparent);border-radius:14px;background:color-mix(in srgb,var(--copper) 12%,transparent);box-shadow:0 0 18px -6px var(--cv-glow)}
+.v3-cvbar > *{display:flex;min-width:0}
+.v3-cvbar > * + *{border-inline-start:1px solid color-mix(in srgb,var(--copper) 55%,transparent)}
+.v3-cover .v3-cvbar .v3-cvpu{margin-top:0}
+.v3-cvbar .v3-cvzip{flex:1;justify-content:center;height:46px;padding:0 18px;border:0;border-radius:0;background:transparent;box-shadow:none;white-space:nowrap;font-size:14.5px}
+.v3-cvbar .v3-cvzip:hover,.v3-cvbar .v3-cvzip:focus-visible,.v3-cvbar .v3-cvprint[aria-expanded="true"]{background:color-mix(in srgb,var(--copper) 24%,transparent)}
+.v3-cvbar > :first-child,.v3-cvbar > :first-child > .v3-cvzip{border-start-start-radius:13px;border-end-start-radius:13px}
+.v3-cvbar > :last-child,.v3-cvbar > :last-child > .v3-cvzip{border-start-end-radius:13px;border-end-end-radius:13px}
+.v3-cvbar > * + .v3-cvzip{border-inline-start:1px solid color-mix(in srgb,var(--copper) 55%,transparent)}   /* the line also before a plain button cell */
+.v3-cvbar .v3-cvzip svg{flex:none}
+@media (max-width:600px){ .v3-cvbar{display:grid;width:100%} .v3-cvbar .v3-cvzip{padding:0 8px;font-size:13.5px;gap:6px} }
 .v3-cvprint[aria-expanded="true"]{background:color-mix(in srgb,var(--copper) 24%,transparent)}
 .v3-cover .v3-fpdr{top:calc(100% + 10px);bottom:auto;inset-inline-start:auto;left:50%;right:auto;width:min(290px,78vw);transform:translateX(-50%);
   color:var(--ink);text-align:start;cursor:default;font-size:14px}

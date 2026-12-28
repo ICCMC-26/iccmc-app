@@ -539,7 +539,7 @@
           <div class="v3-cvmeta"><span>${!BOOK.n&&+d.sig_n?esc(waitN(d.sig_n)):+d.short_of?shortN(BOOK.n,d.short_of):esc(members(BOOK.n))}</span><span aria-hidden="true">·</span><bdi dir="ltr">${esc(fmtDay(d.created_at))}</bdi></div></div>
         ${d.status==='draft'?'<span class="v3-cvstamp">مسودة</span>':''}
         ${isBusy(d)?'<div class="v3-cvprep" role="status"><i class="v3-spin" aria-hidden="true"></i>يُجهَّز ملف التنزيل…</div>'
-          :`${justReady(d)?'<div class="v3-cvok" role="status">التنزيل جاهز</div>':''}${d.files&&d.files.zip?'<button class="v3-cvzip" type="button" data-zip><svg aria-hidden="true"><use href="#v-down"/></svg>تنزيل المجلد (ZIP)</button>':''}${BOOK.epOk?'<button class="v3-cvzip v3-cvent" type="button" data-entry title="انسخ بيانات الطلب والموظفين لأداة «الادخال السريع» في بوابة السمة"><svg aria-hidden="true"><use href="#v-pass"/></svg>نسخ للادخال</button>':''}${isReady(d)?fpHtml():''}${d.status==='draft'&&!(!BOOK.n&&+d.sig_n)?'<button class="v3-cvzip" type="button" data-cont>إكمال المعاملة</button>':''}`}
+          :`${justReady(d)?'<div class="v3-cvok" role="status">التنزيل جاهز</div>':''}${cvBar(d)}${d.status==='draft'&&!(!BOOK.n&&+d.sig_n)?'<button class="v3-cvzip" type="button" data-cont>إكمال المعاملة</button>':''}`}
         <span class="v3-cvopen">افتح <span aria-hidden="true">‹</span></span></div>`;
     fitSoon();
   }
@@ -636,6 +636,16 @@
      read from it (door2.js adFolderCounts) and handed back with the print (adFolderPrint remembers them, like Door 2). */
   const FP={open:false, id:null, c:null, n:null, np:null};
   const FP_F=[['ist','استمارة',''],['taa','تعهد',''],['sta','تأييد','كتاب تأييد المحطة — صفر = لا يدخل في الطباعة'],['pr','علاقات','كتاب العلاقات العامة — صفر = لا يدخل في الطباعة']];   // = door2.js t2 p_ist…p_pr_tip
+  /* the cover's tools = ONE strip of equal cells with thin lines between (owner 2026-12-28: «like each one is a square in the rectangle»).
+     «طباعة» opens a drawer under itself, so it sits where the drawer has room on both sides: the MIDDLE of three
+     (ZIP · طباعة · نسخ للادخال, right to left), the RIGHT of two (طباعة · ZIP). «نسخ للادخال» = complete folders only. */
+  function cvBar(d){
+    const z=d.files&&d.files.zip?'<button class="v3-cvzip" type="button" data-zip title="تنزيل المجلد (ZIP)"><svg aria-hidden="true"><use href="#v-down"/></svg>تنزيل ZIP</button>':'',
+          p=isReady(d)?fpHtml():'',
+          e=BOOK.epOk?'<button class="v3-cvzip v3-cvent" type="button" data-entry title="انسخ بيانات الطلب والموظفين لأداة «الادخال السريع» في بوابة السمة"><svg aria-hidden="true"><use href="#v-pass"/></svg>نسخ للادخال</button>':'';
+    const c=(e?[z,p,e]:[p,z]).filter(Boolean);
+    return c.length>1?`<div class="v3-cvbar" role="group" aria-label="أدوات المجلد">${c.join('')}</div>`:(c[0]||'');
+  }
   function fpHtml(){
     if(FP.id!==BOOK.id){ FP.open=false; FP.id=BOOK.id; FP.n=null; FP.np=null; }
     return `<span class="d2-pu d2-pu-drop v3-cvpu${FP.open?' is-open':''}">
@@ -862,6 +872,7 @@
     if(e.target.closest('[data-zip]')){ saveAs(BOOK.d.files.zip,zipName(BOOK.d.name)); return; }
     const ent=e.target.closest('[data-entry]'); if(ent){ epCopy(ent); return; }          // ENTRY PREP: never «open the folder»
     if(e.target.closest('[data-fpk]')){ fpToggle(); return; }
+    if(e.target.closest('.v3-cvbar')) return;                                   // the strip's lines: never «open the folder»
     if(e.target.closest('.v3-fpdr')){ if(e.target.closest('[data-f="go"]')) fpGo(); return; }   // inside the drawer: never «open the folder»
     if(e.target.closest('.v3-cover')) setStep(2); });
   $('#v3pages').addEventListener('input',e=>{ const el=e.target; if(!el.matches('.v3-fpdr input.d2-pn')||!FP.c) return;   // = door2.js wirePrint num()
