@@ -291,7 +291,7 @@ body.v3-bookopen{overflow:hidden}
 .v3-cvbar > *{display:flex;min-width:0}
 .v3-cvbar > * + *{border-inline-start:1px solid color-mix(in srgb,var(--copper) 55%,transparent)}
 .v3-cover .v3-cvbar .v3-cvpu{margin-top:0}
-.v3-cvbar .v3-cvzip{flex:1;justify-content:center;height:46px;padding:0 18px;border:0;border-radius:0;background:transparent;box-shadow:none;white-space:nowrap;font-size:14.5px}
+.v3-cvbar .v3-cvzip{flex:1;justify-content:center;height:42px;padding:0 11px;gap:6px;border:0;border-radius:0;background:transparent;box-shadow:none;white-space:nowrap;font-size:14px}
 .v3-cvbar .v3-cvzip:hover,.v3-cvbar .v3-cvzip:focus-visible,.v3-cvbar .v3-cvprint[aria-expanded="true"]{background:color-mix(in srgb,var(--copper) 24%,transparent)}
 .v3-cvbar > :first-child,.v3-cvbar > :first-child > .v3-cvzip{border-start-start-radius:13px;border-end-start-radius:13px}
 .v3-cvbar > :last-child,.v3-cvbar > :last-child > .v3-cvzip{border-start-end-radius:13px;border-end-end-radius:13px}
