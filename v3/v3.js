@@ -443,7 +443,7 @@
       html+=`<button class="v3-row v3-shrow${NM_RE.test(d.name||'')?' ser':''}${d.ok?' ok':''}" type="button" data-fid="${esc(d.dossier_id)}">
         <span class="v3-shic" aria-hidden="true"><svg><use href="#${d.ok?'v-folder-ok':'v-folder'}"/></svg></span>
         <span class="v3-nm"><span class="v3-n1"><bdi>${NM(String(d.name||'—').replace(/\s+رقم كتاب .+$/,''))}</bdi></span>
-          ${refOf(d.name)?`<small class="v3-ref">${esc(refOf(d.name))}</small>`:''}<small>${m?`<bdi>${esc(m.name||m.passport_no)}</bdi>`:tag?`<bdi>${esc(tag)}</bdi> · ${members(d.members.length)}`:`${!d.members.length&&+d.sig_n?waitN(d.sig_n):+d.short_of?shortN(d.members.length,d.short_of):members(d.members.length)} · <bdi dir="ltr" class="v3-date">${esc(fmtDay(d.created_at))}</bdi>`}${d.ok?' · <span class="v3-okw">مكتمل</span>':''}</small></span>
+          ${refOf(d.name)?`<small class="v3-ref">${esc(refOf(d.name))}</small>`:''}<small>${m?`<bdi>${esc(m.name||m.passport_no)}</bdi>`:tag?`<bdi>${esc(tag)}</bdi> · ${members(d.members.length)}`:`${!d.members.length&&+d.sig_n?waitN(d.sig_n):+d.short_of?shortN(d.members.length,d.short_of):members(d.members.length)} · <bdi dir="ltr" class="v3-date">${esc(fmtDay(d.created_at))}</bdi>`}</small></span>
         ${justReady(d)?'<span class="v3-zipok">التنزيل جاهز</span>':''}<span class="v3-go" aria-hidden="true">‹</span>
       </button>`; });
     $('#v3shelf').innerHTML=html;
