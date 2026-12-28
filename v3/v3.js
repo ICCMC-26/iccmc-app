@@ -876,8 +876,8 @@
     if(e.target.closest('[data-zip]')){ saveAs(BOOK.d.files.zip,zipName(BOOK.d.name)); return; }
     const ent=e.target.closest('[data-entry]'); if(ent){ epCopy(ent); return; }          // ENTRY PREP: never «open the folder»
     if(e.target.closest('[data-fpk]')){ fpToggle(); return; }
+    if(e.target.closest('.v3-fpdr')){ if(e.target.closest('[data-f="go"]')) fpGo(); return; }   // inside the drawer: never «open the folder» (BEFORE the strip: the drawer sits in it — «اطبع» fix 2026-12-28)
     if(e.target.closest('.v3-cvbar')) return;                                   // the strip's lines: never «open the folder»
-    if(e.target.closest('.v3-fpdr')){ if(e.target.closest('[data-f="go"]')) fpGo(); return; }   // inside the drawer: never «open the folder»
     if(e.target.closest('.v3-cover')) setStep(2); });
   $('#v3pages').addEventListener('input',e=>{ const el=e.target; if(!el.matches('.v3-fpdr input.d2-pn')||!FP.c) return;   // = door2.js wirePrint num()
     el.value=el.value.replace(/\D/g,'').slice(0,2); const v=parseInt(el.value,10); FP.c[el.dataset.f]=isNaN(v)?0:Math.min(50,v); if(v>50) el.value='50'; fpSync(); });

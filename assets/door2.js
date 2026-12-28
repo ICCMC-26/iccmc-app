@@ -1689,7 +1689,7 @@
       : err?`<div class="d2-kd-bad">!</div><div class="d2-kd-t">${t2('kd_err')}</div><div class="d2-kd-acts"><button class="d2-nav primary" id="d2-kd-retry" type="button">${t2('kd_retry')}</button></div>`
       : `<div class="ist-spin d2-kd-spin"></div><div class="d2-kd-t">${t2('kd_building')}</div><div class="d2-kd-s">${t2('kd_building_s')}</div>`;
     ov.innerHTML=`<div class="ist-wrap d2-wrap"><div class="ist-bar d2-bar"><div class="ist-t">${ICON_FOLDER}<span class="ist-tnm">${E(KD.name||'')}</span></div></div>
-      <div class="d2-kd-body"><div class="d2-kd-card">${card}</div>${(done||err)?`<button class="d2-link d2-kd-edit" id="d2-kd-edit" type="button">${t2('kd_edit')}</button>`:''}</div></div>`;
+      <div class="d2-kd-body"><div class="d2-kd-card">${card}</div></div></div>`;   // no «تعديل الأوراق»: a saved folder is never edited (owner 2026-12-28)
     const dl=$('#d2-kd-dl'); if(dl) dl.onclick=async()=>{ if(KD.dl) return; busyBtn(dl,true);
       try{ await K.download(); KD.dl=true; }catch(e){ say((e&&e.message)||String(e)); } finally{ kPaint(); } };
     const rt=$('#d2-kd-retry'); if(rt) rt.onclick=()=>{ kBuildStart(KD.id); kPoll(); };
