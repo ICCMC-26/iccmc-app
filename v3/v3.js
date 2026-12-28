@@ -472,32 +472,35 @@
   }
   async function openBook(id,reuse){
     if(reuse&&BOOK.id===id&&BOOK.d){ wizPaint(); return; }                   // back from an employee's card → the same step
-    const seq=++BOOK.seq; Object.assign(BOOK,{id, d:null, n:0, step:1, manh:false, st:[], sub:'orig', subAt:null, ep:null});
+    const seq=++BOOK.seq; Object.assign(BOOK,{id, d:null, n:0, step:1, manh:false, st:[], sub:'orig', subAt:null, ep:null, epOk:false});
     $('#v3bkt').textContent=''; $('#v3steps').innerHTML=''; $('#v3wprev').hidden=true; $('#v3wnext').hidden=true;
     frameShow(false); $('#v3pages').innerHTML='<div class="v3-note">…</div>';
     growIn();
     d2Want(id);                                                                // V2's page starts on this folder now → ② opens at once
-    let d=null, n=0;
+    let d=null, n=0, ok=false;
     try{
-      const [a,b]=await Promise.all([
+      const [a,b,c]=await Promise.all([
         sb.from('legal_dossiers').select('dossier_id,name,status,created_at,files,build,sig_n:header->sig->>n,short_of:header->short->>of').eq('dossier_id',id).is('archived_at',null).maybeSingle(),
-        sb.from('legal_dossier_members').select('serial').eq('dossier_id',id)]);
+        sb.from('legal_dossier_members').select('serial').eq('dossier_id',id),
+        sb.from('legal_dossier_papers').select('paper_type,legal_papers(manh_number,manh_date)').eq('dossier_id',id).eq('state','stamped')]);   // ENTRY PREP: complete? known with the cover → the button is there at once
       if(a.error) throw a.error; if(b.error) throw b.error;
       d=a.data; n=(b.data||[]).length;
+      if(!c.error){ const by={}; (c.data||[]).forEach(r=>{ const p=Array.isArray(r.legal_papers)?r.legal_papers[0]:r.legal_papers; by[r.paper_type]=p||{}; });
+        ok=!!(by.istimara&&by.taahud&&by.manh&&by.manh.manh_number&&by.manh.manh_date); }   // = door2.js epComplete
     }catch(e){ console.warn('v3 book',e); }
     if(seq!==BOOK.seq) return;
     if(!d){ $('#v3pages').innerHTML='<div class="v3-note">لم يُعثر على هذه المعاملة.</div>'; return; }
-    BOOK.d=d; BOOK.n=n;
+    BOOK.d=d; BOOK.n=n; BOOK.epOk=ok&&d.status!=='draft';
     $('#v3bkt').innerHTML=`<bdi>${NM(d.name||'—')}</bdi>`;
     wizPaint(); buildWatch();
     if(isReady(d)) addAsk('fwarm',{id:d.dossier_id}).catch(()=>{});   // Door 2's own warm-up → «طباعة» skips the paper conversion
-    if(d.status!=='draft') epAsk(d);
+    if(BOOK.epOk) epAsk(d);                                        // the copy itself is made now, so the tap copies at once
   }
   /* ENTRY PREP «نسخ للادخال» (owner 2026-12-27): only a COMPLETE folder (stamped استمارة + stamped تعهد + منح with number and date)
      shows it on the cover, beside ZIP + «طباعة». V3 decides nothing: V2's own page (door2.js epText) says whether the folder is
      complete and hands back the copy, made ahead so the tap copies at once. */
   function epAsk(d){ const id=d.dossier_id;
-    addAsk('epack',{id,name:d.name||''}).then(r=>{ if(BOOK.id!==id) return; BOOK.ep=r&&r.complete?{text:r.text,at:Date.now()}:null; if(BOOK.ep&&BOOK.step===1) wizPaint(); }).catch(()=>{}); }
+    addAsk('epack',{id,name:d.name||''}).then(r=>{ if(BOOK.id!==id) return; BOOK.ep=r&&r.complete?{text:r.text,at:Date.now()}:null; if(r&&!r.complete&&BOOK.epOk){ BOOK.epOk=false; if(BOOK.step===1) wizPaint(); } }).catch(()=>{}); }
   async function epCopy(btn){
     if(btn.disabled) return; const id=BOOK.id;
     try{ let text=BOOK.ep&&Date.now()-BOOK.ep.at<3600e3?BOOK.ep.text:'';
@@ -536,7 +539,7 @@
           <div class="v3-cvmeta"><span>${!BOOK.n&&+d.sig_n?esc(waitN(d.sig_n)):+d.short_of?shortN(BOOK.n,d.short_of):esc(members(BOOK.n))}</span><span aria-hidden="true">·</span><bdi dir="ltr">${esc(fmtDay(d.created_at))}</bdi></div></div>
         ${d.status==='draft'?'<span class="v3-cvstamp">مسودة</span>':''}
         ${isBusy(d)?'<div class="v3-cvprep" role="status"><i class="v3-spin" aria-hidden="true"></i>يُجهَّز ملف التنزيل…</div>'
-          :`${justReady(d)?'<div class="v3-cvok" role="status">التنزيل جاهز</div>':''}${d.files&&d.files.zip?'<button class="v3-cvzip" type="button" data-zip><svg aria-hidden="true"><use href="#v-down"/></svg>تنزيل المجلد (ZIP)</button>':''}${isReady(d)?fpHtml():''}${BOOK.ep&&BOOK.ep.text?'<button class="v3-cvzip" type="button" data-entry title="انسخ بيانات الطلب والموظفين لأداة «الادخال السريع» في بوابة السمة"><svg aria-hidden="true"><use href="#v-pass"/></svg>نسخ للادخال</button>':''}${d.status==='draft'&&!(!BOOK.n&&+d.sig_n)?'<button class="v3-cvzip" type="button" data-cont>إكمال المعاملة</button>':''}`}
+          :`${justReady(d)?'<div class="v3-cvok" role="status">التنزيل جاهز</div>':''}${d.files&&d.files.zip?'<button class="v3-cvzip" type="button" data-zip><svg aria-hidden="true"><use href="#v-down"/></svg>تنزيل المجلد (ZIP)</button>':''}${BOOK.epOk?'<button class="v3-cvzip v3-cvent" type="button" data-entry title="انسخ بيانات الطلب والموظفين لأداة «الادخال السريع» في بوابة السمة"><svg aria-hidden="true"><use href="#v-pass"/></svg>نسخ للادخال</button>':''}${isReady(d)?fpHtml():''}${d.status==='draft'&&!(!BOOK.n&&+d.sig_n)?'<button class="v3-cvzip" type="button" data-cont>إكمال المعاملة</button>':''}`}
         <span class="v3-cvopen">افتح <span aria-hidden="true">‹</span></span></div>`;
     fitSoon();
   }

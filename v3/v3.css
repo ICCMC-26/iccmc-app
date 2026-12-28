@@ -285,6 +285,7 @@ body.v3-bookopen{overflow:hidden}
 .v3-cvok{position:relative;z-index:1;font-size:16px;font-weight:700;color:var(--cv-gold);text-shadow:0 0 12px var(--cv-glow);opacity:0;animation:v3ready 3.6s ease forwards;margin-bottom:-8px}
 /* «طباعة» sits right under the ZIP, one pair; its drawer = Door 2's «drop» drawer (door2.css), compact; it drops DOWN, or opens UP when the cover has no room below (small phones) */
 .v3-cover .v3-cvpu{position:relative;z-index:2;margin-top:calc(-1 * clamp(6px,1.6vh,18px))}
+.v3-cover .v3-cvent{margin-top:calc(-1 * clamp(6px,1.6vh,18px))}   /* «نسخ للادخال» sits between ZIP and «طباعة», the same step apart */
 .v3-cvprint[aria-expanded="true"]{background:color-mix(in srgb,var(--copper) 24%,transparent)}
 .v3-cover .v3-fpdr{top:calc(100% + 10px);bottom:auto;inset-inline-start:auto;left:50%;right:auto;width:min(290px,78vw);transform:translateX(-50%);
   color:var(--ink);text-align:start;cursor:default;font-size:14px}
