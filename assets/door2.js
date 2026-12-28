@@ -44,7 +44,7 @@
         none_ok:n=>`${n} ملفًا لا يصلح (صورة أو PDF أو Excel أو Word)`,
         arc_type:'نوع غير مدعوم داخل الأرشيف', arc_big:'الملف أكبر من 20 ميغابايت', arc_nested:'أرشيف داخل أرشيف — فُكّه أولًا', arc_many:'الأرشيف يحوي أكثر من 150 ملفًا', arc_huge:'حجم الأرشيف بعد الفك كبير جدًا', arc_locked:'تعذّر فتح الأرشيف — محمي بكلمة مرور أو تالف', arc_fail:'تعذّر فكّ الأرشيف', arc_srv_big:'الأرشيف أكبر من 50 ميغابايت',
         b_building:(k,n)=>`يُبنى… ${k}/${n}`, b_papers:'تُكتب الأوراق…', b_done:'جاهز', b_error:'تعذّر البناء', b_queued:'في الطابور…',
-        b_zip:'⤓ تنزيل المجلد (ZIP)', b_print:'طباعة', p_tip:'طباعة نسخ من الاستمارة والتعهد وجوازات الموظفين', p_ist:'استمارة', p_taa:'تعهد', p_pass:'الجوازات', p_go:'اطبع', p_gotip:'جهّز الملف وافتح نافذة الطباعة', p_miss:n=>`⚠ ${n} بلا جواز`, p_stale:'التعديلات غير المحفوظة لا تدخل في الطباعة — احفظ ثم اطبع', p_ready:n=>`${n} صفحة`, p_reopen:'فتح', p_manual:'لم تُفتح نافذة الطباعة تلقائيًا — اضغط «فتح الملف» ثم اطبع', p_wait:'جارٍ تجهيز الملف…', p_tapopen:'الملف جاهز — اضغط «فتح» ثم اطبع من قائمة الهاتف', p_fail:'تعذّر تجهيز الطباعة', p_signin:'سجّل الدخول من جديد', p_empty:'اختر ما تريد طباعته', b_rebuild:'إعادة البناء', b_weak:n=>`صورة شخصية ضعيفة (من صورة الجواز الصغيرة): ${n}`, b_missing:n=>`بلا صورة: ${n}`,
+        b_zip:'⤓ تنزيل المجلد (ZIP)', b_print:'طباعة', b_entry:'نسخ للادخال', b_entry_tip:'انسخ بيانات الطلب والموظفين لأداة «الادخال السريع» في بوابة السمة', b_entry_ok:'نُسخ ✓', b_entry_err:'تعذّر النسخ — حاول مرة أخرى', p_tip:'طباعة نسخ من الاستمارة والتعهد وجوازات الموظفين', p_ist:'استمارة', p_taa:'تعهد', p_pass:'الجوازات', p_go:'اطبع', p_gotip:'جهّز الملف وافتح نافذة الطباعة', p_miss:n=>`⚠ ${n} بلا جواز`, p_stale:'التعديلات غير المحفوظة لا تدخل في الطباعة — احفظ ثم اطبع', p_ready:n=>`${n} صفحة`, p_reopen:'فتح', p_manual:'لم تُفتح نافذة الطباعة تلقائيًا — اضغط «فتح الملف» ثم اطبع', p_wait:'جارٍ تجهيز الملف…', p_tapopen:'الملف جاهز — اضغط «فتح» ثم اطبع من قائمة الهاتف', p_fail:'تعذّر تجهيز الطباعة', p_signin:'سجّل الدخول من جديد', p_empty:'اختر ما تريد طباعته', b_rebuild:'إعادة البناء', b_weak:n=>`صورة شخصية ضعيفة (من صورة الجواز الصغيرة): ${n}`, b_missing:n=>`بلا صورة: ${n}`,
         b_started:'بدأ بناء المجلد — الصور وملفات Word', b_fail:'تعذّر الاتصال بخدمة البناء',
         flag_ph:'يُكتب عند المراجعة', ph_add:'صورة شخصية', ph_tip:'أرفق صورة شخصية لهذا الموظف (تُستعمل بدل المقطوعة من الجواز)', ph_set:'أُرفقت الصورة — احفظ المجلد لتدخل فيه', ph_has:'صورة مرفقة ✓',
         v_contents:'المحتوى', v_edit:'تعديل', v_nopics:'بلا صور', v_dl:'تنزيل هذا الملف', v_building:'المجلد قيد البناء — حاول بعد قليل',
@@ -76,7 +76,7 @@
         none_ok:n=>`${n} file(s) not usable (image, PDF, Excel or Word)`,
         arc_type:'Unsupported type inside the archive', arc_big:'File is larger than 20 MB', arc_nested:'An archive inside an archive — unpack it first', arc_many:'The archive holds more than 150 files', arc_huge:'The archive is too large once unpacked', arc_locked:'Could not open the archive — password-protected or damaged', arc_fail:'Could not unpack the archive', arc_srv_big:'The archive is larger than 50 MB',
         b_building:(k,n)=>`Building… ${k}/${n}`, b_papers:'Writing the papers…', b_done:'Ready', b_error:'Build failed', b_queued:'Queued…',
-        b_zip:'⤓ Download folder (ZIP)', b_print:'Print', p_tip:"Print copies of the Istimara, the Taahud and the employees' passports", p_ist:'Istimara', p_taa:'Taahud', p_pass:'Passports', p_go:'Print', p_gotip:'Prepare the file and open the print window', p_miss:n=>`⚠ ${n} no passport`, p_stale:'Unsaved edits are not in the print — save, then print', p_ready:n=>`${n} pages`, p_reopen:'Open', p_manual:'The print window did not open by itself — press “Open the file”, then print', p_wait:'Preparing the file…', p_tapopen:'File ready — tap “Open”, then print from the phone menu', p_fail:'Could not prepare the print', p_signin:'Please sign in again', p_empty:'Choose what to print', b_rebuild:'Rebuild', b_weak:n=>`Weak portrait (cut from the small passport photo): ${n}`, b_missing:n=>`No picture: ${n}`,
+        b_zip:'⤓ Download folder (ZIP)', b_print:'Print', b_entry:'Copy for entry', b_entry_tip:'Copy the request and the employees for the «quick entry» tool on the visa portal', b_entry_ok:'Copied ✓', b_entry_err:'Could not copy — try again', p_tip:"Print copies of the Istimara, the Taahud and the employees' passports", p_ist:'Istimara', p_taa:'Taahud', p_pass:'Passports', p_go:'Print', p_gotip:'Prepare the file and open the print window', p_miss:n=>`⚠ ${n} no passport`, p_stale:'Unsaved edits are not in the print — save, then print', p_ready:n=>`${n} pages`, p_reopen:'Open', p_manual:'The print window did not open by itself — press “Open the file”, then print', p_wait:'Preparing the file…', p_tapopen:'File ready — tap “Open”, then print from the phone menu', p_fail:'Could not prepare the print', p_signin:'Please sign in again', p_empty:'Choose what to print', b_rebuild:'Rebuild', b_weak:n=>`Weak portrait (cut from the small passport photo): ${n}`, b_missing:n=>`No picture: ${n}`,
         b_started:'Building the folder — pictures and Word files', b_fail:'Could not reach the build service',
         flag_ph:'typed at review', ph_add:'Portrait', ph_tip:'Attach a portrait for this employee (used instead of the one cut from the passport)', ph_set:'Portrait attached — save the folder to put it in', ph_has:'Portrait attached ✓',
         v_contents:'Contents', v_edit:'Edit', v_nopics:'No pictures', v_dl:'Download this file', v_building:'The folder is still building — try again shortly',
@@ -434,6 +434,53 @@
      members by serial, NN = position, label = name || passport_no || NN; a picture exists only if the
      build produced it). Reads the tables directly — never dossier_open — so LOOKING takes no edit lock.
      «تعديل» hands over to the wizard, which is untouched. */
+  /* ENTRY PREP «نسخ للادخال» (owner 2026-12-27): ONLY a COMPLETE folder — stamped استمارة + stamped تعهد + a منح with its number AND
+     date — gives the visa-portal tool («الادخال السريع») its copy: page 1 (منح number/date, the stamped استمارة, the منح) and every
+     employee for page 2 (passport data + the folder's two pictures). READ-ONLY: it reads and signs links, it writes nothing.
+     Pictures travel as signed links (EP_HOURS), not inside the copy (33 people = 8.4 MB). The address is NOT copied: the employee
+     fills it once in the portal. Names + country codes come from the passport's machine line (MRZ), as the portal wants them. */
+  const EP_HOURS=3, EP={};                                            // folder id → {at, text} (a ready copy, re-made after an hour)
+  async function epComplete(id){
+    const {data,error}=await sb.from('legal_dossier_papers').select('paper_type,legal_papers(scan_path,manh_number,manh_date)').eq('dossier_id',id).eq('state','stamped');
+    if(error) throw error;
+    const by={}; (data||[]).forEach(r=>{ const p=Array.isArray(r.legal_papers)?r.legal_papers[0]:r.legal_papers; if(p) by[r.paper_type]=p; });   // the embed is ONE object (paper_id unique)
+    return (by.istimara&&by.taahud&&by.manh&&by.manh.manh_number&&by.manh.manh_date)?by:null;
+  }
+  async function epBuild(id,name){
+    const by=await epComplete(id); if(!by) return null;
+    const ms=await sb.from('legal_dossier_members').select('serial,person_id,passport_no,hand,passport_jpg,portrait_jpg').eq('dossier_id',id).order('serial'); if(ms.error) throw ms.error;
+    const rows=ms.data||[], ids=rows.map(m=>m.person_id).filter(Boolean);
+    const ps=ids.length?await sb.from('persons').select('person_id,name_latin,dob,sex,passport_no,passport_type,passport_issue_d,passport_expiry_d,mrz').in('person_id',ids):{data:[]}; if(ps.error) throw ps.error;
+    const P=new Map((ps.data||[]).map(p=>[p.person_id,p])), S=EP_HOURS*3600, U={};
+    const keys=[...new Set(rows.flatMap(m=>[m.portrait_jpg,m.passport_jpg]).filter(Boolean))];
+    if(keys.length){ const r=await sb.storage.from('dossiers').createSignedUrls(keys,S); if(r.error) throw r.error; (r.data||[]).forEach(x=>{ if(x.signedUrl&&x.path) U[x.path]=x.signedUrl; }); }
+    const doc=async k=>{ const r=await sb.storage.from('documents').createSignedUrl(k,S); if(r.error) throw r.error; return r.data.signedUrl; };
+    const ext=k=>((/\.([a-z0-9]+)$/i.exec(k||'')||[])[1]||'pdf').toLowerCase();
+    const employees=rows.map(m=>{ const p=P.get(m.person_id)||{}, h=m.hand||{}, z=String(p.mrz||'').replace(/\s/g,'').toUpperCase(), l1=z.length>=88?z.slice(0,44):'', l2=z.length>=88?z.slice(44,88):'';
+      let last='', first='';
+      if(l1){ const nm=l1.slice(5).split('<<'); last=(nm[0]||'').replace(/</g,' ').trim(); first=nm.slice(1).join(' ').replace(/</g,' ').replace(/\s+/g,' ').trim(); }
+      else { const w=String(p.name_latin||'').trim().split(/\s+/); last=w.length>1?w.pop():''; first=w.join(' '); }
+      return { ref:'ICCMC-'+id+'-'+m.serial, serial:m.serial, first_name:first, last_name:last,
+        nationality:l2?l2.slice(10,13).replace(/</g,''):'', issuing_country:l1?l1.slice(2,5).replace(/</g,''):'',
+        sex:p.sex==='انثى'?'F':p.sex==='ذكر'?'M':'', dob:p.dob||'', profession:h.profession||'', residence_country:h.res_country||'',
+        passport_no:String(p.passport_no||m.passport_no||'').toUpperCase(), passport_type:p.passport_type==='P'?'O':(p.passport_type||''),
+        issue_date:p.passport_issue_d||'', expiry_date:p.passport_expiry_d||'', photo:U[m.portrait_jpg]||'', passport_scan:U[m.passport_jpg]||'' }; });
+    const now=Date.now();
+    return { kind:'entry-prep-pack', version:3, id:'dossier-'+id, label:name||'', created_at:new Date(now).toISOString(), expires_at:new Date(now+(EP_HOURS*3600-600)*1000).toISOString(),
+      application:{}, request:{ letter_no:String(by.manh.manh_number), letter_date:String(by.manh.manh_date).slice(0,10),
+        names_list:await doc(by.istimara.scan_path), names_list_name:'istimara.'+ext(by.istimara.scan_path), entry_letter:await doc(by.manh.scan_path), entry_letter_name:'minah.'+ext(by.manh.scan_path) },
+      employees };
+  }
+  async function epText(id,name){ const c=EP[id]; if(c&&Date.now()-c.at<3600e3) return c.text;   // null = not a complete folder
+    const p=await epBuild(id,name); const text=p?JSON.stringify(p):null; EP[id]={at:Date.now(),text}; return text; }
+  async function epCopy(btn,id,name){                                 // the clipboard wants the tap itself: the copy is usually ready before it
+    if(!btn||btn.disabled) return; const label=t2('b_entry');
+    try{ const text=await epText(id,name); if(!text) throw new Error('not complete'); await navigator.clipboard.writeText(text);
+      btn.textContent=t2('b_entry_ok'); }
+    catch(e){ console.warn('door2 entry copy',e); btn.textContent=t2('b_entry_err'); }
+    btn.disabled=true; setTimeout(()=>{ btn.textContent=label; btn.disabled=false; },2000);
+  }
+
   let V=null;   // {id,name,files,build,members:[{i,name,passport_no,nationality,passport_expiry,passport_jpg,portrait_jpg}],urls,imgs,openP,namesOpen}
   const ICON_DOC='<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h8l4 4V20a.5.5 0 0 1-.5.5h-11A.5.5 0 0 1 6 20z"/><path d="M14 3.5V8h4"/></svg>';
   const isReady=d=>!!(d&&d.files&&d.files.zip&&d.build&&d.build.state==='done');
@@ -515,7 +562,7 @@
         <div class="ist-t">${ICON_FOLDER}<span class="ist-tnm">${NM(V.name||'')}</span></div>
         <span class="spacer"></span>
         <div class="d2-seg"><button class="on" type="button" aria-current="true">${t2('v_contents')}</button><button id="d2v-edit" type="button">${t2('v_edit')}</button></div>
-        ${(V.files&&V.files.istimara&&V.files.taahud)?pUnit('drop',V.id):''}<button class="d2-nav primary" id="d2v-zip" type="button">${t2('b_zip')}</button>
+        ${V.ep?`<button class="d2-nav" id="d2v-ep" type="button" title="${E(t2('b_entry_tip'))}">${t2('b_entry')}</button>`:''}${(V.files&&V.files.istimara&&V.files.taahud)?pUnit('drop',V.id):''}<button class="d2-nav primary" id="d2v-zip" type="button">${t2('b_zip')}</button>
       </div>
       <div class="d2-vbody"><div class="d2-tree">
         <div class="d2-vrow d2-vroot"><span class="d2-vic big">${ICON_FOLDER}</span><span class="d2-vtx"><span class="d2-vname big"><bdi>${NM(V.name||'')}</bdi></span></span>${odWarn}</div>
@@ -531,6 +578,9 @@
     const keep=fn=>()=>{ const y=ov.scrollTop; fn(); viewPaint(); ov.scrollTop=y; };
     $('#d2v-close').onclick=viewClose;
     $('#d2v-zip').onclick=()=>downloadZip(V.id,V.files,V.name);
+    if($('#d2v-ep')) $('#d2v-ep').onclick=e=>epCopy(e.currentTarget,V.id,V.name);
+    if(V.ep===undefined){ const me=V; me.ep=false;                     // ENTRY PREP: asked once per opening; the copy is made ahead, so the tap copies at once
+      epText(me.id,me.name).then(t=>{ if(t&&V===me){ me.ep=true; const y=ov.scrollTop; viewPaint(); ov.scrollTop=y; } }).catch(e=>console.warn('door2 entry check',e)); }
     wirePrintAll();
     // «تعديل»: the button shows it is working; the wizard opens first (it may refuse — someone else holds the lock) and only then does Contents step aside
     const eb=$('#d2v-edit');
@@ -2487,7 +2537,8 @@
         if(!q.length){ if(await fdReviewOpen()) adPost({op:'shown',what:'folders'}); else adReview(); } else { const n=await spReviewOpen(true,k=>adPost({op:'closed',what:'papers',n:k})); if(n) adPost({op:'shown',what:'papers',n}); } }
       else if(m.op==='folders'){ if(await fdReviewOpen(m.id)) adPost({op:'shown',what:'folders'}); else adReview(); }   // owner 2026-12-26: unfinished folders
       else if(m.op==='pcount'){ const rid=m.rid; adPost({op:'reply',rid,ok:true,n:(await spQueue(true)).length}); }
-      else if(m.op==='fwarm'){ pWarm(+m.id); }                                   // V3 cover of a ready folder: Door 2's own warm-up
+      else if(m.op==='fwarm'){ pWarm(+m.id); }
+      else if(m.op==='epack'){ const rid=m.rid; try{ const text=await epText(+m.id,m.name||''); adPost({op:'reply',rid,ok:true,complete:!!text,text:text||''}); }catch(e){ console.warn('door2 epack',e); adPost({op:'reply',rid,ok:false}); } }   // V3 cover: ENTRY PREP copy of a complete folder                                   // V3 cover of a ready folder: Door 2's own warm-up
       else if(m.op==='file'||m.op==='print'||m.op==='prep'||m.op==='fprint'||m.op==='fcounts'){ const rid=m.rid;
         try{ adPost(Object.assign({op:'reply',rid,ok:true},await (m.op==='file'?adFile(m):m.op==='prep'?adPrep(m):m.op==='fprint'?adFolderPrint(m):m.op==='fcounts'?adFolderCounts(m):adPrint(m)))); }
         catch(err){ console.warn('v3 '+m.op,err); adPost({op:'reply',rid,ok:false,err:String(err&&err.message||err)}); } }

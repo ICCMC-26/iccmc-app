@@ -472,7 +472,7 @@
   }
   async function openBook(id,reuse){
     if(reuse&&BOOK.id===id&&BOOK.d){ wizPaint(); return; }                   // back from an employee's card → the same step
-    const seq=++BOOK.seq; Object.assign(BOOK,{id, d:null, n:0, step:1, manh:false, st:[], sub:'orig', subAt:null});
+    const seq=++BOOK.seq; Object.assign(BOOK,{id, d:null, n:0, step:1, manh:false, st:[], sub:'orig', subAt:null, ep:null});
     $('#v3bkt').textContent=''; $('#v3steps').innerHTML=''; $('#v3wprev').hidden=true; $('#v3wnext').hidden=true;
     frameShow(false); $('#v3pages').innerHTML='<div class="v3-note">…</div>';
     growIn();
@@ -491,6 +491,21 @@
     $('#v3bkt').innerHTML=`<bdi>${NM(d.name||'—')}</bdi>`;
     wizPaint(); buildWatch();
     if(isReady(d)) addAsk('fwarm',{id:d.dossier_id}).catch(()=>{});   // Door 2's own warm-up → «طباعة» skips the paper conversion
+    if(d.status!=='draft') epAsk(d);
+  }
+  /* ENTRY PREP «نسخ للادخال» (owner 2026-12-27): only a COMPLETE folder (stamped استمارة + stamped تعهد + منح with number and date)
+     shows it on the cover, beside ZIP + «طباعة». V3 decides nothing: V2's own page (door2.js epText) says whether the folder is
+     complete and hands back the copy, made ahead so the tap copies at once. */
+  function epAsk(d){ const id=d.dossier_id;
+    addAsk('epack',{id,name:d.name||''}).then(r=>{ if(BOOK.id!==id) return; BOOK.ep=r&&r.complete?{text:r.text,at:Date.now()}:null; if(BOOK.ep&&BOOK.step===1) wizPaint(); }).catch(()=>{}); }
+  async function epCopy(btn){
+    if(btn.disabled) return; const id=BOOK.id;
+    try{ let text=BOOK.ep&&Date.now()-BOOK.ep.at<3600e3?BOOK.ep.text:'';
+      if(!text){ const r=await addAsk('epack',{id,name:(BOOK.d&&BOOK.d.name)||''}); text=r&&r.complete?r.text:''; if(text&&BOOK.id===id) BOOK.ep={text,at:Date.now()}; }
+      if(!text) throw new Error('not complete');
+      await navigator.clipboard.writeText(text); note('نُسخ — افتح بوابة السمة واضغط «ابدأ»');
+    }catch(e){ console.warn('v3 entry copy',e); note('تعذّر النسخ — حاول مرة أخرى'); }
+    btn.disabled=true; setTimeout(()=>{ btn.disabled=false; },1500);
   }
   async function bookRefresh(){                // after the live wizard closes on this folder: its new state + employees, V2's pages re-read
     const id=BOOK.id, seq=BOOK.seq;
@@ -521,7 +536,7 @@
           <div class="v3-cvmeta"><span>${!BOOK.n&&+d.sig_n?esc(waitN(d.sig_n)):+d.short_of?shortN(BOOK.n,d.short_of):esc(members(BOOK.n))}</span><span aria-hidden="true">·</span><bdi dir="ltr">${esc(fmtDay(d.created_at))}</bdi></div></div>
         ${d.status==='draft'?'<span class="v3-cvstamp">مسودة</span>':''}
         ${isBusy(d)?'<div class="v3-cvprep" role="status"><i class="v3-spin" aria-hidden="true"></i>يُجهَّز ملف التنزيل…</div>'
-          :`${justReady(d)?'<div class="v3-cvok" role="status">التنزيل جاهز</div>':''}${d.files&&d.files.zip?'<button class="v3-cvzip" type="button" data-zip><svg aria-hidden="true"><use href="#v-down"/></svg>تنزيل المجلد (ZIP)</button>':''}${isReady(d)?fpHtml():''}${d.status==='draft'&&!(!BOOK.n&&+d.sig_n)?'<button class="v3-cvzip" type="button" data-cont>إكمال المعاملة</button>':''}`}
+          :`${justReady(d)?'<div class="v3-cvok" role="status">التنزيل جاهز</div>':''}${d.files&&d.files.zip?'<button class="v3-cvzip" type="button" data-zip><svg aria-hidden="true"><use href="#v-down"/></svg>تنزيل المجلد (ZIP)</button>':''}${isReady(d)?fpHtml():''}${BOOK.ep&&BOOK.ep.text?'<button class="v3-cvzip" type="button" data-entry title="انسخ بيانات الطلب والموظفين لأداة «الادخال السريع» في بوابة السمة"><svg aria-hidden="true"><use href="#v-pass"/></svg>نسخ للادخال</button>':''}${d.status==='draft'&&!(!BOOK.n&&+d.sig_n)?'<button class="v3-cvzip" type="button" data-cont>إكمال المعاملة</button>':''}`}
         <span class="v3-cvopen">افتح <span aria-hidden="true">‹</span></span></div>`;
     fitSoon();
   }
@@ -842,6 +857,7 @@
   $('#v3pages').addEventListener('click',e=>{
     const cont=e.target.closest('[data-cont]'); if(cont){ addOpen('folder',cont,BOOK.id,{src:'edit'}); return; }      // «مسودة» → the live wizard, to finish it (owner 2026-12-25)
     if(e.target.closest('[data-zip]')){ saveAs(BOOK.d.files.zip,zipName(BOOK.d.name)); return; }
+    const ent=e.target.closest('[data-entry]'); if(ent){ epCopy(ent); return; }          // ENTRY PREP: never «open the folder»
     if(e.target.closest('[data-fpk]')){ fpToggle(); return; }
     if(e.target.closest('.v3-fpdr')){ if(e.target.closest('[data-f="go"]')) fpGo(); return; }   // inside the drawer: never «open the folder»
     if(e.target.closest('.v3-cover')) setStep(2); });
