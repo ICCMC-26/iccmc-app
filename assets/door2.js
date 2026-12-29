@@ -439,8 +439,10 @@
   /* ENTRY PREP «نسخ للادخال» (owner 2026-12-27): ONLY a COMPLETE folder — stamped استمارة + stamped تعهد + a منح with its number AND
      date — gives the visa-portal tool («الادخال السريع») its copy: page 1 (منح number/date, the stamped استمارة, the منح) and every
      employee for page 2 (passport data + the folder's two pictures). READ-ONLY: it reads and signs links, it writes nothing.
-     Pictures travel as signed links (EP_HOURS), not inside the copy (33 people = 8.4 MB). The address is NOT copied: the employee
-     fills it once in the portal. Names + country codes come from the passport's machine line (MRZ), as the portal wants them. */
+     Pictures travel as signed links (EP_HOURS), not inside the copy (33 people = 8.4 MB). The page-2 address is NOT copied: the employee
+     fills it once in the portal. Page 1 gets 5 files: استمارة, تعهد («رفع أخرى»), منح, and the two fixed papers (EP_FIXED). Names + country codes come from the passport's machine line (MRZ), as the portal wants them. */
+  // The two papers that are the same in EVERY entry (owner 2026-12-29): saved ONCE in storage, never per folder. Swap a file = same name.
+  const EP_FIXED={address:'entry-static/address.jpg', other:'entry-static/other.jpg'};
   const EP_HOURS=3, EP={};                                            // folder id → {at, text} (a ready copy, re-made after an hour)
   async function epComplete(id){
     const {data,error}=await sb.from('legal_dossier_papers').select('paper_type,legal_papers(scan_path,manh_number,manh_date)').eq('dossier_id',id).eq('state','stamped');
@@ -457,6 +459,7 @@
     const keys=[...new Set(rows.flatMap(m=>[m.portrait_jpg,m.passport_jpg]).filter(Boolean))];
     if(keys.length){ const r=await sb.storage.from('dossiers').createSignedUrls(keys,S); if(r.error) throw r.error; (r.data||[]).forEach(x=>{ if(x.signedUrl&&x.path) U[x.path]=x.signedUrl; }); }
     const doc=async k=>{ const r=await sb.storage.from('documents').createSignedUrl(k,S); if(r.error) throw r.error; return r.data.signedUrl; };
+    const fixed=async k=>{ const r=await sb.storage.from('documents').createSignedUrl(k,S); return r.error?'':r.data.signedUrl; };   // a missing fixed paper = the tool asks for it, the copy still works
     const ext=k=>((/\.([a-z0-9]+)$/i.exec(k||'')||[])[1]||'pdf').toLowerCase();
     const employees=rows.map(m=>{ const p=P.get(m.person_id)||{}, h=m.hand||{}, z=String(p.mrz||'').replace(/\s/g,'').toUpperCase(), l1=z.length>=88?z.slice(0,44):'', l2=z.length>=88?z.slice(44,88):'';
       let last='', first='';
@@ -470,7 +473,9 @@
     const now=Date.now();
     return { kind:'entry-prep-pack', version:3, id:'dossier-'+id, label:name||'', created_at:new Date(now).toISOString(), expires_at:new Date(now+(EP_HOURS*3600-600)*1000).toISOString(),
       application:{}, request:{ letter_no:String(by.manh.manh_number), letter_date:String(by.manh.manh_date).slice(0,10),
-        names_list:await doc(by.istimara.scan_path), names_list_name:'istimara.'+ext(by.istimara.scan_path), entry_letter:await doc(by.manh.scan_path), entry_letter_name:'minah.'+ext(by.manh.scan_path) },
+        names_list:await doc(by.istimara.scan_path), names_list_name:'istimara.'+ext(by.istimara.scan_path), entry_letter:await doc(by.manh.scan_path), entry_letter_name:'minah.'+ext(by.manh.scan_path),
+        names_list_2:await doc(by.taahud.scan_path), names_list_2_name:'taahud.'+ext(by.taahud.scan_path),
+        address_file:await fixed(EP_FIXED.address), address_file_name:'address.jpg', other_file:await fixed(EP_FIXED.other), other_file_name:'company.jpg' },
       employees };
   }
   async function epText(id,name){ const c=EP[id]; if(c&&Date.now()-c.at<3600e3) return c.text;   // null = not a complete folder
