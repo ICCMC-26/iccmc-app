@@ -1417,7 +1417,7 @@
       const {data:{session}}=await sb.auth.getSession(); if(!session) throw new Error(T1('ik_auth'));
       if(fmt==='jpg'){
         const res=await fetch(D2_PRINT+'/print',{method:'POST',headers:{'Authorization':'Bearer '+session.access_token,'Content-Type':'application/json'},
-          body:JSON.stringify({dossier_id:W.id,istimara:0,taahud:0,station:kind==='pr'?0:1,pr:kind==='pr'?1:0,passports:false,as:'pdf'})});
+          body:JSON.stringify({dossier_id:W.id,istimara:0,taahud:0,station:kind==='pr'?0:1,pr:kind==='pr'?1:0,passports:false,cover:false,as:'pdf'})});
         if(!res.ok) throw new Error('http '+res.status);
         say(t2('jpg_done',await savePages(await res.blob(),`${W.name||'folder'} — ${t2(kind==='pr'?'pr_word_fn':'st_word_fn')}`))); return;
       }
