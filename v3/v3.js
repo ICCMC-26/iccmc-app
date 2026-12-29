@@ -504,14 +504,16 @@
      shows it on the cover, beside ZIP + «طباعة». V3 decides nothing: V2's own page (door2.js epText) says whether the folder is
      complete and hands back the copy, made ahead so the tap copies at once. */
   function epAsk(d){ const id=d.dossier_id;
-    addAsk('epack',{id,name:d.name||''}).then(r=>{ if(BOOK.id!==id) return; BOOK.ep=r&&r.complete?{text:r.text,at:Date.now()}:null; if(r&&!r.complete&&BOOK.epOk){ BOOK.epOk=false; if(BOOK.step===1) wizPaint(); } }).catch(()=>{}); }
+    BOOK.epP=addAsk('epack',{id,name:d.name||''}); BOOK.epP.then(r=>{ if(BOOK.id!==id) return; BOOK.ep=r&&r.complete?{text:r.text,at:Date.now()}:null; if(r&&!r.complete&&BOOK.epOk){ BOOK.epOk=false; if(BOOK.step===1) wizPaint(); } }).catch(()=>{}); }
   async function epCopy(btn){
-    if(btn.disabled) return; const id=BOOK.id;
+    if(btn.disabled||btn.getAttribute('aria-busy')==='true') return; const id=BOOK.id;
+    btn.setAttribute('aria-busy','true');                              // owner 2026-12-30: the print's spinner in place of the icon while the copy is made
     try{ let text=BOOK.ep&&Date.now()-BOOK.ep.at<3600e3?BOOK.ep.text:'';
-      if(!text){ const r=await addAsk('epack',{id,name:(BOOK.d&&BOOK.d.name)||''}); text=r&&r.complete?r.text:''; if(text&&BOOK.id===id) BOOK.ep={text,at:Date.now()}; }
+      if(!text){ const r=await (BOOK.epP&&!BOOK.ep?BOOK.epP.catch(()=>null):null)||await addAsk('epack',{id,name:(BOOK.d&&BOOK.d.name)||''}); /* the copy made on opening, if still on its way */ text=r&&r.complete?r.text:''; if(text&&BOOK.id===id) BOOK.ep={text,at:Date.now()}; }
       if(!text) throw new Error('not complete');
       await navigator.clipboard.writeText(text); note('نُسخ — افتح بوابة السمة واضغط «ابدأ»');
     }catch(e){ console.warn('v3 entry copy',e); note('تعذّر النسخ — حاول مرة أخرى'); }
+    finally{ btn.removeAttribute('aria-busy'); }
     btn.disabled=true; setTimeout(()=>{ btn.disabled=false; },1500);
   }
   async function bookRefresh(){                // after the live wizard closes on this folder: its new state + employees, V2's pages re-read
