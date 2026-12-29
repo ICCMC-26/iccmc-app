@@ -1646,16 +1646,17 @@
   /* ── Word: the existing render line, used as a SERVICE (same row shape as Door 1's export) ── */
   /* «تنزيل» (owner 2026-12-29): one button opens the list — Word (first, the usual) · صورة = one JPG per page, saved as separate pictures
      (no ZIP). Same look as the kiosk's export list. Used by the four papers' steps of the wizard (V2 · V3 · the WhatsApp kiosks). */
-  function dlMenu(kind){
-    return `<span class="d2-dlw"><button class="ist-btn2 ist-exp2 d2-word" id="d2-word"${kind?` data-kind="${kind}"`:''} type="button" aria-haspopup="menu" aria-expanded="false">`
-      +`<svg viewBox="0 0 24 24" class="ist-bic"><path d="M12 3v12m0 0l-4-4m4 4l4-4M5 21h14"/></svg><span>${t2('dl')}</span><span class="ist-cv"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span></button>`
-      +`<div class="d2-dlm hide" role="menu"><button type="button" role="menuitem" data-fmt="docx"><b>Word</b><span>${t2('f_word_s')}</span></button>`
-      +`<button type="button" role="menuitem" data-fmt="jpg"><b>${t2('f_jpg')}</b><span>${t2('f_jpg_s')}</span></button></div></span>`;
+  function dlMenu(kind){                                              // a split button (owner 2026-12-29): «Word» downloads at once · the arrow flips and offers «صورة»
+    return `<div class="ist-menuwrap d2-dlw"><div class="ist-btn2 ist-exp2 d2-split" id="d2-word"${kind?` data-kind="${kind}"`:''}>`
+      +`<button class="d2-main" type="button" data-fmt="docx"><svg viewBox="0 0 24 24" class="ist-bic"><path d="M12 3v12m0 0l-4-4m4 4l4-4M5 21h14"/></svg><span>Word</span></button>`
+      +`<button class="d2-cvb ist-cv" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="${E(t2('dl'))}"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button></div>`
+      +`<div class="ist-fmenu hide" role="menu"><button type="button" role="menuitem" data-fmt="jpg"><b>${t2('f_jpg')}</b><span>${t2('f_jpg_s')}</span></button></div></div>`;
   }
   function dlWire(run){
-    const b=$('#d2-word'), m=b&&b.parentNode.querySelector('.d2-dlm'); if(!b||!m) return;
-    const shut=()=>{ m.classList.add('hide'); b.setAttribute('aria-expanded','false'); document.removeEventListener('click',shut,true); };
-    b.onclick=e=>{ e.stopPropagation(); if(!m.classList.contains('hide')) return shut(); m.classList.remove('hide'); b.setAttribute('aria-expanded','true'); setTimeout(()=>document.addEventListener('click',shut,true),0); };
+    const sp=$('#d2-word'), mw=sp&&sp.parentNode, m=mw&&mw.querySelector('.ist-fmenu'), cv=sp&&sp.querySelector('.d2-cvb'), main=sp&&sp.querySelector('.d2-main'); if(!m||!cv||!main) return;
+    const shut=()=>{ m.classList.add('hide'); mw.classList.remove('open'); cv.setAttribute('aria-expanded','false'); document.removeEventListener('click',shut,true); };
+    main.onclick=e=>{ e.stopPropagation(); shut(); run('docx'); };
+    cv.onclick=e=>{ e.stopPropagation(); if(!m.classList.contains('hide')) return shut(); m.classList.remove('hide'); mw.classList.add('open'); cv.setAttribute('aria-expanded','true'); setTimeout(()=>document.addEventListener('click',shut,true),0); };
     m.querySelectorAll('[data-fmt]').forEach(x=>x.onclick=e=>{ e.stopPropagation(); shut(); run(x.dataset.fmt); });
   }
   function saveBlob(blob,name){ const url=URL.createObjectURL(blob), a=document.createElement('a'); a.href=url; a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),8000); }
