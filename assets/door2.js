@@ -1654,9 +1654,10 @@
   }
   function dlWire(run){
     const sp=$('#d2-word'), mw=sp&&sp.parentNode, m=mw&&mw.querySelector('.ist-fmenu'), cv=sp&&sp.querySelector('.d2-cvb'), main=sp&&sp.querySelector('.d2-main'); if(!m||!cv||!main) return;
-    const shut=()=>{ m.classList.add('hide'); mw.classList.remove('open'); cv.setAttribute('aria-expanded','false'); document.removeEventListener('click',shut,true); };
+    const out=e=>{ if(!mw.contains(e.target)) shut(); };               // a click OUTSIDE closes; the arrow's own click toggles (no close-then-reopen)
+    const shut=()=>{ m.classList.add('hide'); mw.classList.remove('open'); cv.setAttribute('aria-expanded','false'); document.removeEventListener('click',out,true); };
     main.onclick=e=>{ e.stopPropagation(); shut(); run('docx'); };
-    cv.onclick=e=>{ e.stopPropagation(); if(!m.classList.contains('hide')) return shut(); m.classList.remove('hide'); mw.classList.add('open'); cv.setAttribute('aria-expanded','true'); setTimeout(()=>document.addEventListener('click',shut,true),0); };
+    cv.onclick=e=>{ e.stopPropagation(); if(!m.classList.contains('hide')) return shut(); m.classList.remove('hide'); mw.classList.add('open'); cv.setAttribute('aria-expanded','true'); setTimeout(()=>document.addEventListener('click',out,true),0); };
     m.querySelectorAll('[data-fmt]').forEach(x=>x.onclick=e=>{ e.stopPropagation(); shut(); run(x.dataset.fmt); });
   }
   function saveBlob(blob,name){ const url=URL.createObjectURL(blob), a=document.createElement('a'); a.href=url; a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),8000); }
