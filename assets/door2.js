@@ -516,9 +516,9 @@
     const now=Date.now(), more=[];
     return { kind:'entry-prep-pack', version:3, id:'dossier-'+id, label:name||'', created_at:new Date(now).toISOString(), expires_at:new Date(now+(EP_HOURS*3600-600)*1000).toISOString(),
       application:{}, request:{ letter_no:String(by.manh.manh_number), letter_date:String(by.manh.manh_date).slice(0,10),
-        names_list:await pages(by.istimara.scan_path,'istimara',more), names_list_name:'istimara-1.jpg', entry_letter:await pages(by.manh.scan_path,'minah',more), entry_letter_name:'minah-1.jpg',
-        names_list_2:await pages(by.taahud.scan_path,'taahud',more), names_list_2_name:'taahud-1.jpg',
-        address_file:await fixed(EP_FIXED.address), address_file_name:'address.jpg', other_file:await fixed(EP_FIXED.other), other_file_name:'ids.jpg', more },
+        names_list:await pages(by.istimara.scan_path,'استمارة',more), names_list_name:'استمارة-1.jpg', entry_letter:await pages(by.manh.scan_path,'منح',more), entry_letter_name:'منح-1.jpg',   /* owner 2026-12-30: Arabic names on the portal */
+        names_list_2:await pages(by.taahud.scan_path,'تعهد',more), names_list_2_name:'تعهد-1.jpg',
+        address_file:await fixed(EP_FIXED.address), address_file_name:'عنوان السكن.jpg', other_file:await fixed(EP_FIXED.other), other_file_name:'مستمسكات منتظر.jpg', more },
       employees };
   }
   async function epText(id,name){ const c=EP[id]; if(c&&Date.now()-c.at<3600e3) return c.text;   // null = not a complete folder
