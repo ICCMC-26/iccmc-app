@@ -605,6 +605,16 @@
   /* ── the card's «عرض» · «طباعة» (owner 2026-12-20) are ASKED of the same live-UI page: it finds his files with the live UI's own
      rules and engines (door2.js adFile / adPrint) and answers with the pages; V3 only shows or prints them. ── */
   const ASK={n:0, wait:new Map(), queue:[]};
+  /* «تنزيل ZIP» (owner 2026-12-29): the folder ZIP + its stamped papers as JPG pages, put together by V2's own page (it has pdf.js + JSZip);
+     nothing stamped / anything fails → the plain ZIP, as before. */
+  async function zipGo(btn,d){
+    if(!d||!d.files||!d.files.zip||btn.disabled) return; btn.disabled=true; const fn=zipName(d.name);
+    try{ const r=await addAsk('zipx',{id:d.dossier_id,key:d.files.zip});
+      if(r&&r.blob){ const u=URL.createObjectURL(r.blob), a=document.createElement('a'); a.href=u; a.download=fn; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),8000); }
+      else await saveAs(d.files.zip,fn); }
+    catch(_){ try{ await saveAs(d.files.zip,fn); }catch(e){ note('تعذّر التنزيل — حاول مرة أخرى'); } }
+    finally{ btn.disabled=false; }
+  }
   function addAsk(op,data){ return new Promise((res,rej)=>{ const rid=++ASK.n, msg=Object.assign({d2r:1,op,rid},data); ASK.wait.set(rid,{res,rej});
     addPage(); if(ADD.ready) askSend(msg); else ASK.queue.push(msg); }); }
   function askSend(msg){ if(ADD.ok&&ADD.el){ ADD.el.contentWindow.postMessage(msg,location.origin); return; }
@@ -873,7 +883,7 @@
   $('#v3wnext').onclick=v3Next;
   $('#v3pages').addEventListener('click',e=>{
     const cont=e.target.closest('[data-cont]'); if(cont){ addOpen('folder',cont,BOOK.id,{src:'edit'}); return; }      // «مسودة» → the live wizard, to finish it (owner 2026-12-25)
-    if(e.target.closest('[data-zip]')){ saveAs(BOOK.d.files.zip,zipName(BOOK.d.name)); return; }
+    if(e.target.closest('[data-zip]')){ zipGo(e.target.closest('[data-zip]'),BOOK.d); return; }
     const ent=e.target.closest('[data-entry]'); if(ent){ epCopy(ent); return; }          // ENTRY PREP: never «open the folder»
     if(e.target.closest('[data-fpk]')){ fpToggle(); return; }
     if(e.target.closest('.v3-fpdr')){ if(e.target.closest('[data-f="go"]')) fpGo(); return; }   // inside the drawer: never «open the folder» (BEFORE the strip: the drawer sits in it — «اطبع» fix 2026-12-28)

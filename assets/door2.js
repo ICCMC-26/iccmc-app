@@ -35,7 +35,7 @@
         kd_building:'يُبنى المجلد…', kd_building_s:'الصور وملفات Word — دقيقة تقريبًا', kd_done:'المجلد جاهز', kd_done_s:'نزّله أو اطبعه من هنا',
         kd_dl:'تنزيل المجلد', kd_dl_done:'نُزِّل المجلد ✓', kd_edit:'تعديل الأوراق', kd_err:'تعذّر بناء المجلد', kd_retry:'أعد المحاولة',
         kd_review:'هذا الموظف يحتاج مراجعة — راجعه من رابط المراجعة في المحادثة', kd_locked:'الاسم والموظفون من المحادثة — للعرض فقط',
-        word:'تصدير Word', word_wait:'يُجهَّز ملف Word…', word_fail:'تعذّر التصدير — حاول مجددًا', word_done:'نُزِّل الملف ✓',
+        word:'تصدير Word', word_wait:'يُجهَّز ملف Word…', word_fail:'تعذّر التصدير — حاول مجددًا', word_done:'نُزِّل الملف ✓', dl:'تنزيل', f_word_s:'مستند قابل للتعديل', f_jpg:'صورة', f_jpg_s:'صورة JPG لكل صفحة', jpg_wait:'تُجهَّز الصور…', jpg_done:n=>n===1?'نُزِّلت الصورة ✓':`نُزِّلت ${n} صور ✓`, jpg_save:'احفظ المجلد أولًا، ثم نزّل الكتاب كصورة',
         gate:n=>`${n} صف يحتاج مراجعة أو إزالة قبل المتابعة`, gate_both:n=>`${n} صف يحتاج مراجعة أو إزالة، ورقم «العدد» في كتاب تأييد المحطة غير مكتوب`, gate_empty:n=>`${n} صف لم يكتمل في الاستمارة، أكمل الخانات المضيئة`, src_reading:'تُقرأ الاستمارة المرسلة…', src_used:(n,o)=>`الاستمارة المرسلة: طابقت ${n} من ${o}`, src_pic:'قُرئت من صورة، راجعها', src_left:n=>`${n} في قائمتهم بلا جواز هنا`, src_other:(n,f)=>(n===1?'ملف واحد لم يُستخدم':`${n} ملفات لم تُستخدم`)+': '+f, src_fail:n=>n===1?'ملف واحد لم يُقرأ الآن':`${n} ملفات لم تُقرأ الآن`, src_again:'أعد المحاولة', src_doc:'ملف Word قديم (doc)، احفظه بصيغة docx ثم أضفه', gate_src:'الاستمارة المرسلة ما زالت تُقرأ، انتظر لحظة', gate_reading:n=>`${n} ملف ما زال قيد القراءة — انتظر اكتماله`,
         dup:'هذا الجواز موجود في المجلد', reading:'قيد القراءة', review:'تحتاج مراجعة', refused:'مرفوض', pre:'موجودة مسبقًا',
         fill_down:'نسخ إلى الصفوف تحتها', close_q:'تغييرات غير محفوظة — حفظ كمسودة؟',
@@ -67,7 +67,7 @@
         kd_building:'Building the folder…', kd_building_s:'Pictures and Word files — about a minute', kd_done:'The folder is ready', kd_done_s:'Download or print it here',
         kd_dl:'Download folder', kd_dl_done:'Folder downloaded ✓', kd_edit:'Edit the papers', kd_err:'The folder could not be built', kd_retry:'Try again',
         kd_review:'This employee needs review — use the review link in the chat', kd_locked:'Name and employees come from the chat — view only',
-        word:'Export Word', word_wait:'Preparing the Word file…', word_fail:'Export failed — try again', word_done:'Downloaded ✓',
+        word:'Export Word', word_wait:'Preparing the Word file…', word_fail:'Export failed — try again', word_done:'Downloaded ✓', dl:'Download', f_word_s:'Editable document', f_jpg:'Picture', f_jpg_s:'One JPG per page', jpg_wait:'Preparing the pictures…', jpg_done:n=>n===1?'Picture downloaded ✓':`${n} pictures downloaded ✓`, jpg_save:'Save the folder first, then download the letter as a picture',
         gate:n=>`${n} row(s) need review or removal before continuing`, gate_both:n=>`${n} row(s) need review or removal, and the station letter’s number (العدد) is not typed`, gate_empty:n=>`${n} row(s) of the istimara are not complete, fill the glowing cells`, src_reading:'Reading the istimara they sent…', src_used:(n,o)=>`Their istimara: matched ${n} of ${o}`, src_pic:'read from a picture, please check it', src_left:n=>`${n} in their list without a passport here`, src_other:(n,f)=>(n===1?'1 file wasn’t used':`${n} files weren’t used`)+': '+f, src_fail:n=>n===1?'1 file couldn’t be read now':`${n} files couldn’t be read now`, src_again:'Try again', src_doc:'An old Word file (.doc): save it as .docx, then add it', gate_src:'Their istimara is still being read, one moment', gate_reading:n=>`${n} file(s) still being read — wait for them`,
         dup:'This passport is already in the folder', reading:'Reading', review:'Needs review', refused:'Refused', pre:'Already in the system',
         fill_down:'Copy to the rows below', close_q:'Unsaved changes — save as draft?',
@@ -385,9 +385,30 @@
   const NMI=n=>{ const s=String(n||''), m=s.match(NM_RE); return m?`${m[1]} \u2066${m[2]}\u2069${m[3]||''}`:s; };
   const waitN=n=>{ n=+n||0; return lang()==='ar'?`${n===1?'موظف واحد':n===2?'موظفان':n<=10?n+' موظفين':n<=99?n+' موظفًا':n+' موظف'}، بانتظار الاستمارة أو التعهد`:`${n} employees, waiting for the istimara or the taahud`; };
   const NMX=s=>String(s||'').replace(/[\u2066-\u2069]/g,'');
+  /* The folder ZIP + its STAMPED papers as pictures (owner 2026-12-29): the built ZIP stays as it is (Word papers + pictures) and, at download
+     time, gets «الأوراق المختومة/<paper>/1.jpg, 2.jpg…» — one JPG per page of each stamped scan. Added HERE, not at build time: a folder is
+     stamped after it is built. Nothing stamped (or anything fails) → the plain ZIP, exactly as before. → Blob, or null = use the plain ZIP. */
+  const STAMP_DIR='الأوراق المختومة', STAMP_NAME={istimara:'الاستمارة', taahud:'التعهد', manh:'المنح', station:'كتاب تأييد المحطة', pr:'كتاب العلاقات العامة'};
+  async function zipStamped(id, zipKey){
+    const {data,error}=await sb.from('legal_dossier_papers').select('paper_type,legal_papers(scan_path)').eq('dossier_id',id).eq('state','stamped');
+    if(error) throw error;
+    const ps=(data||[]).map(r=>({t:r.paper_type, k:(Array.isArray(r.legal_papers)?r.legal_papers[0]:r.legal_papers||{}).scan_path})).filter(x=>x.k);
+    if(!ps.length) return null;
+    await ensureLib('jszip');
+    const zr=await sb.storage.from('dossiers').download(zipKey); if(zr.error) throw zr.error;
+    const z=await JSZip.loadAsync(zr.data), top=(Object.keys(z.files)[0]||'').split('/')[0], root=top?top+'/':'';
+    const order=['istimara','taahud','manh','station','pr']; ps.sort((a,b)=>(order.indexOf(a.t)+99)%99-(order.indexOf(b.t)+99)%99);
+    for(const p of ps){
+      const r=await sb.storage.from('documents').download(p.k); if(r.error) throw r.error;
+      const pages=await pagesAsJpg(r.data), dir=`${root}${STAMP_DIR}/${STAMP_NAME[p.t]||p.t}/`;
+      pages.forEach((b,i)=>z.file(`${dir}${i+1}.jpg`,b));
+    }
+    return z.generateAsync({type:'blob',compression:'STORE',mimeType:'application/zip'});   // JPGs are already compressed
+  }
   async function downloadZip(id, files, name){
     if(!files||!files.zip) return;
-    try{ await saveAs(files.zip,zipName(name)); }
+    try{ const b=await zipStamped(id,files.zip).catch(e=>{ console.warn('door2 zip+stamped: plain ZIP',e); return null; });
+      if(b) saveBlob(b,zipName(name)); else await saveAs(files.zip,zipName(name)); }
     catch(e){ say((e&&e.message)||String(e)); }
   }
   async function startBuild(id){
@@ -442,7 +463,28 @@
      Pictures travel as signed links (EP_HOURS), not inside the copy (33 people = 8.4 MB). The page-2 address is NOT copied: the employee
      fills it once in the portal. Page 1 gets 5 files: استمارة, تعهد («رفع أخرى»), منح, and the two fixed papers (EP_FIXED). Names + country codes come from the passport's machine line (MRZ), as the portal wants them. */
   // The two papers that are the same in EVERY entry (owner 2026-12-29): saved ONCE in storage, never per folder. Swap a file = same name.
-  const EP_FIXED={address:'entry-static/address.jpg', other:'entry-static/other.jpg'};
+  const EP_FIXED={address:'entry-static/address.jpg', other:'entry-static/other.jpg'};   // address = the company information page · other = the ID cards (owner 2026-12-29)
+  /* PAPERS AS PICTURES (owner 2026-12-29: "lighter to their system"): a PDF (or PNG) becomes one JPG per page, drawn here with the app's own pdf.js.
+     Shared by the entry copy, the wizard's «صورة» download and the folder ZIP's stamped pages. → [Blob image/jpeg, …] */
+  const JPG_W=1240, JPG_Q=0.85;                                     // A4 at 150 dpi: sharp to read, light to send
+  const toJpg=c=>new Promise((res,rej)=>c.toBlob(b=>b?res(b):rej(new Error('jpg')),'image/jpeg',JPG_Q));
+  async function pagesAsJpg(blob){
+    const head=new Uint8Array(await blob.slice(0,5).arrayBuffer()), isPdf=String.fromCharCode(...head).startsWith('%PDF');
+    if(!isPdf){                                                     // already a picture: JPG as it is, anything else redrawn as JPG
+      if(/jpe?g/i.test(blob.type)||(head[0]===0xFF&&head[1]===0xD8)) return [blob.type==='image/jpeg'?blob:new Blob([blob],{type:'image/jpeg'})];
+      const im=await createImageBitmap(blob), c=document.createElement('canvas'); c.width=im.width; c.height=im.height;
+      const g=c.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,c.width,c.height); g.drawImage(im,0,0); return [await toJpg(c)];
+    }
+    if(!has('ensurePdfjs')) throw new Error('pdfjs'); await ensurePdfjs(); if(!window.pdfjsLib) throw new Error('pdfjs');
+    const pdf=await pdfjsLib.getDocument({data:await blob.arrayBuffer()}).promise, out=[];
+    for(let i=1;i<=pdf.numPages;i++){
+      const pg=await pdf.getPage(i), v0=pg.getViewport({scale:1}), vp=pg.getViewport({scale:JPG_W/v0.width}), c=document.createElement('canvas');
+      c.width=Math.round(vp.width); c.height=Math.round(vp.height); const g=c.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,c.width,c.height);
+      await pg.render({canvasContext:g,viewport:vp}).promise; out.push(await toJpg(c)); c.width=c.height=0;
+    }
+    return out;
+  }
+  const blobUrl=b=>new Promise((res,rej)=>{ const r=new FileReader(); r.onload=()=>res(r.result); r.onerror=rej; r.readAsDataURL(b); });
   const EP_HOURS=3, EP={};                                            // folder id → {at, text} (a ready copy, re-made after an hour)
   async function epComplete(id){
     const {data,error}=await sb.from('legal_dossier_papers').select('paper_type,legal_papers(scan_path,manh_number,manh_date)').eq('dossier_id',id).eq('state','stamped');
@@ -460,7 +502,8 @@
     if(keys.length){ const r=await sb.storage.from('dossiers').createSignedUrls(keys,S); if(r.error) throw r.error; (r.data||[]).forEach(x=>{ if(x.signedUrl&&x.path) U[x.path]=x.signedUrl; }); }
     const doc=async k=>{ const r=await sb.storage.from('documents').createSignedUrl(k,S); if(r.error) throw r.error; return r.data.signedUrl; };
     const fixed=async k=>{ const r=await sb.storage.from('documents').createSignedUrl(k,S); return r.error?'':r.data.signedUrl; };   // a missing fixed paper = the tool asks for it, the copy still works
-    const ext=k=>((/\.([a-z0-9]+)$/i.exec(k||'')||[])[1]||'pdf').toLowerCase();
+    const pages=async(k,base,more)=>{ const r=await sb.storage.from('documents').download(k); if(r.error) throw r.error;   // a stamped paper → JPG pages: page 1 for its row, the rest via «رفع أخرى»
+      const ps=await pagesAsJpg(r.data); for(let i=1;i<ps.length;i++) more.push({data:await blobUrl(ps[i]), name:base+'-'+(i+1)+'.jpg'}); return blobUrl(ps[0]); };
     const employees=rows.map(m=>{ const p=P.get(m.person_id)||{}, h=m.hand||{}, z=String(p.mrz||'').replace(/\s/g,'').toUpperCase(), l1=z.length>=88?z.slice(0,44):'', l2=z.length>=88?z.slice(44,88):'';
       let last='', first='';
       if(l1){ const nm=l1.slice(5).split('<<'); last=(nm[0]||'').replace(/</g,' ').trim(); first=nm.slice(1).join(' ').replace(/</g,' ').replace(/\s+/g,' ').trim(); }
@@ -470,12 +513,12 @@
         sex:p.sex==='انثى'?'F':p.sex==='ذكر'?'M':'', dob:p.dob||'', profession:h.profession||'', residence_country:h.res_country||'',
         passport_no:String(p.passport_no||m.passport_no||'').toUpperCase(), passport_type:p.passport_type==='P'?'O':(p.passport_type||''),
         issue_date:p.passport_issue_d||'', expiry_date:p.passport_expiry_d||'', photo:U[m.portrait_jpg]||'', passport_scan:U[m.passport_jpg]||'' }; });
-    const now=Date.now();
+    const now=Date.now(), more=[];
     return { kind:'entry-prep-pack', version:3, id:'dossier-'+id, label:name||'', created_at:new Date(now).toISOString(), expires_at:new Date(now+(EP_HOURS*3600-600)*1000).toISOString(),
       application:{}, request:{ letter_no:String(by.manh.manh_number), letter_date:String(by.manh.manh_date).slice(0,10),
-        names_list:await doc(by.istimara.scan_path), names_list_name:'istimara.'+ext(by.istimara.scan_path), entry_letter:await doc(by.manh.scan_path), entry_letter_name:'minah.'+ext(by.manh.scan_path),
-        names_list_2:await doc(by.taahud.scan_path), names_list_2_name:'taahud.'+ext(by.taahud.scan_path),
-        address_file:await fixed(EP_FIXED.address), address_file_name:'address.jpg', other_file:await fixed(EP_FIXED.other), other_file_name:'company.jpg' },
+        names_list:await pages(by.istimara.scan_path,'istimara',more), names_list_name:'istimara-1.jpg', entry_letter:await pages(by.manh.scan_path,'minah',more), entry_letter_name:'minah-1.jpg',
+        names_list_2:await pages(by.taahud.scan_path,'taahud',more), names_list_2_name:'taahud-1.jpg',
+        address_file:await fixed(EP_FIXED.address), address_file_name:'address.jpg', other_file:await fixed(EP_FIXED.other), other_file_name:'ids.jpg', more },
       employees };
   }
   async function epText(id,name){ const c=EP[id]; if(c&&Date.now()-c.at<3600e3) return c.text;   // null = not a complete folder
@@ -1248,7 +1291,7 @@
     const heads=P.cols.map(c=>`<th${c.hand?' class="ist-hcol"':''}>${T1(c.lab)}</th>`).join('');
     const cgroup=P.cols.map(c=>`<col class="c-${c.k}">`).join('');
     const tabs=`<div class="d2-papers">${stpDots()}<span class="spacer"></span>
-      <button class="ist-btn2 ist-exp2 d2-word" id="d2-word" type="button"><svg viewBox="0 0 24 24" class="ist-bic"><path d="M12 3v12m0 0l-4-4m4 4l4-4M5 21h14"/></svg><span>${t2('word')}</span></button></div>`;
+      ${dlMenu('')}</div>`;
     return `${tabs}<div class="ist-stage"><div class="ist-page${P.land?'':' portrait'}" id="d2-page"><div class="ist-body">
       ${photoBox}${P.logo?`<img class="ist-logo" src="${P.logo}" alt="">`:''}${txt(0)}
       <div class="ist-title">${T1(P.title)}</div>
@@ -1340,7 +1383,7 @@
         <div class="st-att"><span class="st-dash">-</span>${tx('st_att1','att',1)}</div>
         <div class="st-att"><span class="st-dash">-</span>${tx('st_att2','att small')}</div>`;
     return `<div class="d2-papers"><span class="spacer"></span>
-      <button class="ist-btn2 ist-exp2 d2-word" id="d2-word" data-kind="${kind}" type="button"><svg viewBox="0 0 24 24" class="ist-bic"><path d="M12 3v12m0 0l-4-4m4 4l4-4M5 21h14"/></svg><span>${t2('word')}</span></button></div>
+      ${dlMenu(kind)}</div>
       <div class="ist-stage"><div class="ist-page portrait st-page${pr?' pr-page':''}" id="d2-page"><div class="ist-body">
         <img class="ist-logo" src="assets/taahud-logo.jpg" alt="" title="${E(t2('st_locked'))}">
         <div class="st-meta">${meta}</div>
@@ -1362,15 +1405,22 @@
       el.addEventListener('paste',e=>{ e.preventDefault(); const t=((e.clipboardData||window.clipboardData).getData('text')||'').replace(/\s*[\r\n]+\s*/g,' '); document.execCommand('insertText',false,t); });
       el.addEventListener('blur',()=>{ if(stIsBlank(el,el.dataset.st)){ delete W.header[el.dataset.st]; el.innerHTML=stHtml(el.dataset.st); } });   // emptied → the original wording returns
     });
-    const wd=$('#d2-word'); if(wd) wd.onclick=()=>exportLetter(wd.dataset.kind);
+    dlWire(f=>exportLetter($('#d2-word').dataset.kind,f));
     ov.scrollTop=0;
   }
-  async function exportLetter(kind){
+  async function exportLetter(kind,fmt){
     if(!W||!W.rows.length){ say(needRowsT()); return; }
+    if(fmt==='jpg'&&(!W.id||W.dirty)){ say(t2('jpg_save')); return; }   // the picture comes from the print service = the SAVED folder
     const ov=$('#d2-wiz'), wait=document.createElement('div'); wait.className='ist-wait';
-    wait.innerHTML=`<div class="ist-wait-box"><div class="ist-spin"></div><div class="ist-wait-t">${E(t2('word_wait'))}</div></div>`; ov.appendChild(wait);
+    wait.innerHTML=`<div class="ist-wait-box"><div class="ist-spin"></div><div class="ist-wait-t">${E(t2(fmt==='jpg'?'jpg_wait':'word_wait'))}</div></div>`; ov.appendChild(wait);
     try{
       const {data:{session}}=await sb.auth.getSession(); if(!session) throw new Error(T1('ik_auth'));
+      if(fmt==='jpg'){
+        const res=await fetch(D2_PRINT+'/print',{method:'POST',headers:{'Authorization':'Bearer '+session.access_token,'Content-Type':'application/json'},
+          body:JSON.stringify({dossier_id:W.id,istimara:0,taahud:0,station:kind==='pr'?0:1,pr:kind==='pr'?1:0,passports:false,as:'pdf'})});
+        if(!res.ok) throw new Error('http '+res.status);
+        say(t2('jpg_done',await savePages(await res.blob(),`${W.name||'folder'} — ${t2(kind==='pr'?'pr_word_fn':'st_word_fn')}`))); return;
+      }
       const hd={}; Object.keys(W.header).forEach(k=>{ if(k.indexOf('st_')===0||k.indexOf('pr_')===0) hd[k]=W.header[k]; });   // the relations letter reads the station letter's number/date too
       const names=W.rows.filter(r=>r.row_state==='ok'||r.row_state==='review').map(r=>r.name||'');
       const res=await fetch(D2_SVC+'/letter',{method:'POST',headers:{'Authorization':'Bearer '+session.access_token,'Content-Type':'application/json'},body:JSON.stringify({header:hd,names,kind:kind==='pr'?'pr':'st'})});
@@ -1582,7 +1632,7 @@
     ov.querySelectorAll('.ist-in[data-h]').forEach(inp=>inp.addEventListener('input',()=>{ const k=inp.dataset.h; delete W._pre[k]; inp.classList.remove('ist-pre'); W.header[k]=inp.value; W.dirty=true;
       ov.querySelectorAll('.ist-in[data-h="'+k+'"]').forEach(o=>{ if(o!==inp) o.value=inp.value; }); }));
     ov.querySelectorAll('.ist-tx[data-h]').forEach(el=>el.addEventListener('input',()=>{ W.header[el.dataset.h]=el.textContent; W.dirty=true; }));
-    const wd=$('#d2-word'); if(wd) wd.onclick=exportWord;
+    dlWire(exportWord);
     // the photo box: click → pick an image from the device → data URL (the export carries it); ✕ → clear
     const ph=$('#d2-photo'); if(ph&&!RO){
       ph.onclick=e=>{ if(e.target.closest('#d2-ph-x')){ W.photo=null; W.dirty=true; wizPaint(); return; }
@@ -1594,13 +1644,34 @@
   }
 
   /* ── Word: the existing render line, used as a SERVICE (same row shape as Door 1's export) ── */
-  async function exportWord(){
+  /* «تنزيل» (owner 2026-12-29): one button opens the list — Word (first, the usual) · صورة = one JPG per page, saved as separate pictures
+     (no ZIP). Same look as the kiosk's export list. Used by the four papers' steps of the wizard (V2 · V3 · the WhatsApp kiosks). */
+  function dlMenu(kind){
+    return `<span class="d2-dlw"><button class="ist-btn2 ist-exp2 d2-word" id="d2-word"${kind?` data-kind="${kind}"`:''} type="button" aria-haspopup="menu" aria-expanded="false">`
+      +`<svg viewBox="0 0 24 24" class="ist-bic"><path d="M12 3v12m0 0l-4-4m4 4l4-4M5 21h14"/></svg><span>${t2('dl')}</span><span class="ist-cv"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span></button>`
+      +`<div class="d2-dlm hide" role="menu"><button type="button" role="menuitem" data-fmt="docx"><b>Word</b><span>${t2('f_word_s')}</span></button>`
+      +`<button type="button" role="menuitem" data-fmt="jpg"><b>${t2('f_jpg')}</b><span>${t2('f_jpg_s')}</span></button></div></span>`;
+  }
+  function dlWire(run){
+    const b=$('#d2-word'), m=b&&b.parentNode.querySelector('.d2-dlm'); if(!b||!m) return;
+    const shut=()=>{ m.classList.add('hide'); b.setAttribute('aria-expanded','false'); document.removeEventListener('click',shut,true); };
+    b.onclick=e=>{ e.stopPropagation(); if(!m.classList.contains('hide')) return shut(); m.classList.remove('hide'); b.setAttribute('aria-expanded','true'); setTimeout(()=>document.addEventListener('click',shut,true),0); };
+    m.querySelectorAll('[data-fmt]').forEach(x=>x.onclick=e=>{ e.stopPropagation(); shut(); run(x.dataset.fmt); });
+  }
+  function saveBlob(blob,name){ const url=URL.createObjectURL(blob), a=document.createElement('a'); a.href=url; a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),8000); }
+  async function savePages(blob,base){                               // PDF → one JPG per page, each saved on its own (the browser may ask once to allow several)
+    const ps=await pagesAsJpg(blob);
+    for(let i=0;i<ps.length;i++){ saveBlob(ps[i],ps.length>1?`${base} — ${i+1}.jpg`:`${base}.jpg`); if(i<ps.length-1) await new Promise(r=>setTimeout(r,350)); }
+    return ps.length;
+  }
+  async function exportWord(fmt){
     if(!W||!W.rows.length){ say(needRowsT()); return; }
     const H=W.header, ov=$('#d2-wiz'), wait=document.createElement('div'); wait.className='ist-wait';
-    wait.innerHTML=`<div class="ist-wait-box"><div class="ist-spin"></div><div class="ist-wait-t">${E(t2('word_wait'))}</div></div>`; ov.appendChild(wait);
+    wait.innerHTML=`<div class="ist-wait-box"><div class="ist-spin"></div><div class="ist-wait-t">${E(t2(fmt==='jpg'?'jpg_wait':'word_wait'))}</div></div>`; ov.appendChild(wait);
     try{
       const rows=W.rows.filter(r=>r.row_state==='ok'||r.row_state==='review');
-      const data={ paper:W.paper, format:'docx', company:H.company||'', company_nat:H.company_nat||'', addr:H.addr||'', purpose:H.purpose||'',
+      const jpg=fmt==='jpg';
+      const data={ paper:W.paper, format:jpg?'pdf':'docx', company:H.company||'', company_nat:H.company_nat||'', addr:H.addr||'', purpose:H.purpose||'',
         stay:H.stay||'', visatype:H.visatype||'', authorized:H.authorized||'', project:H.project||'', to_line:H.to_line||'', intro:H.intro||'', body:H.body||'',
         photo:W.paper==='istimara'?(W.photo||''):'',
         rows:rows.map(r=>({ name:r.name||'', nationality:r.nationality?TV(r.nationality):'', passport_no:r.passport_no||'', passport_expiry:fmtD(r.passport_expiry)||'',
@@ -1609,8 +1680,9 @@
       if(has('istWake')) istWake(ins.id).catch(()=>{});
       const row=await istAwaitRender(ins.id);
       const {data:sig,error:se}=await sb.storage.from('documents').createSignedUrl(row._key,120); if(se||!sig) throw new Error('sign');
-      const blob=await (await fetch(sig.signedUrl)).blob(); const url=URL.createObjectURL(blob), a=document.createElement('a');
-      a.href=url; a.download=`${W.name||'folder'} — ${W.paper==='taahud'?'تعهد':'استمارة'}.docx`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),4000);
+      const blob=await (await fetch(sig.signedUrl)).blob(), base=`${W.name||'folder'} — ${W.paper==='taahud'?'تعهد':'استمارة'}`;
+      if(jpg){ say(t2('jpg_done',await savePages(blob,base))); return; }
+      saveBlob(blob,base+'.docx');
       say(t2('word_done'));
     }catch(e){ console.warn('door2 word',e); say(t2('word_fail')); }
     finally{ wait.remove(); }
@@ -2549,6 +2621,7 @@
       else if(m.op==='folders'){ if(await fdReviewOpen(m.id)) adPost({op:'shown',what:'folders'}); else adReview(); }   // owner 2026-12-26: unfinished folders
       else if(m.op==='pcount'){ const rid=m.rid; adPost({op:'reply',rid,ok:true,n:(await spQueue(true)).length}); }
       else if(m.op==='fwarm'){ pWarm(+m.id); }
+      else if(m.op==='zipx'){ const rid=m.rid; try{ const blob=await zipStamped(+m.id,m.key); adPost({op:'reply',rid,ok:true,blob}); }catch(e){ console.warn('door2 zipx',e); adPost({op:'reply',rid,ok:true,blob:null}); } }   // V3 cover ZIP: + the stamped papers as pictures
       else if(m.op==='epack'){ const rid=m.rid; try{ const text=await epText(+m.id,m.name||''); adPost({op:'reply',rid,ok:true,complete:!!text,text:text||''}); }catch(e){ console.warn('door2 epack',e); adPost({op:'reply',rid,ok:false}); } }   // V3 cover: ENTRY PREP copy of a complete folder                                   // V3 cover of a ready folder: Door 2's own warm-up
       else if(m.op==='file'||m.op==='print'||m.op==='prep'||m.op==='fprint'||m.op==='fcounts'){ const rid=m.rid;
         try{ adPost(Object.assign({op:'reply',rid,ok:true},await (m.op==='file'?adFile(m):m.op==='prep'?adPrep(m):m.op==='fprint'?adFolderPrint(m):m.op==='fcounts'?adFolderCounts(m):adPrint(m)))); }
