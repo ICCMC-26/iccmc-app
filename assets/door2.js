@@ -1993,13 +1993,22 @@
   const spDay=d=>d?String(d).slice(0,10).split('-').reverse().map(x=>+x).join('/'):'';
   const stpUncl=t=>STP.by[t]&&STP.by[t].unclear?`<div class="d2-spuncl">${E(sp('uncl'))}</div>`:'';
   const stpManhMeta=()=>{ const m=STP.by.manh||{}; return (m.no||m.dt)?`<div class="d2-stpmeta d2-stpro"><span class="st-m"><span>${E(sp('m_no'))}</span><b dir="ltr">${E(m.no||'—')}</b></span><span class="st-m"><span>${E(sp('m_dt'))}</span><b dir="ltr">${E(spDay(m.dt)||'—')}</b></span></div>`:''; };
-  const stpSheet=()=>`${stpMeta()}${stpUncl(stpT())}<div class="ist-stage">${spPages('d2-scanbox')}</div>`;
-  const stpManhSheet=()=>`${stpManhMeta()}${stpUncl('manh')}<div class="ist-stage">${spPages('d2-scanbox')}</div>`;
+  // owner 2026-12-29: a STAMPED paper downloads only as pictures (one JPG per page) — one gold button, no list
+  const stpDl=()=>`<div class="d2-papers"><span class="spacer"></span><button class="ist-btn2 ist-exp2" id="d2-stjpg" type="button"><svg viewBox="0 0 24 24" class="ist-bic"><path d="M12 3v12m0 0l-4-4m4 4l4-4M5 21h14"/></svg><span>${E(t2('f_jpg'))}</span></button></div>`;
+  const stpSheet=()=>`${stpDl()}${stpMeta()}${stpUncl(stpT())}<div class="ist-stage">${spPages('d2-scanbox')}</div>`;
+  const stpManhSheet=()=>`${stpDl()}${stpManhMeta()}${stpUncl('manh')}<div class="ist-stage">${spPages('d2-scanbox')}</div>`;
+  const STP_FILE={istimara:'الاستمارة المختومة',taahud:'التعهد المختوم',taiid:'كتاب تأييد المحطة المختوم',alaqat:'كتاب العلاقات العامة المختوم',manh:'المنح'};
   function stpWire(){                                                    // after wizPaint on ③ ④ ⑦(منح)
     const ov=$('#d2-wiz'); if(!ov||!W) return;
     ov.querySelectorAll('[data-dot]').forEach(b=>b.onclick=()=>{ const t=stpT(); if(!t) return; W._sv=W._sv||{}; W._sv[t]=b.dataset.dot; wizPaint(); });
     if(stpShow()) spFill('d2-scanbox',STP.by[stpT()].path);
     else if(W.step==='m'&&stpHas('manh')) spFill('d2-scanbox',STP.by.manh.path);
+    const dl=$('#d2-stjpg'); if(dl) dl.onclick=async()=>{ const t=W.step==='m'?'manh':stpT(), it=t&&STP.by[t]; if(!it||dl.disabled) return;
+      dl.disabled=true; const lbl=dl.querySelector('span'), was=lbl.textContent; lbl.textContent=t2('jpg_wait');
+      try{ const r=await sb.storage.from('documents').download(it.path); if(r.error) throw r.error;
+        const n=await savePages(r.data,`${STP_FILE[t]||t} — ${(W.name||'').trim()||W.id}`); say(t2('jpg_done')(n)); }
+      catch(e){ console.warn('stamped jpg',e); say(sp('nofile')); }
+      finally{ dl.disabled=false; lbl.textContent=was; } };
   }
   const stpManhStep=()=>!stpHas('manh')?'':`<button class="d2-step d2-step-m${W.step==='m'?' on':''}" data-stepm="1" type="button"><i>✓</i><span>${E(sp('manh'))}</span></button>`;
   // the folder's contents (read-only view): one quiet line under the tree — the ZIP's tree itself is untouched
