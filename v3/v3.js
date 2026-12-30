@@ -454,7 +454,7 @@
 
   /* ── the folder = V2's wizard: V3's tabs + ① the cover; ②…⑥ = V2's Door 2 pages in read mode ── */
   const STEPS=['الغلاف','الموظفون','الاستمارة','التعهد','تأييد المحطة','العلاقات العامة'];   // ① V3's cover · ②…⑥ = door2.js t2 s2…s6
-  const BOOK={id:null, d:null, n:0, seq:0, step:1, from:null, manh:false, st:[], sub:'orig', subAt:null};
+  const BOOK={id:null, d:null, n:0, seq:0, step:1, from:null, manh:false, st:[], only:[], sub:'orig', subAt:null};
   // STAMPED PAPERS (owner 2026-12-21): a stamped استمارة / تعهد = a 2nd SUB-STEP of ③ / ④. Two dots unfold under the tab when the
   // step is reached, «التالي» walks original → stamped → next step, «السابق» walks back, the dots fold away on leaving.
   // Which papers are stamped comes from V2's page («opened»); the styles are door2.css's (.d2-subs) — V3 decides nothing.
@@ -476,7 +476,7 @@
   }
   async function openBook(id,reuse){
     if(reuse&&BOOK.id===id&&BOOK.d){ wizPaint(); return; }                   // back from an employee's card → the same step
-    const seq=++BOOK.seq; Object.assign(BOOK,{id, d:null, n:0, step:1, manh:false, st:[], sub:'orig', subAt:null, ep:null, epOk:false});
+    const seq=++BOOK.seq; Object.assign(BOOK,{id, d:null, n:0, step:1, manh:false, st:[], only:[], sub:'orig', subAt:null, ep:null, epOk:false});
     $('#v3bkt').textContent=''; $('#v3steps').innerHTML=''; $('#v3wprev').hidden=true; $('#v3wnext').hidden=true;
     frameShow(false); $('#v3pages').innerHTML='<div class="v3-note">…</div>';
     growIn();
@@ -531,7 +531,8 @@
   function wizPaint(){
     const d=BOOK.d; if(!d) return;
     const i=BOOK.step;
-    const subs=k=>!hasSt(k)?'':k===i?subsHtml(BOOK.sub,BOOK.subAt===k?'':' in'):BOOK.subAt===k?subsHtml(BOOK.subWas||'orig',' out'):'';
+    const one=k=>k===i&&SUBT[k]&&BOOK.only.includes(SUBT[k])?'<span class="d2-subs"><button class="d2-sub st on" type="button" title="المختوم" tabindex="-1"></button></span>':'';   // scenario 2 (owner 2026-12-30): the stamped one alone = one ✓ dot (V2's page says which: «only»)
+    const subs=k=>!hasSt(k)?one(k):k===i?subsHtml(BOOK.sub,BOOK.subAt===k?'':' in'):BOOK.subAt===k?subsHtml(BOOK.subWas||'orig',' out'):'';
     $('#v3steps').innerHTML=steps().map((t,n)=>`<span class="d2-stw"><button class="d2-step${n+1===i?' on':''}${n+1<i?' done':''}" data-step="${n+1}" type="button"><i>${n===6?'✓':n+1}</i><span>${esc(t)}</span></button>${subs(n+1)}</span>`).join('');
     BOOK.subAt=hasSt(i)?i:null; BOOK.subWas=BOOK.sub;
     document.querySelectorAll('#v3steps .d2-subs.out').forEach(x=>x.addEventListener('animationend',()=>x.remove(),{once:true}));   // fold, then go
@@ -731,8 +732,8 @@
       if(String(m.id)!==String(D2.want)){ d2Post({op:'open',id:D2.want,step:BOOK.step>1?BOOK.step:2}); return; }
       if(!m.ok){ if(BOOK.step>1&&!$('#v3book').hidden) $('#v3pages').innerHTML='<div class="v3-note">تعذّر فتح صفحات المعاملة — حاول مرة أخرى.</div>'; return; }
       D2.at=D2.want;
-      if(String(BOOK.id)===String(D2.at)){ const st=Array.isArray(m.stamped)?m.stamped.slice().sort():[], mh=st.includes('manh');   // STAMPED PAPERS: the منح tab + the sub-dots
-        if(mh!==BOOK.manh||st.join()!==BOOK.st.join()){ BOOK.manh=mh; BOOK.st=st; if(BOOK.step>steps().length) BOOK.step=1; if(!hasSt(BOOK.step)) BOOK.sub='orig';
+      if(String(BOOK.id)===String(D2.at)){ const st=Array.isArray(m.stamped)?m.stamped.slice().sort():[], mh=st.includes('manh')||(Array.isArray(m.only)&&m.only.includes('manh')), on1=Array.isArray(m.only)?m.only.slice().sort():[];   // STAMPED PAPERS: the منح tab + the sub-dots
+        if(mh!==BOOK.manh||st.join()!==BOOK.st.join()||on1.join()!==BOOK.only.join()){ BOOK.manh=mh; BOOK.st=st; BOOK.only=on1; if(BOOK.step>steps().length) BOOK.step=1; if(!hasSt(BOOK.step)) BOOK.sub='orig';
           if(BOOK.d&&!$('#v3book').hidden){ wizPaint(); return; } } }
       if(!$('#v3book').hidden&&BOOK.step>1&&String(BOOK.id)===String(D2.at)) d2Step(BOOK.step); return; }
     if(m.op==='person'&&m.pid){ go('people/'+encodeURIComponent(m.pid)); return; }

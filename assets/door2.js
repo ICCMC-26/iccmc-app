@@ -833,7 +833,7 @@
     const SN=W.step==='m'?6.5:W.step;                                  // the منح page sits after ⑥ (STAMPED PAPERS)
     const steps=[1,2,3,4,5,6,7].map(i=>`<span class="d2-stw"><button class="d2-step${W.step===i?' on':''}${i<SN?' done':''}${needStep(i)?' d2-need':''}" data-step="${i}" type="button"><i>${i}</i><span>${t2('s'+i)}</span></button>${stpStepSubs(i)}</span>`+(i===6?stpManhStep():'')).join('');
     W._subAt=(SP_STEP[W.step]&&stpHas(SP_STEP[W.step])&&!stpOnly(SP_STEP[W.step]))?W.step:null;     // STAMPED PAPERS: the step whose dots are unfolded now
-    const body = W.step==='m' ? stpManhSheet() : W.step===1 ? wizStep1() : W.step===2 ? wizStep2() : stpNone() ? `<div class="d2-q">${waitHtml()}</div>` : (W.step===5||W.step===6) ? (stpShow()?stpSheet():wizLetter(W.step===6?'pr':'st')) : wizSheet();
+    const body = W.step==='m' ? stpManhSheet() : W.step===1 ? wizStep1() : W.step===2 ? wizStep2() : stpNone() ? `<div class="d2-q">${stpNoneHtml()}</div>` : (W.step===5||W.step===6) ? (stpShow()?stpSheet():wizLetter(W.step===6?'pr':'st')) : wizSheet();
     const prev = (W.step==='m'||W.step>1) ? `<button class="d2-nav" id="d2-prev" type="button">${t2('back')}</button>` : '';
     const next = `<button class="d2-nav primary" id="d2-next" type="button">${nextLbl()}</button>`;
     ov.innerHTML=`<div class="ist-wrap d2-wrap">
@@ -1848,7 +1848,7 @@
        · the review: one case at a time; the answer goes to dossier_paper_decide (the database decides, never this page)
      Everything here is OFF while app_settings.stamped_mode ≠ 'on' (the switch): nothing is read, nothing is drawn.
      Save · build · ZIP are not touched. */
-  const SPT={ar:{orig:'الأصل',stamp:'المختوم',mark:'مختوم',got:l=>`وصل ${l.join(' و')} فقط`,g_manh:'كتاب منح سمة الدخول',manh:'منح سمة الدخول',istimara:'الاستمارة',taahud:'التعهد',taiid:'كتاب تأييد المحطة',alaqat:'كتاب العلاقات العامة',
+  const SPT={ar:{not_yet:'لم يصل مختومًا بعد',orig:'الأصل',stamp:'المختوم',mark:'مختوم',got:l=>`وصل ${l.join(' و')} فقط`,g_manh:'كتاب منح سمة الدخول',manh:'منح سمة الدخول',istimara:'الاستمارة',taahud:'التعهد',taiid:'كتاب تأييد المحطة',alaqat:'كتاب العلاقات العامة',
       loading:'… جاري فتح النسخة المختومة',nofile:'تعذّر فتح هذه النسخة',stamped_set:'الأوراق المختومة',view:'عرض',
       rv_chip:n=>`⚑ أوراق مختومة للمراجعة (${n})`,rv_t:'مراجعة ورقة مختومة',rv_of:(i,n)=>`${i} من ${n}`,
       rv_third:(t,f)=>`أُدخلت ${t} للمجلد «${f}» مرتين. أيّ النسختين هي المختومة؟`,
@@ -1872,7 +1872,7 @@
       
       mh_q:'اكتب رقم المنح وتاريخه',mh_f:'مجلدها',mh_go:'تأكيد',mh_dph:'يوم/شهر/سنة',mh_dbad:'اكتب التاريخ هكذا: 25/12/2026',mh_need:'اكتب التسلسل كاملًا لفتح مجلد جديد',
       rv_draft:(t,f)=>`لم يُعثر على مجلد محفوظ لهذه النسخة من ${t}، لكن المجلد غير المحفوظ «${f}» يشبهها. احفظه ثم اضغط «أعد البحث»، أو افتح لها مجلدًا جديدًا.`,rv_want:(a,b)=>`العدد ${a} والمتوقع ${b}`,rv_dbad:'التاريخ مختلف'},
-    en:{orig:'Original',stamp:'Stamped',mark:'STAMPED',got:l=>`Only ${l.join(' and ')} arrived`,g_manh:'the entry-visa grant',manh:'Entry-visa grant',istimara:'the istimara',taahud:'the taahud',taiid:'the station letter',alaqat:'the relations letter',
+    en:{not_yet:'Not received stamped yet',orig:'Original',stamp:'Stamped',mark:'STAMPED',got:l=>`Only ${l.join(' and ')} arrived`,g_manh:'the entry-visa grant',manh:'Entry-visa grant',istimara:'the istimara',taahud:'the taahud',taiid:'the station letter',alaqat:'the relations letter',
       loading:'… opening the stamped copy',nofile:'This copy could not be opened',stamped_set:'Stamped papers',view:'View',
       rv_chip:n=>`⚑ Stamped papers to review (${n})`,rv_t:'Review a stamped paper',rv_of:(i,n)=>`${i} of ${n}`,
       rv_third:(t,f)=>`${t} was added to «${f}» twice. Which of the two copies is the stamped one?`,
@@ -1926,10 +1926,13 @@
   /* ONE RULE FOR EVERY SCENARIO (owner 2026-12-26; replaces «scenario 2 = stamped only», 2026-12-20): dot 1 = the system's version, dot 2 = the
      stamped paper, only when there is one. No 2nd dot = not stamped. The one exception: a folder whose employees are not known yet (only a منح
      or a letter came) has nothing to make dot 1 from → the stamped letter stands alone until the استمارة / تعهد comes. */
-  const stpOnlyT=t=>!!(STP.born&&STP.by[t]&&t!=='manh'&&!(W&&W.rows.length));
+  // owner 2026-12-30: SCENARIO 2 (a folder OPENED by a dropped stamped paper) shows ONLY the stamped paper — one ✓ dot, no system copy; a step
+  // whose stamped paper has not come yet says «لم يصل مختومًا بعد». SCENARIO 1 (made in the system) is unchanged: dot 1 ours, dot 2 the stamped.
+  const stpOnlyT=t=>!!(STP.born&&STP.by[t]&&t!=='manh');
   const stpOnly=t=>stpHas(t)&&stpOnlyT(t);
   // only a منح / a letter came: nobody is known yet → every page of ours says so (V3 can walk onto ③…⑥; here wizGo stops at ②)
-  const stpNone=()=>!!(RO&&bornW()&&!W.rows.length&&SP_STEP[W.step]&&!stpHas(SP_STEP[W.step]));
+  const stpNone=()=>!!(bornW()&&STP.done&&STP.id===W.id&&SP_STEP[W.step]&&!stpHas(SP_STEP[W.step]));
+  const stpNoneHtml=()=>W.rows.length?`<div class="d2-empty slim">${E(sp('not_yet'))}</div>`:waitHtml();
   const stpGot=()=>{ if(K||!W||!STP.on||STP.id!==W.id||STP.by.istimara||STP.by.taahud) return '';   // ② says first what did arrive
     const l=['manh','taiid','alaqat'].filter(t=>STP.by[t]).map(t=>sp(t==='manh'?'g_manh':t)); return l.length?`<b>${E(sp('got',l))}</b>`:''; };
   const stpT=()=>W&&SP_STEP[W.step];                                    // the paper type of the step on screen (③ ④ ⑤ ⑥)
@@ -1941,7 +1944,8 @@
   const stpDots=()=>'';                                                // owner 2026-12-21: no word on the sheet — the dots + the «مختوم» mark say it
   const stpSubsHtml=(cur,cls)=>`<span class="d2-subs${cls}" role="radiogroup" aria-label="${E(sp('orig'))} / ${E(sp('stamp'))}"><button class="d2-sub${cur==='orig'?' on':''}" data-sub="orig" type="button" role="radio" aria-checked="${cur==='orig'}" title="${E(sp('orig'))}"></button><i class="d2-subln" aria-hidden="true"></i><button class="d2-sub st${cur==='stamp'?' on':''}" data-sub="stamp" type="button" role="radio" aria-checked="${cur==='stamp'}" title="${E(sp('stamp'))}"></button></span>`;
   function stpStepSubs(i){                                              // the dots under step i: unfolding (just reached), still, or folding (just left)
-    const t=SP_STEP[i]; if(!t||!W||!stpHas(t)||stpOnly(t)) return '';   // one version → no dots
+    const t=SP_STEP[i]; if(!t||!W||!stpHas(t)) return '';
+    if(stpOnly(t)) return W.step===i?`<span class="d2-subs"><button class="d2-sub st on" data-sub="stamp" type="button" role="radio" aria-checked="true" title="${E(sp('stamp'))}"></button></span>`:'';   // scenario 2: the stamped one alone, one ✓ dot
     const cur=(W._sv&&W._sv[t])||'orig';
     if(W.step===i) return stpSubsHtml(cur,W._subAt===i?'':' in');
     if(W._subAt===i) return stpSubsHtml(cur,' out');
@@ -2413,7 +2417,7 @@
     let ov=$('#d2-wiz'); if(!ov){ ov=document.createElement('div'); ov.id='d2-wiz'; document.body.appendChild(ov); }
     ov.classList.add('on','d2-ro','d2-bare'); document.body.style.overflow='hidden';
     await stpLoad(W.id); if(seq!==roSeq) return;
-    roGo(step); roPost({op:'opened',id,ok:true,stamped:Object.keys(STP.by).filter(t=>!stpOnlyT(t))});   // V3 draws dots from this: a stamped-only paper (scenario 2) gets none
+    roGo(step); roPost({op:'opened',id,ok:true,stamped:Object.keys(STP.by).filter(t=>!stpOnlyT(t)),only:Object.keys(STP.by).filter(t=>stpOnlyT(t))});   // V3 draws dots from this: two dots for «stamped», one ✓ dot for «only» (scenario 2, owner 2026-12-30)
   }
   function roInit(){
     document.documentElement.classList.add('d2-readmode');
