@@ -6160,7 +6160,11 @@ async function lrCommit(){
 $('#ik-list').addEventListener('click',e=>{
   const vt=e.target.closest('[data-ikview]'); if(vt){ ikSetView(vt.dataset.ikview); ikRender(); return }   // compact ⇄ detailed, remembered
   const jn=e.target.closest('[data-ikjoinnow]'); if(jn){ IK_JOINNOW=true; ikRender();                    // owner 2026-12-30: join the waiting photo pages now
-    sb.rpc('page_join_now').then(({error})=>{ if(error){ console.warn('page_join_now',error); IK_JOINNOW=false; ikRender(); } }); return }
+    sb.rpc('page_join_now').then(async({data,error})=>{ if(error){ console.warn('page_join_now',error); IK_JOINNOW=false; ikRender(); return; }
+      if(!(data>0)) return;                                       // then wake the worker straight away: it only runs the join step (action page_join)
+      try{ const {data:{session}}=await sb.auth.getSession();
+        await fetch(IST_WORKER,{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+((session&&session.access_token)||'')},body:JSON.stringify({action:'page_join'})}); }
+      catch(e){ console.warn('page_join wake',e); } }); return }    // a failed wake is fine: the minute timer joins them anyway
   const td=e.target.closest('[data-iktidy]'); if(td){ ikTidy(); return }                                  // v271: sweep the settled cards
   const lr=e.target.closest('[data-legalreview]'); if(lr){openLegalReview(lr.getAttribute('data-legalreview'));return}
   const spr=e.target.closest('[data-spreview]'); if(spr){                   // a stamped paper waiting → Door 2's OWN «which one is stamped?» review, on this paper
