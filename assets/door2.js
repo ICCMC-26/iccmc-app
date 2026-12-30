@@ -1506,7 +1506,11 @@
       const i=best&&at.length===1?at[0]:-1, m=i>=0&&fit[i].filter(v=>v>=best).length===1?ppl[i]:null;
       col.forEach((v,x)=>{ if(v&&(m?x===i:true)) taken.add(x); });
       if(!dry){ r._srcM=!!m; if(m){ srcFill(r,m); ord.set(r,i); } } });
-    if(ord.size){ const pos=new Map(W.rows.map((r,k)=>[r,k])), key=r=>ord.has(r)?ord.get(r):1e6+pos.get(r); W.rows.sort((a,b)=>key(a)-key(b)); }   // owner 2026-12-30: the rows follow their istimara, file by file and line by line; whoever is in none keeps his order after them
+    // owner 2026-12-30: ONE istimara of theirs that holds everyone → the rows take its order, line by line; otherwise the order stays as it came
+    // (the passport files, lowest name to highest: the chat sorts them, the wizard keeps the drop)
+    const one=!dry&&rows.length&&ord.size===rows.length?srcs().filter(x=>x.s==='used').find(x=>rows.every(r=>ppl[ord.get(r)]._src.includes(x))):null;
+    if(one){ const line=m=>one.r.findIndex(p=>{ const a=srcNo(p.passport), b=srcNo(m.passport); return a&&b?a===b:srcName(p.name,m.name)==='same'; });
+      const pos=new Map(W.rows.map((r,k)=>[r,k])), key=r=>ord.has(r)?line(ppl[ord.get(r)]):1e6+pos.get(r); W.rows.sort((a,b)=>key(a)-key(b)||pos.get(a)-pos.get(b)); }
     return {left:ppl.filter((p,i)=>!taken.has(i))};
   }
   // Owner 2026-12-26: dropping their istimara WRITES OVER whatever stands in a matched person's five columns — typed or ours — wherever it gives a
