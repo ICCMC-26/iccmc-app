@@ -129,6 +129,9 @@ tr.d2-bad:not(.ist-row-busy) td.d2-ser{box-shadow:inset -3px 0 0 #d6961e}
 .ist-table td.d2-namecell{display:flex;align-items:center;gap:6px}
 .ist-table td.d2-namecell .ist-ein{flex:1;min-width:0}
 .ist-table td.d2-namecell .ist-review{flex:none;margin:0}
+/* owner 2026-12-30: a row waiting for review shows the WHOLE name — the name on top, the «⚑ مراجعة ›» centred under it */
+.ist-table tr.d2-review td.d2-namecell{flex-direction:column;align-items:stretch;justify-content:center;gap:4px;padding:4px}
+.ist-table tr.d2-review td.d2-namecell .ist-review{align-self:center;padding:3px 12px;font-size:11.5px}
 .d2-flagged::placeholder{color:#b8860b;font-size:10px}
 .d2-rvchip{cursor:pointer;font:inherit;background:transparent}
 .d2-rvchip:hover{filter:brightness(1.15)}
