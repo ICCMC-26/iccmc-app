@@ -1,0 +1,1693 @@
+/* ── typography: self-hosted (no external call from a PII app). IBM Plex Sans Arabic carries the
+   Arabic AND the Latin words; IBM Plex Mono is reserved for digits (passport / EMP / counts).
+   unicode-range = the browser fetches only the subsets a page actually uses. ─────────────── */
+@font-face{font-family:"IBM Plex Mono";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/plex-mono-400-latin.woff2) format("woff2");unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:"IBM Plex Mono";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/plex-mono-500-latin.woff2) format("woff2");unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:"IBM Plex Mono";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/plex-mono-600-latin.woff2) format("woff2");unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:"IBM Plex Sans Arabic";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/plex-arabic-400-arabic.woff2) format("woff2");unicode-range:U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC4, U+10EFC-10EFF, U+1EE00-1EE03, U+1EE05-1EE1F, U+1EE21-1EE22, U+1EE24, U+1EE27, U+1EE29-1EE32, U+1EE34-1EE37, U+1EE39, U+1EE3B, U+1EE42, U+1EE47, U+1EE49, U+1EE4B, U+1EE4D-1EE4F, U+1EE51-1EE52, U+1EE54, U+1EE57, U+1EE59, U+1EE5B, U+1EE5D, U+1EE5F, U+1EE61-1EE62, U+1EE64, U+1EE67-1EE6A, U+1EE6C-1EE72, U+1EE74-1EE77, U+1EE79-1EE7C, U+1EE7E, U+1EE80-1EE89, U+1EE8B-1EE9B, U+1EEA1-1EEA3, U+1EEA5-1EEA9, U+1EEAB-1EEBB, U+1EEF0-1EEF1}
+@font-face{font-family:"IBM Plex Sans Arabic";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/plex-arabic-400-latin.woff2) format("woff2");unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:"IBM Plex Sans Arabic";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/plex-arabic-500-arabic.woff2) format("woff2");unicode-range:U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC4, U+10EFC-10EFF, U+1EE00-1EE03, U+1EE05-1EE1F, U+1EE21-1EE22, U+1EE24, U+1EE27, U+1EE29-1EE32, U+1EE34-1EE37, U+1EE39, U+1EE3B, U+1EE42, U+1EE47, U+1EE49, U+1EE4B, U+1EE4D-1EE4F, U+1EE51-1EE52, U+1EE54, U+1EE57, U+1EE59, U+1EE5B, U+1EE5D, U+1EE5F, U+1EE61-1EE62, U+1EE64, U+1EE67-1EE6A, U+1EE6C-1EE72, U+1EE74-1EE77, U+1EE79-1EE7C, U+1EE7E, U+1EE80-1EE89, U+1EE8B-1EE9B, U+1EEA1-1EEA3, U+1EEA5-1EEA9, U+1EEAB-1EEBB, U+1EEF0-1EEF1}
+@font-face{font-family:"IBM Plex Sans Arabic";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/plex-arabic-500-latin.woff2) format("woff2");unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:"IBM Plex Sans Arabic";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/plex-arabic-600-arabic.woff2) format("woff2");unicode-range:U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC4, U+10EFC-10EFF, U+1EE00-1EE03, U+1EE05-1EE1F, U+1EE21-1EE22, U+1EE24, U+1EE27, U+1EE29-1EE32, U+1EE34-1EE37, U+1EE39, U+1EE3B, U+1EE42, U+1EE47, U+1EE49, U+1EE4B, U+1EE4D-1EE4F, U+1EE51-1EE52, U+1EE54, U+1EE57, U+1EE59, U+1EE5B, U+1EE5D, U+1EE5F, U+1EE61-1EE62, U+1EE64, U+1EE67-1EE6A, U+1EE6C-1EE72, U+1EE74-1EE77, U+1EE79-1EE7C, U+1EE7E, U+1EE80-1EE89, U+1EE8B-1EE9B, U+1EEA1-1EEA3, U+1EEA5-1EEA9, U+1EEAB-1EEBB, U+1EEF0-1EEF1}
+@font-face{font-family:"IBM Plex Sans Arabic";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/plex-arabic-600-latin.woff2) format("woff2");unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:"IBM Plex Sans Arabic";font-style:normal;font-weight:700;font-display:swap;src:url(fonts/plex-arabic-700-arabic.woff2) format("woff2");unicode-range:U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC4, U+10EFC-10EFF, U+1EE00-1EE03, U+1EE05-1EE1F, U+1EE21-1EE22, U+1EE24, U+1EE27, U+1EE29-1EE32, U+1EE34-1EE37, U+1EE39, U+1EE3B, U+1EE42, U+1EE47, U+1EE49, U+1EE4B, U+1EE4D-1EE4F, U+1EE51-1EE52, U+1EE54, U+1EE57, U+1EE59, U+1EE5B, U+1EE5D, U+1EE5F, U+1EE61-1EE62, U+1EE64, U+1EE67-1EE6A, U+1EE6C-1EE72, U+1EE74-1EE77, U+1EE79-1EE7C, U+1EE7E, U+1EE80-1EE89, U+1EE8B-1EE9B, U+1EEA1-1EEA3, U+1EEA5-1EEA9, U+1EEAB-1EEBB, U+1EEF0-1EEF1}
+@font-face{font-family:"IBM Plex Sans Arabic";font-style:normal;font-weight:700;font-display:swap;src:url(fonts/plex-arabic-700-latin.woff2) format("woff2");unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+:root{
+    /* exact v1 brand tokens */
+    --bg:#17150F; --bg2:#1d1a13; --panel:#232017; --panel2:#2a261c; --card:#201d15;
+    --ink:#f4efe4; --ink2:#dcd5c4; --muted:#a69d89; --faint:#8a8270;
+    --line:rgba(217,182,92,.28); --line2:rgba(244,239,228,.11); --grid:#3a352a;
+    --copper:#D9B65C; --copper-dim:#B8923A; --teal:#C8A046; --teal-dim:#8C6E2C; --indigo:#D9B65C; --cream:#efe9dd;
+    --ok:#63d18a; --warn:#f7b64f; --hot:#ff6068; --red:#ff4d59;
+    --scroll:rgba(247,244,236,.16); --scroll-h:rgba(247,244,236,.3);
+    --mono:"IBM Plex Mono",ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;
+    --sans:"IBM Plex Sans Arabic","Segoe UI",system-ui,Tahoma,"Noto Sans Arabic",sans-serif;
+    /* ONE radius scale: 8 small controls · 12 buttons+avatars · 16 cards+search · 999 chips+pills */
+    --radius:8px; --radius-s:8px; --radius-l:12px; --radius-pill:999px;   /* «less sharp» (Ibrahim, 2026-10-01) */
+    --ava-dim:.9;   /* passport scans are white — a 10% dim on dark keeps them from punching through */
+    --shadow:0 1px 2px rgba(0,0,0,.35),0 10px 34px rgba(0,0,0,.28);
+    --dia:none;
+    /* the login's spirit, softened for a content surface (dark) — teal glow → indigo */
+    --app-grad:#17150F;   /* plain face colour — «no tricks» on full-page panels (Ibrahim, 2026-10-01) */ --dia-opacity:.10;
+  }
+  :root{--ws:#17150F}   /* the workspace behind a paper (استمارة/تعهد sheet, Door 2 wizard): the dark face in dark, a deeper sand in light so the WHITE paper still stands out */
+  :root[data-theme="light"]{
+    --ws:#E4DBC7;
+    --bg:#F4EFE4; --bg2:#EFE8D9; --panel:#FBF8F0; --panel2:#E9E1D1; --card:#FFFDF7;
+    --ink:#17150F; --ink2:#3a362b; --muted:#6d6453; --faint:#98907d;
+    --line:rgba(111,85,32,.32); --line2:rgba(23,21,15,.10); --grid:#d8cfbc;
+    --copper:#B8923A; --copper-dim:#8C6E2C; --teal:#8C6E2C; --red:#d0242f;
+    --scroll:rgba(23,21,15,.2); --scroll-h:rgba(23,21,15,.36);
+    --shadow:0 1px 3px rgba(90,75,40,.12),0 8px 24px rgba(90,75,40,.10);
+    --ava-dim:1;
+    --app-grad:#F4EFE4; --dia-opacity:.10;
+    --dia:none;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  /* mobile taps: kill the 300ms delay + double-tap-zoom that can make taps feel dead */
+  button,a,label,input,.row,.dz,.d-face.clickable,.ik-x,.ik-retry{touch-action:manipulation}
+  *{-webkit-tap-highlight-color:rgba(219,168,117,.18)}
+  body{background:#17150F url("app-bg-dark.svg?v=1") center/cover no-repeat fixed;color:var(--ink);
+    font-family:var(--sans);min-height:100vh;-webkit-font-smoothing:antialiased}
+  html[data-theme="light"] body{background:#F4EFE4 url("app-bg-light.svg?v=1") center/cover no-repeat fixed}
+  /* the login's diamond, a whisper — fixed behind all content, masked so it fades away from the top.
+     Cards are opaque (--card) so they float clean over it → the spirit shows only in the gaps. */
+  /* ONE faint diamond frame — a thin rail in the left+right gutters only, cleared out of the centre
+     where the content lives, and fading at the top/bottom. Visible outline, minimal presence. */
+  body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+    background-image:var(--dia);background-size:100px 100px;opacity:var(--dia-opacity);
+    -webkit-mask-image:linear-gradient(90deg,#000,transparent 20%,transparent 80%,#000),linear-gradient(#000,#000 12%,#000 88%,transparent);
+            mask-image:linear-gradient(90deg,#000,transparent 20%,transparent 80%,#000),linear-gradient(#000,#000 12%,#000 88%,transparent);
+    -webkit-mask-composite:source-in;mask-composite:intersect}
+  [lang="en"]{direction:ltr}
+  .mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+
+  /* ── login gate (EXACT v1 — trimmed to minimal card text) ─────────────────── */
+  /* the login gate is LOCKED to the v1 dark look — the tokens are redefined here,
+     so the app's light/dark toggle never changes anything on the login page. */
+  #gate{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:24px;overflow:auto;
+    /* Al-Amin skin (F, 2026-10-01): the rendered charcoal stone — the emblem's monument, the carved
+       inscription, the gold diagonal. Same skeleton; only colours + the backdrop changed.
+       2026-10-26: the backdrop is now TRUE vector (traced geometry + procedural crackle) — the
+       1672px render was upscaled on big/HiDPI screens and looked blurry. */
+    background:#17150F url("gate-bg.svg?v=1") center/cover no-repeat;
+    --panel:#232017;--panel2:#2a261c;--bg:#17150F;--bg2:#1d1a13;--line:rgba(217,182,92,.24);
+    --ink:#f4efe4;--ink2:#dcd5c4;--muted:#a69d89;--copper:#D9B65C;--copper-dim:#B8923A;--teal:#D9B65C;
+    --dia:none;
+    --shadow:0 1px 2px rgba(0,0,0,.35),0 10px 34px rgba(0,0,0,.28)}
+  #gate::before{content:none}
+  /* an email is LTR text; inside the RTL page the browser was re-ordering its runs around the "@",
+     so a pasted/autofilled address LOOKED scrambled (the value itself was always correct).
+     Pin the two sign-in fields to LTR so what you see is the address as typed (Ibrahim, 2026-10-01). */
+  #gate .field input{direction:ltr;text-align:left;unicode-bidi:plaintext}
+  #gate input[type=password]{letter-spacing:4px}   /* the dots were shoulder-to-shoulder (Ibrahim, 2026-10-01) */
+  .gate-card{background:linear-gradient(180deg,var(--panel),var(--bg2));border:1px solid var(--line);
+    border-radius:18px;max-width:420px;width:100%;padding:36px 34px;box-shadow:var(--shadow);position:relative;overflow:hidden;z-index:1;text-align:center}
+  .gate-card::before{content:"";position:absolute;inset:0;background:
+    repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(255,255,255,.012) 3px,rgba(255,255,255,.012) 4px);pointer-events:none}
+  .gate-logo{width:min(300px,80%);height:auto;margin:6px auto 24px;display:block;filter:drop-shadow(0 6px 20px rgba(0,0,0,.5))}
+  .tag{display:inline-flex;align-items:center;gap:7px;margin-bottom:18px;text-align:start;color:var(--ink2);font-size:13px}
+  .tag .dot{width:6px;height:6px;border-radius:50%;background:var(--teal);box-shadow:0 0 8px var(--teal)}
+  .field{margin-bottom:12px;text-align:start}
+  .field label{display:block;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-bottom:6px;font-family:var(--mono)}
+  .field input{width:100%;border:1px solid var(--line);border-radius:var(--radius-s);padding:11px 13px;
+    font-family:var(--mono);font-size:14px;background:var(--bg);color:var(--ink)}
+  .field input:focus{outline:none;border-color:var(--copper);box-shadow:0 0 0 3px rgba(197,149,107,.16)}
+  .btn{border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:var(--radius-s);
+    padding:11px 18px;font-size:14.5px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:.14s;cursor:pointer}
+  .btn:hover{border-color:var(--copper);background:var(--panel)}
+  .btn.primary{background:linear-gradient(180deg,var(--copper),var(--copper-dim));border-color:var(--copper);color:#160f08;font-weight:700}
+  .btn.primary:hover{filter:brightness(1.08)}
+  .btn:disabled{opacity:.5;cursor:not-allowed}
+  .err-box{background:rgba(228,0,20,.09);border:1px solid rgba(228,0,20,.35);border-radius:8px;padding:10px 12px;
+    font-size:12px;color:#ff7b84;margin-top:12px;line-height:1.6;display:none}
+  .gate-lang{margin-top:14px;background:transparent;border:1px solid var(--line);color:var(--ink2);
+    border-radius:20px;padding:6px 16px;font-family:var(--sans);font-size:12.5px;cursor:pointer;transition:.16s}
+  .gate-lang:hover{border-color:var(--copper);color:var(--copper)}
+  /* step 2 (assets/step2.js): the same card, only the logo and the code stay */
+  .gate-card.step2>:not(.gate-logo):not(.gate-2){display:none}
+  .g2-t{display:block;color:var(--ink);font-size:16px;margin-bottom:6px}
+  .g2-s{color:var(--muted);font-size:12.5px;line-height:1.7;margin:0 auto 16px;max-width:300px}
+  .g2-qr{display:block;width:184px;height:184px;margin:0 auto 12px;padding:10px;background:#fff;border-radius:12px;box-sizing:border-box}
+  .g2-k{color:var(--muted);font-size:11.5px;margin:0 0 16px}
+  .g2-k code{display:block;margin-top:5px;font-family:var(--mono);font-size:12px;color:var(--ink2);user-select:all;overflow-wrap:anywhere}
+  .g2-code{width:100%;border:1px solid var(--line);border-radius:var(--radius-s);padding:12px;background:var(--bg);color:var(--ink);
+    font-family:var(--mono);font-size:22px;letter-spacing:.42em;text-indent:.42em;text-align:center}
+  .g2-code:focus{outline:none;border-color:var(--copper);box-shadow:0 0 0 3px rgba(197,149,107,.16)}
+  .g2-code.bad{border-color:rgba(228,0,20,.6)}
+  .gate-2 .btn{width:100%;margin-top:12px}
+  .g2-back{margin-top:14px;background:none;border:0;color:var(--muted);font:inherit;font-size:12.5px;cursor:pointer;padding:6px 14px}
+  .g2-back:hover{color:var(--copper)}
+  @media (max-width:700px){ #gate{background-image:url("gate-bg-phone.svg?v=1")} }
+  .wordmark{font-family:var(--mono);font-weight:800;font-size:19px;letter-spacing:.14em;color:var(--ink)}
+  .wordmark b{color:var(--copper)}
+
+  /* ── app shell ──────────────────────────────────────────────────────────── */
+  #app{display:none;max-width:860px;margin:0 auto;padding:20px 18px 60px}
+  .top{display:flex;align-items:center;gap:10px;padding:6px 2px 22px;direction:ltr}
+  .top .logo{font-size:20px}
+  /* one-stroke icon set (inline <symbol>s in index.html) — same weight, same optical size everywhere */
+  .ic{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+  .spacer{flex:1}
+  /* ONE primary action (إضافة, solid copper); its siblings are a quiet family on the same 40px line */
+  .add{display:inline-flex;align-items:center;gap:8px;height:40px;background:var(--copper);color:#160f08;
+    border:1px solid transparent;border-radius:var(--radius);padding:0 14px;font-weight:700;font-size:14px;cursor:pointer;
+    font-family:var(--sans);line-height:1.2;white-space:nowrap}
+  .add:hover{filter:brightness(1.06)}
+  .add.quiet{background:var(--panel);color:var(--ink);border-color:var(--line);font-weight:600;transition:border-color .12s,color .12s}
+  .add.quiet:hover{filter:none;border-color:var(--copper);color:var(--copper)}
+  .icon{width:40px;height:40px;border:1px solid var(--line);border-radius:999px;background:var(--panel);
+    color:var(--ink2);cursor:pointer;font-size:12.5px;font-weight:600;display:grid;place-items:center;font-family:var(--sans)}
+  .icon .ic{width:17px;height:17px}
+  .icon:hover{border-color:var(--copper);color:var(--copper)}
+  /* ── phones: collapse the «new employee» button to a compact ＋, bigger tap targets ── */
+  @media(max-width:520px){
+    #app{padding:calc(14px + env(safe-area-inset-top)) 14px calc(40px + env(safe-area-inset-bottom))}
+    .top{gap:5px;padding:6px 0 16px}
+    #addtxt,#bboardtxt,#blawtxt,#bpendtxt{display:none}   /* all four collapse to icon squares */
+    .add{position:relative}
+    .add .pq-badge{position:absolute;top:-6px;inset-inline-end:-6px;margin:0}   /* the inbox count rides the corner of its square */
+    /* both action buttons collapse to a 44 square (matching the utility icons); a floor so they never crush */
+    .add{padding:0;width:44px;height:44px;min-width:40px;justify-content:center;border-radius:12px;gap:0}
+    .add .ic{width:22px;height:22px}
+    .wordmark{font-size:16.5px;letter-spacing:.1em}
+    .icon{width:44px;height:44px;font-size:14px}
+    #app #q{font-size:17px}
+    #app .sbox{padding:8px 12px;min-height:54px}
+    /* stacked row: the status pill drops to its own line so a long name never truncates */
+    #app .row{flex-wrap:wrap;padding:12px;gap:10px 12px}
+    #app .who{flex:1 1 auto}
+    #app .val{flex:1 0 100%;text-align:start;order:3;padding-inline-start:58px;font-size:12.5px}
+    /* legal batch card: the three paper counts sit on ONE wrapping line as quiet pills — the stacked
+       mono column read as scattered text on a narrow card (and mono stretches the Arabic labels) */
+    #app .law-pp{flex-direction:row;flex-wrap:wrap;gap:6px 8px;font-family:var(--sans)}
+    #app .law-pp .lp-ok{background:var(--panel2);border:1px solid var(--line2);border-radius:999px;
+      padding:3px 11px;font-size:12px;font-weight:600;color:var(--ink2)}
+    #app .fchip{min-height:38px;padding:8px 13px;font-size:13px}
+  }
+
+  /* ── any TOUCH device (phones + tablets): comfortable ≥44px targets, no iOS zoom ── */
+  @media (pointer:coarse){
+    .icon{min-width:44px;min-height:44px}
+    .fchip{min-height:38px}
+    .subchip{min-height:34px}
+    .ik-close,.ik-x,.ik-review-btn,.ik-retry{min-width:44px;min-height:44px}
+    .rvw-add,.rvw-openboard,.rvw-more,.b-print,.b-exit{min-height:44px}
+    .rfield input,.field input,#pass,#email{font-size:16px}   /* <16px on focus = iOS auto-zoom */
+  }
+  /* ── the search hero (the whole UI) ─────────────────────────────────────── */
+  .hero{position:relative;margin:10px 0 8px}
+  /* THE FILTER LIVES IN THE SEARCH BOX. .sbox carries the box look; #q is a bare input inside it; the
+     selection sits before it as tokens, the one «تصفية» button after it, and the drawer opens under the box. */
+  .sbox{display:flex;align-items:center;gap:8px;background:var(--panel);border:1.5px solid var(--line);border-radius:var(--radius-l);padding:10px 16px 10px 12px;min-height:64px}
+  .sbox:focus-within{border-color:var(--copper);box-shadow:0 0 0 4px rgba(197,149,107,.13)}
+  .sbox .mag{color:var(--faint);display:grid;flex:none;pointer-events:none}
+  .sbox .mag .ic{width:20px;height:20px;stroke-width:1.6}
+  #q{flex:1;min-width:120px;background:transparent;border:0;outline:0;color:var(--ink);font-size:22px;padding:4px 6px;font-family:var(--sans)}
+  #q::placeholder{color:var(--faint)}
+  .ftoks{display:contents}
+  .token{display:inline-flex;align-items:center;gap:6px;padding:3px 5px 3px 10px;border-radius:var(--radius-pill);border:1px solid var(--copper);background:rgba(197,149,107,.14);color:var(--ink);font-size:12.5px;font-weight:500;white-space:nowrap}
+  .token .k{color:var(--muted);font-weight:400}
+  .token .x{display:grid;place-items:center;width:18px;height:18px;border-radius:50%;color:var(--faint);font-size:11px;background:none;border:0;cursor:pointer;font:inherit}
+  .token .x:hover{background:var(--panel2);color:var(--ink)}
+  .token .dot,.chip .dot,.short .dot{width:6px;height:6px;border-radius:50%;flex:none;background:var(--c);display:inline-block}
+  .fbtn{display:inline-flex;align-items:center;gap:7px;flex:none;height:34px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:none;color:var(--muted);font-size:12.5px;font-weight:600;cursor:pointer;font-family:var(--sans);transition:border-color .12s,color .12s}
+  .fbtn:hover{border-color:var(--copper);color:var(--copper)}
+  .fbtn.on{border-color:var(--copper);color:var(--ink);background:rgba(197,149,107,.14)}
+  .fbtn .ic{width:15px;height:15px}
+  .fbtn .n{font-family:var(--mono);font-size:10.5px;background:var(--copper);color:#1a1206;border-radius:999px;padding:2px 6px;font-weight:700;line-height:1}
+  .fbtn[hidden]{display:none}
+  /* the drawer: full width of the box; header = title + the complete-file shortcut · body = label column + chips ·
+     optional 4th row = the missing-paper toggles · footer = live count, clear, done */
+  .fpanel{position:absolute;z-index:6;top:calc(100% + 8px);inset-inline:0;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius-l);box-shadow:var(--shadow);overflow:hidden}
+  .fpanel[hidden]{display:none}
+  .p-head{display:flex;align-items:center;justify-content:space-between;padding:12px 16px 10px;border-bottom:1px solid var(--line)}
+  .p-head .t{font-size:13px;font-weight:600;color:var(--ink)}
+  .short{display:inline-flex;align-items:center;gap:7px;padding:5px 12px;border-radius:var(--radius-pill);border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:12.5px;font-weight:600;cursor:pointer;font-family:var(--sans)}
+  .short.on{border-color:var(--ok);background:rgba(36,161,72,.14)}
+  .p-body{display:grid;grid-template-columns:112px 1fr;row-gap:2px;padding:10px 16px 12px}
+  .p-body .lab{display:flex;align-items:center;min-height:38px;font-size:12.5px;font-weight:600;color:var(--muted)}
+  .p-body .opts{display:flex;align-items:center;flex-wrap:wrap;gap:6px;min-height:38px}
+  .chip{display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 12px;border-radius:var(--radius-pill);border:1px solid transparent;background:none;color:var(--ink2);font-size:12.5px;font-weight:500;cursor:pointer;font-family:var(--sans);transition:border-color .12s,background .12s,color .12s}
+  .chip:hover{border-color:var(--line);color:var(--ink)}
+  .chip.on{border-color:var(--copper);background:rgba(197,149,107,.14);color:var(--ink);font-weight:600}
+  .chip .fc,.short .fc,.tog .fc{font-family:var(--mono);font-size:11px;opacity:.65;font-variant-numeric:tabular-nums}
+  .opts .div{width:1px;height:18px;background:var(--line);margin:0 4px;flex:none}
+  /* THE BOXES — «tick what they hold»: unticked = they do not hold it; nothing ticked = no filter. Once a line is
+     live every box shows its glyph (✓ held · – not held) and the count rides the end of that line. */
+  .box{display:inline-flex;align-items:center;gap:8px;height:30px;padding:0 12px 0 10px;border-radius:var(--radius-pill);border:1px solid transparent;background:none;color:var(--ink2);font-size:12.5px;cursor:pointer;font-family:var(--sans)}
+  .box::before{content:"";width:13px;height:13px;border-radius:4px;border:1.5px solid var(--faint);flex:none}
+  .box:hover{border-color:var(--line)}
+  .box.on{color:var(--ink);border-color:var(--copper);background:rgba(197,149,107,.14);font-weight:600}
+  .opts.live .box::before{content:"–";border-color:transparent;background:var(--bg2);color:var(--faint);font-size:11px;font-weight:800;display:grid;place-items:center;width:16px;height:16px}
+  .opts.live .box.on::before{content:"✓";background:#24A148;color:#04140b}
+  .opts .cnt{margin-inline-start:auto;font-size:12.5px;color:var(--muted);white-space:nowrap}.opts .cnt .num{color:var(--ink2)}
+  .token .ok{color:#4bd6a0;font-weight:700}.token .no{color:var(--muted);font-weight:700}
+  .chip.grave{border-style:dashed;border-color:var(--line);color:var(--muted);margin-inline-start:6px}   /* the archive: reachable, never in the way */
+  .chip.grave.on{border-style:solid;border-color:var(--copper);color:var(--ink)}
+  .short.law.on{border-color:var(--copper);background:rgba(219,168,117,.16)}   /* «مراجعة» lights copper, not green */
+  .p-foot{display:flex;align-items:center;justify-content:space-between;padding:10px 16px 12px;border-top:1px solid var(--line);background:var(--bg2)}
+  .p-foot .cnt{font-size:12.5px;color:var(--muted)}.p-foot .cnt .num{color:var(--ink)}
+  .p-foot .acts{display:flex;align-items:center;gap:8px}
+  .p-foot .clear{color:var(--muted);font-size:12.5px;padding:6px 10px;border-radius:8px;background:none;border:0;cursor:pointer;font-family:var(--sans)}
+  .p-foot .clear:hover{color:var(--ink);background:var(--panel2)}
+  .p-foot .done{height:34px;padding:0 16px;border-radius:10px;background:var(--copper);color:#160f08;font-weight:700;font-size:13px;border:0;cursor:pointer;font-family:var(--sans)}
+  .filters:empty{display:none}
+  /* the card's state corner: pill, then the three document marks (quiet at green), then one reason line */
+  .emp-val{display:flex;flex-direction:column;align-items:flex-start;gap:5px;min-width:112px;text-align:start}
+  .mk{display:inline-flex;align-items:center;gap:7px;padding-inline-start:5px}
+  .mk span{position:relative;display:inline-grid}
+  .mk svg{width:14px;height:14px;stroke:var(--c);fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+  .mk svg[data-ok]{opacity:.38}
+  .mk span::after{content:attr(data-t);position:absolute;bottom:calc(100% + 6px);inset-inline-start:50%;transform:translateX(50%);background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:2px 7px;font-size:10.5px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .12s;z-index:3}
+  .mk span:hover::after{opacity:1}
+  .why{font-size:11.5px;color:var(--muted);white-space:nowrap;padding-inline-start:5px;font-family:var(--sans)}.why b{font-weight:600;color:var(--ink2)}
+  .legend{display:inline-flex;align-items:center;gap:10px;color:var(--faint);font-size:11px}
+  .legend[hidden]{display:none}
+  .legend svg{width:12px;height:12px;stroke:var(--faint);fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;margin-inline-end:3px;vertical-align:-2px}
+  .lg-note{color:var(--copper);font-size:11.5px;font-weight:600;margin-inline-start:4px;cursor:help}
+  @media(max-width:560px){.p-body{grid-template-columns:1fr}.p-body .lab{min-height:24px;margin-top:4px}}
+  .hint{color:var(--faint);font-size:12.5px;text-align:center;margin:10px 0 18px;min-height:16px}
+
+  /* ── results ────────────────────────────────────────────────────────────── */
+  .count{color:var(--muted);font-size:12.5px;margin:2px 4px 10px;font-family:var(--sans)}   /* words in sans; digits in mono via .num */
+  .count .num{font-family:var(--mono);font-variant-numeric:tabular-nums;color:var(--ink2)}
+  /* minimalist result filter — one chip per status, live counts, upgradable to more dimensions */
+  .filters{display:flex;flex-wrap:wrap;gap:7px;margin:4px 2px 10px}
+  .fchip{display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border-radius:var(--radius-pill);cursor:pointer;
+    border:1px solid var(--line);background:var(--card);color:var(--ink2);font-size:12.5px;font-weight:500;
+    font-family:var(--sans);transition:border-color .12s,background .12s,color .12s}
+  .fchip:hover{border-color:var(--copper)}
+  .fchip.on{border-color:var(--copper);background:rgba(197,149,107,.14);color:var(--ink);font-weight:600}
+  .fchip .dot{width:6px;height:6px;border-radius:50%;flex:none;background:var(--c)}   /* the chip remembers the colour of the status it filters */
+  .fchip .fc{font-variant-numeric:tabular-nums;font-size:11px;opacity:.7;font-family:var(--mono)}
+  /* #17 (v102) second-level sub-filter for «غير مكتمل» (الكل·الجواز·الفيزا): a copper-tinted BRACKET that
+     names its parent, so it visibly belongs to the incomplete chip — not floating under the whole row. */
+  .subfilter{flex-basis:100%;display:flex;margin:8px 2px 4px}
+  .sf-box{display:inline-flex;flex-wrap:wrap;align-items:center;gap:7px;padding:7px 11px;border-radius:12px;
+    background:color-mix(in srgb,var(--copper) 8%,transparent);
+    border:1px solid color-mix(in srgb,var(--copper) 30%,transparent)}
+  .sf-parent{color:var(--ink2);font-size:11.5px;font-weight:700;font-family:var(--sans);opacity:.92}
+  .sf-div{width:1px;align-self:stretch;min-height:15px;background:color-mix(in srgb,var(--copper) 38%,transparent)}
+  .subchip{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:20px;cursor:pointer;
+    border:1px solid transparent;background:transparent;color:var(--ink2);font-size:11.5px;font-weight:600;
+    font-family:var(--sans);transition:border-color .12s,background .12s,color .12s}
+  .subchip:hover{color:var(--ink);border-color:var(--copper)}
+  .subchip.on{color:var(--ink);border-color:var(--copper);background:rgba(197,149,107,.16)}
+  .subchip .fc{font-variant-numeric:tabular-nums;font-size:10.5px;opacity:.7;font-family:var(--mono)}
+  .row{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);
+    border-radius:var(--radius-l);padding:12px 14px;margin-bottom:9px;cursor:pointer;transition:border-color .12s,background .12s}
+  .row:hover{border-color:var(--copper);background:var(--panel2)}
+  .row:focus-visible{outline:none;border-color:var(--copper);box-shadow:0 0 0 3px rgba(219,168,117,.22)}   /* Tab reaches a row; same ring as the inputs */
+  .ava{width:46px;height:46px;border-radius:var(--radius);flex:none;object-fit:cover;background:var(--bg2);position:relative;
+    display:grid;place-items:center;color:var(--faint);font-weight:700;font-family:var(--mono);
+    border:1px solid var(--line);overflow:hidden}
+  .ava img{width:100%;height:100%;object-fit:cover;filter:brightness(var(--ava-dim))}
+  .ava::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+    box-shadow:inset 0 0 0 1px var(--line),inset 0 0 0 3px var(--card)}   /* inner ring + a card-colour gap: the scan sits IN the card, not on it */
+  .who{flex:1;min-width:0}
+  .nm{font-weight:600;font-size:15.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .nm .native{color:var(--muted);font-weight:400}
+  .nm .native::before{content:"·";color:var(--faint);margin:0 8px}   /* Latin and native names no longer touch */
+  .sub{color:var(--muted);font-size:12.5px;margin-top:2px;font-family:var(--sans);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sub .num{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:12px;color:var(--ink2)}   /* mono for digits only — Arabic words stay in sans */
+  .sub .id{color:var(--faint)}
+  .val{flex:none;text-align:end;font-family:var(--mono);font-size:11.5px}
+  /* ONE status chip — colour + icon + text (WCAG 1.4.1); Carbon-mapped; readable on dark.
+     text colours are lightened for ≥4.5:1; the icon disc uses the true Carbon token (≥3:1). */
+  .pill{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:var(--radius-pill);
+    font-weight:500;font-size:12.5px;font-family:var(--sans);white-space:nowrap;letter-spacing:normal}
+  .pill .pi{display:inline-grid;place-items:center;width:15px;height:15px;border-radius:50%;
+    font-size:10px;font-weight:800;line-height:1}
+  .st-valid  {color:#4bd6a0;background:rgba(36,161,72,.16)}   .st-valid .pi{background:#24A148;color:#04140b}
+  .st-soon   {color:#f3ce53;background:rgba(241,194,27,.15)}  .st-soon .pi{background:#f1c21b;color:#1a1400}
+  .st-crit   {color:#ff9d54;background:rgba(255,131,43,.16)}  .st-crit .pi{background:#ff832b;color:#1a0c00}
+  .st-expired{color:#ff6f78;background:rgba(218,30,40,.17)}   .st-expired .pi{background:#da1e28;color:#fff}
+  .st-unknown{color:#b3b7ba;background:rgba(111,111,111,.20)} .st-unknown .pi{background:#6f6f6f;color:#fff}
+  .empty{position:relative;text-align:center;color:var(--faint);padding:56px 0 44px;font-size:14px}
+  /* when the list is empty/loading its own crown speaks — the closing seal under it stands down */
+  #results:has(.empty) + .crownseal-line{display:none}
+  /* the legal section (المعاملات) paints into the same box — the seal stays a main-page mark */
+  #results:has(.law-actions) + .crownseal-line{display:none}
+  .empty::before{content:"";display:block;width:180px;height:30px;margin:0 auto 20px;
+    /* the SAME solid crown as everywhere (the seal), with clean hairlines AT ITS SIDES — never inside it */
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 60'%3E%3Cpath fill='%23C8A046' d='M0 0h200l-6 14H6zM14 20h172l-5 12H19zM30 38h140v10H30z'/%3E%3C/svg%3E") center/44px auto no-repeat,
+      linear-gradient(to left,transparent,rgba(200,160,70,.55),transparent) left center/56px 1px no-repeat,
+      linear-gradient(to right,transparent,rgba(200,160,70,.55),transparent) right center/56px 1px no-repeat;
+    opacity:.95}
+  /* ── employee detail = the digital template (passport + visa + photo) ────── */
+  #detail{position:fixed;inset:0;z-index:40;background:var(--app-grad);display:none;flex-direction:column}
+  #detail.on{display:flex}
+  /* slim STICKY escape strip — always reachable no matter how far you scroll */
+  .d-bar{position:sticky;top:0;z-index:5;display:flex;justify-content:flex-end;align-items:center;
+    padding:9px 14px;background:var(--bg);border-bottom:1px solid var(--line)}
+  .d-scroll{flex:1;overflow:auto;padding:20px 16px 60px}
+  .d-sheet{max-width:720px;margin:0 auto}
+  /* photo first, big and eye-level — the core element (research: prominent, clear) */
+  .d-head{position:relative;display:flex;flex-direction:column;align-items:center;gap:11px;text-align:center;margin:2px 0 24px}
+  /* a soft diamond halo behind the credential header — the login-card texture, whisper-faint */
+  .d-head::before{content:"";position:absolute;left:50%;top:-12px;width:360px;height:220px;transform:translateX(-50%);
+    z-index:-1;pointer-events:none;background-image:var(--dia);background-size:74px 74px;
+    opacity:calc(var(--dia-opacity)*1.7);
+    -webkit-mask-image:radial-gradient(220px 150px at 50% 34%,#000,transparent 72%);
+            mask-image:radial-gradient(220px 150px at 50% 34%,#000,transparent 72%)}
+  .d-face{width:152px;height:152px;border-radius:22px;flex:none;background:var(--bg2);border:1px solid var(--line);
+    display:grid;place-items:center;color:var(--faint);font-weight:700;font-family:var(--mono);font-size:40px;overflow:hidden;
+    box-shadow:0 10px 30px rgba(0,0,0,.32)}
+  .d-face.clickable{cursor:zoom-in} .d-face.clickable:hover{border-color:var(--copper);box-shadow:0 0 0 3px rgba(197,149,107,.18),0 10px 30px rgba(0,0,0,.32)}
+  .d-face img{width:100%;height:100%;object-fit:cover;image-rendering:auto}
+  .d-name{font-size:25px;font-weight:700;line-height:1.25}
+  .d-name .native{color:var(--ink2);font-weight:400;margin-inline-start:10px;font-size:20px}
+  .d-sub{color:var(--ink2);font-size:13.5px;margin-top:2px}
+  /* the actions live WITH the identity, at eye level (research: actions beside their content) */
+  /* the overall validity verdict — the core signal, shown big under the identity */
+  .d-verdict{margin-top:5px}
+  .d-verdict .pill{font-size:14.5px;padding:7px 18px;font-weight:700}
+  .d-verdict .pi{width:18px;height:18px;font-size:11px}
+  .d-acts{display:flex;gap:9px;margin-top:10px}
+  .d-acts button{display:inline-flex;align-items:center;gap:7px;border-radius:11px;padding:9px 16px;font-size:13.5px;
+    font-weight:600;cursor:pointer;font-family:inherit;border:1px solid var(--line)}
+  .d-acts .b-print{background:var(--copper);color:#1c130a;border-color:transparent}
+  .d-acts .b-print:hover{background:var(--copper-dim)}
+  .d-acts .b-exit{background:var(--panel2);color:var(--ink)}
+  .d-acts .b-exit:hover{border-color:var(--copper)}
+  .d-hint{color:var(--faint);font-size:11.5px;margin-top:9px}
+  .doc{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin-bottom:14px}
+  .doc-h{display:flex;align-items:center;gap:10px;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+  .doc-t{font-weight:700;font-size:16px;color:var(--teal)}
+  .doc .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px 26px}
+  /* renewal history — muted so the current document stays the visual hero */
+  .hx-card{opacity:.72}
+  .hx-card .doc-t{color:var(--ink2)}
+  .hx-count{margin-inline-start:auto;background:var(--line);color:var(--ink2);border-radius:9px;padding:1px 9px;font-size:12px;font-weight:700}
+  .hx-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:8px 0;border-bottom:1px dashed var(--line);color:var(--ink2);font-size:13px}
+  .hx-row:last-child{border-bottom:0}
+  .hx-open{cursor:pointer;border-radius:8px;margin:0 -8px;padding-inline:8px;transition:background .12s}
+  .hx-open:hover{background:var(--line)}
+  .hx-tp{font-weight:600}
+  .hx-no{font-variant-numeric:tabular-nums}
+  .hx-dt{margin-inline-start:auto;font-variant-numeric:tabular-nums}
+  .hx-tag{background:var(--line);border-radius:7px;padding:1px 8px;font-size:11px}
+  @media(max-width:520px){.doc .grid{grid-template-columns:1fr}}
+  /* label vs value = a clear pro hierarchy: the field name is quiet & tracked,
+     the data is big, bold and bright — no mistaking one for the other */
+  .cell label{display:block;font-size:13.5px;letter-spacing:.01em;color:var(--muted);font-weight:600;margin-bottom:6px;font-family:var(--sans)}
+  /* research: tabular figures in a proportional SANS beat monospace for data —
+     columns still align, readability is higher, and Arabic needs no special case */
+  .cell .v{font-family:var(--sans);font-size:19px;font-weight:700;color:var(--ink);word-break:break-word;
+    line-height:1.32;font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1;letter-spacing:normal}
+  .est{color:var(--warn);font-size:11px;margin-inline-start:6px;font-family:var(--mono)}
+  .empty2{color:var(--faint);text-align:center;padding:22px}
+  /* full-photo lightbox */
+  #lightbox{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.86);display:none;place-items:center;
+    cursor:zoom-out;padding:30px}
+  #lightbox.on{display:grid}
+  #lightbox img{width:min(92vw,86vh,640px);height:auto;border-radius:16px;box-shadow:0 24px 70px rgba(0,0,0,.65)}
+  .lb-scanview{max-height:92vh;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:8px}
+  .lb-scanview img{width:min(92vw,640px);height:auto;border-radius:12px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+  .lb-gapnote{margin:6px 0 2px;padding:8px 12px;border-radius:9px;background:rgba(197,149,107,.12);border:1px solid var(--copper);color:var(--copper);font-size:12.5px;font-weight:600}
+  .lb-mem.gaprow{background:rgba(197,149,107,.07)}
+  .lb-nm.soft{opacity:.6;font-style:italic}
+  .law-flag{color:var(--copper);font-size:.9em;margin-inline-start:6px;cursor:help}
+  .lr-gap label{color:var(--copper)} .lr-gap input{border-color:var(--copper)}
+  .lr-allbtn{margin-top:10px;background:transparent;border:1px solid var(--line);color:var(--copper);border-radius:9px;padding:8px 12px;cursor:pointer;font:inherit;font-size:12.5px}
+  .lr-allbtn:hover{border-color:var(--copper)}
+  .lr-allroster{margin-top:8px;max-height:190px;overflow:auto;border:1px solid var(--line);border-radius:9px}
+  .lr-arow{display:grid;grid-template-columns:34px 1fr 128px;gap:8px;padding:5px 9px;border-top:1px solid var(--line);font-size:12px;align-items:center}
+  .lr-arow:first-child{border-top:none} .lr-arow .n.miss{color:var(--copper)} .lr-arow .p{opacity:.65;font-variant-numeric:tabular-nums}
+  /* name + passport are EDITABLE here — the last place a mis-read pair can be repaired before it
+     becomes a committed record. Styled flat so the list still reads as a list, not a form. */
+  .lr-arow .s{opacity:.6;font-variant-numeric:tabular-nums;text-align:center}
+  .lr-arow input{font:inherit;color:inherit;background:transparent;border:1px solid transparent;
+    border-radius:6px;padding:3px 6px;width:100%;min-width:0}
+  .lr-arow input:hover{border-color:var(--line)}
+  .lr-arow input:focus{outline:none;border-color:var(--copper);background:rgba(197,149,107,.08)}
+  .lr-arow input.lr-ap{opacity:.75;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+  .lr-arow input.miss{color:var(--copper)}
+  .lb-nm.gap{display:flex;gap:6px;align-items:center}
+  .lb-fill{flex:1;min-width:0;background:rgba(0,0,0,.28);border:1px solid var(--copper);color:inherit;border-radius:7px;padding:6px 9px;font:inherit;font-size:13px}
+  .lb-fillbtn{flex:none;background:var(--copper);color:#1a1206;border:none;border-radius:7px;min-width:34px;min-height:34px;cursor:pointer;font-size:14px;font-weight:700}
+  .lb-fillbtn:hover{filter:brightness(1.08)}
+  /* ── THE QUEUE — the database's own review/refused list ──────────────────── */
+  #pend{position:fixed;inset:0;z-index:46;background:var(--app-grad);display:none;flex-direction:column}
+  #pend.on{display:flex}
+  .pq-close{width:38px;height:38px;border:2px solid var(--muted);border-radius:11px;color:var(--ink);
+    font-size:15px;background:var(--card)}
+  .pq-inv{font:600 12px/1.5 var(--mono);color:var(--muted);letter-spacing:.02em}
+  /* "where am I" — the section names itself instead of leaving the user to infer it from
+     which chip happens to look selected. Tinted copper for review, red for refused. */
+  .pq-hero{display:flex;align-items:center;gap:14px;margin:14px 2px 12px;padding:14px 16px;
+    border:1px solid var(--line);border-inline-start:4px solid var(--copper);border-radius:14px;
+    background:linear-gradient(90deg,rgba(197,149,107,.12),transparent 70%)}
+  .pq-hero.refused{border-inline-start-color:var(--red);
+    background:linear-gradient(90deg,rgba(228,0,20,.13),transparent 70%)}
+  .pq-hero-ic{font-size:24px;line-height:1}
+  .pq-hero-t{font-size:19px;font-weight:800;color:var(--ink);letter-spacing:.01em}
+  .pq-hero-s{font-size:12.5px;color:var(--muted);margin-top:3px}
+  /* the kind row belongs to «قيد المراجعة» — a copper bracket says so, same idea as .subfilter */
+  .pq-kinds{margin-top:-4px;padding-inline-start:12px;
+    border-inline-start:2px solid rgba(197,149,107,.45)}
+  .pq-badge{font:700 11px/1 var(--mono);background:var(--copper);color:#1a1206;border-radius:20px;
+    padding:3px 6px;margin-inline-start:5px}
+  .pq-row{display:flex;align-items:center;gap:12px;padding:12px 14px;margin:8px 2px;
+    background:var(--card);border:1px solid var(--line);border-radius:13px}
+  .pq-row.refused{border-color:rgba(228,0,20,.42)}
+  .pq-meta{flex:1;min-width:0}
+  .pq-nm{font-size:14px;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .pq-sub{font:12px/1.6 var(--mono);color:var(--muted)}
+  .pq-why{font-size:12.5px;color:#ff9b9b;margin-top:3px}
+  .pq-kindtag{font:700 10.5px/1 var(--mono);border:1px solid var(--line);border-radius:6px;
+    padding:3px 6px;color:var(--muted)}
+  .pq-act{flex:none;border:1px solid var(--copper);background:transparent;color:var(--copper);
+    border-radius:9px;padding:7px 12px;cursor:pointer;font:inherit;font-size:13px}
+  .pq-act:hover{background:var(--copper);color:#1a1206}
+  .pq-del{flex:none;width:34px;height:34px;border:1px solid rgba(228,0,20,.5);background:transparent;
+    color:#ff8080;border-radius:9px;cursor:pointer;font-size:14px}
+  .pq-del:hover{background:rgba(228,0,20,.16)}
+  .pq-empty{text-align:center;color:var(--muted);padding:46px 18px;font-size:14px;border:1px dashed var(--line);border-radius:14px;margin:6px 2px}
+  #pq-pager{display:flex;gap:10px;align-items:center;justify-content:center;padding:14px 2px 26px}
+  #pq-pager button{background:var(--card);border:1px solid var(--line);color:var(--ink);
+    border-radius:9px;padding:7px 13px;cursor:pointer;font:inherit}
+  #pq-pager button:disabled{opacity:.4;cursor:default}
+  /* ── add-employee intake ─────────────────────────────────────────────────── */
+  #intake{position:fixed;inset:0;z-index:45;background:var(--app-grad);display:none;flex-direction:column}
+  #intake.on{display:flex}
+  .ik-bar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;padding:12px 18px;
+    background:var(--bg);border-bottom:1px solid var(--line)}
+  .ik-h{font-weight:700;font-size:16px;color:var(--ink)}
+  /* make the close clearly visible — solid (not faint) border + hover */
+  .ik-close{width:38px;height:38px;border:2px solid var(--muted);border-radius:11px;color:var(--ink);
+    font-size:15px;background:var(--card)}
+  .ik-close:hover{border-color:var(--copper);color:var(--copper);background:var(--panel2)}
+  .ik-scroll{flex:1;overflow:auto;padding:24px 18px 60px;max-width:760px;margin:0 auto;width:100%}
+  .dz{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;
+    min-height:210px;padding:30px;border:2px dashed var(--line);border-radius:20px;cursor:pointer;
+    background:var(--card);transition:border-color .15s,background .15s,transform .15s}
+  .dz:hover{border-color:var(--copper)}
+  .dz.over{border-color:var(--copper);background:rgba(197,149,107,.08);transform:scale(1.006)}
+  .dz-ic{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-size:24px;
+    background:rgba(111,192,192,.14);color:var(--teal)}
+  .dz-t{font-size:17px;font-weight:700;color:var(--ink)} .dz-s{font-size:13px;color:var(--muted)}
+  /* One quiet line, not a button: the browser is the right door for almost every drop, and a
+     second competing call-to-action under the zone would suggest otherwise. */
+  .dz-agent{display:inline-flex;align-items:center;gap:7px;margin-top:11px;padding:5px 2px;
+    font-size:12.5px;color:var(--muted);text-decoration:none;transition:color .12s}
+  .dz-agent:hover{color:var(--copper)}
+  .dz-agent .dz-agent-i{font-size:14px;line-height:1}
+  /* destructive, so it is stated in red and kept quiet until hovered — never a primary button */
+  /* one paper at a time: where you are, what is left, and the way forward */
+  /* the quiet line under the workspace drop zone — what will NOT be added here */
+  .ist-agent-note{display:inline-block;margin-top:6px;font-size:11.5px;color:var(--muted);
+    font-style:normal;opacity:.9}
+  .lr-walk{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+  .lr-walk-mid{flex:1;text-align:center;min-width:0}
+  .lr-walk-t{font-size:16px;font-weight:700;color:var(--ink);white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis}
+  .lr-walk-n{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;margin-top:2px}
+  /* which CASE, not just which paper — the top bar can scroll out of view on a short window */
+  .lr-walk-q{font-size:11px;color:var(--copper);font-variant-numeric:tabular-nums;margin-top:3px;
+    opacity:.85}
+  .lr-nav{flex:none;border:1px solid var(--line);background:transparent;color:var(--ink2);
+    font:inherit;font-size:13px;font-weight:600;cursor:pointer;border-radius:10px;padding:8px 14px;
+    transition:border-color .12s,color .12s,background .12s}
+  .lr-nav:hover:not(:disabled){border-color:var(--copper);color:var(--copper)}
+  .lr-nav.go{border-color:var(--copper);color:var(--copper)}
+  .lr-nav.go:hover:not(:disabled){background:var(--copper);color:#1a1206}
+  .lr-nav:disabled{opacity:.35;cursor:default}
+  .pq-wipe{margin-inline-start:auto;border:1px solid transparent;background:transparent;
+    color:var(--muted);font:inherit;font-size:12.5px;cursor:pointer;border-radius:9px;
+    padding:5px 11px;transition:color .12s,border-color .12s,background .12s}
+  .pq-wipe:hover{color:var(--red);border-color:var(--red);background:rgba(255,77,89,.08)}
+  .pq-wipe:disabled{opacity:.6;cursor:default}
+  /* START REVIEW — the PRIMARY action of this panel, so it is drawn like «مراجعة ›» itself:
+     a solid copper border and a tinted fill, which reads as a button from across the room.
+     It deliberately does NOT reuse .pq-wipe: that class carries a red hover for a destructive
+     action, and inheriting it made the one button that starts work look like the one that
+     destroys it. Colour is a promise about what a control does. */
+  .pq-start{margin-inline-start:auto;flex:none;border:1px solid var(--copper);
+    background:rgba(197,149,107,.12);color:var(--copper);cursor:pointer;font:inherit;
+    font-size:12.5px;font-weight:700;border-radius:9px;padding:6px 13px;
+    transition:background .12s,color .12s}
+  .pq-start:hover{background:var(--copper);color:#1a1206}
+  /* the bin INSIDE the review walk — same size as the nav buttons, red only on hover so it can
+     never be pressed by reflex while moving through the queue */
+  .lr-drop{color:var(--ink2);border-color:transparent;min-width:auto;padding:6px 10px}
+  .lr-drop:hover{color:var(--red);border-color:var(--red);background:rgba(255,77,89,.08)}
+  .ikbig-re{color:var(--copper);text-decoration:none;font-weight:600}
+  .ikbig-re:hover{text-decoration:underline}
+  button.ikbig-go{border:none;font:inherit;cursor:pointer}
+  button.ikbig-go:disabled{opacity:.65;cursor:default}
+  #ik-list{margin-top:18px;display:flex;flex-direction:column;gap:10px}
+  .ik-row{display:flex;align-items:center;gap:13px;padding:11px 13px;background:var(--card);
+    border:1px solid var(--line);border-radius:14px}
+  .ik-th{width:44px;height:44px;flex:none;border-radius:9px;background:var(--bg2);overflow:hidden;
+    display:grid;place-items:center;font-size:16px;color:var(--muted)}
+  .ik-th img{width:100%;height:100%;object-fit:cover}
+  .ik-meta{flex:1;min-width:0}
+  .ik-nm{font-size:14px;color:var(--ink);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ik-sz{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .ik-why{font-size:11.5px;color:#ff6f78;margin-top:3px;line-height:1.35;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+  .ik-bar2{height:4px;border-radius:3px;background:var(--bg2);margin-top:6px;overflow:hidden;display:none}
+  .ik-row.uploading .ik-bar2{display:block}
+  .ik-bar2 i{display:block;height:100%;width:0;background:var(--copper);transition:width .2s}
+  .ik-state{flex:none;font-size:12px;font-weight:600}
+  .ik-x{flex:none;border:none;background:transparent;color:var(--muted);cursor:pointer;font-size:16px;
+    width:26px;height:26px;border-radius:8px} .ik-x:hover{background:var(--panel2);color:var(--ink)}
+  .ik-row.queued .ik-state{color:var(--muted)}
+  .ik-row.uploading .ik-state{color:var(--copper)}
+  .ik-row.processing .ik-state{color:var(--muted)}
+  .ik-row.processing .ik-state::before{content:"";display:inline-block;width:11px;height:11px;
+    border:2px solid rgba(197,149,107,.3);border-top-color:var(--copper);border-radius:50%;
+    animation:ikspin .7s linear infinite;vertical-align:-1px;margin-inline-end:6px}
+  @keyframes ikspin{to{transform:rotate(360deg)}}
+  .ik-row.landed .ik-state{color:#4bd6a0}
+  .ik-row.landed{border-color:rgba(36,161,72,.32)}
+  .ik-row.failed .ik-state,.ik-row.refused .ik-state{color:#ff6f78}
+  .ik-row.failed,.ik-row.refused{border-color:rgba(218,30,40,.4)}
+  .ik-retry{border:1px solid var(--line);background:transparent;color:var(--copper);cursor:pointer;
+    font-size:12px;font-weight:600;border-radius:8px;padding:4px 10px} .ik-retry:hover{border-color:var(--copper)}
+  #ik-foot{margin-top:20px;text-align:center;color:var(--muted);font-size:13.5px}
+  #ik-foot b{color:var(--ink)}
+  /* ── high-intake COMPACT view: a single segmented progress bar + a quiet legend; exception cards below ── */
+  .ik-compact{padding:15px 17px 13px;margin-bottom:12px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius)}
+  .ik-pbar{display:flex;align-items:stretch;height:6px;border-radius:999px;overflow:hidden;background:var(--line2)}
+  .ik-pbar .seg{align-self:stretch;min-height:6px;transition:flex-grow .5s ease}
+  .ik-pbar .seg.ok{background:var(--ok)} .ik-pbar .seg.rev{background:var(--warn)}
+  .ik-pbar .seg.ref{background:var(--red)} .ik-pbar .seg.track{background:transparent}
+  .ik-legend{display:flex;align-items:center;gap:18px;margin-top:13px;flex-wrap:wrap}
+  .ik-legend .lg{display:inline-flex;align-items:center;gap:7px;font-family:var(--sans);font-size:13px;color:var(--ink2);white-space:nowrap;letter-spacing:.1px}
+  .ik-legend .lg-n{font-family:var(--mono);font-weight:700;font-size:13.5px;color:var(--ink);font-feature-settings:'tnum'}
+  .ik-legend .lg-w{font-weight:500}
+  .ik-legend .d{width:7px;height:7px;border-radius:50%;flex:none}
+  .ik-legend .d.ok{background:var(--ok)} .ik-legend .d.rev{background:var(--warn)}
+  .ik-legend .d.ref{background:var(--red)} .ik-legend .d.track{background:var(--muted)}
+  .ik-compact.work .ik-legend .d.track{animation:ikpulse 1.2s ease-in-out infinite}
+  @keyframes ikpulse{50%{opacity:.3}}
+  .ik-lg-spacer{flex:1}
+  .ik-viewtoggle{flex:none;border:none;background:transparent;color:var(--muted);cursor:pointer;font-size:12.5px;font-weight:600;padding:2px;font-family:var(--sans)}
+  .ik-viewtoggle:hover{color:var(--copper)}
+  .ik-viewbar{display:flex;justify-content:flex-end;align-items:center;gap:16px;margin-bottom:8px}
+  /* v271: the tidy control — the same quiet text as the view toggle, one hairline apart; it only exists
+     while there is something finished to clear, so it fades in rather than popping. */
+  .ik-tidy{flex:none;border:none;background:transparent;color:var(--muted);cursor:pointer;font-size:12.5px;font-weight:600;padding:2px;padding-inline-end:14px;
+    font-family:var(--sans);border-inline-end:1px solid var(--line);animation:iktidyin .18s ease-out}   /* v272: the hairline sits 14px past the text in either direction */
+  .ik-tidy:hover{color:var(--copper)}
+  .ik-legend .ik-tidy{margin-inline-end:-2px}
+  @keyframes iktidyin{from{opacity:0;transform:translateY(2px)}to{opacity:1;transform:none}}
+  .ik-allclear{text-align:center;color:var(--ok);font-size:13.5px;font-weight:600;padding:8px 0 2px}
+  /* ── themed minimal scrollbars (thin, token-coloured → auto light/dark, no native gray) ── */
+  html{scrollbar-width:thin;scrollbar-color:var(--scroll) transparent}
+  *::-webkit-scrollbar{width:10px;height:10px}
+  *::-webkit-scrollbar-track{background:transparent}
+  *::-webkit-scrollbar-thumb{background:var(--scroll);border-radius:999px;border:3px solid transparent;background-clip:padding-box}
+  *::-webkit-scrollbar-thumb:hover{background:var(--scroll-h);background-clip:padding-box}
+  *::-webkit-scrollbar-corner{background:transparent}
+  /* a stuck pic → a gentle Review button in the state slot + a concise line under the name */
+  .ik-row.review{border-color:rgba(197,149,107,.42)}
+  .ik-ask{font-size:11.5px;color:var(--copper);margin-top:3px;line-height:1.35;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+  .ik-review-btn{flex:none;border:1px solid var(--copper);background:rgba(197,149,107,.12);color:var(--copper);
+    cursor:pointer;font-size:12.5px;font-weight:700;border-radius:9px;padding:6px 13px;transition:background .12s,color .12s}
+  .ik-review-btn:hover{background:var(--copper);color:#1a1206}
+  /* ── packet «family»: the split children grouped under their packet row ── */
+  .ik-pk-toggle{flex:none;display:inline-flex;align-items:center;justify-content:center;
+    width:30px;height:30px;border:1px solid var(--line);background:var(--panel2);color:var(--copper);
+    cursor:pointer;font-size:13px;border-radius:9px;transition:background .12s,border-color .12s,transform .12s}
+  .ik-pk-toggle:hover{background:var(--copper);border-color:var(--copper);color:#1a1206;transform:translateY(-1px)}
+  .ik-pk-toggle:active{transform:translateY(0)}
+  .ik-fam{margin:-2px 0 6px 0;padding-inline-start:14px;margin-inline-start:21px;
+    border-inline-start:2px solid var(--line);display:flex;flex-direction:column;gap:8px}
+  .ik-fam.closed{display:none}
+  /* A child IS a .ik-row — so its padding, border, radius, name (.ik-nm), status (.ik-state),
+     spinner and buttons (.ik-review-btn) are all inherited VERBATIM from the regular line.
+     The only additions are the recessed background and the type chip below. */
+  .ik-kid{background:var(--bg2)}
+  .ik-kid-cls{flex:none;font-size:11px;font-weight:700;letter-spacing:.3px;text-transform:uppercase;
+    color:var(--muted);background:var(--panel2);border-radius:7px;padding:5px 9px;min-width:56px;text-align:center}
+  .ik-kid.passport .ik-kid-cls{color:#7ab8ff}
+  .ik-kid.visa .ik-kid-cls{color:#4bd6a0}
+  .ik-kid.legal .ik-kid-cls{color:var(--copper)}
+  .ik-kid.skip{opacity:.55;border-style:dashed}
+  /* ── the quick-review page (mirrors the ocr line drawer: raw file + what to check) ── */
+  #ikreview{position:fixed;inset:0;z-index:78;background:var(--app-grad);display:none;flex-direction:column}
+  #ikreview.on{display:flex}
+  .rvw-bar{display:flex;align-items:center;gap:12px;padding:13px 18px;border-bottom:1px solid var(--line);flex:none}
+  .rvw-bar .rvw-t{font-size:16px;font-weight:700;color:var(--ink)}
+  .rvw-bar .rvw-fn{color:var(--muted);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:40vw}
+  .rvw-body{flex:1;overflow:auto;display:flex;gap:22px;padding:22px;max-width:1120px;margin:0 auto;width:100%;
+    align-items:flex-start;box-sizing:border-box}
+  .rvw-scan{flex:1.15;min-width:0;position:relative;background:var(--bg2);border:1px solid var(--line);
+    border-radius:16px;min-height:340px;max-height:74vh;overflow:hidden;display:grid;place-items:center;color:var(--muted)}
+  .rvw-scan img{max-width:100%;max-height:74vh;object-fit:contain}
+  .rvw-scan iframe{width:100%;height:74vh;border:0;background:#fff}
+  .rvw-face{position:absolute;bottom:12px;inset-inline-end:12px;width:74px;height:92px;border-radius:10px;
+    object-fit:cover;border:2px solid var(--card);box-shadow:0 6px 22px rgba(0,0,0,.55)}
+  .rvw-side{flex:.85;min-width:290px;display:flex;flex-direction:column;gap:13px}
+  .rvw-check-h{font-size:12.5px;font-weight:700;color:var(--copper);letter-spacing:.02em}
+  .rfield{display:flex;flex-direction:column;gap:5px}
+  .rfield label{font-size:12px;color:var(--muted);display:flex;justify-content:space-between;gap:8px}
+  .rfield .cf{font-variant-numeric:tabular-nums;color:#ffb454}
+  .rfield.miss .cf{color:#ff6f78}
+  .rfield input{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;
+    color:var(--ink);font-family:var(--mono);font-size:14px}
+  .rfield input:focus{outline:none;border-color:var(--copper)}
+  .rfield.flag input{border-color:rgba(255,131,43,.5)}
+  .rfield input[type=date]{color-scheme:dark}                       /* native picker follows the theme */
+  :root[data-theme="light"] .rfield input[type=date]{color-scheme:light}
+  .rvw-more{align-self:flex-start;background:transparent;border:none;color:var(--copper);cursor:pointer;font-size:12.5px;padding:2px}
+  .rvw-foot{flex:none;border-top:1px solid var(--line);padding:14px 18px;display:flex;gap:12px;
+    justify-content:flex-end;align-items:center;flex-wrap:wrap}
+  .rvw-defer{color:var(--muted);font-size:13px;margin-inline-end:auto}
+  .rvw-add{background:var(--copper);color:#1a1206;border:none;border-radius:11px;padding:11px 22px;
+    font-size:14px;font-weight:700;cursor:pointer}
+  .rvw-add:disabled{opacity:.6;cursor:default}
+  /* renewal-confirm banner in the review overlay — a gentle "this is EMP-xxxx?" with one-tap link */
+  #rvw-renewal{margin-inline-end:auto}
+  .rvw-renewal-card{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--card);
+    border:1px solid var(--copper);border-radius:11px;padding:8px 12px}
+  .rvw-renewal-card .rr-txt{font-size:13px;color:var(--ink)}
+  .rvw-renewal-card .rr-yes{padding:8px 15px;font-size:13px}
+  .rvw-openboard{background:transparent;border:1px solid var(--line);color:var(--copper);border-radius:11px;
+    padding:10px 16px;font-weight:600;cursor:pointer} .rvw-openboard:hover{border-color:var(--copper)}
+  @media(max-width:720px){.rvw-body{flex-direction:column}.rvw-scan{max-height:52vh;width:100%;flex:none}
+    .rvw-side{width:100%;min-width:0}.rvw-bar .rvw-fn{max-width:34vw}}
+  /* ── legal-batch composer (overlay) + dossier legal card ─────────────────── */
+  #legalform{position:fixed;inset:0;z-index:79;background:var(--app-grad);display:none;flex-direction:column}
+  #legalform.on{display:flex}
+  .lg-body{flex:1;overflow:auto;padding:22px;max-width:820px;margin:0 auto;width:100%;box-sizing:border-box;
+    display:flex;flex-direction:column;gap:16px}
+  .lg-sub{color:var(--muted);font-size:13px;margin:0;line-height:1.6}
+  .lg-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .lg-f{display:flex;flex-direction:column;gap:5px}
+  .lg-f>span{font-size:12px;color:var(--muted)}
+  .lg-f.lg-wide{grid-column:1/-1}
+  .lg-f input,.lg-body textarea{background:var(--card);border:1px solid var(--line);border-radius:10px;
+    padding:10px 12px;color:var(--ink);font-family:var(--mono);font-size:14px;box-sizing:border-box;width:100%}
+  .lg-f input:focus,.lg-body textarea:focus{outline:none;border-color:var(--copper)}
+  .lg-f input[type=date]{color-scheme:dark}
+  :root[data-theme="light"] .lg-f input[type=date]{color-scheme:light}
+  .lg-body textarea{resize:vertical;line-height:1.7;white-space:pre;overflow-x:auto}
+  .lg-count{color:var(--copper);font-style:normal;font-family:var(--mono)}
+  .lg-stamps{border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;
+    grid-template-columns:1fr 1fr;gap:9px 16px}
+  .lg-sh{grid-column:1/-1;font-size:12px;font-weight:700;color:var(--copper)}
+  .lg-chk{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink);cursor:pointer;min-height:24px}
+  .lg-chk input{width:18px;height:18px;accent-color:var(--copper);flex:none}
+  @media(max-width:560px){.lg-grid,.lg-stamps{grid-template-columns:1fr}}
+  /* assembler proposals */
+  .lg-props{display:flex;flex-direction:column;gap:12px}
+  .lg-prop{border:1px solid var(--line);border-radius:12px;padding:13px 15px;display:flex;flex-direction:column;gap:10px;background:var(--card)}
+  .lg-prop.lg-amb{border-color:rgba(255,180,84,.5)}
+  .lg-prop-h{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--ink)}
+  .lg-prop-h b{color:var(--copper)}
+  .lg-tag{font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:20px;padding:2px 9px}
+  .lg-tag.warn{color:#ffb454;border-color:rgba(255,180,84,.5)}
+  .lg-prop-papers{font-size:12.5px;color:var(--muted);display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .lg-chip{border:1px solid var(--line);border-radius:8px;padding:3px 9px;color:var(--ink);font-size:12px}
+  .lg-chip[data-view]{cursor:pointer}.lg-chip[data-view]:hover{border-color:var(--copper)}
+  .lg-chip em{color:var(--copper);font-style:normal}
+  .lg-prop-row{display:flex;gap:12px;align-items:center}
+  .lg-pnum{flex:1;min-width:0;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:9px 12px;color:var(--ink);font-family:var(--mono);font-size:14px}
+  .lg-pnum:focus{outline:none;border-color:var(--copper)}
+  .lg-prop-stamps{display:grid;grid-template-columns:1fr 1fr;gap:7px 16px}
+  .lg-prop .lg-commit-prop{align-self:flex-start;padding:9px 18px}
+  .lg-empty{color:var(--muted);font-size:13px;text-align:center;padding:14px;border:1px dashed var(--line);border-radius:12px}
+  .lg-manh2{margin-top:6px;border-top:1px solid var(--line);padding-top:14px}
+  @media(max-width:560px){.lg-prop-stamps{grid-template-columns:1fr}}
+  /* inline legal review — a clear SEGMENTED CONTROL (paper switch) + per-paper stamps */
+  /* .lr-seg* removed with the segmented control it styled — the review walks now */
+  .lr-hint{font-size:12.5px;color:var(--muted)} .lr-hint b{color:var(--ink);font-family:var(--mono)}
+  .lr-stamps{display:flex;flex-direction:column;gap:10px}
+  /* legal review scan viewer — the WHOLE paper, upright, freely pannable (scroll). The منح opens gently
+     zoomed and scrolled to the العدد (grant number); the user can pan to see the rest of the page. */
+  .lr-pan{position:relative;width:100%;height:74vh;overflow:auto;background:#eceae4;border-radius:14px;cursor:grab;touch-action:none;scrollbar-gutter:stable}
+  .lr-pan.grabbing{cursor:grabbing}
+  /* PROMINENT copper scrollbar — the up/down slider is back; this keeps it obvious on the pale pane. */
+  .lr-pan{scrollbar-width:auto;scrollbar-color:var(--copper) #d9d4cb}
+  .lr-pan::-webkit-scrollbar{width:14px;height:14px}
+  .lr-pan::-webkit-scrollbar-track{background:#d9d4cb;border-radius:14px}
+  .lr-pan::-webkit-scrollbar-thumb{background:var(--copper);border-radius:999px;border:3px solid #d9d4cb;background-clip:padding-box;min-height:44px}
+  .lr-pan::-webkit-scrollbar-thumb:hover{filter:brightness(1.08)}
+  .lr-stage{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 0;width:max-content;min-width:100%;box-sizing:border-box;margin:0 auto}
+  .lr-page{display:block;max-width:none;max-height:none;background:#fff;box-shadow:0 1px 5px rgba(0,0,0,.16);-webkit-user-drag:none;user-select:none}
+  /* #16 (v99) instant rotate: each page sits in a cell sized to its rotated bounding box; the page bitmap is
+     turned with a CSS transform (no pdf.js re-render). overflow:hidden clips the pre-rotation layout overflow. */
+  .lr-cell{display:flex;align-items:center;justify-content:center;overflow:hidden;flex:none;box-shadow:0 1px 5px rgba(0,0,0,.16)}
+  .lr-cell .lr-page{box-shadow:none}
+  /* Word/Excel rendered in-app (docx-preview / SheetJS) inside the scan pane */
+  .lr-pan.office{background:#eceae4}
+  .lr-pan .docx-wrapper{background:transparent;padding:14px 0;display:flex;flex-direction:column;align-items:center;gap:14px}
+  .lr-pan .docx-wrapper>section.docx{margin:0!important;box-shadow:0 2px 10px rgba(0,0,0,.28);background:#fff}
+  .lr-pan .xl-sheet{padding:14px;display:flex;justify-content:center}
+  .lr-pan .xl-sheet table{border-collapse:collapse;font:13px/1.45 var(--mono);color:#111;background:#fff}
+  .lr-pan .xl-sheet td,.lr-pan .xl-sheet th{border:1px solid #c6c6c6;padding:4px 9px;white-space:nowrap;text-align:start}
+  .lr-doc-loading{padding:46px;text-align:center;color:#555}
+  /* modern GLASS floating toolbar — bottom-centre, over the pane (does not scroll with the page) */
+  .lr-bar{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);z-index:6;display:flex;align-items:center;gap:2px;
+    padding:5px 7px;border-radius:14px;background:rgba(20,22,24,.6);backdrop-filter:blur(14px) saturate(1.35);-webkit-backdrop-filter:blur(14px) saturate(1.35);
+    border:1px solid rgba(255,255,255,.16);box-shadow:0 10px 34px rgba(0,0,0,.36)}
+  .lr-b{background:transparent;border:0;color:#f2efe9;font:600 18px/1 var(--mono);width:33px;height:33px;border-radius:10px;cursor:pointer;
+    display:grid;place-items:center;transition:background .12s,transform .06s}
+  .lr-b:hover{background:rgba(255,255,255,.15)} .lr-b:active{background:rgba(255,255,255,.24);transform:scale(.94)}
+  .lz-lbl{color:#f2efe9;font:700 12px/1 var(--mono);min-width:48px;text-align:center;font-variant-numeric:tabular-nums;pointer-events:none;letter-spacing:.3px}
+  .lr-sep{width:1px;height:20px;background:rgba(255,255,255,.2);margin:0 4px}
+  /* the ⚖ legal mark — bigger & clearer wherever it labels a legal thing */
+  .lgmark{font-size:17px;line-height:1;vertical-align:-3px;display:inline-block}
+  .ik-review-btn.lglaw{display:inline-flex;align-items:center;gap:5px}
+  /* the Law section (legal search + batch detail) */
+  /* المعاملات = a secondary/outline twin of the primary «إضافة» button (same shape, copper outline);
+     it FILLS copper when the legal section is active, so it reads as a clear section switch. */
+  #blaw.on{background:var(--copper);color:#160f08;border-color:var(--copper)}
+  #blaw.on:hover{filter:brightness(1.06);background:var(--copper)}
+  .law-actions{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+  .law-home{background:rgba(197,149,107,.12);border:1px solid var(--copper);color:var(--ink);border-radius:10px;
+    padding:10px 18px;cursor:pointer;font-size:13.5px;font-weight:700}
+  .law-home:hover{background:rgba(197,149,107,.22)}
+  .law-add{background:rgba(197,149,107,.08);border:1px dashed var(--copper);color:var(--ink);border-radius:10px;
+    padding:10px 18px;cursor:pointer;font-size:13.5px;font-weight:700}
+  .law-add:hover{background:rgba(197,149,107,.16);border-style:solid}
+  /* «إدخال يدوي ▾» → a quiet dropdown: pick which paper to build. Minimal — a title + a faint hint per row. */
+  .law-newwrap{position:relative;display:inline-block}
+  .law-caret{font-size:11px;opacity:.75;margin-inline-start:2px}
+  .law-menu{position:absolute;top:calc(100% + 6px);inset-inline-end:0;z-index:40;display:none;min-width:230px;
+    background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:5px;
+    box-shadow:0 12px 34px rgba(0,0,0,.45)}
+  .law-menu.on{display:block}
+  .law-menu button{display:block;width:100%;text-align:start;background:transparent;border:none;cursor:pointer;
+    font-family:inherit;color:var(--ink);padding:9px 11px;border-radius:8px}
+  .law-menu button:hover{background:rgba(197,149,107,.14)}
+  .law-menu button b{display:block;font-size:13.5px;font-weight:700}
+  .law-menu button em{display:block;font-style:normal;font-size:11.5px;color:var(--ink2);margin-top:1px}
+  .law-menu button.sep{margin-top:4px;border-top:1px solid var(--line);border-radius:0 0 8px 8px;padding-top:10px}
+  .law-ava{background:var(--card);color:var(--copper);font-weight:800;font-family:var(--mono)}
+  .law-cardprint{background:rgba(197,149,107,.12);border:1px solid var(--copper);color:var(--ink);border-radius:10px;
+    width:42px;height:42px;flex:none;cursor:pointer;display:grid;place-items:center;margin-inline-start:8px}
+  .law-cardprint:hover{background:rgba(197,149,107,.24)}
+  .law-pp{display:flex;flex-direction:column;gap:3px;font-size:12.5px;color:var(--ink2);text-align:end;font-variant-numeric:tabular-nums}
+  .law-pp .lp-ok{white-space:nowrap;font-weight:600}
+  .lb{max-width:820px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+  .lb-bar{display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .lb-back{background:rgba(197,149,107,.12);border:1px solid var(--copper);color:var(--ink);border-radius:9px;padding:8px 15px;cursor:pointer;font-size:13px;font-weight:600}
+  .lb-back:hover{background:rgba(197,149,107,.22)}
+  .lb-printbtn{background:var(--copper);color:#1a1206;border:none;border-radius:9px;padding:8px 16px;cursor:pointer;font-size:13px;font-weight:700}
+  .lb-h{font-family:var(--mono);font-weight:800;font-size:22px;color:var(--ink)}
+  .lb-meta{color:var(--ink2);font-size:13.5px;margin-top:-6px;font-weight:500}
+  .lb-block{border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+  .lb-sub{font-size:12px;font-weight:700;color:var(--copper);margin-top:6px}
+  .lb-paper{display:flex;justify-content:space-between;align-items:center;font-size:13.5px;color:var(--ink)}
+  .lb-view{background:rgba(197,149,107,.12);border:1px solid var(--copper);color:var(--ink);border-radius:8px;padding:6px 14px;cursor:pointer;font-size:12.5px;font-weight:600}
+  .lb-view:hover{background:rgba(197,149,107,.22)}
+  .lb-roster{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  .lb-mem{display:grid;grid-template-columns:44px 1fr auto auto;gap:12px;align-items:center;padding:9px 13px;border-top:1px solid var(--line);font-size:13px;cursor:pointer}
+  .lb-mem:first-child{border-top:none}
+  .lb-mem:hover{background:var(--card)}
+  .lb-mem.orphan{cursor:default;opacity:.65}.lb-mem.orphan:hover{background:transparent}
+  .lb-ser{font-variant-numeric:tabular-nums;color:var(--ink2);text-align:center;font-weight:600}
+  .lb-nm{font-weight:600;color:var(--ink)}
+  .lb-mem .lb-pp{font-family:var(--mono);color:var(--ink2);font-size:13px}
+  .lb-emp{font-family:var(--mono);font-size:12px;color:var(--copper)}
+  .lb-mem.orphan .lb-emp{color:var(--muted)}
+  @media(max-width:560px){.lb-mem{grid-template-columns:34px 1fr;gap:4px 10px}.lb-mem .lb-pp,.lb-mem .lb-emp{grid-column:2}}
+  .lg-row{border-top:1px solid var(--line);padding:11px 0;display:flex;flex-direction:column;gap:5px}
+  .lg-row:first-of-type{border-top:none}
+  .lg-bid{font-family:var(--mono);font-weight:700;color:var(--ink);font-size:14px}
+  .lg-meta{font-size:12px;color:var(--muted)}
+  .lg-papers{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;color:var(--muted)}
+  .lg-ok{color:#3fbf6f;font-weight:700}.lg-warn{color:#ffb454;font-weight:700}.lg-miss{color:var(--muted)}
+  /* ── printed dossier (built into #print on Print; hidden on screen) ───────── */
+  #print{display:none}
+  @media print{
+    @page{size:A4;margin:0}          /* margin:0 also suppresses Chrome's OWN header/date/URL footer */
+    html,body{background:#fff;margin:0;padding:0}     /* kill the default body margin → no overflow page */
+    body::before,body::after{display:none!important}  /* the ambient diamond wash never prints */
+    #app,#gate,#toast,#lightbox,#intake,#detail,#ikreview,#legalform,#istimara{display:none!important}
+    #print{display:block!important;color:#111;font-family:var(--sans)}
+  }
+  /* dossier layout — ONE set of rules for print AND the in-browser PDF renderer (v288). On screen #print
+     stays display:none, so these apply only when it is shown: by @media print, or by .pdfing below. */
+  #print.pdfing{display:block;position:fixed;left:-30000px;top:0;width:210mm;background:#fff;color:#111;font-family:var(--sans);z-index:-1}
+  #print.pdfing .pg{width:210mm;height:297mm;min-height:297mm;background:#fff}
+  #print.pdfing .pg.land{width:297mm;height:210mm;min-height:210mm}
+  #print.pdfing *{letter-spacing:0!important}          /* spaced text is drawn per character by the rasteriser → Arabic loses its joins */
+  #print.pdfing .cv-logo{filter:none}                   /* the SVG fill is rewritten to ink instead (filters are not rasterised) */
+    #print .pg{box-sizing:border-box;min-height:283mm;padding:15mm 16mm 12mm;
+      display:flex;flex-direction:column;overflow:hidden}
+    /* break BEFORE each page after the first — never AFTER the last → no trailing blank page */
+    #print .pg + .pg{page-break-before:always;break-before:page}
+    #print .pv-body{flex:1;display:flex;flex-direction:column;min-height:0}
+    #print .pv-foot{display:flex;justify-content:space-between;align-items:baseline;font-size:10px;
+      color:#999;border-top:1px solid #eee;padding-top:7px;margin-top:12px;letter-spacing:.02em}
+    #print .pv-foot .pgn{font-variant-numeric:tabular-nums;color:#777;font-weight:600}
+    #print .cv-foot .pgn{margin-top:6px;font-size:10px;color:#aaa;font-variant-numeric:tabular-nums}
+    /* cover */
+    #print .cover{text-align:center;justify-content:center;align-items:center;position:relative}
+    #print .cv-logo{width:170px;margin:0 auto 7mm}   /* the Al-Amin lockup is ink already — no invert */
+    #print .cv-co{font-size:12.5px;letter-spacing:.03em;color:#555}
+    #print .cv-mid{flex:1;display:flex;flex-direction:column;justify-content:center;gap:3px}
+    /* running header on the non-cover pages (standard place: top, ruled) */
+    #print .pv-run{display:flex;justify-content:space-between;align-items:baseline;font-size:10px;
+      color:#8a8a8a;border-bottom:1px solid #e3e3e3;padding-bottom:6px;margin-bottom:16px;letter-spacing:.02em}
+    #print .pv-run b{color:#111;letter-spacing:.08em;font-weight:800}
+    #print .cv-kicker{font-size:12.5px;letter-spacing:.24em;text-transform:uppercase;color:#888;margin-bottom:14px}
+    #print .cv-name{font-size:34px;font-weight:800;line-height:1.1}
+    #print .cv-native{font-size:22px;color:#444;margin-top:3px}
+    #print .cv-meta{font-size:14px;color:#555;margin-top:14px}
+    #print .cv-id{font-size:15px;color:#555;margin-top:9px;letter-spacing:.06em;font-variant-numeric:tabular-nums}
+    #print .cv-nat{display:inline-block;border:1px solid #ccc;border-radius:20px;padding:3px 15px;font-size:12.5px;color:#444}
+    #print .cv-conf{font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:#aaa;margin-top:5px}
+    #print .cv-status{margin-top:16px}
+    #print .cv-foot{position:absolute;bottom:14mm;left:0;right:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+      font-size:11px;color:#888;border-top:1px solid #ddd;padding-top:8px}
+    /* section heading */
+    #print .pv-h2{font-size:19px;font-weight:800;color:#111;border-bottom:2px solid #111;
+      padding-bottom:7px;margin-bottom:16px}
+    /* table of contents */
+    #print .toc-list{list-style:none;padding:0;margin:0}
+    #print .toc-list li{display:flex;justify-content:space-between;padding:11px 2px;
+      border-bottom:1px dotted #bbb;font-size:15px}
+    #print .toc-list .tp{color:#888;font-variant-numeric:tabular-nums}
+    /* report */
+    #print .pv-head{display:flex;gap:16px;align-items:center;margin-bottom:20px}
+    #print .pv-face{width:96px;height:96px;flex:none;border:1px solid #ccc;border-radius:10px;
+      overflow:hidden;display:grid;place-items:center;background:#eee;font-weight:700;color:#888}
+    #print .pv-face img{width:100%;height:100%;object-fit:cover}
+    #print .pv-name{font-size:22px;font-weight:800}
+    #print .pv-name .native{color:#555;font-weight:400;margin-inline-start:8px}
+    #print .pv-sub{font-size:13px;color:#555;margin:2px 0 7px;font-variant-numeric:tabular-nums}
+    #print .doc{background:#fff;border:1px solid #ccc;border-radius:10px;padding:14px 16px;margin-bottom:13px;break-inside:avoid}
+    #print .doc-t{color:#111}
+    #print .est{color:#8a6d00}
+    #print .empty2{color:#888;text-align:center;border-style:dashed;font-weight:600}
+    #print .doc-h{display:flex;gap:9px;align-items:center;border-bottom:1px solid #ddd;
+      padding-bottom:8px;margin-bottom:12px}
+    #print .doc-t{font-weight:800;color:#111;font-size:15px}
+    #print .grid{display:grid;grid-template-columns:1fr 1fr;gap:11px 22px}
+    #print .cell label{display:block;font-size:11px;color:#888;margin-bottom:2px}
+    #print .cell .v{font-size:15px;font-weight:700;color:#111;font-variant-numeric:tabular-nums;word-break:break-word}
+    /* raw scan pages — a HARD max-height (paged flexbox won't resolve flex:1 against a
+       min-height parent, so the image would grow the page and spill the footer to a blank
+       page). 190mm leaves room for the running header + heading + footer within one sheet. */
+    #print .pv-scan{max-width:100%;max-height:190mm;object-fit:contain;margin:auto;display:block}
+    /* a legal paper scan FILLS the whole A4 page (no header/title/footer) → maximum space, tidy */
+    #print .pg.scan.bleed{padding:0;min-height:auto;height:297mm;display:block;overflow:hidden}
+    #print .pg.scan.bleed .pv-scan{width:100%;height:297mm;max-width:none;max-height:none;object-fit:contain;margin:0}
+    /* Word/Excel legal papers rendered in-app (docx-preview / SheetJS) → flow across pages, don't clip */
+    #print .pg.office{min-height:auto;overflow:visible}
+    #print .pv-office{background:#fff;color:#000}
+    #print .pv-office .docx-wrapper{padding:0;background:transparent}
+    #print .pv-office .docx-wrapper>section.docx{box-shadow:none!important;margin:0 auto 8mm!important;max-width:100%;background:#fff}
+    #print .pv-office .xl-sheet{display:block;overflow:visible;padding:0}
+    #print .pv-office table{border-collapse:collapse;font:12px/1.4 var(--mono);color:#000;margin:0 auto;max-width:100%}
+    #print .pv-office td,#print .pv-office th{border:1px solid #999;padding:3px 7px;text-align:start;word-break:break-word}
+    #print .pv-photowrap{flex:1;display:flex;align-items:center;justify-content:center}
+    #print .pv-photoimg{max-width:92mm;max-height:120mm;object-fit:contain;border:1px solid #ccc;box-shadow:0 1px 5px rgba(0,0,0,.18)}
+    /* the yellow highlighter band across the employee's row on a legal scan (translucent FILL — a
+       marker over his line). print-color-adjust:exact forces the fill to actually print (browsers
+       drop backgrounds in print by default → why it looked "not filled"). */
+    #print .pv-scanwrap{position:relative;display:inline-block;align-self:center;max-width:100%}
+    #print .pv-hl{position:absolute;left:0;right:0;background:rgba(255,231,0,.45);pointer-events:none;
+      border-radius:2px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    /* a gentle, professional note when a highlight can't be placed reliably (e.g. a rotated الاستمارة) */
+    #print .pv-note{background:#fff6cc;border:1px solid #e2c766;border-radius:7px;padding:8px 13px;
+      font-size:12.5px;color:#5c4a00;margin-bottom:11px;font-weight:600;
+      -webkit-print-color-adjust:exact;print-color-adjust:exact}
+    /* status pill on white paper */
+    #print .pill{display:inline-flex;align-items:center;gap:6px;padding:3px 11px;border-radius:20px;
+      font-weight:700;font-size:12px;border:1px solid #ddd}
+    #print .pill .pi{display:inline-grid;place-items:center;width:14px;height:14px;border-radius:50%;
+      font-size:9px;color:#fff}
+    #print .st-valid{color:#1a7a3a} #print .st-valid .pi{background:#24A148}
+    #print .st-soon{color:#8a6d00} #print .st-soon .pi{background:#caa200;color:#241c00}
+    #print .st-crit{color:#a34e00} #print .st-crit .pi{background:#d9660a}
+    #print .st-expired{color:#b3161e} #print .st-expired .pi{background:#da1e28}
+    #print .st-unknown{color:#555} #print .st-unknown .pi{background:#6f6f6f}
+    /* legal file card on white paper — each row is HIS coverage, highlighted yellow */
+    #print .lg-row{border-top:1px solid #ddd;padding:9px 11px;background:#fff8cc;border-radius:6px;margin-bottom:4px}
+    #print .lg-row:first-of-type{border-top:none}
+    #print .lg-bid{color:#111;font-weight:800;font-size:14px}
+    #print .lg-meta{color:#555;font-size:12px}
+    #print .lg-papers{color:#444;gap:18px}
+    #print .lg-ok{color:#1a7a3a}#print .lg-warn{color:#8a6d00}#print .lg-miss{color:#999}
+    /* batch dossier — the roster table */
+    #print .lb-print{width:100%;border-collapse:collapse;font-size:12px}
+    #print .lb-print th,#print .lb-print td{border:1px solid #ccc;padding:6px 9px;text-align:start}
+    #print .lb-print th{background:#f2f2f2;font-weight:800;color:#111}
+    #print .lb-print td{color:#111;font-family:var(--mono);font-variant-numeric:tabular-nums}
+    #print .lb-print tr{break-inside:avoid}
+  /* ── S4 · استمارة EXPORT — print the LIVE .ist-page (WYSIWYG) on a LANDSCAPE A4, cues stripped.
+     Set by istExport() adding `body.ist-print`; wins over the dossier print rules by specificity. ── */
+  @media print{
+    /* landscape is forced by a GLOBAL @page injected by istExport() for this job only (Chrome ignores a
+       NAMED @page's orientation) — not declared here, so the dossier's portrait print stays untouched. */
+    body.ist-print{background:#fff}
+    body.ist-print #print{display:none!important}                       /* the dossier container: unused here */
+    body.ist-print #istimara{display:block!important;position:static;background:#fff;overflow:visible;z-index:auto;margin:0;padding:0}
+    body.ist-print .ist-wrap{max-width:none;margin:0;padding:0}
+    body.ist-print .ist-stage{display:block;margin:0;padding:0;overflow:visible}
+    /* min-height 205mm (just under the 210mm landscape page) → the footer reaches the bottom of a
+       one-page form, but the sheet never overflows into a blank second page. A long roster still flows
+       naturally onto more pages (content, never blank). */
+    body.ist-print .ist-page{width:auto;min-height:208mm;margin:0;box-shadow:none;border-radius:0}
+    body.ist-print .ist-bar{display:none!important}                     /* toolbar off the paper */
+    body.ist-print .ist-in{border:none!important}                       /* copper fill-in underline → clean text */
+    body.ist-print .ist-addrow,body.ist-print .ist-review,
+    body.ist-print .ist-row-busy,body.ist-print .ist-row-err,
+    body.ist-print .ist-ph-hint,body.ist-print .ist-ph-x,
+    body.ist-print .ist-fill,body.ist-print .ist-handle{display:none!important}   /* upload box · ⚑ badges · busy rows · photo hint/✕ · fill-down ⤓ */
+    body.ist-print .ist-hcell{background:#fff!important}                 /* hand cells print clean (no copper tint) */
+    body.ist-print .ist-hin{background:transparent!important;font-size:11pt}
+    body.ist-print .ist-photo{background:#fff}
+    body.ist-print .ist-photo:not(.has-img){border:none}                /* no empty dashed box in the PDF */
+    /* keep the signature block whole on the printed sheet too — the on-screen rule alone does not
+       govern the paged export, and this is where «المدير الإقليمي» was landing on its own page */
+    body.ist-print .ist-foot,body.ist-print .ist-sig{break-inside:avoid;page-break-inside:avoid}
+    body.ist-print .ist-table{break-inside:auto}
+    body.ist-print .ist-table tr{break-inside:avoid;page-break-inside:avoid}
+  }
+  #toast{position:fixed;inset-inline:0;bottom:26px;margin:auto;width:max-content;max-width:90%;
+    background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:11px 18px;
+    color:var(--ink);font-size:14px;opacity:0;transform:translateY(8px);transition:.2s;pointer-events:none;z-index:200}
+  #toast.on{opacity:1;transform:none}
+/* ── clickable affordance: PERSISTENT button look + chevron (v74) ── */
+.hx-open,.lg-bid[data-lawgo],.v-legal[data-lawgo]{cursor:pointer;border-radius:8px;transition:background .12s,box-shadow .12s;background:color-mix(in srgb,var(--copper) 7%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--copper) 24%,transparent)}
+.hx-open:hover,.lg-bid[data-lawgo]:hover,.v-legal[data-lawgo]:hover{background:color-mix(in srgb,var(--copper) 16%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--copper) 48%,transparent)}
+.hx-row.hx-open{border-bottom:0;margin:0 0 6px;padding:8px 10px}
+.lg-bid[data-lawgo]{display:flex;align-items:center;gap:6px;margin:2px 0 0;padding:6px 10px}
+.hx-open::after,.lg-bid[data-lawgo]::after,.v-legal[data-lawgo]::after{content:'‹';margin-inline-start:auto;color:var(--copper);opacity:.8;font-size:16px;font-weight:700;line-height:1}
+:root[lang="en"] .hx-open::after,:root[lang="en"] .lg-bid[data-lawgo]::after,:root[lang="en"] .v-legal[data-lawgo]::after{content:'›'}
+/* fix: first legal row sat right under the header divider = double line */
+.doc-h + .lg-row{border-top:none}
+/* #8 cvAuto (v75): let the browser skip layout/paint for off-screen result rows.
+   Gated on html.cv-auto (set when PERF.cvAuto is on) so it's a one-flag revert.
+   intrinsic size = 46px avatar + 24px padding + 2px border = 72px (row content box). */
+html.cv-auto .row{content-visibility:auto;contain-intrinsic-size:auto 72px}
+/* #9 (v77) awaiting-visa label + legal-section archive toggle */
+.lg-await{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:20px;font-size:11.5px;font-weight:600;
+  color:var(--muted);background:color-mix(in srgb,var(--muted) 14%,transparent);
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--muted) 30%,transparent);white-space:nowrap}
+.law-actR{display:flex;gap:8px;align-items:center}
+.law-arch{background:transparent;border:1px solid var(--line);color:var(--ink2);border-radius:10px;
+  padding:8px 12px;cursor:pointer;font:inherit;font-size:12.5px;white-space:nowrap}
+.law-arch:hover{border-color:var(--copper);color:var(--copper)}
+.law-arch.on{border-color:var(--copper);background:color-mix(in srgb,var(--copper) 12%,transparent);color:var(--ink)}
+.law-arch-row{opacity:.72}
+/* #10 (v79) batch review flag — a static batch sitting near a valid visa (illogical) */
+.lg-flag2{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:20px;font-size:11.5px;font-weight:700;
+  color:var(--warn);background:color-mix(in srgb,var(--warn) 15%,transparent);
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--warn) 42%,transparent);white-space:nowrap;cursor:help}
+/* #11 (v80) Review filter toggle in the legal section */
+.law-review.on{border-color:var(--warn);background:color-mix(in srgb,var(--warn) 14%,transparent);color:var(--ink)}
+/* #12 (v84) header logo — ICCMC mark, viewBox cropped tight (no dead space), theme-tinted mask */
+.top-logo{display:block;flex:none;align-self:center;height:56px;width:210px;   /* Al-Amin lockup: 480×130 artwork — at 44px the calligraphy was illegible (Ibrahim, 2026-10-01) */
+  background:url(alamin-top-dark.png?v=1) left center/contain no-repeat}
+  html[data-theme="light"] .top-logo{background-image:url(alamin-top-light.png?v=1)}
+@media(max-width:520px){ /* the FULL brand on the phone bar (Ibrahim, 2026-10-02): 148px is the readable floor */
+  .top-logo{height:40px;width:148px} }  /* phone: trim slightly so the معاملات + إضافة buttons fit at full size */
+/* #14 (v92) minimalist list sort — count row + subtle sort toggles */
+.listbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 4px 10px}
+.listbar .count{margin:0}
+.sortbar{display:inline-flex;align-items:center;gap:2px;flex:none}
+.sort-lbl{font-size:11.5px;color:var(--faint);margin-inline-end:5px;font-family:var(--sans)}
+.sort-opt{background:transparent;border:none;color:var(--muted);font-family:var(--sans);font-size:11.5px;font-weight:500;padding:3px 8px;border-radius:var(--radius-s);cursor:pointer;transition:color .12s,background .12s}
+.sort-opt:hover{color:var(--ink)}
+.sort-opt.on{color:var(--ink);font-weight:600;background:color-mix(in srgb,var(--copper) 15%,transparent)}
+/* #15 (v97) عرض button on passport/visa cards — opens the original scan; copper = obviously clickable */
+.doc-view{margin-inline-start:auto;background:color-mix(in srgb,var(--copper) 14%,transparent);border:1px solid var(--copper);color:var(--ink);border-radius:8px;padding:5px 12px;cursor:pointer;font-family:inherit;font-size:12px;font-weight:600;white-space:nowrap;transition:background .12s}
+.doc-view:hover{background:color-mix(in srgb,var(--copper) 26%,transparent)}
+
+/* ═══ استمارة BUILDER (v103+) — a WYSIWYG government-form workspace. The A4 page IS the editor:
+   header fields are inline inputs that land on the page as you type; the table is fed by the OCR line.
+   S1 = the mould · S2 = workspace (header fields + photo). S3 (OCR table) + S4 (export) follow. ═══ */
+#istimara{position:fixed;inset:0;display:none;z-index:70;background:var(--ws,#17150F);overflow:auto;-webkit-overflow-scrolling:touch}   /* v264: OPAQUE — the app header used to bleed through and collide with the sheet's toolbar */
+#istimara.on{display:block}
+.ist-wrap{max-width:1180px;margin:0 auto;padding:14px 14px 60px}   /* fits the 297mm landscape sheet */
+.ist-bar .icon{background:#232017;color:#dcd5c4;border-color:rgba(217,182,92,.3)}
+.ist-bar{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:14px;padding:12px 14px;
+  background:transparent;border-bottom:1px solid transparent;
+  transition:background .15s,border-color .15s,box-shadow .15s}
+/* v263: at rest the bar paints NOTHING of its own — it sat as a lighter rectangle on the dark overlay.
+   Only once the paper scrolls under it (.stuck, set from the sheet's scroll) does it take a tint,
+   a hairline and a blur so the title and buttons stay legible over white. */
+.ist-bar.stuck{background:rgba(29,37,34,.92);border-bottom-color:var(--line);box-shadow:0 1px 0 rgba(0,0,0,.25);
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.ist-bar .ist-t{font-weight:700;color:#f4efe4;font-size:15px;display:flex;align-items:center;gap:8px}
+.ist-bar .spacer{flex:1}
+/* ── toolbar cloned from the WhatsApp-bot kiosk (download, not send) ── */
+.ist-actions{display:flex;align-items:center;gap:10px;flex:none}
+.ist-t .ist-tico{width:18px;height:18px;flex:none;fill:none;stroke:var(--copper);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;opacity:.92}
+.ist-t .ist-tnm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;font-size:15px;color:#f4efe4}   /* the workspace strip is ALWAYS dark — pin its text (it vanished in the light theme) */
+.ist-btn2{display:inline-flex;align-items:center;gap:8px;font-family:inherit;font-size:14px;font-weight:700;height:44px;padding:0 16px;border-radius:12px;cursor:pointer;white-space:nowrap;transition:filter .15s,background .15s,border-color .15s,box-shadow .15s}
+.ist-btn2:disabled{opacity:.6;cursor:wait}
+.ist-bic{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ist-exp2{color:#160f08;border:none;background:linear-gradient(180deg,#D9B65C,#B8923A);box-shadow:0 2px 10px rgba(184,146,58,.35)}
+.ist-exp2:hover{filter:brightness(1.06)}
+.ist-exp2 .ist-cv{display:inline-grid;place-items:center;width:24px;height:30px;margin-inline-start:8px;padding-inline-start:8px;border-inline-start:1px solid rgba(22,15,8,.28)}
+.ist-exp2 .ist-cv svg{width:15px;height:15px;fill:none;stroke:#160f08;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;transition:transform .18s}
+.ist-menuwrap.open .ist-exp2 .ist-cv svg{transform:rotate(180deg)}
+.ist-sec2{color:#f4efe4;background:rgba(244,239,228,.08);border:1px solid rgba(217,182,92,.4)}
+.ist-sec2:hover{border-color:#D9B65C;background:rgba(217,182,92,.14)}
+.ist-menuwrap{position:relative;display:inline-block}
+.ist-fmenu{position:absolute;top:calc(100% + 8px);inset-inline-start:0;z-index:30;min-width:210px;background:var(--panel);border:1px solid var(--line);border-radius:13px;overflow:hidden;padding:5px;box-shadow:0 16px 40px rgba(0,0,0,.5)}
+.ist-fmenu.hide{display:none}
+.ist-fmenu button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;text-align:start;font-family:inherit;background:transparent;border:none;border-radius:9px;padding:11px 14px;cursor:pointer}
+.ist-fmenu button b{color:var(--ink);font-size:14.5px;font-weight:700}
+.ist-fmenu button span{color:var(--dim,#a7b3b0);font-size:11.5px;font-weight:400}
+.ist-fmenu button:hover{background:rgba(197,149,107,.15)}
+/* the A4 sheet — real mm so print is faithful; scaled to fit the viewport on screen via a wrapper */
+.ist-stage{display:flex;justify-content:center}
+/* the official form is A4 LANDSCAPE (297×210mm) — the sheet matches so print/export stay faithful */
+/* match the official Word doc: Arial (cs font) for Arabic + Calibri for Latin, and the WHOLE form is BOLD */
+/* the تعهد is PORTRAIT (its doc is 215.9×279.4mm with 25.4/31.8mm margins) */
+.ist-page.portrait{width:215.9mm;min-height:279.4mm;padding:25.4mm 31.8mm}
+/* the paper's LETTERHEAD logo — shown so the workspace mirrors the exported PDF. Placed exactly where
+   the real document has it: measured at x=43–184 of a 612pt page = the TOP-LEFT, ~50×13mm. It comes
+   from the Word template in the PDF, so this copy is screen-only. */
+/* ── export progress — the renderer is scale-to-zero, so the FIRST export waits for it to wake.
+   A spinner + a staged, honest line beats a silent button that looks broken. ── */
+.ist-wait{position:absolute;inset:0;z-index:20;display:grid;place-items:center;background:rgba(8,12,11,.72);}
+.ist-wait.fixed{position:fixed;z-index:90}
+.ist-wait{
+  -webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+.ist-wait-box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px 30px;
+  text-align:center;box-shadow:0 18px 46px rgba(0,0,0,.5);max-width:min(86vw,360px)}
+.ist-wait-t{color:var(--ink);font-weight:700;font-size:14.5px;margin-top:12px}
+.ist-wait-s{color:var(--ink2);font-size:12.5px;margin-top:5px;line-height:1.5}
+.ist-spin{width:30px;height:30px;margin:0 auto;border-radius:50%;
+  border:3px solid color-mix(in srgb,var(--copper) 26%,transparent);border-top-color:var(--copper);
+  animation:ist-spin .8s linear infinite}
+.ist-spin.sm{width:13px;height:13px;border-width:2px;margin:0;display:inline-block;vertical-align:-2px}
+@keyframes ist-spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){ .ist-spin{animation-duration:2.4s} }
+.ist-logo{float:left;height:13mm;width:auto;margin:0 0 6mm 0}
+.ist-page.portrait .ist-title{clear:both}          /* the centred subject line never wraps around the logo */
+/* ── تعهد typography = its Word original, measured from the real render (Arial, real sizes):
+   every body line Arial BOLD 14pt · table headers Arial REGULAR 12pt · the serial Arial bold 12pt ·
+   the Latin name/passport Calibri bold 11pt. Scoped to .portrait so the استمارة is untouched. */
+.ist-page.portrait{font-family:Arial,'Segoe UI',Tahoma,sans-serif;font-weight:700;font-size:14pt}
+.ist-page.portrait .ist-tx{font-size:14pt;line-height:1.55;text-align:justify}
+.ist-page.portrait .ist-tx.to{font-size:14pt;margin-bottom:14mm}
+.ist-page.portrait .ist-title{font-size:14pt;margin:0 0 8px}
+.ist-table.taahud{font-size:12pt}
+.ist-table.taahud th{font-weight:400}                       /* the headers are REGULAR in the original */
+.ist-table.taahud td{font-weight:700}
+.ist-table.taahud col.c-name,.ist-table.taahud col.c-passport_no{font-family:Calibri,'Segoe UI',sans-serif}
+/* the تعهد's signature block sits on the physical LEFT of the paper (measured on the original:
+   x₀=90 of a 612pt page) — the page is RTL, so flex-end is that left edge. Text left-aligned too. */
+.ist-page.portrait .ist-foot{margin-top:18mm;justify-content:flex-end}
+.ist-page.portrait .ist-sig{align-items:flex-start;text-align:start;min-width:0}
+.ist-page.portrait .ist-sig-lbl,.ist-page.portrait .ist-sig-sub{font-size:14pt;font-weight:700;line-height:1.6}
+/* an EDITABLE TEXT LINE of the form — the paper's original wording is the DEFAULT, and it stays
+   changeable. It wears the SAME copper affordance as every other editable spot (a fill-in underline
+   + a faint tint) so "you can change this" is visible at a glance. Screen-only: the PDF is rendered
+   from the Word template, so none of this styling reaches the exported file. */
+.ist-tx{font-size:11pt;line-height:1.9;text-align:justify;color:#000;margin:10px 0;
+  padding:4px 8px;border-radius:6px;background:rgba(197,149,107,.06);
+  border-bottom:1.8px solid rgba(197,149,107,.9);cursor:text;transition:background .12s}
+.ist-tx:hover{background:rgba(197,149,107,.12)}
+.ist-tx:focus{outline:none;background:rgba(197,149,107,.16);border-bottom-color:var(--copper);border-bottom-width:2.2px}
+.ist-tx.to{text-align:start;margin-bottom:26px;display:inline-block;min-width:60mm}
+.ist-page{background:#fff;color:#000;width:297mm;min-height:210mm;flex:none;padding:7.5mm 12.7mm 12.7mm;box-sizing:border-box;
+  direction:rtl;font-family:Arial,Calibri,'Segoe UI',Tahoma,sans-serif;font-weight:700;
+  box-shadow:0 6px 30px rgba(0,0,0,.45);border-radius:2px;
+  display:flex;flex-direction:column}                 /* column so the signature footer sits at the page BOTTOM */
+.ist-body{flex:1 0 auto}                                /* the form content grows → pushes .ist-foot to the page bottom (photo floats INSIDE this block, so the float still works) */
+.ist-title{text-align:center;font-weight:700;font-size:14pt;line-height:1.4;margin:0 0 16px}
+.ist-undertaking{margin:10px 0 4px;font-size:10pt;line-height:2;text-align:justify;color:#000}
+.ist-in-name{display:inline-block;width:190px;flex:none;font-weight:700;text-align:center;
+  vertical-align:baseline;border-bottom-style:solid}
+/* signature footer under the table — manager (right, RTL start) + authorized rep (left). Static labels; only the names type. */
+/* THE SIGNATURE BLOCK IS ONE THING — it must never be cut in half by a page boundary.
+   Seen on both papers: the استمارة lost «احمد عبد اللطيف جاسم» and «المدير الإقليمي» off the bottom,
+   and the تعهد pushed «المدير الإقليمي» alone onto page 2, orphaned from the name it belongs to.
+   The markup and the strings were always right; the block was simply allowed to break. */
+.ist-foot{display:flex;justify-content:space-between;gap:24px;margin-top:16px;text-align:center;
+  break-inside:avoid;page-break-inside:avoid}
+.ist-sig{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:210px;
+  break-inside:avoid;page-break-inside:avoid}
+.ist-sig-lbl,.ist-sig-sub{break-after:avoid;page-break-after:avoid}
+.ist-sig-lbl{font-weight:700;font-size:10pt;color:#000;margin-bottom:8px}   /* readable gap between the label and the name/signature (both blocks → consistent) */
+.ist-sig-sub{font-size:10pt;color:#000}
+.ist-sig-name-static{font-weight:700}
+.ist-sig-name{width:180px;margin-top:2px}
+/* photo box: top-left of the sheet (RTL → visual left) */
+.ist-photo{float:left;width:30mm;height:38mm;border:2px dashed var(--copper);margin:0 7mm 10px 2mm;display:flex;   /* right gap → space between the photo and the field lines; bottom gap → smoothness below it */
+  align-items:center;justify-content:center;text-align:center;cursor:pointer;color:var(--copper);font-size:13px;font-weight:700;
+  background:rgba(197,149,107,.06);overflow:hidden;position:relative}
+.ist-photo:hover{background:rgba(197,149,107,.06)}
+.ist-photo.has-img{border:1px solid #444;background:#fafafa}   /* once a photo is in, it's a plain frame */
+.ist-photo img{width:100%;height:100%;object-fit:cover;display:block}
+.ist-photo .ist-ph-hint{padding:4px;line-height:1.4}
+.ist-photo .ist-ph-x{position:absolute;top:2px;inset-inline-end:2px;width:18px;height:18px;border-radius:50%;
+  background:rgba(0,0,0,.55);color:#fff;border:none;cursor:pointer;font-size:12px;line-height:18px;display:none}
+.ist-photo.has-img:hover .ist-ph-x{display:block}
+/* header field rows — label + inline input that reads as printed text */
+/* flow-root contains the floated photo exactly like overflow:hidden did, but WITHOUT
+   clipping — so a bottom field's ▾ suggestion menu can spill down over the table
+   instead of being cut off behind it. */
+.ist-fields{display:flow-root}
+.ist-frow{display:flex;gap:4px;align-items:baseline;margin:3px 0;font-size:10pt;line-height:1.5}
+.ist-lbl{width:58mm;flex:none;font-weight:700;white-space:nowrap;color:#000}   /* fixed label column → all values align (the doc's spaces-to-a-column) */
+/* editable fields = a single subtle copper UNDERLINE (fill-in-the-blank), the app's minimal/pro convention —
+   visible enough to find, quiet enough to read as the form. Screen-only cue; S4/print strips it (clean PDF). */
+.ist-in{flex:1;min-width:40px;border:none;border-bottom:1.8px solid rgba(197,149,107,.9);background:transparent;
+  font:inherit;color:#000;padding:0 3px 2px}
+.ist-in:hover{border-bottom-color:var(--copper)}
+.ist-in:focus{outline:none;border-bottom-color:var(--copper);border-bottom-width:2.2px}
+.ist-in::placeholder{color:#bbb}
+/* the roster table */
+/* table styling = the official Word doc (source of truth): 11pt, ALL cells bold, Arial/Calibri (inherited),
+   #D9D9D9 header fill, centered, thin black grid. Row spacing tuned to the doc (~5.7mm data rows). */
+.ist-table{width:100%;border-collapse:collapse;margin-top:14px;font-size:11pt;table-layout:fixed}
+/* 0.5pt is Word's own default table border, and this grid must match the PDF the worker
+   renders — 1px reads heavier on screen than the exported form does on paper, which is the
+   mismatch reported. Stated in POINTS, not pixels, because the sheet is a print mould: pt is
+   what the Word template is measured in, so the two stay equal at any zoom or DPI. */
+.ist-table th,.ist-table td{border:0.5pt solid #000;padding:3px 4px;text-align:center;word-break:break-word;font-weight:700}
+.ist-table th{background:#D9D9D9}
+/* real relative widths of the 5 visible cols (from the doc grid: ت 12.9 · اسم 42.1 · جنسية 20 · جواز 35 · نفاذية 25 mm) */
+/* استمارة — the 10-col grid from its doc (5 OCR + 5 hand-typed); col classes = the paper's field keys */
+.ist-table col.c-_ser{width:4.7%} .ist-table col.c-name{width:15.3%} .ist-table col.c-nationality{width:7.3%}
+.ist-table col.c-passport_no{width:12.7%} .ist-table col.c-passport_expiry{width:9.1%}
+.ist-table col.c-addr_iraq{width:16.4%} .ist-table col.c-border{width:9.2%} .ist-table col.c-profession{width:8.2%}
+.ist-table col.c-res_country{width:9.1%} .ist-table col.c-visited{width:8%}
+/* تعهد — its doc's 3-col grid (العدد 10.9 · الاسم 91.4 · رقم الجواز 32.5 mm) */
+/* widened to the FULL text width like the استمارة's table (was 134.8mm on a 152.4mm page, and العدد
+   was so narrow its own header wrapped). New grid: العدد 18mm · الاسم 88mm · رقم الجواز 46.4mm. */
+.ist-table.taahud col.c-_ser{width:11.8%} .ist-table.taahud col.c-name{width:57.7%} .ist-table.taahud col.c-passport_no{width:30.4%}
+.ist-table.taahud th,.ist-table.taahud td{padding:7px 6px}       /* roomier rows — matches the taller Word rows */
+.ist-table.taahud th{white-space:nowrap}                          /* a header never wraps again */
+.ist-table th.ist-hcol{line-height:1.2}                    /* the 5 hand headers are longer → they wrap (same 11pt as the doc) */
+/* a HAND-TYPED cell: an editable input + a fill-down button; a faint copper tint marks the "fill these in" columns */
+.ist-table td.ist-hcell{position:relative;padding:0;background:rgba(197,149,107,.05)}
+.ist-hin{width:100%;box-sizing:border-box;border:none;background:transparent;font:inherit;font-size:11pt;text-align:center;
+  padding:5px 4px;color:#000}                                   /* v263: no reserved gutter — «Engineer»/«مطار بغداد» were clipped */
+.ist-hin:focus{outline:none;background:rgba(197,149,107,.14)}
+.ist-fill{position:absolute;top:50%;transform:translateY(-50%);inset-inline-end:2px;width:16px;height:16px;line-height:1;
+  border:none;border-radius:3px;background:var(--copper);color:#fff;font-size:11px;cursor:pointer;opacity:0;transition:opacity .1s;padding:0}
+.ist-hcell:hover .ist-fill,.ist-hin:focus + .ist-fill{opacity:1}                /* the ⤓ shows on hover / when the cell is focused */
+.ist-fill:hover{filter:brightness(1.08)}
+/* the add-zone IS the table body — clickable + droppable like the OCR upload box (screen-only; S4/print strips it).
+   `.ist-table td.ist-drop` beats the table's own `.ist-table td` solid-black border rule. */
+.ist-table td.ist-drop{cursor:pointer;text-align:center;color:var(--copper);border:2.5px dashed var(--copper);
+  padding:26px 8px;font-weight:800;font-size:15px;background:rgba(197,149,107,.06);transition:background .12s}
+.ist-table td.ist-drop.slim{padding:10px 8px}
+.ist-table td.ist-drop:hover,.ist-table td.ist-drop.over{background:rgba(197,149,107,.14)}
+.ist-drop-hint{display:inline-block;line-height:1.75;font-size:17px}
+.ist-agent-link{display:inline-flex;align-items:center;gap:6px;margin-top:9px;font-size:12.5px;color:var(--muted);cursor:pointer;text-decoration:none}
+.ist-agent-link:hover{color:var(--copper)}
+.ist-drop-hint em{font-style:normal;font-weight:600;font-size:13px;color:#7a6a55}
+/* S3 row states while a passport is read through the OCR line */
+.ist-row-busy td{color:var(--copper);font-weight:700}
+.ist-row-err td{color:#b3261e}
+/* the remove control on a refused row — a PERSISTENT red pill so it reads as clickable from far
+   (same fill+border affordance the other action buttons use), not a bare glyph */
+.ist-rowx{display:inline-flex;align-items:center;gap:4px;cursor:pointer;font-family:inherit;
+  font-size:12px;font-weight:800;line-height:1;padding:5px 11px;border-radius:8px;color:#b3261e;
+  background:rgba(179,38,30,.12);border:1px solid rgba(179,38,30,.5)}
+.ist-rowx:hover{background:rgba(179,38,30,.2);border-color:#b3261e}
+.ist-rowx.sm{padding:2px 8px;font-size:13px;margin-inline-start:6px}   /* compact ✕ next to the ⚑ on a review row */
+.ist-review{display:inline-flex;align-items:center;gap:3px;font-family:inherit;font-size:12px;font-weight:800;color:#fff;
+  background:#c9861e;border:none;border-radius:8px;padding:5px 13px;margin-inline-start:10px;cursor:pointer;
+  white-space:nowrap;vertical-align:middle;box-shadow:0 1px 3px rgba(0,0,0,.18);transition:filter .12s}
+.ist-review:hover{filter:brightness(1.08)}
+/* unsaved-work dialog */
+.ist-dlg-wrap{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;background:rgba(8,12,11,.55)}
+.ist-dlg{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px 22px 18px;max-width:380px;width:calc(100% - 40px);box-shadow:0 18px 50px rgba(0,0,0,.5)}
+.ist-dlg-t{color:var(--ink);font-size:15px;font-weight:600;line-height:1.6;margin-bottom:16px;font-family:var(--sans)}
+.ist-dlg-btns{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.ist-btn.ghost{border-color:transparent;color:var(--ink2)}
+.ist-btn.ghost:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)}
+/* toolbar buttons */
+.ist-btn{display:inline-flex;align-items:center;gap:6px;border-radius:10px;padding:8px 14px;cursor:pointer;
+  font-family:var(--sans);font-size:13px;font-weight:600;border:1px solid var(--copper);
+  background:transparent;color:var(--ink);white-space:nowrap;transition:background .12s}
+.ist-btn:hover{background:color-mix(in srgb,var(--copper) 14%,transparent)}
+.ist-btn.primary{background:var(--copper);color:#160f08;border-color:var(--copper)}
+.ist-btn.primary:hover{filter:brightness(1.06)}
+/* the "add employees" bar under the table */
+.ist-add{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:14px 0 4px}
+/* on narrow screens the mm-wide sheet would overflow — let it scroll rather than break the layout */
+@media(max-width:1180px){ .ist-stage{overflow-x:auto;justify-content:flex-start} }  /* landscape sheet ≈1122px → scroll on smaller screens */
+  /* ── the big-drop hand-off ────────────────────────────────────────────────── */
+  .ikbig-w{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.62);display:flex;
+    align-items:center;justify-content:center;padding:20px}
+  .ikbig{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:26px 24px;
+    max-width:440px;width:100%;text-align:center}
+  .ikbig-h{font-size:19px;font-weight:800;color:var(--ink);margin-bottom:8px}
+  .ikbig-s{font-size:13.5px;color:var(--muted);line-height:1.75;margin-bottom:18px}
+  .ikbig-b{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+  .ikbig-go{background:var(--copper);color:#1a1206;border:none;border-radius:11px;padding:11px 20px;
+    font-weight:700;font-size:14px;cursor:pointer;text-decoration:none;display:inline-block}
+  .ikbig-go:hover{filter:brightness(1.08)}
+  .ikbig-alt{background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:11px;
+    padding:11px 18px;font:inherit;font-size:14px;cursor:pointer}
+  .ikbig-alt:hover{border-color:var(--copper)}
+  .ikbig-n{font-size:12px;color:var(--muted);margin-top:16px;line-height:1.6}
+
+  /* a field that is BLOCKING the commit says so where the eye already is — on the field, not in
+     a toast that has gone by the time you look up */
+  #lr-num.need,#lr-mdate.need{border-color:var(--warn)!important;background:rgba(247,182,79,.10)!important;
+    box-shadow:0 0 0 3px rgba(247,182,79,.16)}
+
+  /* a scan that could not be rasterised still gets its page, and says why — an absent page would
+     make the dossier look complete while a document the employee holds is missing from it */
+  .pv-failed{display:flex;align-items:center;justify-content:center;min-height:60vh;padding:0 12%;
+    text-align:center;line-height:1.9;font-size:13px;color:#555;border:1px dashed #bbb;border-radius:10px}
+
+  /* the missing-grant-date prompt on a committed batch — amber, because the batch is incomplete,
+     not broken. It disappears the moment a date exists, and can never reappear as an "edit". */
+  .lb-nodate{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0 2px;
+    padding:10px 12px;border-radius:10px;font-size:12.5px;font-weight:600;
+    color:var(--warn);border:1px solid var(--warn);background:rgba(247,182,79,.10)}
+  .lb-nodate input[type=date]{font:inherit;color:inherit;background:transparent;
+    border:1px solid var(--warn);border-radius:8px;padding:5px 9px}
+  .lb-datebtn{font:inherit;font-size:12px;font-weight:700;cursor:pointer;color:var(--warn);
+    background:transparent;border:1px solid var(--warn);border-radius:8px;padding:5px 12px}
+  .lb-datebtn:hover{background:rgba(247,182,79,.18)}
+
+  /* THE COMMIT RECEIPT — above the review overlay, and it outlives the pane. Sized to be read from
+     across the desk, because "did it save?" is the one question the reviewer must never have to ask. */
+  .lr-ok{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:100000;
+    display:flex;align-items:center;gap:12px;max-width:min(760px,92vw);
+    padding:14px 18px;border-radius:14px;font-size:15px;font-weight:700;line-height:1.5;
+    color:var(--ok);border:1.5px solid var(--ok);background:rgba(99,209,138,.16);
+    backdrop-filter:blur(8px);box-shadow:0 10px 34px rgba(0,0,0,.45);animation:lrOkIn .22s ease-out}
+  .lr-ok-tick{font-size:22px;line-height:1;flex:0 0 auto}
+  .lr-ok-msg{flex:1 1 auto}
+  .lr-ok-x{flex:0 0 auto;cursor:pointer;font:inherit;font-size:12px;font-weight:700;
+    color:var(--ok);background:transparent;border:1px solid var(--ok);border-radius:8px;padding:5px 11px;opacity:.8}
+  .lr-ok-x:hover{opacity:1}
+  @keyframes lrOkIn{from{opacity:0;transform:translate(-50%,-10px)}to{opacity:1;transform:translate(-50%,0)}}
+
+  /* the review's own status line — it STAYS, unlike a toast */
+  .lr-banner{margin:0 0 10px;padding:9px 12px;border-radius:10px;font-size:13px;font-weight:700;
+    border:1px solid transparent;line-height:1.45}
+  .lr-banner.ok{color:var(--ok);border-color:var(--ok);background:rgba(99,209,138,.12)}
+  .lr-banner.need{color:var(--warn);border-color:var(--warn);background:rgba(247,182,79,.12)}
+
+/* ══ THE BOARD — a separate page, read across a room ════════════════════════════════════════
+   The first cut made everything big, so nothing led: a 92px hero competing with 44px tiles and
+   34px bars is five things shouting, which reads as noise however clean the parts are. Scale is
+   HIERARCHY, not emphasis — exactly one hero, everything else stepping down from it, and air
+   doing the separating instead of borders.
+   Three fixed specs are honoured here: bars cap at 24px (never fill the slot — the leftover is
+   air), data-ends round 4px, and TEXT NEVER WEARS THE DATA COLOUR. That last one is why the tile
+   values are ink and a small dot beside the label carries the status: a red number is a colour
+   doing a label's job, illegible to the readers who most need it, and it made every tile shout
+   equally so none of them led.
+   Status steps were validated per theme (dark hues on white fail contrast on all four slots).
+   The amber↔green pair sits in the CVD warn band, so every segment keeps its number and label
+   and every fill is separated by a 2px surface gap — that is the secondary encoding, not decoration. */
+#board{position:fixed;inset:0;z-index:60;overflow-y:auto;background:var(--bg);
+       padding:22px clamp(16px,4vw,56px) 72px;display:none}
+#board.on{display:block}
+.bd-wrap{max-width:1180px;margin:0 auto}
+:root{ --st-ok:#63d18a; --st-soon:#f7b64f; --st-bad:#ff6068; --st-unk:#b9beb8; }
+:root[data-theme="light"]{ --st-ok:#2e9e5b; --st-soon:#c8801a; --st-bad:#d0242f; --st-unk:#8b918a; }
+
+.bd-top{display:flex;align-items:center;gap:14px;margin-bottom:30px}
+.bd-ttl{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--faint);font-family:var(--mono)}
+.bd-x{margin-inline-start:auto;background:transparent;border:1px solid var(--line2);
+      color:var(--muted);border-radius:99px;padding:7px 15px;font-size:13px;cursor:pointer}
+.bd-x:hover{border-color:var(--copper);color:var(--copper)}
+
+/* ONE hero. Proportional figures: tabular-nums makes a display number look loose. */
+.bd-hero{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:34px}
+.bd-hero b{font-size:clamp(42px,5.2vw,62px);line-height:1;font-weight:600;color:var(--ink);letter-spacing:-.025em}
+.bd-hero span{font-size:14px;color:var(--muted)}
+
+/* stat tiles — value in INK, a dot carries the status. Borderless: air separates them. */
+.bd-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(158px,1fr));
+         gap:1px;background:var(--line2);border:1px solid var(--line2);border-radius:12px;
+         overflow:hidden;margin-bottom:40px}
+.bd-kpi{background:var(--card);padding:16px 18px 15px}
+.bd-kpi b{display:block;font-size:clamp(25px,2.7vw,31px);line-height:1.05;font-weight:600;color:var(--ink)}
+.bd-kpi span{display:flex;align-items:center;gap:7px;margin-top:8px;font-size:12.5px;color:var(--muted);line-height:1.35}
+.bd-kpi span i{width:8px;height:8px;border-radius:2px;flex:none}
+
+.bd-block{margin-bottom:40px}
+.bd-h{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);
+      font-family:var(--mono);margin:0 0 5px;font-weight:600}
+.bd-s{font-size:12.5px;color:var(--faint);margin:0 0 15px}
+
+/* stacked status bar — 24px cap, 4px ends, 2px surface gaps, no stroke on marks */
+.bd-bar{display:flex;height:24px;border-radius:4px;overflow:hidden;gap:2px;background:var(--grid)}
+.bd-seg{height:100%;min-width:3px}
+.bd-key{display:flex;flex-wrap:wrap;gap:7px 24px;margin-top:13px}
+.bd-k{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+.bd-k i{width:9px;height:9px;border-radius:2px;flex:none}
+.bd-k b{font-weight:600;color:var(--ink);font-size:14px}
+
+/* horizon columns — value on the cap, category below, no gridlines at all */
+.bd-cols{display:flex;align-items:flex-end;gap:clamp(6px,1.3vw,16px);height:150px;padding-top:24px}
+.bd-col{flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:100%;position:relative}
+.bd-col i{display:block;width:100%;background:var(--teal);border-radius:4px 4px 0 0;min-height:3px}
+.bd-col i.od{background:var(--st-bad)} .bd-col i.sn{background:var(--st-soon)}
+.bd-col i.far{background:var(--teal-dim,var(--teal));opacity:.5}
+.bd-col em{position:absolute;top:-21px;inset-inline:0;text-align:center;font-style:normal;
+           font-family:var(--mono);font-size:14px;font-weight:600;color:var(--ink)}
+.bd-xl{display:flex;gap:clamp(6px,1.3vw,16px);margin-top:9px}
+.bd-xl span{flex:1;text-align:center;font-size:11px;color:var(--faint);line-height:1.3}
+
+/* nationality bars — one hue: magnitude, not identity */
+.bd-rows{display:flex;flex-direction:column;gap:9px}
+.bd-row{display:grid;grid-template-columns:minmax(84px,132px) 1fr auto;align-items:center;gap:13px}
+.bd-row span{font-size:13px;color:var(--muted);text-align:start}
+.bd-row i{height:14px;background:var(--teal);border-radius:4px;min-width:3px;display:block}
+.bd-row b{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:13px;color:var(--ink)}
+
+.bd-tbl{width:100%;border-collapse:collapse;margin-top:13px;font-size:13px}
+.bd-tbl th,.bd-tbl td{text-align:start;padding:6px 11px;border-bottom:1px solid var(--line2);color:var(--muted)}
+.bd-tbl th{color:var(--faint);font-weight:600;font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+.bd-tbl td:last-child,.bd-tbl td:nth-child(2){font-family:var(--mono);font-variant-numeric:tabular-nums;color:var(--ink)}
+.bd-tt{background:transparent;border:1px solid var(--line2);color:var(--faint);border-radius:99px;
+       padding:5px 12px;font-size:11.5px;cursor:pointer;margin-top:13px}
+.bd-tt:hover{color:var(--copper);border-color:var(--copper)}
+@media (max-width:560px){ .bd-cols{height:118px} .bd-row{grid-template-columns:minmax(70px,104px) 1fr auto} }
+
+/* the lead — the one number the page exists for, given room to be alone */
+.bd-lead{margin-bottom:38px}
+.bd-lead-l{display:block;font-size:11px;letter-spacing:.18em;text-transform:uppercase;
+           color:var(--copper);font-family:var(--mono);margin-bottom:9px}
+.bd-lead-s{margin:9px 0 0;font-size:12.5px;color:var(--faint)}
+.bd-lead .bd-hero{margin-bottom:0}
+
+/* the funnel — ordered and cumulative, so a ramp is honest here. The last step wears the OK
+   colour because reaching it is the goal; the rest stay one recessive hue so the eye follows
+   the DROP rather than the palette. */
+.bd-fns{display:flex;flex-direction:column;gap:9px}
+.bd-fn{display:grid;grid-template-columns:minmax(110px,190px) 1fr auto;align-items:center;gap:14px}
+.bd-fn span{font-size:13px;color:var(--muted);text-align:start}
+.bd-fn i{height:16px;background:var(--teal-dim,var(--teal));opacity:.55;border-radius:4px;
+         min-width:3px;display:block}
+.bd-fn i.done{background:var(--st-ok);opacity:1}
+.bd-fn b{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:14px;color:var(--ink)}
+@media (max-width:560px){ .bd-fn{grid-template-columns:minmax(92px,132px) 1fr auto} }
+
+/* ══ RANKED DEFAULTS in the legal builder ═══════════════════════════════════════════════════
+   THE PAPER IS NOT THE APP. This sheet is a white A4 mould that prints — it sets its own black
+   ink deliberately and does NOT follow the dark theme. The first cut styled the prefilled values
+   with var(--muted), a dark-theme grey, which on white paper came out so faint the fields read as
+   EMPTY. A suggestion must look filled-in and slightly quieter, never like a placeholder.
+   And the field row is a FLEX row — fixed label column, flex:1 input, so every value lines up.
+   Wrapping the input in a block element broke that alignment and blew the row heights open. The
+   wrapper is therefore a transparent flex child that contributes no height of its own. */
+.ist-fw{flex:1;min-width:40px;position:relative;display:flex;align-items:baseline}
+.ist-fw .ist-in{flex:1;min-width:0;padding-inline-end:16px}   /* room for ▾, never overlapping text */
+
+/* PREFILLED READS AS WRITTEN — the owner's call, and the right one for this form.
+   These values were measured from the papers this company actually files (106 of 106 rows carry
+   the same border crossing), so treating them as tentative was overcautious: it made a filled
+   form look empty and cost a glance on every field. They render exactly like typed text — black,
+   solid underline — and stay fully editable, with ▾ offering the other known values.
+   The `ist-pre` class is still SET, so the form can still tell prefilled from confirmed if that
+   distinction is ever needed again; it simply no longer changes how the value looks. */
+.ist-in.ist-pre,.ist-hin.ist-pre{color:#000;border-bottom-style:solid}
+
+/* ── the two cell controls ─────────────────────────────────────────────────────────────────
+   ▾ (suggestions) and ⤓ (fill down) are DIFFERENT actions and must not read as one smudge.
+   They were positioned independently at the same corner and ended up a few pixels apart.
+   Now one flex group with a real gap, equal 18×16 targets, each with its own tint so the eye
+   can tell "offer me choices" from "copy this downward" without reading the tooltip. */
+.ist-hcell{position:relative}
+/* v267: ONE corner handle per hand cell — Excel's fill handle, in copper. It sits ON the cell's
+   bottom-end corner, so it never touches the value (the v263 pair surfaced over the last word);
+   hidden at rest, shown on hover/focus, and it stays while its menu is open. The menu carries both
+   jobs: the ranked suggestions, then «⤓ نسخ إلى الصفوف تحتها». */
+.ist-handle{position:absolute;inset-inline-end:-1px;bottom:-1px;width:12px;height:12px;padding:0;margin:0;
+  border:1.5px solid #fff;border-radius:3px;background:var(--copper);box-shadow:0 0 0 .5pt #000;
+  cursor:pointer;opacity:0;transition:opacity .1s,transform .1s;z-index:3}
+.ist-hcell:hover .ist-handle,.ist-hcell:focus-within .ist-handle,.ist-handle.open{opacity:1}
+.ist-handle:hover,.ist-handle.open{transform:scale(1.25)}
+.ist-menu .ist-mdiv{height:1px;background:rgba(20,20,20,.10);margin:5px 6px}
+.ist-menu button.ist-mfill{color:#3f6f6f;font-weight:600}
+.ist-hcell:hover{background:rgba(197,149,107,.10)}
+
+/* shared shape so the pair looks deliberate rather than accidental */
+.ist-pick,.ist-fill{display:inline-flex;align-items:center;justify-content:center;
+  width:18px;height:16px;padding:0;margin:0;border-radius:5px;cursor:pointer;
+  font-size:10px;line-height:1;font-family:inherit;position:static}
+/* the ▾ picker = the kiosk's .cchev: a bare copper chevron, no chip/border, and it
+   rotates 180° while its menu is open. (Was a filled bordered box with a text glyph.) */
+.ist-pick{color:var(--copper);background:transparent;border:none;border-radius:5px;
+  width:20px;height:20px;opacity:.7}
+.ist-pick:hover{opacity:1;background:rgba(197,149,107,.16);color:var(--copper)}
+.ist-pick svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2.4;
+  stroke-linecap:round;stroke-linejoin:round;transition:transform .18s}
+.ist-pick.open svg{transform:rotate(180deg)}
+.ist-fill{color:#6F5520;background:rgba(184,146,58,.16);border:1px solid rgba(140,110,44,.62)}
+.ist-fill:hover{background:rgba(184,146,58,.30);color:#50400f;border-color:#8C6E2C}
+
+/* the header field's ▾ has no ⤓ beside it, so it sits alone at the line end */
+.ist-fw .ist-pick{position:absolute;inset-inline-end:0;bottom:1px}
+
+/* IN THE TABLE, ▾ hides until the cell is touched — the borders were never the problem.
+   Measured: a hand cell and a plain cell render identical 0.8px borders at identical positions.
+   What read as "bold" was a bordered chip repeated in EVERY ROW of two columns; thirty of them
+   down a column is a vertical stripe of boxes, not a control. ⤓ already worked this way, so the
+   pair now behaves alike and the grid reads as the printed form it is meant to mirror.
+   The HEADER field's ▾ stays visible: it sits alone on a line, not stacked thirty deep. */
+.ist-hcell .ist-pick{opacity:0;transition:opacity .1s}
+.ist-hcell:hover .ist-pick,
+.ist-hcell:focus-within .ist-pick{opacity:1}
+
+/* The menu sits ON THE PAPER, so it is a paper object: white card, black text, real borders.
+   It previously used var(--panel), which is the app's DARK surface — on a white A4 sheet that
+   rendered a black slab with near-black text inside it, unreadable in the screenshot. Nothing in
+   this sheet may take its colours from the theme. */
+/* the suggestion menu = the kiosk's .cmenu (neutral hairline, 12px radius, deeper
+   shadow, scrolls past 250px, opens from the field's start edge). */
+.ist-menu{position:absolute;z-index:200;inset-inline-start:0;top:calc(100% + 6px);
+  min-width:min(260px,80vw);max-width:86vw;max-height:250px;overflow-y:auto;
+  background:#fff;border:1px solid rgba(20,20,20,.14);border-radius:12px;padding:6px;
+  box-shadow:0 18px 44px rgba(0,0,0,.28),0 3px 10px rgba(0,0,0,.12);text-align:start}
+.ist-menu::-webkit-scrollbar{width:8px}
+.ist-menu::-webkit-scrollbar-thumb{background:rgba(0,0,0,.16);border-radius:8px;border:2px solid #fff}
+/* rows = the kiosk's .citem: rounded, no separator lines, copper hover */
+.ist-menu button{display:flex;width:100%;align-items:center;gap:14px;justify-content:space-between;
+  background:transparent;border:none;border-radius:8px;color:#141210;
+  padding:11px 14px;font-size:12pt;font-weight:700;line-height:1.5;cursor:pointer;text-align:start;
+  font-family:inherit;transition:background .12s}
+.ist-menu button+button{margin-top:1px}
+/* the SHADOW: a hand column's suggested value, shown faded — a hint, never a filled
+   value. It disappears the moment the user types or picks it from ▾. */
+.ist-hin::placeholder{color:rgba(20,15,8,.30);font-weight:700;opacity:1}
+.ist-menu button:last-child{border-bottom:0}
+.ist-menu button:hover{background:rgba(197,149,107,.20);color:#141210}
+.ist-menu button span{flex:1;min-width:0}
+/* the count is evidence: «×106» and «×1» are different kinds of suggestion, and the reader should
+   be able to weigh them before picking. */
+.ist-menu em{font-style:normal;font-family:var(--mono);font-size:11px;color:#7d7466;flex:none;
+  background:#f2ece1;border-radius:99px;padding:2px 7px}
+
+/* تعهد's roster is EDITABLE. Its two columns come from the passport, but this table is a
+   DOCUMENT being composed, not the registry — and a wrong letter here is what gets the paper
+   refused at the government counter. So the value is correctable by the person holding the
+   passport, in the draft only. Styled exactly like the printed cell it replaces: same font, same
+   centring, no box — the underline appears on hover so the affordance is discoverable without
+   turning the table into a form. */
+.ist-ecell{position:relative}
+.ist-ein{width:100%;border:0;border-bottom:1.4px solid transparent;background:transparent;
+  font:inherit;color:#000;text-align:center;padding:2px 4px;border-radius:0}
+.ist-ein:hover{border-bottom-color:rgba(197,149,107,.55)}
+.ist-ein:focus{outline:none;border-bottom-color:var(--copper,#c5956b);border-bottom-width:1.8px}
+.ist-ein::placeholder{color:#c2c2c2}
+
+/* ═══ THE BRIEF (v280) — greets after sign-in; slides down from under the search box ══════════
+   The slot is a window just under the box that clips the top, so the sheet appears to emerge from
+   beneath the search — a drawer, not something flying in. Solid surface (never glass) so its edge
+   reads on any ground; the index sits in its own darker well, so the seam IS the border. */
+.brief-slot{position:absolute;top:calc(100% + 8px);inset-inline:-40px;height:82vh;padding:0 40px 60px;overflow:hidden;pointer-events:none;z-index:5}
+.brief-slot[hidden]{display:none}
+.brief{--bf-edge:rgba(247,244,236,.22);--bf-line:rgba(247,244,236,.11);position:relative;background:var(--panel);border:1px solid var(--bf-edge);border-radius:var(--radius-l);overflow:hidden;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08),var(--shadow);pointer-events:none;
+  transform:translateY(calc(-100% - 12px));transition:transform 1.25s cubic-bezier(.16,1,.3,1)}
+.brief.on{pointer-events:auto;transform:none}
+.brief.off{transition:transform .5s cubic-bezier(.4,0,.6,1);transform:translateY(calc(-100% - 12px))}
+.bf-hd,.bf-body{opacity:0;transform:translateY(-6px);transition:opacity .7s cubic-bezier(.16,1,.3,1),transform .7s cubic-bezier(.16,1,.3,1)}
+.brief.on .bf-hd{opacity:1;transform:none;transition-delay:.55s}
+.brief.on .bf-body{opacity:1;transform:none;transition-delay:.65s}
+.brief.off .bf-hd,.brief.off .bf-body{transition:opacity .3s;transition-delay:0s;transform:none}
+:root[data-theme="light"] .brief{--bf-edge:rgba(24,34,32,.28);--bf-line:rgba(24,34,32,.14);box-shadow:0 1px 3px rgba(20,40,38,.10),0 14px 36px rgba(20,40,38,.16)}
+.bf-hd{display:flex;align-items:center;gap:10px;padding:14px 16px 10px;border-bottom:1px solid var(--bf-line)}
+.bf-hd b{font-size:16px;font-weight:600;color:var(--ink)}
+.bf-role{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;border:1px solid var(--line);border-radius:999px;padding:1px 8px;color:var(--teal)}
+.bf-x{margin-inline-start:auto;border:1px solid transparent;background:transparent;color:var(--muted);font-family:var(--sans);font-size:12px;cursor:pointer;padding:4px 10px;border-radius:8px;transition:color .15s,background .15s,border-color .15s}
+.bf-x:hover{color:var(--ink);background:var(--panel2);border-color:var(--line2)}
+.bf-body{display:grid;grid-template-columns:158px 1fr}
+.bf-idx{position:relative;display:flex;flex-direction:column;gap:2px;background:var(--bg2);padding:12px 10px;border-inline-end:1px solid var(--bf-line)}
+.bf-mk{position:absolute;inset-inline-start:0;width:3px;background:var(--copper);border-radius:0 3px 3px 0;transition:top .45s cubic-bezier(.16,1,.3,1),height .45s cubic-bezier(.16,1,.3,1)}
+.bf-ix{border:0;background:transparent;text-align:start;font-family:var(--sans);color:var(--muted);padding:9px 12px 9px 16px;border-radius:9px;cursor:pointer;font-size:13.5px;font-weight:500;transition:background .2s,color .2s}
+.bf-ix:hover{color:var(--ink)}
+.bf-ix.on{background:var(--panel);color:var(--ink);font-weight:600;box-shadow:0 0 0 1px var(--bf-line)}
+.bf-stage{position:relative;overflow:hidden;margin:14px 16px 16px;transition:height .5s cubic-bezier(.16,1,.3,1)}
+.bf-sec{position:absolute;inset-inline:0;top:0;opacity:0;transform:translateY(10px);pointer-events:none;visibility:hidden;transition:opacity .45s cubic-bezier(.16,1,.3,1),transform .45s cubic-bezier(.16,1,.3,1)}
+.bf-sec.up{transform:translateY(-10px)}
+.bf-sec.on{opacity:1;transform:none;pointer-events:auto;visibility:visible}
+.bf-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.bf-tile{background:var(--card);border:1px solid var(--bf-line);border-radius:12px;padding:10px 12px 9px;cursor:pointer;text-align:start;font-family:var(--sans);color:var(--ink);display:flex;flex-direction:column;gap:5px;transition:border-color .2s,transform .25s cubic-bezier(.16,1,.3,1),box-shadow .25s}
+.bf-tile:hover{border-color:var(--copper);transform:translateY(-2px);box-shadow:0 6px 16px rgba(0,0,0,.10)}
+.bf-tile b{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:25px;line-height:1;font-weight:600}
+.bf-tile b small{font-size:11px;color:var(--faint);font-weight:400;margin-inline-start:3px}
+.bf-tile span{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--muted);line-height:1.3}
+.bf-tile span i{width:8px;height:8px;border-radius:2px;flex:none;display:inline-block}
+.bf-tile em{font-style:normal;font-size:10.5px;color:var(--copper);margin-top:auto}
+.bf-list{display:grid;gap:7px}
+.bf-li{display:grid;grid-template-columns:22px 1fr auto;align-items:center;gap:10px;background:var(--card);border:1px solid var(--bf-line);border-radius:10px;padding:8px 12px;font-size:12.5px;color:var(--ink2)}
+.bf-li .k{font-family:var(--mono);font-size:12px;color:var(--faint);text-align:center}
+.bf-li .k.ok{color:var(--st-ok)} .bf-li .k.bad{color:var(--st-bad)}
+.bf-li b{font-family:var(--mono);font-variant-numeric:tabular-nums;color:var(--ink);font-weight:500}
+.bf-li .t{font-family:var(--mono);font-size:10.5px;color:var(--faint);white-space:nowrap}
+.bf-ann{border:1px solid color-mix(in srgb,var(--copper) 40%,transparent);background:color-mix(in srgb,var(--copper) 7%,transparent);border-radius:10px;padding:9px 12px;display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:start;font-size:12.5px}
+.bf-ann.seen{opacity:.7}
+.bf-ann .tg{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--copper);white-space:nowrap;margin-top:3px}
+.bf-ann p{color:var(--ink2);margin:0}
+.bf-ok{border:0;background:transparent;color:var(--faint);font-family:var(--sans);font-size:11px;cursor:pointer;white-space:nowrap}
+.bf-ok:hover{color:var(--ink)}
+.bf-empty{font-size:12.5px;color:var(--faint);padding:8px 2px}
+/* what remains after it folds: one quiet line under the box, and ▾ in the top bar */
+.brief-strip{display:flex;align-items:center;justify-content:flex-end;font-size:11.5px;padding:0 8px;margin:-2px 0 6px}
+.brief-strip[hidden]{display:none}
+.brief-strip i{width:7px;height:7px;border-radius:50%;display:inline-block;margin-inline-end:5px}
+.brief-strip b{color:var(--ink);font-weight:500;font-family:var(--mono);font-variant-numeric:tabular-nums}
+.brief-strip button{border:0;background:transparent;color:var(--copper);font-family:var(--sans);font-size:11.5px;cursor:pointer;font-weight:600;position:relative;padding:2px 4px}
+.brief-strip button.dot::after{content:"";position:absolute;top:1px;inset-inline-end:-8px;width:5px;height:5px;border-radius:50%;background:var(--copper)}
+@media (max-width:720px){ .bf-body{grid-template-columns:1fr} .bf-idx{flex-direction:row;padding:8px;border:0;overflow-x:auto} .bf-mk{display:none} .bf-tiles{grid-template-columns:repeat(2,1fr)} .brief-slot{inset-inline:-14px;padding:0 14px 40px} }
+
+/* ═══ the add-zone's source chooser + the registry picker (v284) ═══════════════════════════ */
+#ist-src,#istpick{position:fixed;inset:0;z-index:80;display:none;place-items:center;background:rgba(0,0,0,.42);padding:20px}
+#ist-src.on,#istpick.on{display:grid}
+.ist-src-box{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius-l);box-shadow:var(--shadow);padding:18px 18px 16px;width:min(520px,100%)}
+.ist-src-q{font-size:15px;font-weight:600;color:var(--ink);margin-bottom:12px;text-align:center}
+.ist-src-opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ist-src-opt{background:var(--card);border:1.5px solid var(--line);border-radius:var(--radius);padding:16px 14px 14px;text-align:center;cursor:pointer;font-family:var(--sans);color:var(--ink);display:grid;gap:4px;justify-items:center;transition:border-color .12s,background .12s,transform .12s}
+.ist-src-opt:hover,.ist-src-opt:focus-visible{border-color:var(--copper);background:rgba(197,149,107,.10);transform:translateY(-1px);outline:none}
+.ist-src-ic{font-size:22px;color:var(--copper);line-height:1}
+.ist-src-opt b{font-size:15px;font-weight:700}
+.ist-src-opt small{font-size:12px;color:var(--muted);line-height:1.4}
+.pk-box{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius-l);box-shadow:var(--shadow);width:min(640px,100%);max-height:min(82vh,720px);display:flex;flex-direction:column;overflow:hidden}
+.pk-hd{display:flex;align-items:center;gap:10px;padding:14px 16px 10px;border-bottom:1px solid var(--line2)}
+.pk-hd b{font-size:16px;font-weight:700;color:var(--ink)}
+.pk-search{display:flex;align-items:center;gap:8px;margin:12px 16px 8px;background:var(--bg2);border:1.5px solid var(--line);border-radius:var(--radius);padding:8px 12px}
+.pk-search:focus-within{border-color:var(--copper)}
+.pk-search .mag{color:var(--faint);display:grid}
+.pk-search input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:var(--ink);font-size:16px;font-family:var(--sans)}
+.pk-list{flex:1;overflow:auto;padding:4px 10px 8px;min-height:180px}
+.pk-row{display:grid;grid-template-columns:22px 38px 1fr auto;align-items:center;gap:10px;padding:7px 8px;border-radius:10px;cursor:pointer;border:1px solid transparent}
+.pk-row .ava{width:38px;height:38px;border-radius:9px;font-size:11px}
+.pk-row:hover{background:var(--panel2)}
+.pk-row.cur{border-color:var(--line)}
+.pk-row.on{background:rgba(197,149,107,.12)}
+.pk-row.in{opacity:.55;cursor:default}
+.pk-cb{width:20px;height:20px;border:1.5px solid var(--line);border-radius:6px;display:grid;place-items:center;font-size:12px;color:#160f08;background:transparent}
+.pk-row.on .pk-cb,.pk-row.in .pk-cb{background:var(--copper);border-color:var(--copper)}
+.pk-who{display:grid;line-height:1.3;min-width:0}
+.pk-who b{font-size:14px;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pk-who i{font-style:normal;color:var(--muted);font-weight:400}
+.pk-who small{font-family:var(--mono);font-size:11px;color:var(--faint)}
+.pk-tag{font-size:11px;color:var(--muted);border:1px solid var(--line2);border-radius:999px;padding:1px 8px;white-space:nowrap}
+.pk-empty{padding:18px;text-align:center;color:var(--faint);font-size:13px}
+.pk-ft{display:flex;align-items:center;gap:10px;padding:10px 16px 12px;border-top:1px solid var(--line2)}
+.pk-count{font-size:13px;color:var(--muted);font-family:var(--mono)}
+.pk-add[disabled]{opacity:.45;cursor:default}
+@media (max-width:640px){ .ist-src-opts{grid-template-columns:1fr} }
+/* the main page's «what do you want?» step inside the picker (v288) */
+.sel-opts{padding:16px 16px 6px}
+.pk-box .sel-opts .ist-src-opt{padding:20px 14px 16px}
+/* «تحديد» lives in the legend/sort row, as a quiet chip — not in the header (v290) */
+.lb-start{display:inline-flex;align-items:center;gap:12px;flex:none}
+.sel-chip{display:inline-flex;align-items:center;gap:6px;background:var(--panel);border:1px solid var(--line);color:var(--ink);font-family:var(--sans);font-size:12.5px;font-weight:600;height:28px;padding:0 11px;border-radius:var(--radius-s);cursor:pointer;transition:color .12s,border-color .12s,background .12s;flex:none}
+.sel-chip .ic{width:14px;height:14px;color:var(--copper)}
+.sel-chip:hover{color:var(--copper);border-color:var(--copper);background:rgba(197,149,107,.10)}
+.sel-chip[hidden]{display:none}
+.pk-ft .pk-add.quiet{background:var(--panel);color:var(--ink);border-color:var(--line)}
+.pk-ft .pk-add.quiet[disabled]{opacity:.45}
+
+/* ═══ PHONE LAYER (v302) ══════════════════════════════════════════════════════════════════════
+   Every desktop feature stays reachable on a small screen; nothing below changes the desktop —
+   all layout rules sit inside width media queries. Patterns (web.dev / NN-g / Smart Interface
+   Design Patterns): the header's secondary actions move into a bottom sheet behind one «⋯»
+   button (48 px targets, labelled rows, Esc/backdrop to close); rows wrap instead of clipping;
+   dialogs become bottom sheets; the A4 builder sheet is fitted to the screen (pinch to zoom). */
+#tmore{display:none}
+/* the «⋯» drawer — the Al-Amin website's menu philosophy (2026-10-01): a full-height panel that
+   enters from the edge and flips with the language, face-aware, a gold hairline on its opening
+   edge, the brand's column at its head and the crown seal at its foot. Same JS, same rows. */
+  #msheet{position:fixed;inset:0;z-index:95;background:rgba(23,21,15,.55);
+    opacity:0;visibility:hidden;transition:opacity .42s cubic-bezier(.22,.61,.21,1),visibility 0s linear .46s}
+
+.ms-box{position:fixed;inset-block:0;right:0;left:auto;width:min(84vw,340px);display:flex;flex-direction:column;
+  background:var(--bg2);border-left:1px solid rgba(217,182,92,.5);border-radius:0;
+  padding:calc(24px + env(safe-area-inset-top)) 14px calc(18px + env(safe-area-inset-bottom));
+  box-shadow:0 0 24px rgba(0,0,0,.35),0 0 80px rgba(0,0,0,.5);
+  transition:transform .46s cubic-bezier(.22,.61,.21,1)}
+/* the website's law: the panel enters from the edge its button is on. The «⋯» dots sit at the
+   RIGHT of the always-LTR bar in BOTH languages → anchored right, sliding right→left, always. */
+.ms-box{transform:translateX(100%)}
+/* the gold hairline down the opening edge — the website drawer's signature */
+.ms-box::before{content:"";position:absolute;inset-block:0;left:0;width:1px;
+  background:linear-gradient(to bottom,transparent,var(--copper-dim) 18%,var(--copper-dim) 82%,transparent)}
+/* the brand's column at the head · the crown seal at the foot (both face-aware images) */
+.ms-box::after{content:"";flex:none;order:99;height:46px;margin-top:auto;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 60'%3E%3Cpath fill='%23B8923A' d='M0 0h200l-6 14H6zM14 20h172l-5 12H19zM30 38h140v10H30z'/%3E%3C/svg%3E") center bottom/44px auto no-repeat;opacity:.9}
+.ms-brandhead{display:none}
+#msheet.on{opacity:1;visibility:visible;transition:opacity .42s cubic-bezier(.22,.61,.21,1),visibility 0s}
+#msheet.on .ms-box{transform:none}
+/* the entrance runs as ANIMATIONS so the very first open glides too (the sheet is built on
+   first tap — a display flip in the same frame used to swallow the transition = the "off" feel) */
+@keyframes ms-in{from{transform:translateX(100%)}to{transform:none}}
+#msheet.on .ms-box{animation:ms-in .46s cubic-bezier(.22,.61,.21,1) both}
+@keyframes msrow{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
+.ms-box .ms-row{opacity:0}
+.ms-box .ms-row:first-of-type,.ms-box .ms-grip + .ms-row{border-block-start:0}
+#msheet.on .ms-row{animation:msrow .34s ease both;animation-delay:.12s}
+#msheet.on .ms-row:nth-child(3){animation-delay:.2s}
+#msheet.on .ms-row:nth-child(4){animation-delay:.26s}
+#msheet.on .ms-row:nth-child(5){animation-delay:.32s}
+@media (prefers-reduced-motion:reduce){.ms-box,.ms-box .ms-row,#msheet{transition-duration:.01ms!important;animation-duration:.01ms!important;animation-delay:0s!important}}
+.ms-grip{height:78px;background:url(alamin-top-dark.png?v=1) center top/auto 54px no-repeat;margin:4px 0 12px;
+    border-block-end:1px solid rgba(184,146,58,.3);}
+  html[data-theme="light"] .ms-grip{background-image:url(alamin-top-light.png?v=1)}
+.ms-row{display:flex;align-items:center;gap:14px;width:100%;min-height:54px;padding:0 12px;background:transparent;border:0;border-block-start:1px solid rgba(184,146,58,.22);
+  border-radius:12px;color:var(--ink);font:600 15px var(--sans);text-align:start;cursor:pointer}
+.ms-row:active,.ms-row:focus-visible{background:rgba(217,182,92,.14);outline:0}
+.ms-row .ic{width:20px;height:20px;color:var(--ink2);flex:none}
+.ms-row.on{color:var(--copper)} .ms-row.on .ic{color:var(--copper)}
+.ms-row small{margin-inline-start:auto;color:var(--faint);font:500 12px var(--mono)}
+@media (max-width:720px){
+  #tmore{display:grid}
+  .top #bboard,.top #blaw,.top #tlang,.top #ttheme,.top #tout{display:none}   /* they live in the sheet */
+  /* the count · تحديد · legend · sort row wraps instead of clipping; the legend takes its own line */
+  .listbar{flex-wrap:wrap;row-gap:8px}
+  .listbar .legend{order:3;flex-basis:100%;justify-content:flex-start}
+  .sortbar{max-width:100%;overflow-x:auto;scrollbar-width:none}
+  .sortbar::-webkit-scrollbar{display:none}
+  /* the brief: on desktop the sections are stacked absolutely and the stage's height is animated by
+     script; on a phone the OPEN section flows in place, so the stage sizes itself (no measuring) */
+  .bf-stage{height:auto!important}
+  .bf-sec{position:absolute}
+  .bf-sec.on{position:relative;top:auto}
+  /* the picker (تحديد / من السجل) becomes a bottom sheet; its actions wrap to full-width rows */
+  #istpick,#ist-src{padding:0;align-items:flex-end}
+  .pk-box{max-height:92dvh;border-radius:18px 18px 0 0;border-bottom:0}
+  .ist-src-box{border-radius:18px 18px 0 0;border-bottom:0;width:100%}
+  .pk-ft{flex-wrap:wrap;gap:8px}
+  .pk-ft .spacer{display:none}
+  .pk-ft .pk-count{flex-basis:100%}
+  .pk-ft .pk-add{flex:1 1 calc(50% - 4px);min-height:44px;justify-content:center}
+  /* the استمارة/تعهد workspace: the toolbar wraps; the paper below keeps its true size and pans */
+  .ist-bar{flex-wrap:wrap;gap:8px 10px;padding:10px 12px}
+  .ist-bar .ist-t{display:none}   /* phone: only the buttons — the paper name lives on the sheet itself */
+  .ist-actions{flex:1 1 100%;flex-wrap:nowrap;gap:8px}
+  /* the TWO buttons share one row at their full pill design — never stacked (Ibrahim, 2026-10-02) */
+  .ist-actions .ist-menuwrap{flex:1 1 0;min-width:0}
+  .ist-actions .ist-menuwrap .ist-btn2{width:100%;justify-content:center}
+  .ist-actions>.ist-btn2{flex:1 1 0;min-width:0;justify-content:center}
+  .ist-actions .ist-btn2{padding-inline:10px;font-size:13px;white-space:nowrap}
+  .ist-actions>*{min-height:44px}
+  /* the paper stays at its TRUE size on a phone (Ibrahim: «like the PC, go left and right») — the stage
+     pans horizontally; pinch-zoom is native */
+  .ist-stage{justify-content:flex-start;padding:6px 6px 40px;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  /* bars respect the notch */
+  .ik-bar{padding-top:calc(12px + env(safe-area-inset-top))}
+  .ist-bar{padding-top:calc(10px + env(safe-area-inset-top))}
+  .dz-agent{white-space:normal;line-height:1.5}
+}
+@media (max-width:520px){
+  .pk-ft .pk-add{flex-basis:100%}
+}
+
+/* ── LIGHT THEME · the paper workspace (Door 1 manual استمارة/تعهد + Door 2 wizard + Contents): its toolbar was pinned to dark-only colours ── */
+:root[data-theme="light"] .ist-bar .icon{background:var(--panel);color:var(--ink2);border-color:var(--line)}
+:root[data-theme="light"] .ist-bar.stuck{background:rgba(228,219,199,.92);box-shadow:0 1px 0 rgba(90,75,40,.14)}
+:root[data-theme="light"] .ist-bar .ist-t,:root[data-theme="light"] .ist-t .ist-tnm{color:var(--ink)}
+:root[data-theme="light"] .ist-sec2{color:var(--ink);background:var(--panel);border-color:var(--line)}
+:root[data-theme="light"] .ist-sec2:hover{border-color:var(--copper);background:var(--card)}
+:root[data-theme="light"] .ist-fmenu{box-shadow:0 14px 34px rgba(90,75,40,.22)}
+
+  /* a stamped paper waiting in its «which one is stamped?» review (owner 2026-12-21) — the review colour */
+  .ik-row.spreview{border-color:rgba(197,149,107,.42)} .ik-row.spreview .ik-state{color:var(--copper)}

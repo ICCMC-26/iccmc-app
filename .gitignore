@@ -117,3 +117,19 @@
 !tracker/icon-v1-180.png
 !tracker/icon-v1-192.png
 !tracker/icon-v1-512.png
+# its own copy of the registry theme (the registry's /assets/ sits behind Cloudflare Access; /tracker/ does not)
+!tracker/app.css
+!tracker/app-bg-light.svg
+!tracker/app-bg-dark.svg
+!tracker/fonts/
+!tracker/fonts/plex-arabic-400-arabic.woff2
+!tracker/fonts/plex-arabic-400-latin.woff2
+!tracker/fonts/plex-arabic-500-arabic.woff2
+!tracker/fonts/plex-arabic-500-latin.woff2
+!tracker/fonts/plex-arabic-600-arabic.woff2
+!tracker/fonts/plex-arabic-600-latin.woff2
+!tracker/fonts/plex-arabic-700-arabic.woff2
+!tracker/fonts/plex-arabic-700-latin.woff2
+!tracker/fonts/plex-mono-400-latin.woff2
+!tracker/fonts/plex-mono-500-latin.woff2
+!tracker/fonts/plex-mono-600-latin.woff2
