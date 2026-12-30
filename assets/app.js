@@ -79,7 +79,7 @@ const I18N={
     ik_review:'مراجعة ›', ik_legal:'مراجعة قانونية', ik_spreview:'تحتاج مراجعة', ik_spdone:'تمت المراجعة', rv_ask:'بانتظار مراجعتك — تأكيد سريع', rv_asklink:'يحتاج ربطًا — راجِع للمتابعة',
     rv_h:'مراجعة سريعة', rv_scan:'المستند الأصلي', rv_noscan:'لا صورة متاحة', rv_loading:'…جارٍ التحميل',
     rv_check:'تأكّد مما يلي', rv_clean:'راجِع البيانات قبل الإضافة', rv_all:'عرض كل الحقول', rv_less:'إخفاء البقية',
-    rv_missing:'مفقود', rv_face:'صورة الوجه', rv_add:'تأكيد وإضافة الموظف', rv_adding:'…جارٍ الإضافة',
+    rv_missing:'مفقود', rv_dph:'يوم/شهر/سنة', rv_dbad:'اكتب التاريخ هكذا: 25/12/2026', rv_face:'صورة الوجه', rv_add:'تأكيد وإضافة الموظف', rv_adding:'…جارٍ الإضافة',
     rv_renewal:'تجديد محتمل لـ', rv_renew_do:'تأكيد التجديد', rv_need:'أكمل الحقول المطلوبة:',
     rv_need:'أكمل الحقول المطلوبة: ', rv_added:'أُضيف الموظف ✓ ', rv_addfail:'تعذّر الإضافة: ',
     rv_defer:'لا هوية لهذا المستند — افتح «عرض كل الحقول» وأدخل اسم الموظف أو رقم جوازه، ثم أكّد.',
@@ -249,7 +249,7 @@ const I18N={
     ik_review:'Review ›', ik_legal:'legal review', ik_spreview:'needs review', ik_spdone:'reviewed', rv_ask:'Waiting for your check — quick confirm', rv_asklink:'Needs linking — open to continue',
     rv_h:'Quick review', rv_scan:'Original document', rv_noscan:'No scan available', rv_loading:'…loading',
     rv_check:'Please check', rv_clean:'Review before adding', rv_all:'Show all fields', rv_less:'Show less',
-    rv_missing:'missing', rv_face:'face photo', rv_add:'Confirm & add employee', rv_adding:'…adding',
+    rv_missing:'missing', rv_dph:'day/month/year', rv_dbad:'Type the date like this: 25/12/2026', rv_face:'face photo', rv_add:'Confirm & add employee', rv_adding:'…adding',
     rv_renewal:'Likely a renewal of', rv_renew_do:'Confirm renewal', rv_need:'Please fill the required fields:',
     rv_need:'Fill the required fields: ', rv_added:'Employee added ✓ ', rv_addfail:'Could not add: ',
     rv_defer:"No identity on this document — open “Show all fields” and enter the employee's name or passport number, then confirm.",
@@ -3565,6 +3565,20 @@ function isoDate(v){
     if(mo>=1&&mo<=12&&d>=1&&d<=31)return `${y}-${String(mo).padStart(2,'0')}-${String(d).padStart(2,'0')}`; }
   return '';                                                       // unparseable → empty picker, user sets it
 }
+/* TYPED DATES IN THE REVIEW (owner 2026-12-30): «يوم/شهر/سنة», as the منح review — day first, always. The native
+   picker shows the device's own order (08/01/1991 = month first on an English phone), which reads wrong to us.
+   dmyIso = the typed text → ISO, or null; the month is shown in words under the box, so a swapped day/month is seen at once. */
+function dmyIso(v){
+  const s=String(v??'').replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/[۰-۹]/g,c=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(c)).trim(); if(!s) return '';
+  let m=s.match(/^(\d{1,2})\D+(\d{1,2})\D+(\d{4})$/), y,mo,d;
+  if(m){ d=+m[1]; mo=+m[2]; y=+m[3]; } else if((m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/))){ y=+m[1]; mo=+m[2]; d=+m[3]; } else return null;
+  const t=new Date(Date.UTC(y,mo-1,d)); if(y<1900||y>2100||t.getUTCMonth()!==mo-1||t.getUTCDate()!==d) return null;
+  return t.toISOString().slice(0,10); }
+function isoDmy(iso){ const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso||'')); return m?`${m[3]}/${m[2]}/${m[1]}`:''; }
+function dmyHint(inp){ const h=inp&&inp.nextElementSibling; if(!h||!h.classList.contains('rv-dh')) return;
+  const v=inp.value.trim(), i=dmyIso(v); h.classList.toggle('bad',!!v&&i===null);
+  h.textContent=i?new Date(i+'T12:00:00Z').toLocaleDateString(LANG==='ar'?'ar-IQ-u-nu-latn':'en-GB',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}):(v&&i===null?t('rv_dbad'):''); }
+document.addEventListener('input',e=>{ const i=e.target; if(i&&i.classList&&i.classList.contains('rv-dmy')) dmyHint(i); });
 function validateDates(f){
   const after=(a,b)=>a&&b&&a>b;                                    // ISO strings sort chronologically
   let today=''; try{today=new Date().toISOString().slice(0,10);}catch(_){}
@@ -3610,7 +3624,7 @@ function ikBuildReview(){
       :(der?((conf!=null?Math.round(conf*100)+'% · ':'')+t('t_est'))
            :(conf!=null?Math.round(conf*100)+'%':''));
     const inp=DATE_FIELDS.has(k)                                     // dates: a picker, never free text
-      ? `<input type="date" data-k="${esc(k)}" value="${blank?'':esc(isoDate(val))}">`
+      ? `<input class="rv-dmy" data-k="${esc(k)}" data-dmy="1" value="${blank?'':esc(isoDmy(isoDate(val)))}" placeholder="${esc(t('rv_dph'))}" autocomplete="off" inputmode="text" dir="ltr" maxlength="12"><small class="rv-dh"></small>`
       : `<input data-k="${esc(k)}" value="${blank?'':esc(val)}" placeholder="${miss?'—':''}">`;
     return `<div class="rfield${miss?' miss':flag?' flag':''}">
       <label>${esc(fieldLabel(k))} <span class="cf">${tag}</span></label>
@@ -3649,6 +3663,7 @@ function ikBuildReview(){
     if(pv)pv.onclick=()=>rvOpenAt(_rvWalk.pos-1);
     if(nx)nx.onclick=()=>rvOpenAt(_rvWalk.pos+1); }
   const mb=$('#rvw-more'); if(mb)mb.onclick=()=>{_rvShowAll=!_rvShowAll;ikBuildReview();};
+  document.querySelectorAll('#rvw-fields .rv-dmy').forEach(dmyHint);              // the read date in words at once
   const add=$('#rvw-add'); if(add)add.onclick=()=>ikDoAdd();
   ikPaintScan(j);
   ikRenewalHint();          // async: if this scan matches an existing person, offer a one-tap confirm
@@ -3758,7 +3773,10 @@ function closeIkReview(){ $('#ikreview').classList.remove('on'); document.body.s
 async function ikDoAdd(forcePid){
   const fpid=(typeof forcePid==='string')?forcePid:undefined;   // guard: onclick may pass an event
   const jk=_rvJob, j=jk.job, f={...(j.fields||{})};
-  document.querySelectorAll('#rvw-fields input').forEach(inp=>{ f[inp.dataset.k]=inp.value.trim(); });
+  let _dbad=null;
+  document.querySelectorAll('#rvw-fields input').forEach(inp=>{ const v=inp.value.trim();
+    if(inp.dataset.dmy){ const i=dmyIso(v); if(i===null){ _dbad=_dbad||inp; } f[inp.dataset.k]=i||''; } else f[inp.dataset.k]=v; });
+  if(_dbad){ dmyHint(_dbad); _dbad.focus(); toast(fieldLabel(_dbad.dataset.k)+': '+t('rv_dbad')); return; }
   // MANDATORY: a field this document REQUIRES cannot be committed empty — the reviewer opened
   // this because it was missing/unsure, so a hand-typed value is required before continuing.
   const _need=(jk._req||REQ_BY_TYPE[j.doc_type]||[]).filter(k=>!String(f[k]||'').trim());

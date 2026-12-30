@@ -639,6 +639,8 @@
   .rfield.flag input{border-color:rgba(255,131,43,.5)}
   .rfield input[type=date]{color-scheme:dark}                       /* native picker follows the theme */
   :root[data-theme="light"] .rfield input[type=date]{color-scheme:light}
+  .rfield .rv-dh{font-size:12px;color:var(--muted);min-height:15px}   /* the typed date in words (owner 2026-12-30) */
+  .rfield .rv-dh.bad{color:#ff6f78}
   .rvw-more{align-self:flex-start;background:transparent;border:none;color:var(--copper);cursor:pointer;font-size:12.5px;padding:2px}
   .rvw-foot{flex:none;border-top:1px solid var(--line);padding:14px 18px;display:flex;gap:12px;
     justify-content:flex-end;align-items:center;flex-wrap:wrap}
