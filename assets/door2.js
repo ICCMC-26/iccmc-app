@@ -1236,7 +1236,7 @@
   const reviewIdx=()=>W.rows.map((r,i)=>r.row_state==='review'&&r._job?i:-1).filter(i=>i>=0);
   function openReview(i){
     if(RO) return;
-    if(K){ say(t2('kd_review')); return; }
+    if(K&&!K.review){ say(t2('kd_review')); return; }      // a WhatsApp folder kiosk in review mode (K.review) = V3's own review here (owner 2026-12-30)
     const row=W&&W.rows[i]; if(!row||!row._job){ say(T1('ist_read_fail')); return; }
     if(!has('ikBuildReview')) return;
     _rvIdx=i;
