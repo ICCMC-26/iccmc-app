@@ -100,3 +100,20 @@
 !factory/factory.js
 !factory/factory.css
 !factory/registry-gate.js
+
+# «معاملاتي» (Case Tracker) — the legal employee's phone app (2026-12-30). Static files only: NO data, NO key.
+# Data needs a phone key from a one-time link, checked by the Supabase edge function `tracker`. Explicit entries only.
+!tracker/
+!tracker/index.html
+!tracker/admin.html
+!tracker/tracker.js
+!tracker/admin.js
+!tracker/steps.js
+!tracker/sync.js
+!tracker/tracker.css
+!tracker/admin.css
+!tracker/sw.js
+!tracker/manifest.webmanifest
+!tracker/icon-v1-180.png
+!tracker/icon-v1-192.png
+!tracker/icon-v1-512.png

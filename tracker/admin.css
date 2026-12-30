@@ -1,0 +1,35 @@
+/* Case Tracker, ADMIN view. SUPER minimal: a name and 4 stations per folder. V2's tokens only (app.css). */
+.a-body{margin:0;min-height:100dvh;font-family:var(--sans);color:var(--ink);background:var(--bg)}
+.a-body *{box-sizing:border-box}
+.a-wrap{max-width:640px;margin:0 auto;padding:22px 16px 50px}
+/* on its own on a computer: shown as a phone, like the legal employee's app. On a real phone: full screen. Inside both.html (embed): no second frame. */
+@media (min-width:761px){
+  :root:not(.embed) .a-body{height:100dvh;overflow:hidden;display:flex;align-items:center;justify-content:center}
+  :root:not(.embed) .a-phone{width:390px;height:min(844px,calc(100dvh - 40px));overflow-y:auto;overscroll-behavior:contain;background:var(--bg);border:1px solid var(--line);border-radius:36px;box-shadow:var(--shadow)}
+}
+
+/* one row of station names, then per folder: its name, and under it a stepper line ●━━●──○ */
+.a-head,.a-row{display:grid;gap:10px}   /* name on its own line, the stations under it at full width */
+.a-head{padding:0 14px 10px}
+.a-labels{display:grid;grid-template-columns:repeat(4,1fr);align-items:end;font-size:12.5px;line-height:1.4;color:var(--ink2);text-align:center}
+.a-labels span{white-space:nowrap}   /* every full name on 2 even lines: first word / the rest */
+.a-row{margin-bottom:9px;padding:16px 14px;border:1px solid var(--line2);border-radius:18px;background:var(--card)}
+.a-row b{font-size:15.5px;font-weight:600;line-height:1.5;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.a-line{position:relative;display:grid;grid-template-columns:repeat(4,1fr);align-items:center;justify-items:center;height:30px}
+.a-line::before,.a-fill{content:"";position:absolute;top:50%;height:3px;margin-top:-1.5px;border-radius:3px;inset-inline-start:12.5%}
+.a-line::before{inset-inline-end:12.5%;background:var(--line)}
+.a-fill{width:calc(75% * var(--p));background:var(--copper);transition:width .6s cubic-bezier(.3,.8,.3,1)}
+.a-line i{position:relative;width:22px;height:22px;display:grid;place-items:center;border-radius:50%;border:2px solid var(--line);background:var(--card);transition:background .3s,border-color .3s}
+.a-line i.done{border-color:var(--copper);background:var(--copper);color:var(--card)}
+.a-line i.here{width:26px;height:26px;border-color:var(--copper);box-shadow:0 0 0 4px color-mix(in srgb,var(--copper) 22%,transparent)}   /* where it is now: ringed, not yet ticked */
+.a-line i svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.a-empty{display:flex;flex-direction:column;align-items:center;text-align:center;padding:30vh 24px 0}
+.a-eic{width:56px;height:56px;display:grid;place-items:center;border-radius:18px;background:var(--panel2);color:var(--muted)}
+.a-eic svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.a-empty h2{margin:16px 0 4px;font-size:16.5px;font-weight:600}
+.a-empty p{margin:0;max-width:30ch;font-size:14px;line-height:1.7;color:var(--muted)}
+.a-new{animation:a-in .7s ease}
+.a-out{animation:a-out .5s ease 1s forwards}
+@keyframes a-out{to{opacity:0;transform:translateY(-6px)}}
+@keyframes a-in{from{box-shadow:0 0 0 3px var(--copper)}}
+@media (prefers-reduced-motion:reduce){.a-new,.a-out{animation:none}.a-fill,.a-line i{transition:none}}

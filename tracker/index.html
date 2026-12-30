@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>معاملاتي · نموذج أولي</title>
+<!-- PROTOTYPE: invented cases only, no database, no sign-in. The brand (tokens · fonts) is V2's own app.css, loaded, never copied. -->
+<link rel="icon" href="../assets/alamin-icon-light.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-v1-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="معاملاتي">
+<meta name="theme-color" content="#F4EFE4">
+<link rel="stylesheet" href="../assets/app.css">
+<link rel="stylesheet" href="tracker.css?v=14">
+<script>try{ document.documentElement.dataset.theme=localStorage.getItem('tracker_theme')||'light'; }catch(_){} if(/[?&]embed=1/.test(location.search)) document.documentElement.classList.add('embed');</script>
+</head>
+<body class="t-body">
+
+<div class="t-phone" id="trk-phone">
+  <div class="t-app" id="trk-app">
+    <div class="t-net" id="trk-net" role="status" hidden></div>
+    <main class="t-view" id="trk-view"></main>
+  </div>
+  <div class="t-toast" id="trk-toast" role="status" aria-live="polite"></div>
+  <div class="t-shade" id="trk-shade" hidden></div>
+  <div class="t-sheet" id="trk-sheet" role="dialog" aria-modal="true" aria-labelledby="trk-sheetT" tabindex="-1" hidden></div>
+  <div class="t-party" id="trk-party" role="dialog" aria-modal="true" aria-labelledby="trk-partyT" hidden></div>
+</div>
+
+<!-- The outside world, for the demo only: this panel is not part of the app -->
+<button class="t-demo-tab" id="trk-demoTab" type="button" dir="ltr" aria-expanded="false" aria-controls="trk-demo">Demo</button>
+<aside class="t-demo" id="trk-demo" dir="ltr" lang="en">
+  <h2>Demo controls</h2>
+  <p>Not part of the app. These play the outside world.</p>
+  <button type="button" data-d="new">Save a new folder in V3</button>
+  <button type="button" data-d="many">Add 6 example cases</button>
+  <button type="button" data-d="pc">Registry: papers attached (step 7)</button>
+  <button type="button" data-d="visa">Save the visa in the registry</button>
+  <button type="button" data-d="net" id="trk-dNet" aria-pressed="false">Lose the signal</button>
+  <button type="button" data-d="reopen">Close and reopen the app</button>
+  <button type="button" data-d="admin">See both phones side by side ↗</button>
+  <button type="button" data-d="reset">Start again, empty</button>
+</aside>
+
+<script src="steps.js?v=7"></script>
+<script src="sync.js?v=3"></script>
+<script src="tracker.js?v=19"></script>
+</body>
+</html>

@@ -1,0 +1,189 @@
+/* Case Tracker prototype. Colours come only from V2's tokens (app.css). Calm on purpose: no red, no "late". */
+.t-body{margin:0;height:100dvh;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:40px;font-family:var(--sans);color:var(--ink)}
+.t-body *{box-sizing:border-box}
+.t-body button{font:inherit;color:inherit;cursor:pointer}
+.t-body [hidden]{display:none!important}
+.t-body :focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.t-body svg{pointer-events:none}
+.t-ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+.t-phone{position:relative;width:390px;height:min(844px,calc(100dvh - 40px));overflow:hidden;overflow:clip;background:var(--bg);
+  border:1px solid var(--line);border-radius:36px;box-shadow:var(--shadow)}
+.t-app{height:100%;display:flex;flex-direction:column}
+.t-view{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:14px 18px calc(110px + env(safe-area-inset-bottom))}
+.t-net{padding:9px 18px;font-size:13.5px;text-align:center;background:var(--panel2);color:var(--ink2);border-bottom:1px solid var(--line2)}
+
+/* greeting */
+.t-top{display:flex;align-items:center;gap:12px;min-height:92px}
+.t-top .t-buddy{width:76px;flex:none}
+.t-hi{flex:1;min-width:0}
+.t-hi h1{margin:0;font-size:23px;font-weight:700;line-height:1.4}
+.t-hi p{margin:2px 0 0;font-size:14.5px;color:var(--muted);line-height:1.6}
+.t-ib{width:44px;height:44px;display:grid;place-items:center;border:0;border-radius:14px;background:none;color:var(--muted)!important;flex:none}
+.t-ib:hover{background:var(--line2)}
+
+.t-tabs{display:flex;gap:4px;padding:4px;margin:10px 0 14px;border-radius:16px;background:var(--panel2)}
+.t-tabs button{flex:1;min-height:42px;border:0;border-radius:12px;background:none;color:var(--muted);font-size:15px}
+.t-tabs button[aria-pressed=true]{background:var(--card);color:var(--ink);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.t-search{display:flex;align-items:center;gap:10px;padding:0 14px;margin-bottom:14px;border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--muted)}
+.t-search input{flex:1;min-width:0;height:48px;border:0;background:none;color:var(--ink);font:inherit;font-size:16px;outline:none}
+.t-search:focus-within{border-color:var(--copper)}
+.t-h2{margin:18px 2px 9px;font-size:14px;font-weight:600;color:var(--muted)}
+
+/* a case in the list */
+.t-case{display:flex;align-items:center;gap:8px;margin-bottom:11px;padding-inline-end:12px;border:1px solid var(--line2);border-radius:20px;background:var(--card);transition:border-color .2s}
+.t-case:hover{border-color:var(--line)}
+.t-open{flex:1;min-width:0;padding:15px 16px;border:0;background:none;text-align:start;border-radius:20px}
+.t-open b{font-size:16.5px;font-weight:600;line-height:1.5;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.t-next{display:block;margin-top:2px;font-size:14.5px;color:var(--ink2)}
+.t-next i{font-style:normal;color:var(--muted)}
+.t-remind{display:block;margin-top:3px;font-size:13.5px;color:var(--teal)}
+/* the big picture: 5 stations on one line ●━━●━━◉──○──○ (the same stepper as the admin phone) */
+.t-line{position:relative;display:grid;grid-template-columns:repeat(5,1fr);margin-top:12px}
+.t-line::before,.t-fill{content:"";position:absolute;top:8px;height:2px;border-radius:2px;inset-inline-start:10%}
+.t-line::before{inset-inline-end:10%;background:var(--line2)}
+.t-fill{width:calc(80% * var(--p));background:var(--copper)}
+.t-node{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
+.t-node i{width:18px;height:18px;display:grid;place-items:center;border-radius:50%;border:2px solid var(--line);background:var(--card)}
+.t-node.done i{border-color:var(--copper);background:var(--copper);color:#17150F}
+.t-node.cur i{border-color:var(--copper);box-shadow:0 0 0 3px color-mix(in srgb,var(--copper) 22%,transparent)}
+.t-node i .t-ic{width:11px;height:11px;stroke-width:3.4}
+.t-node small{font-size:11px;line-height:1.3;color:var(--muted);white-space:nowrap}
+.t-node.cur small{color:var(--ink);font-weight:600}
+.t-new{animation:t-in .55s cubic-bezier(.2,1.3,.4,1)}
+@keyframes t-in{from{opacity:0;transform:translateY(-22px) scale(.96)}}
+.t-tick{width:50px;height:50px;display:grid;place-items:center;flex:none;padding:0;border:2px solid var(--copper);border-radius:50%;background:none;color:var(--teal)!important;transition:background .15s,transform .15s}
+.t-tick:hover{background:color-mix(in srgb,var(--copper) 16%,transparent)}
+.t-tick:active{transform:scale(.88)}
+.t-tick.ghost .t-ic{opacity:.45}
+
+/* empty */
+.t-empty{display:flex;flex-direction:column;align-items:center;text-align:center;padding:54px 14px}
+.t-empty .t-buddy{width:148px}
+.t-empty h2{margin:20px 0 4px;font-size:20px}
+.t-empty p{margin:0;max-width:28ch;color:var(--muted);font-size:15px;line-height:1.8}
+
+/* bottom button: several cases at once */
+.t-dock{position:absolute;inset-inline:18px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:4}
+.t-main{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:54px;padding:10px 18px;border:0;border-radius:18px;background:var(--copper);color:#17150F!important;font-size:16.5px!important;font-weight:600!important}
+.t-main:disabled{background:var(--panel2);color:var(--muted)!important;cursor:default}
+.t-dock .t-main{box-shadow:var(--shadow)}
+.t-soft{width:100%;min-height:48px;padding:8px 14px;border:1px solid var(--line);border-radius:16px;background:var(--card);font-size:15.5px!important}
+
+/* one case */
+.t-back{display:flex;align-items:center;gap:4px;min-height:44px;margin-inline-start:-8px;padding:0 8px;border:0;border-radius:12px;background:none;color:var(--muted)!important}
+.t-head{display:flex;align-items:center;gap:14px;margin:8px 0 18px}
+.t-head .t-buddy{width:70px;flex:none}
+.t-head h1{margin:0;font-size:20px;font-weight:700;line-height:1.5;overflow-wrap:anywhere}
+.t-head p{margin:0;color:var(--muted);font-size:14.5px}
+/* inside a folder (pattern: order tracking + GOV.UK task list): the SAME 5-point line on top, then ONE plain checklist */
+.t-card{padding:18px 14px 8px;border:1px solid var(--line2);border-radius:22px;background:var(--card)}
+.t-line.big{margin:0 0 6px}
+.t-line.big::before,.t-line.big .t-fill{top:12px;height:3px}
+.t-line.big .t-node{border:0;background:none;padding:0 0 8px;font:inherit;color:inherit;cursor:pointer;min-height:44px}
+.t-line.big span.t-node{cursor:default}
+.t-line.big .t-node i{width:26px;height:26px}
+.t-line.big .t-node i .t-ic{width:15px;height:15px}
+.t-line.big .t-node small{font-size:12px}
+.t-line.big .t-node.sel small{color:var(--ink);font-weight:700}
+.t-line.big .t-node.sel::after{content:"";position:absolute;bottom:0;width:22px;height:3px;border-radius:3px;background:var(--copper)}
+.t-cardh{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:12px 4px 4px;padding-top:14px;border-top:1px solid var(--line2);font-size:17px;font-weight:700}
+.t-cardh small{font-size:13px;font-weight:400;color:var(--muted)}
+.t-check{list-style:none;margin:0;padding:0}
+.t-row+.t-row{border-top:1px solid var(--line2)}
+.t-rowin{display:flex;align-items:center;gap:13px;width:100%;min-height:58px;padding:8px 4px;border:0;border-radius:12px;background:none;text-align:start}
+button.t-rowin:hover{background:color-mix(in srgb,var(--copper) 7%,transparent)}
+.t-box{width:24px;height:24px;display:grid;place-items:center;flex:none;border:2px solid var(--line);border-radius:7px;background:var(--card)}
+.t-box .t-ic{width:16px;height:16px;stroke-width:2.6}
+.t-row.done .t-box{border-color:var(--copper);background:var(--copper);color:#17150F}
+.t-row.done .t-txt b{color:var(--muted);font-weight:500}
+.t-row.next .t-box{border-color:var(--copper)}
+.t-row.next .t-txt b{font-weight:600}
+/* added by the system (real app): dashed box with a small sync mark; stays dashed when ticked */
+.t-row.auto .t-box{border-style:dashed;border-color:var(--copper);color:var(--copper)}
+.t-row.auto .t-box .t-ic{width:13px;height:13px;stroke-width:2.2}
+.t-row.auto.done .t-box{background:none;color:var(--copper)}
+.t-row.auto.done .t-box .t-ic{width:16px;height:16px;stroke-width:2.6}
+.t-row.just .t-box{animation:t-pop .5s cubic-bezier(.2,1.6,.4,1)}
+.t-check .t-txt b{font-size:15.5px}
+@keyframes t-pop{0%{transform:scale(.5)}60%{transform:scale(1.18)}}
+.t-txt{flex:1;min-width:0;line-height:1.55}
+.t-txt b{display:block;font-size:16px;font-weight:500}
+.t-txt span{display:block;font-size:13.5px;color:var(--muted)}
+.t-day{min-height:44px;padding:0 10px;border:0;border-radius:12px;background:none;color:var(--teal)!important;font-size:14px!important;white-space:nowrap}
+.t-day:hover{background:var(--line2)}
+.t-note{margin-top:16px}
+.t-note h2{margin:0 0 6px;font-size:15.5px;font-weight:600}
+.t-note h2 small{font-weight:400;color:var(--muted);font-size:13px}
+.t-nadd{display:grid;gap:8px;margin-top:10px}
+.t-nbtns{display:grid;grid-template-columns:1fr auto;gap:8px}
+.t-nbtns .t-soft{width:auto;min-height:54px;padding:0 20px}
+.t-addnote{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;margin-top:10px;border:1px dashed var(--line);border-radius:16px;background:none;color:var(--teal)!important;font-size:15px!important}
+.t-addnote:hover{border-color:var(--copper);background:var(--card)}
+.t-addnote .t-ic{width:18px;height:18px}
+.t-notes{list-style:none;display:grid;gap:8px;margin:0;padding:0}
+.t-notes li{position:relative;padding:10px 15px 12px;padding-inline-end:46px;border:1px solid var(--line2);border-radius:16px;background:var(--card)}
+.t-notes time{display:block;font-size:12.5px;color:var(--muted)}
+.t-notes p{margin:2px 0 0;font-size:15px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}
+.t-x{position:absolute;top:4px;inset-inline-end:4px;width:40px;height:40px;display:grid;place-items:center;border:0;border-radius:12px;background:none;color:var(--muted)!important}
+.t-x:hover{background:var(--line2)}
+.t-x .t-ic{width:16px;height:16px}
+.t-note textarea{display:block;width:100%;min-height:72px;padding:13px 15px;border:1px solid var(--line);border-radius:18px;background:var(--panel);color:var(--ink);font:inherit;font-size:16px;line-height:1.7;resize:vertical}
+
+/* sheet · toast */
+.t-shade{position:absolute;inset:0;z-index:20;background:rgba(23,21,15,.48);animation:t-fade .2s}
+@keyframes t-fade{from{opacity:0}}
+.t-sheet{position:absolute;inset-inline:0;bottom:0;z-index:21;max-height:88%;overflow-y:auto;padding:22px 20px calc(22px + env(safe-area-inset-bottom));border-radius:28px 28px 0 0;background:var(--bg);animation:t-up .28s cubic-bezier(.2,.9,.3,1);outline:none!important}
+@keyframes t-up{from{transform:translateY(100%)}}
+.t-sheet h2{margin:0 0 3px;font-size:19px}
+.t-sheet>p{margin:0 0 15px;color:var(--muted);font-size:14.5px;line-height:1.7}
+.t-stack{display:grid;gap:10px}
+.t-chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.t-chips button{min-height:44px;padding:0 15px;border:1px solid var(--line);border-radius:99px;background:var(--card);font-size:14.5px}
+.t-chips button[aria-pressed=true]{border-color:var(--teal);background:color-mix(in srgb,var(--copper) 20%,var(--card));font-weight:600}
+.t-pick{display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 14px;margin-bottom:8px;border:1px solid var(--line2);border-radius:16px;background:var(--card);font-size:15px;cursor:pointer}
+.t-pick:has(:checked){border-color:var(--copper)}
+.t-pick input{width:22px;height:22px;accent-color:var(--copper);flex:none}
+.t-pick span{overflow-wrap:anywhere;min-width:0}
+.t-field{display:grid;gap:5px;font-size:14px;color:var(--muted)}
+.t-field input{width:100%;height:50px;padding:0 14px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font:inherit;font-size:16px}
+:root[data-theme=light] .t-field input{color-scheme:light}
+:root[data-theme=dark] .t-field input{color-scheme:dark}
+.t-toast{position:absolute;inset-inline:18px;bottom:calc(86px + env(safe-area-inset-bottom));z-index:12;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;padding:6px 18px;border-radius:17px;background:var(--ink);color:var(--bg);font-size:15px;opacity:0;visibility:hidden;transform:translateY(12px);transition:opacity .2s,transform .2s,visibility .2s}
+.t-toast.on{opacity:1;visibility:visible;transform:none}
+.t-toast button{min-height:44px;padding:0 8px;border:0;background:none;color:inherit!important;font-weight:700!important;text-decoration:underline;text-underline-offset:4px}
+
+/* the happy moment */
+.t-party{position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px;text-align:center;overflow:hidden;background:var(--bg);animation:t-fade .25s}
+.t-party .t-buddy{width:186px;animation:t-hop .7s ease-in-out 3}
+@keyframes t-hop{50%{transform:translateY(-20px) rotate(-3deg)}}
+.t-party h2{margin:26px 0 4px;font-size:27px}
+.t-party p{margin:0 0 28px;color:var(--muted);font-size:16px;line-height:1.8;max-width:27ch}
+.t-party .t-main{max-width:240px}
+.t-bit{position:absolute;top:-20px;width:9px;height:15px;border-radius:2px;animation:t-fall 2.8s linear forwards}
+@keyframes t-fall{to{transform:translateY(960px) rotate(680deg)}}
+
+/* the little folder */
+.t-buddy{display:block;height:auto;overflow:visible}
+.t-buddy .eyes{animation:t-blink 4.6s infinite;transform-box:fill-box;transform-origin:center}
+@keyframes t-blink{0%,95%,100%{transform:scaleY(1)}97.5%{transform:scaleY(.1)}}
+.t-buddy .z{animation:t-z 3s infinite}
+.t-buddy .z2{animation-delay:.9s}
+@keyframes t-z{0%{opacity:0;transform:translateY(7px)}50%{opacity:1}100%{opacity:0;transform:translateY(-7px)}}
+
+/* demo panel */
+.t-demo{width:270px;padding:20px;border:1px dashed var(--line);border-radius:20px;background:var(--panel);font-size:14px}
+.t-demo h2{margin:0;font-size:16px}
+.t-demo p{margin:3px 0 13px;color:var(--muted);line-height:1.5}
+.t-demo button{display:block;width:100%;min-height:44px;margin-top:8px;padding:8px 13px;border:1px solid var(--line);border-radius:12px;background:var(--card);text-align:left}
+.t-demo button:hover{border-color:var(--copper)}
+.t-demo-tab{display:none}
+.embed .t-demo-tab,.embed .t-demo{display:none!important}     /* inside the two-phones page: the panel there drives it */
+@media (max-width:760px){
+  .t-body{display:block}
+  .t-phone{width:100%;height:100dvh;border:0;border-radius:0;box-shadow:none}
+  .t-demo-tab{display:block;position:fixed;left:0;top:44%;z-index:50;writing-mode:vertical-rl;width:20px;min-height:72px;padding:0;border:1px dashed var(--line);border-left:0;border-radius:0 9px 9px 0;background:var(--panel);font-size:11px!important}
+  .t-demo{display:none;position:fixed;left:12px;top:50%;transform:translateY(-50%);z-index:51;box-shadow:var(--shadow)}
+  .t-demo.on{display:block}
+}
+@media (prefers-reduced-motion:reduce){.t-body *,.t-body *::before,.t-body *::after{animation:none!important;transition:none!important}.t-bit{display:none}}
