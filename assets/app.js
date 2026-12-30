@@ -2313,7 +2313,7 @@ async function lawBadge(){   // header count of legal batches awaiting a human j
     const el=$('#law-badge'); if(el){ el.textContent=n; el.hidden=!n; } }catch(_){} }   // (app.js has no LIVE flag — sb is always created)
 
 // the OCR-line stages, shown live on a processing row so the paper's movement is visible
-const IK_STAGE_L={'captured':['التُقط','captured'],'raw-uploaded':['حُفظت الصورة','image saved'],
+const IK_STAGE_L={'legal-page':['بانتظار بقية الصفحات','waiting for the other pages'],'legal-joining':['تُجمع الصفحات في ورقة واحدة','joining the pages into one paper'],'captured':['التُقط','captured'],'raw-uploaded':['حُفظت الصورة','image saved'],
   'preprocessed-&-seen':['قيد القراءة…','reading…'],'scored':['قيد التقييم…','scoring…'],
   'sorted':['قيد الفرز…','sorting…'],'needs-linking':['بحاجة ربط','needs linking'],
   'splitting':['في المُقسِّم…','in the splitter…']};   // a packet on the «zero line» being split
