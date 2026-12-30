@@ -73,7 +73,7 @@ const I18N={
     arc_type:'نوع غير مدعوم داخل الأرشيف', arc_big:'الملف أكبر من 20 ميغابايت', arc_nested:'أرشيف داخل أرشيف — فُكّه أولًا', arc_many:'الأرشيف يحوي أكثر من 150 ملفًا', arc_huge:'حجم الأرشيف بعد الفك كبير جدًا', arc_locked:'تعذّر فتح الأرشيف — محمي بكلمة مرور أو تالف', arc_fail:'تعذّر فكّ الأرشيف', arc_srv_big:'الأرشيف أكبر من 50 ميغابايت',
     ik_up:'رُفع', ik_busy:'قيد الرفع', ik_fail:'فشل',
     ik_next:'الملفات في طابور المسح — تظهر فور اعتمادها.',
-    ik_processing:'قيد المعالجة…', ik_landed:'أودعت', ik_pre:'موجودة مسبقًا', ik_sent:'قيد المعالجة', ik_committed:'أودعت', ik_refused:'مرفوض', ik_split:n=>'قُسِّمت إلى '+n, ik_pk_skip:n=>n+' مُتجاهَل', ik_cancel:'إلغاء', ik_cx_saved:'أُودع الملف قبل الإلغاء — لم يتغيّر شيء', ik_rm_fail:'تعذّر الحذف من الخادم — أُعيدت البطاقة، جرّب مجددًا', ik_v_compact:'مُوجز', ik_v_detailed:'تفصيلي', ik_tidy:'مسح القائمة', ik_tidy_tip:'يُخفي البطاقات المنتهية لترتيب المكان — لا يحذف أي موظف', ik_allclear:'أودِع الكل ✓', ik_lg_rev:'مراجعة',
+    ik_processing:'قيد المعالجة…', ik_landed:'أودعت', ik_pre:'موجودة مسبقًا', ik_sent:'قيد المعالجة', ik_committed:'أودعت', ik_refused:'مرفوض', ik_split:n=>'قُسِّمت إلى '+n, ik_pk_skip:n=>n+' مُتجاهَل', ik_cancel:'إلغاء', ik_cx_saved:'أُودع الملف قبل الإلغاء — لم يتغيّر شيء', ik_rm_fail:'تعذّر الحذف من الخادم — أُعيدت البطاقة، جرّب مجددًا', ik_v_compact:'مُوجز', ik_v_detailed:'تفصيلي', ik_tidy:'مسح القائمة', ik_tidy_tip:'يُخفي البطاقات المنتهية لترتيب المكان — لا يحذف أي موظف', ik_joinnow:'اجمع الصفحات الآن', ik_joinnow_tip:'انتهيت من إدخال صور الصفحات — تُجمع الآن بدل انتظار ٣ دقائق', ik_allclear:'أودِع الكل ✓', ik_lg_rev:'مراجعة',
     ik_cls_passport:'جواز', ik_cls_visa:'تأشيرة', ik_cls_legal:'قانوني',
     ik_next2:'المستندات قيد المسح — تظهر في صفحة البحث فور اعتمادها.',
     ik_review:'مراجعة ›', ik_legal:'مراجعة قانونية', ik_spreview:'تحتاج مراجعة', ik_spdone:'تمت المراجعة', rv_ask:'بانتظار مراجعتك — تأكيد سريع', rv_asklink:'يحتاج ربطًا — راجِع للمتابعة',
@@ -243,7 +243,7 @@ const I18N={
     arc_type:'Unsupported type inside the archive', arc_big:'File is larger than 20 MB', arc_nested:'An archive inside an archive — unpack it first', arc_many:'The archive holds more than 150 files', arc_huge:'The archive is too large once unpacked', arc_locked:'Could not open the archive — password-protected or damaged', arc_fail:'Could not unpack the archive', arc_srv_big:'The archive is larger than 50 MB',
     ik_up:'uploaded', ik_busy:'in progress', ik_fail:'failed',
     ik_next:'Files are queued for scanning — they appear once committed.',
-    ik_processing:'Processing…', ik_landed:'Committed', ik_pre:'already in the system', ik_sent:'processing', ik_committed:'committed', ik_refused:'Refused', ik_split:n=>'Split into '+n, ik_pk_skip:n=>n+' skipped', ik_cancel:'Cancel', ik_cx_saved:'It was saved before the cancel — nothing changed', ik_rm_fail:'Could not remove on the server — card restored, try again', ik_v_compact:'Compact', ik_v_detailed:'Detailed', ik_tidy:'Clear list', ik_tidy_tip:'Hides the finished cards to tidy up — no employee is deleted', ik_allclear:'All committed ✓', ik_lg_rev:'review',
+    ik_processing:'Processing…', ik_landed:'Committed', ik_pre:'already in the system', ik_sent:'processing', ik_committed:'committed', ik_refused:'Refused', ik_split:n=>'Split into '+n, ik_pk_skip:n=>n+' skipped', ik_cancel:'Cancel', ik_cx_saved:'It was saved before the cancel — nothing changed', ik_rm_fail:'Could not remove on the server — card restored, try again', ik_v_compact:'Compact', ik_v_detailed:'Detailed', ik_tidy:'Clear list', ik_tidy_tip:'Hides the finished cards to tidy up — no employee is deleted', ik_joinnow:'Join the pages now', ik_joinnow_tip:'Done adding page photos — join them now instead of waiting 3 minutes', ik_allclear:'All committed ✓', ik_lg_rev:'review',
     ik_cls_passport:'passport', ik_cls_visa:'visa', ik_cls_legal:'legal',
     ik_next2:'Being scanned — they appear on the search page once committed.',
     ik_review:'Review ›', ik_legal:'legal review', ik_spreview:'needs review', ik_spdone:'reviewed', rv_ask:'Waiting for your check — quick confirm', rv_asklink:'Needs linking — open to continue',
@@ -3192,6 +3192,7 @@ async function ikTidy(){
   for(const id of ids){ try{ await ikRemove(id); }catch(_){} }          // each card leaves the way its own ✕ would
   ikRender();
 }
+let IK_JOINNOW=false;                                                   // «اجمع الصفحات الآن» pressed for the pages waiting now
 function ikRender(){
   // review/legal cards pin to the TOP (never buried); stable sort keeps upload order otherwise.
   const rank=j=>(j.state==='review'||j.state==='legal'||j.state==='spreview')?0:1;
@@ -3209,6 +3210,10 @@ function ikRender(){
      awaiting a human (review / legal) are never swept. Dismissing hides a landed card and clears a
      refused one's scan row — exactly what its own ✕ does; no employee is ever deleted (owner's ask). */
   const settled=IK.filter(ikIsSettled).length;
+  /* owner 2026-12-30 «اجمع الصفحات الآن»: only while photo pages of this list WAIT to be joined (stage legal-page). One press =
+     "I've finished" → DB page_join_now() joins them now (still after any page being read). Gone after the press, or when they join by themselves. */
+  const pgWait=IK.some(j=>j.state==='processing'&&j.stage==='legal-page'); if(!pgWait) IK_JOINNOW=false;
+  const joinNow=(pgWait&&!IK_JOINNOW)?`<button class="ik-tidy ik-joinnow" data-ikjoinnow title="${esc(t('ik_joinnow_tip'))}">${t('ik_joinnow')}</button>`:'';
   const tidy=(total&&!working&&settled)?`<button class="ik-tidy" data-iktidy title="${esc(t('ik_tidy_tip'))}">${t('ik_tidy')}</button>`:'';
   // COMPACT = only the cards a human must act on; committed ones collapse into the bar + legend.
   const isExc=j=>j.state==='review'||j.state==='legal'||j.state==='spreview'||j.state==='refused'||j.state==='failed';
@@ -3220,9 +3225,9 @@ function ikRender(){
     const lg =(c,n,w)=>`<span class="lg"><i class="d ${c}"></i><b class="lg-n">${n}</b><span class="lg-w">${w}</span></span>`;
     header=`<div class="ik-compact${working?' work':''}">
       <div class="ik-pbar">${seg('ok',committed)}${seg('rev',review)}${seg('ref',fail)}${seg('track',working)}</div>
-      <div class="ik-legend">${lg('ok',committed,t('ik_committed'))}${review?lg('rev',review,t('ik_lg_rev')):''}${fail?lg('ref',fail,t('ik_refused')):''}${working?lg('track',working,t('ik_busy')):''}<span class="ik-lg-spacer"></span>${tidy}${toggle}</div>
+      <div class="ik-legend">${lg('ok',committed,t('ik_committed'))}${review?lg('rev',review,t('ik_lg_rev')):''}${fail?lg('ref',fail,t('ik_refused')):''}${working?lg('track',working,t('ik_busy')):''}<span class="ik-lg-spacer"></span>${joinNow}${tidy}${toggle}</div>
     </div>${(!cards&&!working&&total)?`<div class="ik-allclear">${t('ik_allclear')}</div>`:''}`;
-  } else if(toggle){ header=`<div class="ik-viewbar">${tidy}${toggle}</div>`; }
+  } else if(toggle){ header=`<div class="ik-viewbar">${joinNow}${tidy}${toggle}</div>`; }
   $('#ik-list').innerHTML=header+cards;
   // the text footer («n قيد المعالجة · n أودعت» + «المستندات قيد المسح…») is gone (owner 2026-12-21): the legend above already
   // counts every state, and the sentence told nothing new
@@ -6154,6 +6159,8 @@ async function lrCommit(){
 
 $('#ik-list').addEventListener('click',e=>{
   const vt=e.target.closest('[data-ikview]'); if(vt){ ikSetView(vt.dataset.ikview); ikRender(); return }   // compact ⇄ detailed, remembered
+  const jn=e.target.closest('[data-ikjoinnow]'); if(jn){ IK_JOINNOW=true; ikRender();                    // owner 2026-12-30: join the waiting photo pages now
+    sb.rpc('page_join_now').then(({error})=>{ if(error){ console.warn('page_join_now',error); IK_JOINNOW=false; ikRender(); } }); return }
   const td=e.target.closest('[data-iktidy]'); if(td){ ikTidy(); return }                                  // v271: sweep the settled cards
   const lr=e.target.closest('[data-legalreview]'); if(lr){openLegalReview(lr.getAttribute('data-legalreview'));return}
   const spr=e.target.closest('[data-spreview]'); if(spr){                   // a stamped paper waiting → Door 2's OWN «which one is stamped?» review, on this paper

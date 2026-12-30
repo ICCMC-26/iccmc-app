@@ -577,6 +577,7 @@
     font-family:var(--sans);border-inline-end:1px solid var(--line);animation:iktidyin .18s ease-out}   /* v272: the hairline sits 14px past the text in either direction */
   .ik-tidy:hover{color:var(--copper)}
   .ik-legend .ik-tidy{margin-inline-end:-2px}
+  .ik-joinnow{color:var(--copper)}.ik-joinnow:hover{color:var(--ink)}
   @keyframes iktidyin{from{opacity:0;transform:translateY(2px)}to{opacity:1;transform:none}}
   .ik-allclear{text-align:center;color:var(--ok);font-size:13.5px;font-weight:600;padding:8px 0 2px}
   /* ── themed minimal scrollbars (thin, token-coloured → auto light/dark, no native gray) ── */
