@@ -1501,11 +1501,12 @@
       const no=srcNo(p.passport), i=ppl.findIndex((y,k)=>{ const m=srcNo(y.passport), n=srcName(y.name,p.name); return no?m===no&&n!=='differ':!m&&n==='same'&&from[k]!==xi; });
       const at=i>=0?i:ppl.push({_by:{},_src:[]})-1; if(i<0) from.push(xi);
       Object.keys(p).forEach(k=>{ if(p[k]&&(!ppl[at][k]||!IDK.includes(k))){ ppl[at][k]=p[k]; ppl[at]._by[k]=x; } }); if(!ppl[at]._src.includes(x)) ppl[at]._src.push(x); }));      // two files disagree → the newest drop
-    const rows=ppl.length?W.rows.filter(r=>r.row_state==='ok'):[], fit=ppl.map(p=>rows.map(r=>srcFit(p,r))), taken=new Set();
+    const rows=ppl.length?W.rows.filter(r=>r.row_state==='ok'):[], fit=ppl.map(p=>rows.map(r=>srcFit(p,r))), taken=new Set(), ord=new Map();
     rows.forEach((r,j)=>{ const col=fit.map(l=>l[j]), best=Math.max(0,...col), at=col.map((v,i)=>v===best?i:-1).filter(i=>i>=0);
       const i=best&&at.length===1?at[0]:-1, m=i>=0&&fit[i].filter(v=>v>=best).length===1?ppl[i]:null;
       col.forEach((v,x)=>{ if(v&&(m?x===i:true)) taken.add(x); });
-      if(!dry){ r._srcM=!!m; if(m) srcFill(r,m); } });
+      if(!dry){ r._srcM=!!m; if(m){ srcFill(r,m); ord.set(r,i); } } });
+    if(ord.size){ const pos=new Map(W.rows.map((r,k)=>[r,k])), key=r=>ord.has(r)?ord.get(r):1e6+pos.get(r); W.rows.sort((a,b)=>key(a)-key(b)); }   // owner 2026-12-30: the rows follow their istimara, file by file and line by line; whoever is in none keeps his order after them
     return {left:ppl.filter((p,i)=>!taken.has(i))};
   }
   // Owner 2026-12-26: dropping their istimara WRITES OVER whatever stands in a matched person's five columns — typed or ours — wherever it gives a
