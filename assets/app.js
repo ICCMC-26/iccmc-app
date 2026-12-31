@@ -3341,7 +3341,7 @@ $('#dz-input').addEventListener('change',e=>{ikAdd(e.target.files);e.target.valu
    arbitrate — a duplicate passport number, a probable name+dob match, an orphan with
    nothing to anchor on — are NOT guessed here; they defer to the scan board. Keep in
    step with ocr.js if that commit path ever changes. */
-const REQ_BY_TYPE={passport:['passport_no','passport_expiry','name_latin','dob','place_of_birth','nationality','sex'],
+const REQ_BY_TYPE={passport:['passport_no','passport_issue','passport_expiry','name_latin','dob','place_of_birth','nationality','sex'],   // + issue date (owner 2026-12-31: a must, the visa portal needs it)
   // v274: a visa's four FACTS are required (owner's model 2026-09-06) — the expiry is arithmetic on them, not an input
   visa:['visa_no','visa_issue','visa_entry_days','visa_stay_days'], national_id:['national_id_no','name_latin'], unknown:[]};
 const RV_ORDER=['passport_no','name_latin','name_native','dob','sex','nationality','place_of_birth',
