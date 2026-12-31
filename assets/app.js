@@ -3343,7 +3343,7 @@ $('#dz-input').addEventListener('change',e=>{ikAdd(e.target.files);e.target.valu
    step with ocr.js if that commit path ever changes. */
 const REQ_BY_TYPE={passport:['passport_no','passport_issue','passport_expiry','name_latin','dob','place_of_birth','nationality','sex'],   // + issue date (owner 2026-12-31: a must, the visa portal needs it)
   // v274: a visa's four FACTS are required (owner's model 2026-09-06) — the expiry is arithmetic on them, not an input
-  visa:['visa_no','visa_issue','visa_entry_days','visa_stay_days'], national_id:['national_id_no','name_latin'], unknown:[]};
+  visa:['passport_no','visa_no','visa_issue','visa_entry_days','visa_stay_days'], national_id:['national_id_no','name_latin'], unknown:[]};
 const RV_ORDER=['passport_no','name_latin','name_native','dob','sex','nationality','place_of_birth',
   'passport_type','passport_issue','passport_expiry','issuing_country','issuing_authority','national_id_no',
   'visa_no','visa_type','visa_country','visa_issue','visa_expiry','visa_entry_days','visa_stay_days'];
@@ -3593,7 +3593,17 @@ function ikBuildReview(){
   const present=k=>j.fields&&j.fields[k]!=null&&String(j.fields[k]).trim()!=='';
   const typeSet=jk._fields||TYPE_FIELDS[j.doc_type]||RV_ORDER;        // every field this doc can carry (استمارة review = only its columns)
   const filled=typeSet.filter(k=>present(k)||fl.includes(k));         // what's read or flagged
-  let keys=jk._fields?typeSet:(_rvShowAll?typeSet:(fl.length?fl:filled.slice(0,5)));   // استمارة shows its columns; else flagged/show-all
+  // THE TOP LIST = WHAT BLOCKS SAVING (owner 2026-12-31). A field is flagged (⚑, its % shown) whenever its score is low,
+  // but only a field the document is FOR walls the job — the reader's own `gates` (mapper.py): its required fields, the strict
+  // identity/validity ones it carries, and the name; an estimated visa expiry and, with a national ID, place/nationality/sex
+  // do not. Those low-but-not-blocking fields stay flagged, with their %, under «عرض كل الحقول».
+  const _strict=['passport_no','national_id_no','passport_expiry','visa_expiry','visa_no'];
+  const _gates=new Set([...(REQ_BY_TYPE[j.doc_type]||[]),'name_latin',..._strict.filter(present)]);
+  if((j.fields||{}).visa_expiry_basis==='estimated' && present('visa_expiry')) _gates.delete('visa_expiry');
+  if(present('national_id_no')) ['place_of_birth','nationality','sex'].forEach(k=>_gates.delete(k));
+  const _block=fl.filter(k=>_gates.has(k));
+  const _top=_block.length?_block:fl;                                 // nothing blocking (another reason opened it) → as before
+  let keys=jk._fields?typeSet:(_rvShowAll?typeSet:(_top.length?_top:filled.slice(0,5)));   // استمارة shows its columns; else blocking/show-all
   // A FIELD THE COMMIT WILL DEMAND MUST BE ON SCREEN. The gate refuses with «أكمل الحقول
   // المطلوبة: تاريخ الانتهاء» — but that field was not among the shown ones, so the reader was
   // told to fill something they could not see and the button simply stopped working. Any required
