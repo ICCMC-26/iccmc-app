@@ -1876,7 +1876,7 @@
       fi_q:'التسلسل غير واضح، يرجى كتابته',fi_no:'العدد غير واضح، يرجى كتابته',fi_both:'التسلسل والعدد غير واضحين، يرجى كتابتهما',fi_empty:t=>`لم نجد في هذه الصورة بيانات ${t}. يرجى كتابة التسلسل.`,
       ser:'التسلسل',first:'الأول',last:'الأخير',s_no:'الرقم',s_nm:'الاسم',also:v=>`قُرئ أيضًا: ${v}`,
       
-      mh_gap:(a,b)=>`المنح: ${a} · الاستمارة: ${b}`,rw_q:a=>`صفوف لم تُقرأ في الورقة: ${a} — اكتبها`,rw_q2:n=>`الورقة فيها ${n} صفًا. هل هي لأحد هذه المجلدات؟`,rw_n:'الاسم',rw_p:'رقم الجواز',rw_fn:n=>`فيه ${n} موظفًا`,rw_like:'تشبه هذا المجلد؟ اختره إن كانت له',rw_go:'حفظ',rw_need:'أكمل كل الصفوف: الاسم ورقم الجواز',rw_pbad:'رقم الجواز غير صحيح',rw_dup:'رقم الجواز هذا في صف آخر',mh_q:'اكتب رقم المنح وتاريخه',mh_f:'مجلدها',mh_go:'تأكيد',mh_dph:'يوم/شهر/سنة',mh_dbad:'اكتب التاريخ هكذا: 25/12/2026',mh_need:'اكتب التسلسل كاملًا لفتح مجلد جديد',
+      mh_gap:(a,b)=>`المنح: ${a} · الاستمارة: ${b}`,rw_q:a=>`صفوف لم تُقرأ في الورقة: ${a} — اكتبها`,rw_q2:n=>`الورقة فيها ${n} صفًا. هل هي لأحد هذه المجلدات؟`,rw_n:'الاسم',rw_p:'رقم الجواز',rw_fn:n=>`فيه ${n} موظفًا`,rw_like:'تشبه هذا المجلد؟ اختره إن كانت له',rw_go:'حفظ',rw_from:t=>`من ${t} — اضغط للتصحيح`,rw_need:'أكمل كل الصفوف: الاسم ورقم الجواز',rw_pbad:'رقم الجواز غير صحيح',rw_dup:'رقم الجواز هذا في صف آخر',mh_q:'اكتب رقم المنح وتاريخه',mh_f:'مجلدها',mh_go:'تأكيد',mh_dph:'يوم/شهر/سنة',mh_dbad:'اكتب التاريخ هكذا: 25/12/2026',mh_need:'اكتب التسلسل كاملًا لفتح مجلد جديد',
       rv_draft:(t,f)=>`لم يُعثر على مجلد محفوظ لهذه النسخة من ${t}، لكن المجلد غير المحفوظ «${f}» يشبهها. احفظه ثم اضغط «أعد البحث»، أو افتح لها مجلدًا جديدًا.`,rv_want:(a,b)=>`العدد ${a} والمتوقع ${b}`,rv_dbad:'التاريخ مختلف'},
     en:{not_yet:'Not received stamped yet',orig:'Original',stamp:'Stamped',mark:'STAMPED',got:l=>`Only ${l.join(' and ')} arrived`,g_manh:'the entry-visa grant',manh:'Entry-visa grant',istimara:'the istimara',taahud:'the taahud',taiid:'the station letter',alaqat:'the relations letter',
       loading:'… opening the stamped copy',nofile:'This copy could not be opened',stamped_set:'Stamped papers',view:'View',
@@ -1900,7 +1900,7 @@
       fi_q:'The serial is not clear, please type it',fi_no:'The number is not clear, please type it',fi_both:'The serial and the number are not clear, please type them',fi_empty:t=>`We found no data of ${t} in this picture. Please type the serial.`,
       ser:'Serial',first:'First',last:'Last',s_no:'No.',s_nm:'Name',also:v=>`also read as: ${v}`,
       
-      mh_gap:(a,b)=>`Grant: ${a} · istimara: ${b}`,rw_q:a=>`Rows not read on the paper: ${a} — type them`,rw_q2:n=>`The paper has ${n} rows. Does it belong to one of these folders?`,rw_n:'Name',rw_p:'Passport number',rw_fn:n=>`${n} employees`,rw_like:'Looks like this folder? Pick it if it belongs there',rw_go:'Save',rw_need:'Complete every row: name and passport number',rw_pbad:'The passport number is not valid',rw_dup:'This passport number is in another row',mh_q:'Type the grant’s number and date',mh_f:'Its folder',mh_go:'Confirm',mh_dph:'day/month/year',mh_dbad:'Type the date like this: 25/12/2026',mh_need:'Type the whole serial to open a new folder',
+      mh_gap:(a,b)=>`Grant: ${a} · istimara: ${b}`,rw_q:a=>`Rows not read on the paper: ${a} — type them`,rw_q2:n=>`The paper has ${n} rows. Does it belong to one of these folders?`,rw_n:'Name',rw_p:'Passport number',rw_fn:n=>`${n} employees`,rw_like:'Looks like this folder? Pick it if it belongs there',rw_go:'Save',rw_from:t=>`From the ${t} — press to correct`,rw_need:'Complete every row: name and passport number',rw_pbad:'The passport number is not valid',rw_dup:'This passport number is in another row',mh_q:'Type the grant’s number and date',mh_f:'Its folder',mh_go:'Confirm',mh_dph:'day/month/year',mh_dbad:'Type the date like this: 25/12/2026',mh_need:'Type the whole serial to open a new folder',
       rv_draft:(t,f)=>`No saved folder was found for this copy of ${t}, but the unsaved folder «${f}» looks like it. Save it then press «Look again», or open a new folder for it.`,rv_want:(a,b)=>`number ${a}, expected ${b}`,rv_dbad:'date differs'}};
   const sp=(k,...a)=>{ const v=(SPT[lang()]||SPT.ar)[k]; return typeof v==='function'?v(...a):v; };
   const SP_LETTER=t=>t==='taiid'||t==='alaqat';                       // the company's two letters
@@ -2080,6 +2080,17 @@
        ③ «القراءة غير صحيحة؟» = the whole form from its beginning: type → serial → number → folder (and «ضعها جانبًا»)
      Hidden never means unseen: two readings that differ are asked in ①; a page only ONE reader could read opens ② by itself; a folder search
      that failed is said (it never becomes a silent new folder); a new folder is searched for once more at the click. */
+  /* owner 2027-01-01: a row the reader dropped is often known elsewhere — the paper's own row (a name without its passport), the other istimara/taahud
+     pumped with it (same serial), the منح (its first and last names). Known parts come filled; only what no paper shows is typed. */
+  async function rowHints(r){
+    const out={}, up=t=>String(t||'').replace(/[^A-Za-z0-9]/g,'').toUpperCase(), put=(s,k,v,src)=>{ v=String(v||'').trim(); if(!s||!v) return; const o=out[s]=out[s]||{}; if(!o[k]){ o[k]=k==='p'?up(v):v; o[k+'s']=src; } };
+    (r._ros||[]).forEach(x=>{ if(x&&x.name&&!up(x.passport)) put(+x.serial,'n',x.name,r.paper_type); });
+    const others=((SPR&&SPR.rows)||[]).filter(o=>o&&o.paper_id!==r.paper_id);
+    const got=await Promise.all(others.filter(o=>['istimara','taahud'].includes(o.paper_type)).map(o=>sb.from('legal_papers').select('roster').eq('paper_id',o.paper_id).maybeSingle()
+      .then(x=>({t:o.paper_type,ro:x&&x.data&&x.data.roster}),()=>null)));
+    got.forEach(z=>{ if(!z||!Array.isArray(z.ro)) return; z.ro.forEach(x=>{ if(!x) return; const s=+x.serial; put(s,'n',x.name,z.t); if(up(x.passport)) put(s,'p',x.passport,z.t); }); });
+    others.filter(o=>o.paper_type==='manh').forEach(o=>{ const m=o.legal_papers||{}; if(+m.interval_from===1) put(1,'n',m.first_name,'manh'); if(+m.interval_to>0) put(+m.interval_to,'n',m.last_name,'manh'); });
+    return out; }
   async function spRevPaint(){
     let w=$('#d2-sprv'); if(!w){ w=document.createElement('div'); w.id='d2-sprv'; document.body.appendChild(w); }
     if(!SPR||SPR.i>=SPR.rows.length){ spRevClose(); return; }
@@ -2098,6 +2109,7 @@
     if(r.paper_type!=='unknown'&&!r._all){                              // once per question; a repaint of the same one is instant
       const [l,ro]=await Promise.all([search(),roster&&!r._ros?sb.from('legal_papers').select('roster').eq('paper_id',r.paper_id).maybeSingle().then(x=>x.data&&x.data.roster,()=>null):null]);
       r._all=l; if(roster&&!r._ros) r._ros=Array.isArray(ro)?ro:[];
+      if(r.reason==='rows'&&!r._hint) r._hint=await rowHints(r).catch(e=>(console.warn('stamped hints',e),{}));
       r._miss={}; if(['check','which','manh'].includes(r.reason)) await Promise.all(near(l).slice(0,CH_MAX).filter(c=>c.score.paper_n!=null&&c.score.folder_n!=null&&+c.score.paper_n!==+c.score.folder_n).map(async c=>{      // one of the two has fewer people → the last/first person's name may be known (DB dossier_missing)
         try{ const {data,error}=await sb.rpc('dossier_missing',{p_folder:c.dossier_id,p_paper:r.paper_id}); if(error) throw error; r._miss[c.dossier_id]=data||[]; }catch(e){ console.warn('stamped missing',e); } }));   // not known → «أكمل» in the folder, as before
     }
@@ -2345,7 +2357,9 @@
       const S0=r.score||{}, holes=(S0.holes||[]).map(Number), top=+S0.top||0, l=near(r._all).filter(c=>+c.score.folder_n>top).slice(0,CH_MAX);
       const V=r._rv=r._rv||{}, pick=r._rf||null, pc=pick&&l.find(c=>+c.dossier_id===+pick), fn=pc?+pc.score.folder_n:0;
       const need=holes.concat(fn>top?Array.from({length:Math.min(fn-top,50)},(_,i)=>top+1+i):[]);
-      const rowH=s=>`<div class="d2-sprwr" data-rw="${s}"><b>${s}</b><input class="d2-in" data-rk="n" autocomplete="off" maxlength="80" placeholder="${E(sp('rw_n'))}" aria-label="${E(sp('rw_n'))}" value="${E((V[s]||{}).n||'')}"><input class="d2-in" dir="ltr" data-rk="p" autocomplete="off" maxlength="20" placeholder="${E(sp('rw_p'))}" aria-label="${E(sp('rw_p'))}" value="${E((V[s]||{}).p||'')}"></div>`;
+      const H=r._hint||{}, cell=(s,k)=>{ const h=H[s]||{}, v=V[s]&&V[s][k]!=null?V[s][k]:(h[k]||''), known=!!h[k]&&(!V[s]||V[s][k]==null||V[s][k]===h[k]), lab=sp(k==='n'?'rw_n':'rw_p');
+          return `<input class="d2-in${known?' d2-sprwk':''}"${k==='p'?' dir="ltr"':''} data-rk="${k}" autocomplete="off" maxlength="${k==='n'?80:20}" placeholder="${E(lab)}" aria-label="${E(lab)}" value="${E(v)}"${known?` readonly title="${E(sp('rw_from',SP_TYPE(h[k+'s'])))}"`:''}>`; };
+      const rowH=s=>`<div class="d2-sprwr" data-rw="${s}"><b>${s}</b>${cell(s,'n')}${cell(s,'p')}</div>`;
       const fold=l.map(c=>`<button type="button" class="d2-sprwf${+pick===+c.dossier_id?' on':''}" data-rf="${c.dossier_id}" aria-pressed="${+pick===+c.dossier_id}">${ICON_FOLDER}<span><bdi>${NM(c.name)}</bdi><small>${E(sp('rw_fn',+c.score.folder_n))}</small></span></button>`).join('');
       side(holes.length?sp('rw_q',holes.join(' · ')):sp('rw_q2',top),
         `${need.length?`<div class="d2-sprw">${need.map(rowH).join('')}</div>`:''}<small class="bad d2-sprwe" id="d2-sprwe"></small>${l.length?`<div class="d2-spct">${E(sp('rw_like'))}</div><div class="d2-sprwfs">${fold}</div>`:''}`,
@@ -2360,7 +2374,7 @@
         const e=$('#d2-sprwe'); if(e) e.textContent=bad&&(loud||bad!=='rw_need')?sp(bad):'';
         return bad?null:out; };
       const ok=$('#d2-spok'), chk=()=>{ ok.disabled=!read(false); };
-      body.querySelectorAll('[data-rw] input').forEach(i=>i.addEventListener('input',chk));
+      body.querySelectorAll('[data-rw] input').forEach(i=>{ i.addEventListener('input',chk); if(i.readOnly) i.addEventListener('click',()=>{ i.readOnly=false; i.classList.remove('d2-sprwk'); i.focus(); }); });   // a filled part: a press lets it be corrected
       body.querySelectorAll('[data-rf]').forEach(b=>b.onclick=()=>{ read(false); r._rf=+pick===+b.dataset.rf?null:+b.dataset.rf; spRevPaint(); });
       chk();
       ok.onclick=async()=>{ const rows=read(true); if(!rows) return; const old=ok.innerHTML; busyBtn(ok,true);
@@ -2368,7 +2382,7 @@
           const d=String(data||''); r._rv=null; r._rf=null;
           await after(d,false,/review:/.test(d)?null:row=>went(d,row)); }
         catch(e){ busyBtn(ok,false,old); const m=(e&&e.message)||String(e), k={rows_all:'rw_need',rows_name:'rw_need',rows_serial:'rw_need',rows_pass:'rw_pbad',rows_dup:'rw_dup'}[m]; say(k?sp(k):m); } };
-      const f=body.querySelector('[data-rw] input'); if(f&&!keep&&matchMedia('(pointer:fine)').matches) f.focus({preventScroll:true});
+      const f=body.querySelector('[data-rw] input:not([readonly])'); if(f&&!keep&&matchMedia('(pointer:fine)').matches) f.focus({preventScroll:true});
     }
     // ── ③ the whole form, from its beginning ──
     function spRevEdit(){

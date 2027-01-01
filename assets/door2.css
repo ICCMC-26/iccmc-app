@@ -738,3 +738,4 @@ html.v3-addmode,html.v3-addmode body{overflow:hidden;background:transparent}
 .d2-sprwf small{color:var(--muted)}
 .d2-sprwf.on{border-color:var(--copper);box-shadow:0 0 0 1px var(--copper)}
 @media (max-width:760px){.d2-sprwr{grid-template-columns:34px 1fr}.d2-sprwr [data-rk="p"]{grid-column:2}}
+.d2-sprwr .d2-sprwk{background:transparent;border-color:transparent;color:var(--ink);cursor:text}
