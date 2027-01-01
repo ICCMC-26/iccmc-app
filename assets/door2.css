@@ -665,15 +665,6 @@ html.v3-addmode,html.v3-addmode body{overflow:hidden;background:transparent}
 .d2-spms b{font-size:14.5px;font-weight:600;line-height:1.5;overflow-wrap:anywhere}
 .d2-spms .d2-in{min-height:42px;font-size:14.5px}
 .d2-spms>small:last-child{grid-column:1/-1}
-.d2-spside.d2-sp3{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(320px,1fr)}
-.d2-spbl{display:flex;flex-direction:column;gap:12px;padding-top:14px;border-top:1px solid var(--line)}
-.d2-spbl[hidden]{display:none}
-.d2-spblh{font-size:14px;font-weight:600;line-height:1.6}
-.d2-spblr{display:flex;flex-direction:column;gap:5px}
-.d2-spblr small{font-size:13px;color:var(--muted)}
-.d2-spblf{display:grid;grid-template-columns:78px minmax(0,1.4fr) minmax(0,1fr);gap:8px}
-.d2-spblf .d2-in{min-height:42px;font-size:14.5px;min-width:0}
-@media (max-width:1180px){ .d2-spside.d2-sp3{grid-template-columns:minmax(0,1fr) minmax(0,1fr)} .d2-spside.d2-sp3>.d2-spform{grid-column:1/-1} }
 .d2-spch .d2-nav{width:100%;min-height:46px;display:flex;align-items:center;justify-content:center}
 .d2-spch>.d2-splnk{align-self:flex-start}
 .d2-spch>.bad:empty{display:none}
@@ -708,7 +699,7 @@ html.v3-addmode,html.v3-addmode body{overflow:hidden;background:transparent}
 .d2-spwait{display:flex;align-items:center;gap:10px;min-height:120px;font-size:14.5px}
 .d2-spuncl{max-width:794px;margin:0 auto 10px;font-size:13px;color:#d6961e;text-align:center}
 .d2-stpro{color:#000} .d2-stpro b{font-size:15pt}
-@media (max-width:760px){ .d2-spside,.d2-spside.d2-sp3{grid-template-columns:minmax(0,1fr)} .d2-spblf{grid-template-columns:72px minmax(0,1fr)} .d2-spblf [data-blk="p"]{grid-column:1/-1} .d2-spside .d2-scan{max-height:46vh} .d2-splb,.d2-sprv{padding:12px 8px} }
+@media (max-width:760px){ .d2-spside{grid-template-columns:minmax(0,1fr)} .d2-spside .d2-scan{max-height:46vh} .d2-splb,.d2-sprv{padding:12px 8px} }
 /* SCENARIO 2: «34 من 35» — a row the reader missed stands in the list at its own serial (2026-12-23) */
 .d2-short{color:var(--st-soon);font-weight:700}
 .d2-rrow.d2-miss{border-style:dashed;border-color:var(--st-soon);min-height:54px}
@@ -732,3 +723,6 @@ html.v3-addmode,html.v3-addmode body{overflow:hidden;background:transparent}
 .d2-split>.d2-cvb{margin-inline-start:4px;padding-inline-end:12px;width:auto;height:30px;box-sizing:content-box}
 .d2-split .ist-cv svg{transition:transform .3s cubic-bezier(.4,0,.2,1)}
 .d2-dlw .ist-fmenu{inset-inline-start:auto;inset-inline-end:0}
+
+/* owner 2027-01-01: the منح counts a different number than the folder → one quiet line, no flag */
+.d2-stpnote{max-width:794px;margin:0 auto 10px;font-size:13px;color:var(--muted);text-align:center}
