@@ -726,3 +726,15 @@ html.v3-addmode,html.v3-addmode body{overflow:hidden;background:transparent}
 
 /* owner 2027-01-01: the منح counts a different number than the folder → one quiet line, no flag */
 .d2-stpnote{max-width:794px;margin:0 auto 10px;font-size:13px;color:var(--muted);text-align:center}
+
+/* owner 2027-01-01: rows a stamped paper could not read → typed in the review, then matched */
+.d2-sprw{display:flex;flex-direction:column;gap:8px;margin:4px 0 8px}
+.d2-sprwr{display:grid;grid-template-columns:40px 1.4fr 1fr;gap:8px;align-items:center}
+.d2-sprwr b{text-align:center;color:var(--muted);font-variant-numeric:tabular-nums}
+.d2-sprwe{display:block;min-height:1em;margin-bottom:6px}
+.d2-sprwfs{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.d2-sprwf{display:flex;gap:10px;align-items:center;text-align:start;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);cursor:pointer;font:inherit}
+.d2-sprwf span{display:flex;flex-direction:column;gap:2px}
+.d2-sprwf small{color:var(--muted)}
+.d2-sprwf.on{border-color:var(--copper);box-shadow:0 0 0 1px var(--copper)}
+@media (max-width:760px){.d2-sprwr{grid-template-columns:34px 1fr}.d2-sprwr [data-rk="p"]{grid-column:2}}

@@ -1876,7 +1876,7 @@
       fi_q:'التسلسل غير واضح، يرجى كتابته',fi_no:'العدد غير واضح، يرجى كتابته',fi_both:'التسلسل والعدد غير واضحين، يرجى كتابتهما',fi_empty:t=>`لم نجد في هذه الصورة بيانات ${t}. يرجى كتابة التسلسل.`,
       ser:'التسلسل',first:'الأول',last:'الأخير',s_no:'الرقم',s_nm:'الاسم',also:v=>`قُرئ أيضًا: ${v}`,
       
-      mh_gap:(a,b)=>`المنح: ${a} · الاستمارة: ${b}`,mh_q:'اكتب رقم المنح وتاريخه',mh_f:'مجلدها',mh_go:'تأكيد',mh_dph:'يوم/شهر/سنة',mh_dbad:'اكتب التاريخ هكذا: 25/12/2026',mh_need:'اكتب التسلسل كاملًا لفتح مجلد جديد',
+      mh_gap:(a,b)=>`المنح: ${a} · الاستمارة: ${b}`,rw_q:a=>`صفوف لم تُقرأ في الورقة: ${a} — اكتبها`,rw_q2:n=>`الورقة فيها ${n} صفًا. هل هي لأحد هذه المجلدات؟`,rw_n:'الاسم',rw_p:'رقم الجواز',rw_fn:n=>`فيه ${n} موظفًا`,rw_like:'تشبه هذا المجلد؟ اختره إن كانت له',rw_go:'حفظ',rw_need:'أكمل كل الصفوف: الاسم ورقم الجواز',rw_pbad:'رقم الجواز غير صحيح',rw_dup:'رقم الجواز هذا في صف آخر',mh_q:'اكتب رقم المنح وتاريخه',mh_f:'مجلدها',mh_go:'تأكيد',mh_dph:'يوم/شهر/سنة',mh_dbad:'اكتب التاريخ هكذا: 25/12/2026',mh_need:'اكتب التسلسل كاملًا لفتح مجلد جديد',
       rv_draft:(t,f)=>`لم يُعثر على مجلد محفوظ لهذه النسخة من ${t}، لكن المجلد غير المحفوظ «${f}» يشبهها. احفظه ثم اضغط «أعد البحث»، أو افتح لها مجلدًا جديدًا.`,rv_want:(a,b)=>`العدد ${a} والمتوقع ${b}`,rv_dbad:'التاريخ مختلف'},
     en:{not_yet:'Not received stamped yet',orig:'Original',stamp:'Stamped',mark:'STAMPED',got:l=>`Only ${l.join(' and ')} arrived`,g_manh:'the entry-visa grant',manh:'Entry-visa grant',istimara:'the istimara',taahud:'the taahud',taiid:'the station letter',alaqat:'the relations letter',
       loading:'… opening the stamped copy',nofile:'This copy could not be opened',stamped_set:'Stamped papers',view:'View',
@@ -1900,7 +1900,7 @@
       fi_q:'The serial is not clear, please type it',fi_no:'The number is not clear, please type it',fi_both:'The serial and the number are not clear, please type them',fi_empty:t=>`We found no data of ${t} in this picture. Please type the serial.`,
       ser:'Serial',first:'First',last:'Last',s_no:'No.',s_nm:'Name',also:v=>`also read as: ${v}`,
       
-      mh_gap:(a,b)=>`Grant: ${a} · istimara: ${b}`,mh_q:'Type the grant’s number and date',mh_f:'Its folder',mh_go:'Confirm',mh_dph:'day/month/year',mh_dbad:'Type the date like this: 25/12/2026',mh_need:'Type the whole serial to open a new folder',
+      mh_gap:(a,b)=>`Grant: ${a} · istimara: ${b}`,rw_q:a=>`Rows not read on the paper: ${a} — type them`,rw_q2:n=>`The paper has ${n} rows. Does it belong to one of these folders?`,rw_n:'Name',rw_p:'Passport number',rw_fn:n=>`${n} employees`,rw_like:'Looks like this folder? Pick it if it belongs there',rw_go:'Save',rw_need:'Complete every row: name and passport number',rw_pbad:'The passport number is not valid',rw_dup:'This passport number is in another row',mh_q:'Type the grant’s number and date',mh_f:'Its folder',mh_go:'Confirm',mh_dph:'day/month/year',mh_dbad:'Type the date like this: 25/12/2026',mh_need:'Type the whole serial to open a new folder',
       rv_draft:(t,f)=>`No saved folder was found for this copy of ${t}, but the unsaved folder «${f}» looks like it. Save it then press «Look again», or open a new folder for it.`,rv_want:(a,b)=>`number ${a}, expected ${b}`,rv_dbad:'date differs'}};
   const sp=(k,...a)=>{ const v=(SPT[lang()]||SPT.ar)[k]; return typeof v==='function'?v(...a):v; };
   const SP_LETTER=t=>t==='taiid'||t==='alaqat';                       // the company's two letters
@@ -2339,6 +2339,37 @@
       ok.onclick=()=>F.confirm(()=>go(args(r._pick),ok));
       const f=body.querySelector('[data-sf="no"]'); if(f&&!f.value&&!keep&&matchMedia('(pointer:fine)').matches) f.focus({preventScroll:true});
     }
+    /* owner 2027-01-01: rows the reader could not read → a person types them FIRST, then the system matches with the full rows (DB dossier_paper_rows).
+       A picked similar folder tells how many rows the paper really has → its missing last rows are asked too. */
+    function spRevRows(){
+      const S0=r.score||{}, holes=(S0.holes||[]).map(Number), top=+S0.top||0, l=near(r._all).filter(c=>+c.score.folder_n>top).slice(0,CH_MAX);
+      const V=r._rv=r._rv||{}, pick=r._rf||null, pc=pick&&l.find(c=>+c.dossier_id===+pick), fn=pc?+pc.score.folder_n:0;
+      const need=holes.concat(fn>top?Array.from({length:Math.min(fn-top,50)},(_,i)=>top+1+i):[]);
+      const rowH=s=>`<div class="d2-sprwr" data-rw="${s}"><b>${s}</b><input class="d2-in" data-rk="n" autocomplete="off" maxlength="80" placeholder="${E(sp('rw_n'))}" aria-label="${E(sp('rw_n'))}" value="${E((V[s]||{}).n||'')}"><input class="d2-in" dir="ltr" data-rk="p" autocomplete="off" maxlength="20" placeholder="${E(sp('rw_p'))}" aria-label="${E(sp('rw_p'))}" value="${E((V[s]||{}).p||'')}"></div>`;
+      const fold=l.map(c=>`<button type="button" class="d2-sprwf${+pick===+c.dossier_id?' on':''}" data-rf="${c.dossier_id}" aria-pressed="${+pick===+c.dossier_id}">${ICON_FOLDER}<span><bdi>${NM(c.name)}</bdi><small>${E(sp('rw_fn',+c.score.folder_n))}</small></span></button>`).join('');
+      side(holes.length?sp('rw_q',holes.join(' · ')):sp('rw_q2',top),
+        `${need.length?`<div class="d2-sprw">${need.map(rowH).join('')}</div>`:''}<small class="bad d2-sprwe" id="d2-sprwe"></small>${l.length?`<div class="d2-spct">${E(sp('rw_like'))}</div><div class="d2-sprwfs">${fold}</div>`:''}`,
+        btn('rw_go','id="d2-spok"',1),tailHtml([],false));
+      const up=t=>String(t||'').replace(/[^A-Za-z0-9]/g,'').toUpperCase(), have=new Set((r._ros||[]).filter(x=>!need.includes(+x.serial)).map(x=>up(x.passport)).filter(Boolean));
+      const read=loud=>{ const out=[], got=new Set(); let bad='';
+        body.querySelectorAll('[data-rw]').forEach(d=>{ const s=+d.dataset.rw, iN=d.querySelector('[data-rk="n"]'), iP=d.querySelector('[data-rk="p"]'), n=iN.value.trim(), p=up(iP.value); V[s]={n:iN.value,p:iP.value};
+          if(!n||!p){ bad=bad||'rw_need'; return; }
+          if(p.length<6||!/\d/.test(p)){ bad=bad||'rw_pbad'; return; }
+          if(have.has(p)||got.has(p)){ bad=bad||'rw_dup'; return; }
+          got.add(p); out.push({serial:s,name:n,passport:p}); });
+        const e=$('#d2-sprwe'); if(e) e.textContent=bad&&(loud||bad!=='rw_need')?sp(bad):'';
+        return bad?null:out; };
+      const ok=$('#d2-spok'), chk=()=>{ ok.disabled=!read(false); };
+      body.querySelectorAll('[data-rw] input').forEach(i=>i.addEventListener('input',chk));
+      body.querySelectorAll('[data-rf]').forEach(b=>b.onclick=()=>{ read(false); r._rf=+pick===+b.dataset.rf?null:+b.dataset.rf; spRevPaint(); });
+      chk();
+      ok.onclick=async()=>{ const rows=read(true); if(!rows) return; const old=ok.innerHTML; busyBtn(ok,true);
+        try{ const {data,error}=await sb.rpc('dossier_paper_rows',{p_link:r.link_id,p_rows:rows,p_folder:pick||null}); if(error) throw error;
+          const d=String(data||''); r._rv=null; r._rf=null;
+          await after(d,false,/review:/.test(d)?null:row=>went(d,row)); }
+        catch(e){ busyBtn(ok,false,old); const m=(e&&e.message)||String(e), k={rows_all:'rw_need',rows_name:'rw_need',rows_serial:'rw_need',rows_pass:'rw_pbad',rows_dup:'rw_dup'}[m]; say(k?sp(k):m); } };
+      const f=body.querySelector('[data-rw] input'); if(f&&!keep&&matchMedia('(pointer:fine)').matches) f.focus({preventScroll:true});
+    }
     // ── ③ the whole form, from its beginning ──
     function spRevEdit(){
       const T=['istimara','taahud','taiid','alaqat','manh','passport','visa'], num=manh||letter?numHtml(['no','dt']):'';
@@ -2363,7 +2394,7 @@
     }
 
     if(r._edit) spRevEdit();
-    else if(mode==='type') spRevType(); else if(mode==='fill') spRevFill(); else if(mode==='manh') spRevManh();
+    else if(mode==='type') spRevType(); else if(mode==='fill') spRevFill(); else if(mode==='manh') spRevManh(); else if(mode==='rows') spRevRows();
     else if(mode==='third'){
       let cur=null;
       try{ const {data}=await sb.from('legal_dossier_papers').select('link_id,legal_papers(scan_path)').eq('dossier_id',r.dossier_id).eq('paper_type',r.paper_type).eq('state','stamped').maybeSingle(); cur=data; }catch(_){}
