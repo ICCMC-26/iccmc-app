@@ -2223,7 +2223,7 @@
     /* ① «this folder, or a new one?» (owner 2026-12-23): the folders that look like the paper, each with its own button, and «فتح مجلد جديد» once below.
        One press settles it. The box with the arrow + the search window is only in ③, where a person corrects. */
     const choicesHtml=(l,head)=>`${head?`<div class="d2-spct">${E(sp(l.length>1?'ch_hn':'ch_h1'))}</div>`:''}${l.slice(0,CH_MAX).map(c=>{ const s=c.score||{}, why=s.strong?sc(s):diffs(s).join(' · ')||(!byRows&&!serOk()?sp('w_unread'):'');
-        return `<div class="d2-spcc"><div class="d2-spcn">${ICON_FOLDER}<span><b><bdi>${NM(c.name)}</bdi></b>${why?`<small>${E(why)}</small>`:''}</span></div>${missHtml(c)}${blHtml(c,l.slice(0,CH_MAX).length>1)}<button class="d2-nav${l.length===1?' primary':''}" type="button" data-fold="${c.dossier_id}">${E(sp('ch_add'))}</button></div>`; }).join('')}
+        return `<div class="d2-spcc"><div class="d2-spcn">${ICON_FOLDER}<span><b><bdi>${NM(c.name)}</bdi></b>${why?`<small>${E(why)}</small>`:''}</span></div>${missHtml(c)}${blHtml(c,1)}<button class="d2-nav${l.length===1?' primary':''}" type="button" data-fold="${c.dossier_id}">${E(sp('ch_add'))}</button></div>`; }).join('')}
       ${l.length>CH_MAX?`<button class="d2-splnk" type="button" data-rest="1">${E(sp('ch_rest',l.length-CH_MAX))}</button>`:''}<button class="d2-nav" type="button" data-fold="new">${E(sp('ch_new'))}</button><small class="bad" data-newwhy="1"></small>`;
     /* the one missing person the منح names: his number, name and passport number — found (another paper of theirs, or the registry) or typed. The box
        stays a box, because in the folder a person added by mistake cannot be taken out. Left empty → «أكمل» in the folder. */
@@ -2243,7 +2243,7 @@
     const gapOf=c=>{ const s=(c&&c.score)||{}; if(!manh||s.paper_n==null||(s.folder_n==null&&haveN(c)==null)) return 0;
       const k=+s.paper_n-haveN(c)-(r._typed?[]:(r._miss||{})[c.dossier_id]||[]).length; return k>0&&k<=30?k:0; };
     const blHtml=(c,shut)=>{ const k=gapOf(c); if(!k) return ''; const s=c.score, id=c.dossier_id, v=((r._bl=r._bl||{})[id]=r._bl[id]||[]), ks=(r._typed?[]:(r._miss||{})[id]||[]).map(m=>m.serial).join(',');
-      return `<div class="d2-spbl" data-bl="${id}" data-of="${+s.paper_n}" data-ks="${E(ks)}"${shut&&!v.some(x=>x&&(x.s||x.n||x.p))?' hidden':''}><div class="d2-spblh">${E(sp('bl_gap',+s.paper_n,haveN(c),+s.paper_n-haveN(c)))}</div>${Array.from({length:k},(_,i)=>{ const x=v[i]||{};
+      return `<div class="d2-spbl" data-bl="${id}" data-of="${+s.paper_n}" data-ks="${E(ks)}"${shut&&!r._blOpen?.[id]&&!v.some(x=>x&&(x.s||x.n||x.p))?' hidden':''}><div class="d2-spblh">${E(sp('bl_gap',+s.paper_n,haveN(c),+s.paper_n-haveN(c)))}</div>${Array.from({length:k},(_,i)=>{ const x=v[i]||{};
         return `<div class="d2-spblr" data-blr="${i}"><small>${E(sp('bl_no',i+1))}</small><div class="d2-spblf"><input class="d2-in" data-blk="s" dir="ltr" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="${E(sp('bl_s'))}" aria-label="${E(sp('bl_s'))}" value="${E(x.s||'')}">`
           +`<input class="d2-in" data-blk="n" dir="ltr" autocomplete="off" maxlength="80" placeholder="${E(sp('bl_n'))}" aria-label="${E(sp('bl_n'))}" value="${E(x.n||'')}"><input class="d2-in" data-blk="p" dir="ltr" autocomplete="off" maxlength="20" placeholder="${E(sp('bl_p'))}" aria-label="${E(sp('bl_p'))}" value="${E(x.p||'')}"></div><small data-blw></small></div>`; }).join('')}</div>`; };
     function blRead(h,loud){                                             // → {ok, list:[{serial,passport,name}]} · the rows nobody touched yet stay quiet unless «loud»
@@ -2287,7 +2287,7 @@
       const upd=()=>{ if(host._busy) return; if(host._chk) return host._chk(); host.querySelectorAll('[data-fold]').forEach(b=>{ if(b.dataset.fold!=='new') b.disabled=!blOk(b.closest('.d2-spcc')); }); };
       host.querySelectorAll('[data-fold]').forEach(b=>b.onclick=async()=>{ const id=b.dataset.fold, card=b.closest('.d2-spcc'), ms=card?missRead(card,id):[]; if(!ms) return;
         const bh=id!=='new'&&card&&card.querySelector('[data-bl]');
-        if(bh&&bh.hidden){ bh.hidden=false; showIst(id); upd(); const i1=bh.querySelector('input'); if(i1) i1.focus(); return; }   // several folders: choosing one opens its empty rows
+        if(bh&&bh.hidden){ bh.hidden=false; (r._blOpen=r._blOpen||{})[id]=1; showIst(id); upd(); const i1=bh.querySelector('input'); if(i1) i1.focus(); return; }   // several folders: choosing one opens its empty rows
         const bl=bh?blRead(bh,true):null; if(bl&&!bl.ok) return;
         const then=ms.length||(bl&&bl.list.length)?async()=>[ms.length?await missAdd(id,ms)():'',bl&&bl.list.length?await blAdd(id,bl.list):''].filter(Boolean).join(' · '):null;
         const x=args(id), oth=[...host.querySelectorAll('button,input')].filter(o=>o!==b&&!o.disabled); host._busy=true; oth.forEach(o=>o.disabled=true);
@@ -2396,12 +2396,14 @@
       const blBox=()=>{ const h=$('#d2-spbl'); return h&&h.firstElementChild; };
       let F=null;
       const onPick=(p,c,doubt)=>{ const h=$('#d2-spbl'); if(!h) return; const k=!doubt&&p&&p!=='new'&&c?gapOf(c):0, key=k?p+':'+k:'';   // a chosen folder that is short of people
-        if(h.dataset.key!==key){ h.dataset.key=key; h.innerHTML=k?`<div class="d2-spcc">${blHtml(c)}</div>`:''; if(k) blWire(h,()=>F&&F.chk()); }
-        if(!doubt) showIst(k?p:null);
+        if(h.dataset.key!==key){ h.dataset.key=key; h.innerHTML=k?`<div class="d2-spcc">${blHtml(c,1)}</div>`:''; h.hidden=!k||!!(h.querySelector('[data-bl]')||{}).hidden; if(k) blWire(h,()=>F&&F.chk()); }
+        if(!doubt){ const o=h.querySelector('[data-bl]:not([hidden])'); showIst(o?p:null); }
         if(!doubt&&p&&p!=='new'&&c&&!(r._fiv||{})[p]) foldInfo(p).then(()=>{ if(r._pick===p&&F){ onPick(p,c,false); F.chk(); } },()=>{}); };
       const ok=$('#d2-spok'); F=folder(ok,()=>noOk()&&dtOk()&&!serBad()&&(r._pick!=='new'||serOk())&&(r._pick==='new'||blOk(blBox())),{quiet:true,args,onPick});
       wireFields(k=>SER.includes(k)?F.live():F.chk());
-      ok.onclick=()=>{ const bh=r._pick!=='new'&&blBox()&&blBox().querySelector('[data-bl]'), bl=bh?blRead(bh,true):null; if(bl&&!bl.ok) return;
+      ok.onclick=()=>{ const bh=r._pick!=='new'&&blBox()&&blBox().querySelector('[data-bl]');
+        if(bh&&bh.hidden){ bh.hidden=false; (r._blOpen=r._blOpen||{})[r._pick]=1; $('#d2-spbl').hidden=false; showIst(r._pick); F.chk(); const i1=bh.querySelector('input'); if(i1) i1.focus(); return; }   // the folder is chosen → now its rows + its istimara
+        const bl=bh?blRead(bh,true):null; if(bl&&!bl.ok) return;
         F.confirm(()=>go(args(r._pick),ok,bl&&bl.list.length?()=>blAdd(r._pick,bl.list):null)); };
       const f=body.querySelector('[data-sf="no"]'); if(f&&!f.value&&!keep&&matchMedia('(pointer:fine)').matches) f.focus({preventScroll:true});
     }
