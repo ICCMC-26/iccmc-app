@@ -2364,7 +2364,7 @@
       side(holes.length?sp('rw_q',holes.join(' · ')):sp('rw_q2',top),
         `${need.length?`<div class="d2-sprw">${need.map(rowH).join('')}</div>`:''}<small class="bad d2-sprwe" id="d2-sprwe"></small>${l.length?`<div class="d2-spct">${E(sp('rw_like'))}</div><div class="d2-sprwfs">${fold}</div>`:''}`,
         btn('rw_go','id="d2-spok"',1),tailHtml([],false));
-      const up=t=>String(t||'').replace(/[^A-Za-z0-9]/g,'').toUpperCase(), have=new Set((r._ros||[]).filter(x=>!need.includes(+x.serial)).map(x=>up(x.passport)).filter(Boolean));
+      const up=t=>String(t||'').replace(/[^A-Za-z0-9]/g,'').toUpperCase(); const cnt={}; (r._ros||[]).forEach(x=>{ cnt[+x.serial]=(cnt[+x.serial]||0)+1; }); const have=new Set((r._ros||[]).filter(x=>!need.includes(+x.serial)&&!(cnt[+x.serial]>1)).map(x=>up(x.passport)).filter(Boolean));   // a misread serial (the same number twice) is not «another row»
       const read=loud=>{ const out=[], got=new Set(); let bad='';
         body.querySelectorAll('[data-rw]').forEach(d=>{ const s=+d.dataset.rw, iN=d.querySelector('[data-rk="n"]'), iP=d.querySelector('[data-rk="p"]'), n=iN.value.trim(), p=up(iP.value); V[s]={n:iN.value,p:iP.value};
           if(!n||!p){ bad=bad||'rw_need'; return; }
