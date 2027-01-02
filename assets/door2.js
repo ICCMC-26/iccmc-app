@@ -1221,7 +1221,7 @@
     row.row_state='ok'; row._status='landed'; row._job=null; row._flag=null; if(pid) row.person_id=pid; W.dirty=true;
     const vs=has('istVisaShort')?istVisaShort(row.passport_expiry):'';
     if(vs){ row.row_state='refused'; row._status='refused'; row._err=istVisaMsg(vs); return; }   // in the registry, NOT in the papers (visa rule)
-    facts(row, f, row.person_id||null); if(srcOn()&&srcs().length) srcMatch();
+    facts(row, f, row.person_id||null); if((srcOn()||srcKiosk())&&srcs().length) srcMatch();     // owner 2027-01-02: a reviewed row = a fresh insert, the WhatsApp kiosk too (their istimara, already read)
   }
   async function removeRow(i){
     const row=W.rows[i]; if(!row) return;
@@ -1441,6 +1441,7 @@
   const SRC_MIME={xlsx:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',xlsm:'application/vnd.ms-excel.sheet.macroEnabled.12',xls:'application/vnd.ms-excel',docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'};
   const srcExt=f=>(String((f&&f.name)||'').match(/\.([A-Za-z0-9]+)$/)||[,''])[1].toLowerCase();
   const srcOn=()=>!!W&&!K&&!RO&&!bornW(), isSrc=f=>!!SRC_MIME[srcExt(f)];
+  const srcKiosk=()=>!!W&&!!K&&!RO&&!bornW();                     // the kiosk reads no file of its own; it only matches the lists the bot already read
   const srcs=()=>(W&&W.header&&W.header.src)||[], srcBusy=()=>srcOn()?srcs().filter(x=>x.s==='reading').length:0;
   function srcHtml(){
     if(!srcOn()||!srcs().length) return '';
@@ -1509,7 +1510,8 @@
       if(!dry){ r._srcM=!!m; if(m){ srcFill(r,m); ord.set(r,i); } } });
     // owner 2026-12-30: ONE istimara of theirs that holds everyone → the rows take its order, line by line; otherwise the order stays as it came
     // (the passport files, lowest name to highest: the chat sorts them, the wizard keeps the drop)
-    const one=!dry&&rows.length&&ord.size===rows.length?srcs().filter(x=>x.s==='used').find(x=>rows.every(r=>ppl[ord.get(r)]._src.includes(x))):null;
+    // owner 2027-01-02: and only once nobody is still being read or reviewed — else that row was pushed last and never took its line
+    const one=!dry&&rows.length&&ord.size===rows.length&&!W.rows.some(r=>r.row_state==='reading'||r.row_state==='review')?srcs().filter(x=>x.s==='used').find(x=>rows.every(r=>ppl[ord.get(r)]._src.includes(x))):null;
     if(one){ const line=m=>one.r.findIndex(p=>{ const a=srcNo(p.passport), b=srcNo(m.passport); return a&&b?a===b:srcName(p.name,m.name)==='same'; });
       const pos=new Map(W.rows.map((r,k)=>[r,k])), key=r=>ord.has(r)?line(ppl[ord.get(r)]):1e6+pos.get(r); W.rows.sort((a,b)=>key(a)-key(b)||pos.get(a)-pos.get(b)); }
     return {left:ppl.filter((p,i)=>!taken.has(i))};
