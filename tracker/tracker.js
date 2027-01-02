@@ -6,7 +6,8 @@
 const $=s=>document.querySelector(s), T=window.TRK, L=window.TRKS||{live:false}, LIVE=L.live, KEY=LIVE?L.cacheKey:T.KEY;
 if(!LIVE&&L.local===false){ L.wall('افتح الرابط الذي وصلك','يفتح التطبيق من الرابط الخاص بهاتفك مرة واحدة، ثم يبقى محفوظًا.'); return; }
 
-const {STEPS,STATIONS,SHORT}=T, SCAN=STEPS.find(x=>x.k==='scan'), VISA=STEPS.find(x=>x.k==='visain');   // the step list lives in steps.js, shared with the admin view
+const {STEPS,STATIONS,NAMES}=T, two=n=>n.replace(' ','<br>'),   /* every station name on 2 even lines: first word, then the rest */
+      SCAN=STEPS.find(x=>x.k==='scan'), VISA=STEPS.find(x=>x.k==='visain');   // the step list lives in steps.js, shared with the admin view
 const SAMPLES=[
   ['موظفو محطة النخيل، الدفعة الأولى',8,41,['ZHANG TEST','LI SAMPLE']],['فريق الصيانة، محطة الرافدين',3,47,['OMAR DEMO']],
   ['مهندسو محطة الواحة',12,52,['WANG EXAMPLE','CHEN TEST']],['موظفو محطة النخيل، الدفعة الثانية',6,58,['LIU SAMPLE']],
@@ -64,11 +65,11 @@ function add(c,s,on,extra){ const e=Object.assign({c,s,on,day:ago(0),at:new Date
 /* the big picture: 5 points on one line, the same stepper as the admin phone */
 function mini(c){ const d=sDone(c); let a=0; d.forEach((x,i)=>{ if(x) a=i; }); const cur=a+1;
   return `<span class="t-line" role="img" aria-label="المرحلة: ${cur<STATIONS.length?STATIONS[cur]:'صدرت الفيزا'}"><span class="t-fill" style="--p:${Math.min(1,cur/(STATIONS.length-1))}"></span>
-    ${SHORT.map((s,i)=>`<span class="t-node${d[i]?' done':i===cur?' cur':''}"><i>${d[i]?ic('check'):''}</i><small>${s}</small></span>`).join('')}</span>`; }
+    ${NAMES.map((s,i)=>`<span class="t-node${d[i]?' done':i===cur?' cur':''}"><i>${d[i]?ic('check'):''}</i><small>${two(s)}</small></span>`).join('')}</span>`; }
 /* inside a folder: the SAME line, bigger, and each station can be tapped to show its checklist (one tracker only, never a tracker inside a tracker) */
 function bigLine(c,sel){ const d=sDone(c); let a=0; d.forEach((x,i)=>{ if(x) a=i; }); const cur=a+1;
   return `<div class="t-line big"><span class="t-fill" style="--p:${Math.min(1,cur/(STATIONS.length-1))}"></span>
-    ${SHORT.map((s,i)=>{ const cls=`t-node${d[i]?' done':i===cur?' cur':''}${i===sel?' sel':''}`, inner=`<i>${d[i]?ic('check'):''}</i><small>${s}</small>`;
+    ${NAMES.map((s,i)=>{ const cls=`t-node${d[i]?' done':i===cur?' cur':''}${i===sel?' sel':''}`, inner=`<i>${d[i]?ic('check'):''}</i><small>${two(s)}</small>`;
       return i===0?`<span class="${cls}">${inner}</span>`:`<button class="${cls}" type="button" data-a="pick" data-c="${c.id}" data-i="${i}" aria-pressed="${i===sel}" aria-label="${STATIONS[i]}${d[i]?'، مكتملة':i===cur?'، الحالية':''}">${inner}</button>`; }).join('')}</div>`; }
 
 /* ── screens ── */

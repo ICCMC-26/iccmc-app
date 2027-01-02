@@ -3,7 +3,7 @@
    A folder leaves once «صدور الفيزا» is ticked. No folders → one quiet empty state.
    Reads his events (same browser storage), read only: no notes, no who, no time, no numbers. */
 (()=>{'use strict';
-const T=window.TRK, {KEY,STATIONS,SHORT}=T, ST=STATIONS.slice(1), LB=ST,   /* full station names on the admin phone (owner, 2026-12-30) */ END=ST.length-1, view=document.getElementById('adm-view');
+const T=window.TRK, {KEY,STATIONS}=T, ST=STATIONS.slice(1), LB=ST,   /* full station names on the admin phone (owner, 2026-12-30) */ END=ST.length-1, view=document.getElementById('adm-view');
 let S, seen={}, leaving={};
 const L=window.TRKS||{live:false}, LIVE=L.live, CK=LIVE?L.cacheKey:null;
 const load=()=>{ try{ S=JSON.parse(localStorage.getItem(LIVE?CK:KEY))||{cases:[],ev:[]}; }catch(_){ S={cases:[],ev:[]}; } S.cases=S.cases.filter(c=>!c.born); };
