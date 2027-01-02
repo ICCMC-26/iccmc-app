@@ -156,8 +156,8 @@ function tick(ids,s){ const before=ids.length===1?sDone(byId(ids[0])):null;
   if(before&&closed(byId(ids[0]),before)) delete pickSt[ids[0]];      // station finished: the checklist moves on to the next one by itself
   if(before&&full(byId(ids[0]))) return party(byId(ids[0]));   // the last step: the folder is complete
   draw(); const st=before&&closed(byId(ids[0]),before);
-  const step=STEPS.find(x=>x.k===s).t, t=ids.length>1?`تم تأشير ${casesT(ids.length)}`:st?`اكتملت مرحلة ${st}`:`تم: ${step}`;
-  toast(t,()=>{ ids.forEach(id=>add(id,s,false)); draw(); }); }
+  if(!st) return;   /* owner 2027-01-02: a plain tick shows only the ✓ (no «تم: …» message); a finished station still says so */
+  toast(`اكتملت مرحلة ${st}`,()=>{ ids.forEach(id=>add(id,s,false)); draw(); }); }
 
 /* tap a ticked step = untick it (owner, 2027-01-02): no date sheet. The day of a tick is simply the day he ticked it. */
 function untick(c,s){ const e=doneAt(c,s); if(!e) return; add(c.id,s,false); if(navigator.vibrate) navigator.vibrate(8); draw();
