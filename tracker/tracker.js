@@ -160,8 +160,7 @@ function tick(ids,s){ const before=ids.length===1?sDone(byId(ids[0])):null;
   toast(`اكتملت مرحلة ${st}`,()=>{ ids.forEach(id=>add(id,s,false)); draw(); }); }
 
 /* tap a ticked step = untick it (owner, 2027-01-02): no date sheet. The day of a tick is simply the day he ticked it. */
-function untick(c,s){ const e=doneAt(c,s); if(!e) return; add(c.id,s,false); if(navigator.vibrate) navigator.vibrate(8); draw();
-  toast('أُزيل التأشير',()=>{ add(c.id,s,true,{day:e.day}); draw(); }); }
+function untick(c,s){ if(!doneAt(c,s)) return; add(c.id,s,false); draw(); }   // quiet: no message, no buzz — only a tick gives feedback
 
 function manySheet(s){
   const mine=STEPS.filter(x=>!isAuto(x)), live=S.cases.filter(c=>!full(c)&&!isAuto(next(c))).reverse();
