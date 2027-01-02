@@ -96,7 +96,7 @@ function home(){
     ${S.cases.length?`<div class="t-tabs"><button type="button" data-a="tab" data-t="open" aria-pressed="${tab==='open'}">قيد الإنجاز</button><button type="button" data-a="tab" data-t="done" aria-pressed="${tab==='done'}">المكتملة</button></div>`:''}
     ${l.length>=4||q?`<label class="t-search">${ic('find')}<input id="trk-q" type="search" placeholder="الاسم أو رقم الكتاب أو موظف" aria-label="بحث" value="${esc(q)}" autocomplete="off"></label>`:''}
     <div id="trk-list">${l.length||q?listHtml(l):empty}</div>
-    ${tab==='open'&&open.filter(c=>!isAuto(next(c))).length>1?`<div class="t-dock"><button class="t-main" type="button" data-a="many">${ic('many')}تأشير عدة معاملات</button></div>`:''}`;
+    `;   /* owner 2027-01-02: no bulk-tick bar — every tick happens inside a folder */
 }
 /* one row of the checklist: a plain box + the step; the whole row is the tap target (a checklist, not a second tracker) */
 function stepLi(c,s,n){
