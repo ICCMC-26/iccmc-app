@@ -74,12 +74,10 @@ function bigLine(c,sel){ const d=sDone(c); let a=0; d.forEach((x,i)=>{ if(x) a=i
 
 /* ── screens ── */
 function row(c){
-  const n=next(c);
-  const line=!n?`<span class="t-next"><i>اكتملت</i> ${dayT(doneAt(c,'visain').day)}</span>`
-    :`<span class="t-next"><i>التالي:</i> ${n.t}</span>`;
-  const btn=!n||isAuto(n)?'':`<button class="t-tick ghost" type="button" data-a="tick" data-c="${c.id}" data-s="${n.k}" aria-label="تأشير: ${n.t}، ${esc(c.name)}">${ic('check')}</button>`;
+  const n=next(c);   /* owner 2027-01-02: no «التالي» line and no tick from outside: he opens the folder to see and tick */
+  const line=!n?`<span class="t-next"><i>اكتملت</i> ${dayT(doneAt(c,'visain').day)}</span>`:'';
   return `<article class="t-case${justCase===c.id?' t-new':''}"><button class="t-open" type="button" data-a="open" data-c="${c.id}"><b>${esc(c.name)}</b>${line}
-    ${forgot(c)?'<span class="t-remind">الاستمارة والتعهد لم يُرفقا بعد</span>':''}${mini(c)}</button>${btn}</article>`;
+    ${forgot(c)?'<span class="t-remind">الاستمارة والتعهد والمنح لم تُرفق بعد</span>':''}${mini(c)}</button></article>`;
 }
 function listHtml(all){
   const f=q.trim().toLowerCase(), hit=c=>!f||c.name.toLowerCase().includes(f)||String(c.st)===f||String(c.st+1)===f||c.who.some(w=>w.toLowerCase().includes(f));

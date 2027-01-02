@@ -31,7 +31,7 @@
 .t-h2{margin:18px 2px 9px;font-size:14px;font-weight:600;color:var(--muted)}
 
 /* a case in the list */
-.t-case{display:flex;align-items:center;gap:8px;margin-bottom:11px;padding-inline-end:12px;border:1px solid var(--line2);border-radius:20px;background:var(--card);transition:border-color .2s}
+.t-case{display:flex;align-items:center;gap:8px;margin-bottom:11px;border:1px solid var(--line2);border-radius:20px;background:var(--card);transition:border-color .2s}
 .t-case:hover{border-color:var(--line)}
 .t-open{flex:1;min-width:0;padding:15px 16px;border:0;background:none;text-align:start;border-radius:20px}
 .t-open b{font-size:16.5px;font-weight:600;line-height:1.5;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -48,7 +48,7 @@
 .t-node.done i{border-color:var(--copper);background:var(--copper);color:#17150F}
 .t-node.cur i{border-color:var(--copper);box-shadow:0 0 0 3px color-mix(in srgb,var(--copper) 22%,transparent)}
 .t-node i .t-ic{width:11px;height:11px;stroke-width:3.4}
-.t-node small{font-size:10.5px;line-height:1.3;color:var(--muted);text-align:center;padding-inline:1px;min-height:2.6em;white-space:nowrap}   /* full names: up to 2 even lines, every label the same height */
+.t-node small{font-size:12px;line-height:1.3;color:var(--muted);text-align:center;padding-inline:1px;min-height:2.6em;white-space:nowrap}   /* full names: up to 2 even lines, every label the same height */
 .t-node.cur small{color:var(--ink);font-weight:600}
 .t-new{animation:t-in .55s cubic-bezier(.2,1.3,.4,1)}
 @keyframes t-in{from{opacity:0;transform:translateY(-22px) scale(.96)}}
