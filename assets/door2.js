@@ -2229,7 +2229,7 @@
     /* ① «this folder, or a new one?» (owner 2026-12-23): the folders that look like the paper, each with its own button, and «فتح مجلد جديد» once below.
        One press settles it. The box with the arrow + the search window is only in ③, where a person corrects. */
     const choicesHtml=(l,head)=>`${head?`<div class="d2-spct">${E(sp(l.length>1?'ch_hn':'ch_h1'))}</div>`:''}${l.slice(0,CH_MAX).map(c=>{ const s=c.score||{}, why=s.strong?sc(s):diffs(s).join(' · ')||(!byRows&&!serOk()?sp('w_unread'):'');
-        return `<div class="d2-spcc"><div class="d2-spcn">${ICON_FOLDER}<span><b><bdi>${NM(c.name)}</bdi></b>${why?`<small>${E(why)}</small>`:''}</span></div>${missHtml(c)}<button class="d2-nav${l.length===1?' primary':''}" type="button" data-fold="${c.dossier_id}">${E(sp('ch_add'))}</button></div>`; }).join('')}
+        return `<div class="d2-spcc"><button type="button" class="d2-spcn" data-open="${c.dossier_id}" aria-expanded="false">${ICON_FOLDER}<span><b><bdi>${NM(c.name)}</bdi></b></span><em class="d2-spcx" aria-hidden="true">▾</em></button><div class="d2-spcb" hidden>${why?`<small class="d2-spcw">${E(why)}</small>`:''}${missHtml(c)}<button class="d2-nav${l.length===1?' primary':''}" type="button" data-fold="${c.dossier_id}">${E(sp('ch_add'))}</button></div></div>`; }).join('')}
       ${l.length>CH_MAX?`<button class="d2-splnk" type="button" data-rest="1">${E(sp('ch_rest',l.length-CH_MAX))}</button>`:''}<button class="d2-nav" type="button" data-fold="new">${E(sp('ch_new'))}</button><small class="bad" data-newwhy="1"></small>`;
     /* the one missing person the منح names: his number, name and passport number — found (another paper of theirs, or the registry) or typed. The box
        stays a box, because in the folder a person added by mistake cannot be taken out. Left empty → «أكمل» in the folder. */
@@ -2250,6 +2250,9 @@
       host.querySelectorAll('[data-ms]').forEach(i=>i.oninput=()=>{ const w=i.parentElement.querySelector('[data-msw]'); w.className=''; w.textContent=i.value.trim()?'':sp('ms_ask');
         const v=i.value.replace(/[^A-Za-z0-9]/g,'').toUpperCase(); clearTimeout(i._t); if(v.length<6) return;                                       // whose passport is it? — a slip of one digit may be somebody else
         i._t=setTimeout(()=>sb.from('persons').select('name_latin').eq('passport_no',v).limit(1).then(({data})=>{ if(i.isConnected&&i.value.replace(/[^A-Za-z0-9]/g,'').toUpperCase()===v&&data&&data[0]&&!w.className) w.textContent=sp('ms_in',data[0].name_latin||v); },()=>{}),350); });
+      host.querySelectorAll('[data-open]').forEach(h=>h.onclick=()=>{ if(host._busy) return; const on=h.getAttribute('aria-expanded')!=='true';   // owner 2027-01-02: a folder's own part opens only when that folder is tapped
+        host.querySelectorAll('[data-open]').forEach(o=>{ o.setAttribute('aria-expanded','false'); o.nextElementSibling.hidden=true; });
+        if(on){ h.setAttribute('aria-expanded','true'); h.nextElementSibling.hidden=false; const f=h.nextElementSibling.querySelector('input,button'); if(f) f.focus(); } });
       const m=host.querySelector('[data-rest]'); if(m) m.onclick=()=>{ r._edit=true; spRevPaint(); }; }
     function folder(ok,valid,{quiet,args}={}){
       const box=$('#d2-sprt'), wrap=$('#d2-spwhich'), warn=$('#d2-spwarn'), ch=$('#d2-spch');

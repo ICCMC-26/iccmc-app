@@ -739,3 +739,9 @@ html.v3-addmode,html.v3-addmode body{overflow:hidden;background:transparent}
 .d2-sprwf.on{border-color:var(--copper);box-shadow:0 0 0 1px var(--copper)}
 @media (max-width:760px){.d2-sprwr{grid-template-columns:34px 1fr}.d2-sprwr [data-rk="p"]{grid-column:2}}
 .d2-sprwr .d2-sprwk{background:transparent;border-color:transparent;color:var(--ink);cursor:text}
+button.d2-spcn{width:100%;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:start;cursor:pointer}
+.d2-spcx{flex:none;font-style:normal;color:var(--muted);transition:transform .15s}
+.d2-spcn[aria-expanded="true"] .d2-spcx{transform:rotate(180deg);color:var(--copper)}
+.d2-spcb{display:flex;flex-direction:column;gap:14px}
+.d2-spcb[hidden]{display:none}
+.d2-spcw{display:block;font-size:13px;line-height:1.6;color:var(--muted)}
