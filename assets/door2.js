@@ -1268,6 +1268,7 @@
     if(row && row._status==='landed' && row.row_state==='review'){   // ikDoAdd wrote the corrected data back → the row lands
       landed(row, {nationality:row.nationality, issuing_country:''}, null);
       if(has('istPidByPassport')) istPidByPassport(row.passport_no).then(p=>{ if(p&&W){ row.person_id=p; } }).catch(()=>{});
+      if(!RO&&!bornW()&&emptyRows().length) W._need=true;          // one case solved, the rest still shows: the cells left to fill keep their light (owner 2027-01-02)
       repaintRow();
       const next=reviewIdx()[0];
       if(next!==undefined) setTimeout(()=>openReview(next),150);    // another case waits → it opens by itself
