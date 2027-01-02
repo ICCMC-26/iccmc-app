@@ -112,7 +112,7 @@ function stepLi(c,s,n){
 function one(c){
   const n=next(c), cur=n?n.st:STATIONS.length-1, sel=pickSt[c.id]||cur, mine=STEPS.filter(s=>s.st===sel), k=mine.filter(s=>doneAt(c,s.k)).length;
   return `<button class="t-back" type="button" data-a="back">${ic('back')}معاملاتي</button>
-    <header class="t-head">${buddy(full(c)?'joy':'hi')}<div><h1>${esc(c.name)}</h1><p>${people(c.n)}، تأييد ${c.st}</p></div></header>
+    <header class="t-head">${buddy(full(c)?'joy':'hi')}<div><h1>${esc(c.name)}</h1></div></header>
     <section class="t-card">${bigLine(c,sel)}
       <h2 class="t-cardh">${STATIONS[sel]}<small>${k} من ${mine.length}</small></h2>
       <ul class="t-check">${mine.map(s=>stepLi(c,s,n)).join('')}</ul></section>${notes(c)}`;
