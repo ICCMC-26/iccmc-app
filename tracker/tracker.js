@@ -87,7 +87,7 @@ function listHtml(all){
 const tabCases=()=>S.cases.filter(c=>tab==='done'?full(c):!full(c)).reverse();
 function home(){
   const open=S.cases.filter(c=>!full(c)), l=tabCases();
-  const sub=open.length?`${casesT(open.length)} قيد الإنجاز`:'';     // the empty state already says it: no repeat
+  const sub='';   /* owner 2027-01-02: no count line under the title */     // the empty state already says it: no repeat
   const empty=tab==='done'?`<div class="t-empty">${buddy('hi')}<h2>لا معاملات مكتملة</h2><p>تنتقل المعاملة إلى هنا عند حفظ الفيزا في النظام.</p></div>`
     :S.cases.length?`<div class="t-empty">${buddy('joy')}<h2>لا معاملات قيد الإنجاز</h2><p>تظهر المعاملة هنا عند حفظها في النظام.</p></div>`
     :`<div class="t-empty">${buddy('sleep')}<h2>لا معاملات</h2><p>تظهر المعاملة هنا عند حفظها في النظام.</p></div>`;
