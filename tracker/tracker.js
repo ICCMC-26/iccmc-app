@@ -110,7 +110,7 @@ function stepLi(c,s,n){
   const body=`<span class="t-box" aria-hidden="true">${d?ic('check'):s.sys?ic('sync'):''}</span><span class="t-txt"><b>${s.t}</b>${sub?`<span>${sub}</span>`:''}</span>`;
   const cls=`t-row${d?' done':''}${n===s?' next':''}${s.sys?' auto':''}${just===c.id+s.k?' just':''}`;
   if(isAuto(s)) return `<li class="${cls}"><div class="t-rowin">${body}</div></li>`;
-  return `<li class="${cls}"><button class="t-rowin" type="button" role="checkbox" aria-checked="${!!d}" data-a="${d?'edit':'tick'}" data-c="${c.id}" data-s="${s.k}">${body}</button></li>`;
+  return `<li class="${cls}"><button class="t-rowin" type="button" role="checkbox" aria-checked="${!!d}" data-a="${d?'untick':'tick'}" data-c="${c.id}" data-s="${s.k}">${body}</button></li>`;
 }
 function one(c){
   const n=next(c), cur=n?n.st:STATIONS.length-1, sel=pickSt[c.id]||cur, mine=STEPS.filter(s=>s.st===sel), k=mine.filter(s=>doneAt(c,s.k)).length;
@@ -159,12 +159,9 @@ function tick(ids,s){ const before=ids.length===1?sDone(byId(ids[0])):null;
   const step=STEPS.find(x=>x.k===s).t, t=ids.length>1?`تم تأشير ${casesT(ids.length)}`:st?`اكتملت مرحلة ${st}`:`تم: ${step}`;
   toast(t,()=>{ ids.forEach(id=>add(id,s,false)); draw(); }); }
 
-function editSheet(c,s){ const e=doneAt(c,s), st=STEPS.find(x=>x.k===s); if(!e) return;
-  sheet(`<h2 id="trk-sheetT">${st.t}</h2><p>تاريخ الإنجاز</p><div class="t-chips"><button type="button" data-day="${ago(0)}" aria-pressed="${e.day===ago(0)}">اليوم</button><button type="button" data-day="${ago(1)}" aria-pressed="${e.day===ago(1)}">أمس</button></div>
-   <div class="t-stack"><label class="t-field">تاريخ آخر<input id="dd" type="date" max="${ago(0)}" value="${e.day}"></label><button class="t-main" type="button" id="dOk">حفظ التاريخ</button><button class="t-soft" type="button" id="dUndo">إزالة التأشير</button></div>`);
-  const set=d=>{ if(!d||d>ago(0)) return; add(c.id,s,true,{day:d}); shut(); draw(); toast('حُفظ التاريخ'); };
-  $('#trk-sheet').querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>set(b.dataset.day)); $('#dOk').onclick=()=>set($('#dd').value);
-  $('#dUndo').onclick=()=>{ add(c.id,s,false); shut(); draw(); toast('أُزيل التأشير'); }; }
+/* tap a ticked step = untick it (owner, 2027-01-02): no date sheet. The day of a tick is simply the day he ticked it. */
+function untick(c,s){ const e=doneAt(c,s); if(!e) return; add(c.id,s,false); if(navigator.vibrate) navigator.vibrate(8); draw();
+  toast('أُزيل التأشير',()=>{ add(c.id,s,true,{day:e.day}); draw(); }); }
 
 function manySheet(s){
   const mine=STEPS.filter(x=>!isAuto(x)), live=S.cases.filter(c=>!full(c)&&!isAuto(next(c))).reverse();
@@ -181,7 +178,7 @@ function manySheet(s){
 /* ── taps ── */
 $('#trk-view').addEventListener('click',e=>{ const b=e.target.closest('[data-a]'); if(!b) return; const {a,c:id,s,t,i,n}=b.dataset, c=id&&byId(id);
   if(a==='open'){ at=id; delete pickSt[id]; composing=null; draw(true); const k=$('.t-back'); if(k) k.focus({preventScroll:true}); } else if(a==='back'){ const id0=at; at=null; draw(true); const r=$(`.t-open[data-c="${id0}"]`); if(r) r.focus(); }
-  else if(a==='tab'){ tab=t; q=''; draw(true); } else if(a==='tick') tick([id],s); else if(a==='edit') editSheet(c,s);
+  else if(a==='tab'){ tab=t; q=''; draw(true); } else if(a==='tick') tick([id],s); else if(a==='untick') untick(c,s);
   else if(a==='pick'){ pickSt[id]=+i; draw(); }
   else if(a==='note'){ const tx=(S.draft[id]||'').trim(); if(!tx) return; const nn={id:LIVE?cid():'n'+Date.now(),t:tx,at:new Date().toISOString()}; (S.log[id]=S.log[id]||[]).unshift(nn); if(LIVE) S.q.push({t:'note',cid:nn.id,c:id,body:tx,at:nn.at}); S.draft[id]=''; composing=null; save(); draw(); if(LIVE) flush(); toast('حُفظت الملاحظة'); }
   else if(a==='compose'){ composing=id; draw(); const t=$('#trk-note'); if(t){ t.focus({preventScroll:true}); t.scrollIntoView({block:'center'}); } }
