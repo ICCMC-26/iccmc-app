@@ -1543,8 +1543,10 @@
     say(t2('gate_empty',n)); W._need=true; if(stpHas('istimara')){ W._sv=W._sv||{}; W._sv.istimara='orig'; } W.paper='istimara'; W.step=3; wizPaint();
     const c=document.querySelector('#d2-tbody .d2-needc'); if(c){ c.scrollIntoView({block:'center',inline:'center'}); c.focus({preventScroll:true}); }
     return true; }
-  const needCls=v=>W._need&&!String(v||'').trim()?' d2-needc':'';
-  function needMark(inp){ if(!W._need) return; const e=!inp.value.trim(); inp.classList.toggle('d2-needc',e);
+  // the cells to fill glow from the start, once the passports and their istimara are read — before any review (owner 2027-01-02)
+  const needOn=()=>!!W&&(W._need||(!RO&&!bornW()&&!readingRows().length&&!srcBusy()));
+  const needCls=v=>needOn()&&!String(v||'').trim()?' d2-needc':'';
+  function needMark(inp){ if(!needOn()) return; const e=!inp.value.trim(); inp.classList.toggle('d2-needc',e);
     const tr=inp.closest('tr'); if(tr) tr.classList.toggle('d2-needr',!!tr.querySelector('.d2-needc')); }
   function renderRows(){
     if(!W) return; const tb=$('#d2-tbody'); if(!tb){ if(W.step===5||W.step===6) stChips(); return; }
@@ -1574,7 +1576,7 @@
         // the name cell is a flex row: the input takes the width, the ⚑ sits at the cell's END — the same spot on every row
         if(c.k==='name') return `<td class="ist-ecell d2-namecell"><input${ph('name')} data-ri="${i}" data-rk="name" value="${E(r.name||'')}">${badge}</td>`;
         return `<td class="ist-ecell"><input${ph(c.k)} data-ri="${i}" data-rk="${c.k}" value="${E(r[c.k]||'')}"></td>`; };
-      return `<tr class="${bad?'d2-bad d2-review':W._need&&rowNeeds(r).length?'d2-needr':''}${isMarked(r)?' d2-hl':''}">${COLS.map(cell).join('')}</tr>`;
+      return `<tr class="${bad?'d2-bad d2-review':needOn()&&rowNeeds(r).length?'d2-needr':''}${isMarked(r)?' d2-hl':''}">${COLS.map(cell).join('')}</tr>`;
     }).join('')+((K||RO||bornW())?'':`<tr class="ist-addrow"><td colspan="${N}" class="ist-drop slim" id="d2-drop">＋ ${E(T1('ist_add_more'))}</td></tr>`);
     tb.querySelectorAll('.ist-hin').forEach(inp=>inp.oninput=()=>{ const r=W.rows[+inp.dataset.ri]; if(!r) return; r.hand=r.hand||{}; r.hand[inp.dataset.rk]=inp.value; if(r._pre) delete r._pre[inp.dataset.rk]; inp.classList.remove('ist-pre'); needMark(inp); W.dirty=true; kNext(); });
     tb.querySelectorAll('.ist-ein').forEach(inp=>inp.oninput=()=>{ const r=W.rows[+inp.dataset.ri]; if(r){ r[inp.dataset.rk]=inp.value; needMark(inp); W.dirty=true; kNext(); } });
