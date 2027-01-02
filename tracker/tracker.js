@@ -104,6 +104,9 @@ function stepLi(c,s,n){
   let sub=d?dayT(d.day)+(d.sent===false?' · بانتظار الاتصال':''):'';
   if(s.sys&&!d) sub=s===VISA?'تلقائي عند حفظ الفيزا':'تلقائي عند الإرفاق في النظام';
   if(s.sys&&d&&d.sys) sub=dayT(d.day)+' · من النظام';
+  if(s===SCAN&&!d&&c.papers&&c.papers.length){   /* some stamped papers are in, not all: say what is in and what is left (owner, 2027-01-02) */
+    const P={istimara:'الاستمارة',taahud:'التعهد',manh:'المنح'}, and=a=>a.map(k=>P[k]).join(' و');
+    sub=`أُرفق ${and(c.papers)} · بقي ${and(Object.keys(P).filter(k=>!c.papers.includes(k)))}`; }
   const body=`<span class="t-box" aria-hidden="true">${d?ic('check'):s.sys?ic('sync'):''}</span><span class="t-txt"><b>${s.t}</b>${sub?`<span>${sub}</span>`:''}</span>`;
   const cls=`t-row${d?' done':''}${n===s?' next':''}${s.sys?' auto':''}${just===c.id+s.k?' just':''}`;
   if(isAuto(s)) return `<li class="${cls}"><div class="t-rowin">${body}</div></li>`;
@@ -218,7 +221,7 @@ const bagDay=a=>new Date(new Date(a).getTime()+3*36e5).toISOString().slice(0,10)
 function apply(j){
   if(j.role==='admin'){ location.replace('admin.html'+location.search+location.hash); return; }
   const was=new Set(S.cases.filter(full).map(c=>c.id));
-  S.cases=(j.cases||[]).map(c=>({id:c.id,name:c.name,n:c.n||0,st:c.st||'—',who:c.who||[],day:c.day}));
+  S.cases=(j.cases||[]).map(c=>({id:c.id,name:c.name,n:c.n||0,st:c.st||'—',who:c.who||[],day:c.day,papers:c.papers||[]}));
   const sys=[]; (j.cases||[]).forEach(c=>{ if(c.scan) sys.push({c:c.id,s:'scan',on:true,day:bagDay(c.scan),at:c.scan,sent:true,sys:true});
     if(c.visain) sys.push({c:c.id,s:'visain',on:true,day:bagDay(c.visain),at:c.visain,sent:true,sys:true}); });
   const got=new Set((j.ev||[]).map(e=>e.cid)), mineEv=(j.ev||[]).map(e=>Object.assign(e,{sent:true}));
